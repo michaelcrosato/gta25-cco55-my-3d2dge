@@ -2343,3 +2343,42 @@ and where it landed.
   CHASE at -8°, 14°, 35°, 50° and 60° from behind the safehouse (backed against its wall: the slide, the faded tree
   and sign), and at headings 20°, 60°, 100°, 200°, 240° and 320° by day, at dusk and at night in the rain.
 - **Answered:** the owner asked. **Landed in:** after D50, on the same branch.
+
+## D52 · 2026-11-28 · The engine upgrade and the go-live on 52in1: the plan, `PLAN-52IN1.md`, and its scope
+- **Asked:** the owner: upgrade the game to the latest my-3D2dge; bring it up to date with 52in1's protocols (the hub's
+  `lib/hub/README.md`, `languages.md` and `catalogue.md`); plan the upgrade and the go-live in a plan file; and give a
+  /goal, under 4,000 characters, that runs it, fixing the problems found on the way and taking small improvements that
+  are easily done.
+- **Found** (the survey, 2026-11-28; `PLAN-52IN1.md` section 1 has it in full):
+  - a fresh cloud container passes `npm test` (19 steps, 12.6 min) on Chromium 158 with the pinned Playwright 1.56.1,
+    and, its network now open, runs the desktop wrapper's Electron smoke, which D46 left to CI;
+  - the game is already on 52in1's wall, as `games/gta25-index.html`, `main`'s build byte for byte, taken in by hand
+    and shown through an override, with no `hub:` tags, session client or line list in its page;
+  - the hub's checker on today's build: 10 ✗ and 3 !; in a browser, the world stops short of the sides at 21:9;
+  - the engine has moved 123 releases (v0.46.1 to v0.108.11), taking up AI Hub Languages v1, the hub's settings and
+    controller chords, a DualSense module with the hub's channel, `audio.bus` (GTM-PATCH 5's purpose) and
+    `E.Humanoid.weapon` (GTM-PATCH 8's); patches 1-4 and 7 have no upstream equivalent, and the session recorder still
+    clears every key in a page's storage on a replay.
+- **Decided:**
+  - **The plan is `PLAN-52IN1.md`,** at the repository's root and in PLAN.md's form, as EXPANSION.md was for L5. It is
+    not PLAN.md itself, which stays the contract (and whose section 20 GOAL.md must match), nor `plan.md`, which a
+    case-insensitive file system would take for PLAN.md.
+  - **Its milestones are U0-U8,** listed in HANDOFF; its /goal is its section 9 and HANDOFF's copy, which goal-sync now
+    holds identical (and plain ASCII, under 4,000 characters).
+  - **The hub's pages are the spec, read where they live,** and vendored with their versions at U0; a page that has
+    moved on since the plan wins, logged here.
+  - **The modes:** parallel (a MAYHEM rampage dealt by the round's seed, to be settled by playing it) and at least eight
+    moments, a new content kind; ghost is optional; shared world and split-screen are out of the phase (the plan's
+    section 8).
+  - **`hub:model` and D3:** the committed page carries every catalogue tag but `hub:model` and `hub:effort`, which
+    `tools/package.mjs` stamps into the package only, from what the session confirms of itself. The owner may amend D3
+    instead.
+  - **The hand-in is a new build of the game on the wall,** `gta25-index-v2.html`, which keeps its slug, page, votes,
+    plays and ratings; the owner may choose a fresh slug instead.
+  - **No translating in this phase:** the game is made ready (Languages v1's *Building*), and the hub translates it as
+    it comes in, unless the owner asks otherwise.
+  - **Nothing reaches 52in1 without the owner's go-ahead** (U8), and then only by 52in1's own rules.
+  - **The stale lines found on the way** are fixed with the plan: HANDOFF's "in flight" D49-D51 (merged by PR 5), its
+    "Merged" line, its container note (Chromium 158), and PROGRESS's opening paragraph. D32 stays as written.
+- **Answered:** the owner asked for the plan and the goal; the calls above are this entry's. **Landed in:** docs only,
+  before U0 (`claude/bold-lamport-9qcz4q`).

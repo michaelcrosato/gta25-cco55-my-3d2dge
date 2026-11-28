@@ -170,6 +170,7 @@ and the feedback for the engine's maintainers is [`docs/FEEDBACK-FOR-ENGINE.md`]
 |---|---|
 | `PLAN.md` | the master plan: the contract the build followed |
 | `GOAL.md`, `docs/HANDOFF.md` | the `/goal` prompt that started the run, and where a new session picks it up |
+| `PLAN-52IN1.md` | the plan for the engine upgrade and the go-live on 52in1 (U0-U8), its `/goal` at the end |
 | `PROGRESS.md` | each milestone's evidence: commits, tests, shots with verdicts, perf |
 | `src/motor/`, `src/game/` | MOTOR (the open-city engine layer) and the game's content |
 | `vendor/my-3d2dge/` | the pinned engine, its tools and docs, and its patches |
