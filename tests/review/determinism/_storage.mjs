@@ -3,7 +3,7 @@
 // they do in a page. Two boots sharing one Map are two visits to the same page.
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { bundle, prelude, ENGINE, MOCAP } from '../../../tools/build.mjs';
+import { bundle, prelude, ENGINE, MODULES, MOCAP } from '../../../tools/build.mjs';
 
 let code = null;
 /** a Storage over a Map (getItem, setItem, removeItem, key, length, clear) */
@@ -27,6 +27,7 @@ export async function bootWithStorage({ hash = '', query = {}, store = storage()
   ctx.localStorage = store;
   vm.runInContext(prelude(), ctx, { filename: 'prelude.js' });   // (first, as in the page: D33)
   vm.runInContext(readFileSync(ENGINE, 'utf8'), ctx, { filename: 'my-3d2dge.js' });
+  for (const f of MODULES) vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f.split('/').pop() });   // (the engine's modules, as the page loads them)
   for (const f of MOCAP) { const src = readFileSync(f, 'utf8'); vm.runInContext(f.includes('/sets/') ? '(function (window) {\n' + src + '\n})(globalThis);' : src, ctx, { filename: f.split('/').pop() }); }
   vm.runInContext(code, ctx, { filename: 'game.js' });
   const E = ctx.My3D2dge, game = E.current;

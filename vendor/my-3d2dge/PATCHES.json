@@ -1,10 +1,10 @@
 {
-  "note": "GTM-PATCH(n) entries: n, file, title, and the patched file's sha256 (vendor-check.mjs). Human notes: PATCHES.md.",
+  "note": "GTM-PATCH(n) entries: n, file, title, and the patched file's sha256 (vendor-check.mjs). Human notes: PATCHES.md. On v0.108.11 (U1, D54): 5 and 8 retired, 9 new.",
   "patches": [
     {
       "n": 1,
       "file": "engine/my-3d2dge.js",
-      "title": "TileMap.queueWalls scans the visible cell window (tall walls kept), map.cutAt cut-away hook, blocks validated by neighbour heights"
+      "title": "TileMap.queueWalls reaches down for the tallest wall (tall walls kept at the bottom edge), blocks validated by neighbour heights, a cut block's top (map.cutAt retired: upstream's map.isFront is replaceable)"
     },
     {
       "n": 2,
@@ -22,24 +22,36 @@
       "title": "Input raw state: every key, every pad (analog values), the active pad, an activity clock"
     },
     {
-      "n": 5,
-      "file": "engine/my-3d2dge.js",
-      "title": "Audio: audio.bus(name), the gain node of the sfx, music or master bus, for a game's own voices"
-    },
-    {
       "n": 7,
       "file": "engine/my-3d2dge.js",
       "title": "Lighting: a reduced-resolution light field (lights.res) and the tint curve from a table"
     },
     {
-      "n": 8,
+      "n": 9,
       "file": "engine/my-3d2dge.js",
-      "title": "Humanoid weaponDraw hook: a game's own weapon models drawn among the limbs, in place of the built-in one"
+      "title": "Session recorder: the page's own storage keys only (MY3D2DGE_SESSION_KEYS), never ai-hub:, and no localStorage.clear() on a replay"
     }
   ],
   "files": {
     "engine/my-3d2dge.js": {
-      "sha256": "b7a568ed9d2d6d5012d5f9b051621caa3a3353bd29ceb3544dfcff7ce9316ff0"
+      "sha256": "94a469ae2e461dd508f134849ee27479b496d72380f2370b84e17acdfc07facb"
     }
-  }
+  },
+  "retired": [
+    {
+      "n": 5,
+      "title": "Audio: audio.bus(name)",
+      "by": "upstream v0.86.0 audio.bus (sfx, music, voice, master)"
+    },
+    {
+      "n": 6,
+      "title": "a floor: false flag (planned, never needed)",
+      "by": "the city never calls drawFloor (MOTOR bakes its own floor chunks)"
+    },
+    {
+      "n": 8,
+      "title": "Humanoid weaponDraw hook",
+      "by": "upstream v0.89.0 E.Humanoid.weapon(id, { draw }): MOTOR registers its own (src/motor/actors/ped-rig.js)"
+    }
+  ]
 }

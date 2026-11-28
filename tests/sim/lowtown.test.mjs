@@ -57,13 +57,13 @@ test('the cut-away drops the building hiding the player in ISO (all of it), keep
   const iso = E.VIEWS.iso;
   cut.update(iso, 1864, 552, 0);   // on the pavement north of the tower: it stands between the camera and the player
   assert.ok(cut.cut.has(bank.index), 'behind the bank: it is cut');
-  assert.ok(bankCells.every(([x, y]) => C.map._isFront(x, y, iso)), 'the whole building drops, never a hole in it');
+  assert.ok(bankCells.every(([x, y]) => C.map.isFront(x, y, iso)), 'the whole building drops, never a hole in it');
   cut.update(iso, 1864, 820, 0);   // south of it, in front: the tower is behind the player
   assert.ok(!cut.cut.has(bank.index), 'in front of the bank: it stands');
-  assert.ok(bankCells.every(([x, y]) => !C.map._isFront(x, y, iso)));
+  assert.ok(bankCells.every(([x, y]) => !C.map.isFront(x, y, iso)));
   cut.update(iso, 1864, 552, 0); cut.update(E.VIEWS.overhead, 1864, 552, 0);   // (an engine view from straight above)
   assert.equal(cut.cut.size, 0, 'TOP-DOWN needs no cut-away');
-  assert.ok(bankCells.every(([x, y]) => !C.map._isFront(x, y, E.VIEWS.overhead)));
+  assert.ok(bankCells.every(([x, y]) => !C.map.isFront(x, y, E.VIEWS.overhead)));
 });
 
 test('the decks: the Loop is level at z 64, its ramps climb from the street, the L runs at z 112 over Motor Avenue (D17)', async () => {

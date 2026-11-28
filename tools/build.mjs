@@ -15,6 +15,8 @@ import vm from 'node:vm';
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const ENGINE = join(ROOT, 'vendor/my-3d2dge/engine/my-3d2dge.js');
 /** the engine's mocap player and GTM's cut of its clips, each a classic script loaded after the engine (in this order) */
+/** the engine's modules the game loads, each a classic script after the engine (the arcade cabinet's kit names arcade) */
+export const MODULES = ['engine/modules/arcade.js'].map(f => join(ROOT, 'vendor/my-3d2dge', f));
 export const MOCAP = ['mocap/readable.js', 'mocap/mocap.js', 'mocap/sets/gtm.js'].map(f => join(ROOT, 'vendor/my-3d2dge', f));
 const outArg = process.argv.indexOf('--out'), OUT = outArg > 0 ? resolve(process.argv[outArg + 1]) : join(ROOT, 'dist/index.html');
 
@@ -85,6 +87,9 @@ function bootSplash(title) {
 }
 
 const esc = s => s.replace(/<\/script/gi, '<\\/script');
+/** the storage the engine's session recorder may keep for this page (GTM-PATCH 9): the game's own keys, the engine's
+ *  record flag and this page's language choice, never another game's in 52in1's shared storage (U1, D54) */
+const sessionKeys = id => `globalThis.MY3D2DGE_SESSION_KEYS = ['my3d2dge:${id}:', 'my3d2dge:record', 'lang:' + (location.pathname || '')];\n`;
 const block = (rows, indent = '  ') => rows.map(r => indent + (Array.isArray(r) ? `* ${r[0]}: ${r[1]}` : '- ' + r)).join('\n').replace(/--/g, '- -');
 
 export async function page() {
@@ -95,7 +100,7 @@ export async function page() {
     '{{VERSION}}': version, '{{BUILD}}': 'dev-build',
     '{{SOURCE_INFO}}': block(about.SOURCE_INFO), '{{ENGINE_SUMMARY}}': block(about.ENGINE_SUMMARY),
     '<!-- @boot -->': bootSplash(about.GAME.title),
-    '<!-- @engine -->': ['<script>\n' + esc(prelude()) + '\n</script>', ...[ENGINE, ...MOCAP].map(f => '<script>\n' + esc(readFileSync(f, 'utf8')) + '\n</script>')].join('\n'),
+    '<!-- @engine -->': ['<script>\n' + sessionKeys(about.GAME.id) + esc(prelude()) + '\n</script>', ...[ENGINE, ...MODULES, ...MOCAP].map(f => '<script>\n' + esc(readFileSync(f, 'utf8')) + '\n</script>')].join('\n'),
     '<!-- @bundle -->': '<script>\n' + esc(await bundle()) + '\n</script>',
   };
   let html = template;

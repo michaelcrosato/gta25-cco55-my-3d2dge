@@ -18,7 +18,7 @@ def('provingZones', 'occluder', {
       enter() {
         const cells = new Array(N * N).fill(0);
         for (let y = 9; y <= 11; y++) for (let x = 6; x <= 17; x++) cells[y * N + x] = 1;   // (the block: 12 x 3 cells, 64 high)
-        map = new E.TileMap({ w: N, h: N, cells, floor: new Array(N * N).fill('#4a4a52'), types: { 1: { name: 'block', h: 64, side: '#8a7a6a', top: '#5a5060', face: 'brick' } } });
+        map = new E.TileMap({ w: N, h: N, cells, light: E.V3.norm([-.6, -.8, 0]), floor: new Array(N * N).fill('#4a4a52'), types: { 1: { name: 'block', h: 64, side: '#8a7a6a', top: '#5a5060', face: 'brick' } } });
         floor = new FloorChunks({ w: N * T, h: N * T, paint: (g, x0, y0, x1, y1) => {
           for (let cy = Math.floor(y0 / T); cy < Math.ceil(y1 / T); cy++) for (let cx = Math.floor(x0 / T); cx < Math.ceil(x1 / T); cx++) { g.fillStyle = (cx + cy) & 1 ? '#4a4a52' : '#56565e'; g.fillRect(cx * T, cy * T, T, T); }
         } });

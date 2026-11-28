@@ -2,8 +2,8 @@
 //   - The look: build ('chibi' | 'heroic' | 'bulky': the engine's builds; anything else falls back to 'heroic'), size,
 //     outfit, sleeves, hair, hat, colours, style ('hd' for the protagonists and named characters, 'classic' for the
 //     crowd: D13). An outfit change makes the rig again (the Humanoid works its shades out once).
-//   - The weapon: MOTOR's models (render/weapon-models.js), drawn among the limbs through GTM-PATCH(8). The engine's own
-//     weapon kind still drives the pose: 'gun' points the right arm (a pistol is one-handed), 'sword' swings (the bat),
+//   - The weapon: MOTOR's models (render/weapon-models.js), drawn among the limbs as the engine's own weapons
+//     (E.Humanoid.weapon, my-3D2dge v0.89.0: GTM-PATCH 8 retired, D54). The engine's own weapon kind still drives the pose: 'gun' points the right arm (a pistol is one-handed), 'sword' swings (the bat),
 //     none for fists and thrown things. A long gun brings the left hand to its foregrip, by two-bone IK on the rig's
 //     joints after its own pose; where the grip is out of reach the hand stops short at the shoulder (a stylized
 //     shouldered pose: DECISIONS D14).
@@ -17,6 +17,13 @@
 import { E, mocap } from '../engine.js';
 import { drawWeaponInRig, weaponModel, muzzleLocal, gripLocal } from '../render/weapon-models.js';
 
+/** MOTOR's weapons on the engine's Humanoid: each kind's own pose (length, rest, blade: 'gun' points the right arm,
+ *  'sword' swings), drawn by the rig's PedRig through its options (o.gtmDraw), among the limbs */
+const KIND = {};
+for (const k of ['gun', 'sword']) {
+  const b = E.Humanoid.weapons[k];
+  E.Humanoid.weapon(KIND[k] = 'gtm-' + k, { length: b.length, rest: b.rest, blade: b.blade, draw: w => { const f = w.o.gtmDraw; if (f) f({ g: w.g, P: w.Sp, J: w.J, Q: w.Q, u: w.u, rig: w.rig, classic: w.style === 'classic', push: w.push }); } });
+}
 /** the engine's weapon kind behind each model */
 const HOLD = { pistol: 'gun', smg: 'gun', shotgun: 'gun', launcher: 'gun', flamer: 'gun', zapper: 'gun', nailgun: 'gun', coil: 'gun', flaregun: 'gun', phone: 'gun', bat: 'sword', molotov: null, grenade: null };
 export const RIG_BUILDS = ['chibi', 'heroic', 'bulky'];
@@ -28,7 +35,8 @@ export class PedRig {
   setLook(look) {
     const old = this.rig; this.look = look; this._driven = false;
     this.rig = new E.Humanoid({ size: look.size || 1, build: RIG_BUILDS.includes(look.build) ? look.build : 'heroic', outfit: look.outfit || 'shirt', sleeves: look.sleeves || 'short',
-      hair: look.hair || 'short', hat: look.hat || null, style: look.style || 'hd', weapon: null, colors: { ...(look.colors || {}) }, weaponDraw: api => this._drawWeapon(api) });
+      hair: look.hair || 'short', hat: look.hat || null, style: look.style || 'hd', weapon: null, colors: { ...(look.colors || {}) }, gtmDraw: api => this._drawWeapon(api),
+      seed: 1 + Math.floor(Math.abs(this.phase) * 1000) % 2147483646 });   // (the rig's own stream, v0.89.0: its blinks, never Math.random's)
     this.rig.t = old ? old.t : this.phase;   // (never the engine's Math.random start: the posed hand is the muzzle)
     if (old) { this.rig.x = old.x; this.rig.y = old.y; this.rig.z = old.z; this.rig.facing = old.facing; }
     if (this.model) this.hold(this.model, true);
@@ -37,7 +45,7 @@ export class PedRig {
   hold(model, force = false) {
     if (model === this.model && !force) return;
     this.model = model && weaponModel(model) ? model : null;
-    this.rig.o.weapon = this.model ? HOLD[this.model] ?? null : null;
+    this.rig.o.weapon = this.model ? KIND[HOLD[this.model]] ?? null : null;
     if (this.model === 'bat') this.rig.o.bladeLen = 12;
   }
   get twoHanded() { const m = this.model && weaponModel(this.model); return !!(m && m.grip !== undefined); }

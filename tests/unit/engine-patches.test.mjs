@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { ENGINE } from '../../tools/build.mjs';
+import { cutFirst } from '../../src/motor/render/cutaway.js';
 
 /** the engine in a fresh context whose navigator reports these gamepads */
 function engineWithPads(pads) {
@@ -73,12 +74,14 @@ function wallsByBruteForce(map, r) {
   const out = [], T = map.T, view = r.view;
   for (let cy = 0; cy < map.h; cy++) for (let cx = 0; cx < map.w; cx++) {
     const id = map.cell(cx, cy); if (id <= 0) continue;
-    const t = map.types[id], h = map._isFront(cx, cy, view) ? (t.cutH || 6) : t.h, [sx, sy] = r.w(cx * T + T / 2, cy * T + T / 2, 0);
+    const t = map.types[id], h = map.isFront(cx, cy, view) ? (t.cutH || 6) : t.h, [sx, sy] = r.w(cx * T + T / 2, cy * T + T / 2, 0);
     if (sx < -40 || sx > r.W + 40 || sy < -20 || sy > r.H + Math.max(90, 20 - view.bz * h)) continue;
     out.push(cy * map.w + cx);
   }
   return out;
 }
+/** a view's key in the wall cache (its angle, zoom and the map's light: upstream's v0.57.0 put the light in it) */
+const wallKey = (view, map) => view.id + ':' + view.yawDeg + ':' + view.pitchDeg + ':' + view.scale + ':' + (map.light || '');
 const camAt = (view, x, y, r) => { const p = view.p(x, y, 0); return [Math.round(p[0] - r.W / 2), Math.round(p[1] - r.H / 2)]; };
 
 test('GTM-PATCH(1): queueWalls scans only the visible window and loses no wall the full scan keeps', () => {
@@ -90,7 +93,7 @@ test('GTM-PATCH(1): queueWalls scans only the visible window and loses no wall t
       map.queueWalls(r);
       const got = r.items.map(it => Math.floor(it.y / 16) * map.w + Math.floor(it.x / 16));
       assert.deepEqual(got, wallsByBruteForce(map, r), `yaw ${yaw}, scale ${scale}`);
-      const win = map._window(r, 20 - view.bz * 192), cellsScanned = (win[2] - win[0] + 1) * (win[3] - win[1] + 1);
+      const win = map._seen(r, 40, Math.max(90, 20 - view.bz * 192)), cellsScanned = (win[2] - win[0] + 1) * (win[3] - win[1] + 1);
       assert.ok(cellsScanned < map.w * map.h / 3, `scans ${cellsScanned} cells, not all ${map.w * map.h}`);
     }
   }
@@ -103,15 +106,15 @@ test('GTM-PATCH(1): a tall wall whose foot is below the screen is kept while its
   map.queueWalls(r);
   assert.equal(r.items.length, 1, 'the tower is queued (the old 90-pixel margin dropped it)');
 });
-test('GTM-PATCH(1): map.cutAt decides the cut-away first; null leaves it to the engine\'s rule', () => {
+test('cutFirst (GTM-PATCH 1\'s hook, retired): map.cutAt decides the cut-away first; null leaves it to the engine\'s rule', () => {
   const E = engineWithPads([]), map = new E.TileMap({ w: 16, h: 16, types: { 1: { h: 64, cutH: 8, top: '#666', side: '#555' }, 2: { h: 64, cut: true, top: '#666', side: '#555' } } });
-  map.fill(4, 4, 1, 1, 1); map.fill(8, 8, 1, 1, 2);
+  map.fill(4, 4, 1, 1, 1); map.fill(8, 8, 1, 1, 2); cutFirst(map);   // (MOTOR's CutAway puts it on the city's map: upstream's isFront is replaceable)
   const view = E.VIEWS.iso;
-  assert.equal(map._isFront(4, 4, view), false);
-  assert.equal(map._isFront(8, 8, view), true, 'the engine\'s rule: a cut type with floor toward the camera');
+  assert.equal(map.isFront(4, 4, view), false);
+  assert.equal(map.isFront(8, 8, view), true, 'the engine\'s rule: a cut type with floor toward the camera');
   map.cutAt = (cx, cy) => (cx === 4 && cy === 4 ? true : cx === 8 ? false : null);
-  assert.equal(map._isFront(4, 4, view), true, 'cut by the hook');
-  assert.equal(map._isFront(8, 8, view), false, 'kept whole by the hook');
+  assert.equal(map.isFront(4, 4, view), true, 'cut by the hook');
+  assert.equal(map.isFront(8, 8, view), false, 'kept whole by the hook');
   const r = fakeR(E, view, 0, 0), [ix, iy] = camAt(view, 6 * 16, 6 * 16, r); r.ix = ix; r.iy = iy;
   map.queueWalls(r); const it = r.items.find(q => Math.floor(q.x / 16) === 4);
   let drawnH = null; const box = map._box; map._box = (g, rr, cx, cy, t, h) => { drawnH = h; };
@@ -129,7 +132,7 @@ test('GTM-PATCH(1): a cut block\'s top is the floor inside (cutTop), the whole b
 });
 test('GTM-PATCH(1): a block re-bakes when a neighbour\'s drawn height changes, and only then', () => {
   const E = engineWithPads([]), map = new E.TileMap({ w: 16, h: 16, types: { 1: { h: 64, top: '#666', side: '#555' } } });
-  map.fill(5, 5, 2, 1, 1);   // two blocks side by side: (5, 5) and (6, 5)
+  map.fill(5, 5, 2, 1, 1); cutFirst(map);   // two blocks side by side: (5, 5) and (6, 5)
   const view = E.VIEWS.iso; let bakes = 0; const box = map._box; map._box = function (...a) { bakes++; return box.apply(this, a); };
   const frame = n => { const r = fakeR(E, view, 0, 0, n), [ix, iy] = camAt(view, 90, 90, r); r.ix = ix; r.iy = iy; map.queueWalls(r); for (const it of r.items) it.fn({ drawImage() {} }); };
   frame(1); assert.equal(bakes, 2); frame(2); assert.equal(bakes, 2, 'cached');
@@ -141,14 +144,14 @@ test('GTM-PATCH(1): a block re-bakes when a neighbour\'s drawn height changes, a
 });
 test('GTM-PATCH(2): the wall cache stays inside map.wallCacheMax on a long drive, across views', () => {
   const E = engineWithPads([]), map = cityMap(E); map.wallCacheMax = 4e6;   // about 1.5 frames of blocks at 480 x 270
-  let baked = 0; const bake = map._box; map._box = function (g, r, cx, cy, t, h) { const e = this._wcs.get(r.view.id + ':' + r.view.yawDeg + ':' + r.view.pitchDeg + ':' + r.view.scale).m.get((cy * this.w + cx) * 2 + (h < t.h ? 1 : 0)); baked += e.w * e.hh; return bake.call(this, g, r, cx, cy, t, h); };
+  let baked = 0; const bake = map._box; map._box = function (g, r, cx, cy, t, h) { const e = this._wcs.get(wallKey(r.view, this)).m.get((cy * this.w + cx) * 2 + (h < t.h ? 1 : 0)); baked += e.w * e.hh; return bake.call(this, g, r, cx, cy, t, h); };
   const views = [E.VIEWS.iso, new E.View('iso', 'Isometric', 135, 30, Math.SQRT2, 1), new E.View('iso', 'Isometric', 45, 30, Math.SQRT2 * .65, 1)];
   let frame = 0, peak = 0;
   for (let i = 0; i < 90; i++) {
     const view = views[Math.floor(i / 30)], r = fakeR(E, view, 0, 0, ++frame), [ix, iy] = camAt(view, 200 + i * 24, 300 + i * 20, r); r.ix = ix; r.iy = iy;
     map.queueWalls(r); for (const it of r.items) it.fn({ drawImage() {} });
     peak = Math.max(peak, map.wallCache().px);
-    for (const it of r.items) { const c = map._wcs.get(view.id + ':' + view.yawDeg + ':' + view.pitchDeg + ':' + view.scale), idx = Math.floor(it.y / 16) * map.w + Math.floor(it.x / 16); assert.ok(c && (c.m.has(idx * 2) || c.m.has(idx * 2 + 1)), 'what this frame drew is still cached'); }
+    for (const it of r.items) { const c = map._wcs.get(wallKey(view, map)), idx = Math.floor(it.y / 16) * map.w + Math.floor(it.x / 16); assert.ok(c && (c.m.has(idx * 2) || c.m.has(idx * 2 + 1)), 'what this frame drew is still cached'); }
   }
   assert.ok(peak <= map.wallCacheMax, `peak ${peak} px`);
   assert.ok(baked > 3 * map.wallCacheMax, `the drive baked ${baked} px in all, so blocks were dropped`);
@@ -200,7 +203,7 @@ test('GTM-PATCH(3): solidsNear is the public query, a fresh array each call', ()
 function litRig(E, res) {
   const game = new E.Game({ headless: true }).start({ update() {}, draw() {} }), L = game.lights;
   const ctx = () => ({ createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), putImageData() {}, drawImage() {}, save() {}, restore() {} });
-  L._cv = { width: 0, height: 0, getContext: ctx }; L._g = ctx(); L._build(); L.res = res;
+  L._cv = { width: 0, height: 0, getContext: ctx }; L._g = ctx(); L.refresh(); L.res = res;   // (refresh: v0.52.0's name for _build)
   const view = E.VIEWS.iso, p = view.p(400, 400, 0);
   const r = { view, bw: 482, bh: 272, ix: Math.round(p[0] - 241), iy: Math.round(p[1] - 136), ctx: { save() {}, restore() {}, drawImage() {}, set globalCompositeOperation(v) {}, set imageSmoothingEnabled(v) {} } };
   E.style.trans = 'alpha'; L.ambient = .4; L.enabled = true;
@@ -227,46 +230,3 @@ test('GTM-PATCH(7): the tint curve from the table is the exp curve, step for ste
 });
 
 /* ---- GTM-PATCH 8: a game's own weapon models in the rig ---- */
-/** a stand-in 2D context that logs every call (the rig only fills shapes) */
-function logCtx() {
-  const log = [], g = new Proxy({ log }, { get: (o, k) => (k in o ? o[k] : (...a) => { log.push(String(k)); return undefined; }), set: (o, k, v) => { o[k] = v; return true; } });
-  return g;
-}
-test('GTM-PATCH(8): weaponDraw draws a weapon of its own among the limbs, in place of the built-in model, in both styles', () => {
-  const E = engineWithPads([]), view = E.VIEWS.iso;
-  for (const style of ['hd', 'classic']) {
-    const count = o => { const rig = new E.Humanoid({ build: 'heroic', style, ...o }); rig.update(1 / 60, { x: 0, y: 0, z: 0, facing: 0, point: true }); const g = logCtx(); rig.draw(g, 100, 100, view); return g.log.length; };
-    const gun = count({ weapon: 'gun' }), hooked = count({ weapon: 'gun', weaponDraw() {} });
-    assert.ok(hooked < gun, `${style}: with the hook (doing nothing), the built-in gun is not drawn (${hooked} < ${gun} calls)`);
-    // the api, and the depth order: a part pushed far back draws before every limb, one pushed near after them all
-    let api = null; const rig = new E.Humanoid({ build: 'heroic', style, weapon: 'gun', weaponDraw(a) { api = a; a.push(-1e9, () => g.log.push('BACK')); a.push(1e9, () => g.log.push('FRONT')); } });
-    rig.update(1 / 60, { x: 0, y: 0, z: 0, facing: 0, point: true }); const g = logCtx(); rig.draw(g, 100, 100, view);
-    assert.ok(api && api.J.handR && api.Q.handR && api.u > 0 && api.rig === rig && api.classic === (style === 'classic'), style + ': the api');
-    const p = api.P(api.J.handR); assert.deepEqual(p.map(v => +v.toFixed(6)), api.Q.handR.map(v => +v.toFixed(6)), 'P(joint) is the joint on screen');
-    assert.equal(g.log.indexOf('BACK'), 0, style + ': far parts first'); assert.equal(g.log.lastIndexOf('FRONT'), g.log.length - 1, style + ': near parts last');
-  }
-});
-
-/** the engine in a context with a stand-in Web Audio: every node records what it connects to */
-function engineWithAudio() {
-  const nodes = [], node = kind => { const n = { kind, to: [], gain: { value: 1 }, connect(t) { n.to.push(t); return t; }, disconnect() {} }; nodes.push(n); return n; };
-  class FakeAC {
-    constructor() { this.state = 'running'; this.sampleRate = 8000; this.currentTime = 0; this.destination = node('destination'); }
-    createGain() { return node('gain'); }
-    createBuffer(ch, len) { return { getChannelData: () => new Float32Array(len) }; }
-    resume() { return Promise.resolve(); }
-  }
-  const win = { AudioContext: FakeAC, addEventListener() {} };
-  const ctx = { console: { log() {}, warn() {}, error() {} }, navigator: { getGamepads: () => [] }, window: win, addEventListener() {} };
-  vm.createContext(ctx); vm.runInContext(readFileSync(ENGINE, 'utf8'), ctx, { filename: 'my-3d2dge.js' });
-  return { E: ctx.My3D2dge || win.My3D2dge, nodes };   // (with a window, the engine hangs itself on it)
-}
-test('GTM-PATCH(5): audio.bus gives the effects, music and master buses the engine itself plays through', () => {
-  const { E } = engineWithAudio(), game = new E.Game({ headless: true }).start({ update() {}, draw() {} }), A = game.audio;
-  A.failed = null;   // (a headless game turns its sound off: the stand-in context plays the browser's part)
-  const sfx = A.bus('sfx'), music = A.bus('music'), master = A.bus('master');
-  assert.ok(sfx && music && master, 'made with the context'); assert.equal(A.bus('nothing'), null);
-  assert.ok(sfx.to.includes(master) && music.to.includes(master), 'both feed the master');
-  A.setVolume(.4); assert.equal(master.gain.value, .4); A.mute(true); assert.equal(master.gain.value, 0, 'mute holds for whatever plays through them');
-  A.mute(false); A.musicVolume = .5; A.duck(true); assert.ok(Math.abs(music.gain.value - .5 * .35) < 1e-9, 'the ducking too');
-});

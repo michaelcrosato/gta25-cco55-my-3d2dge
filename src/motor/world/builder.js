@@ -275,7 +275,7 @@ export function buildDistrict(spec, o = {}) {
   }
   // the TileMap: walls, floor tags (the surfaces), blocked water
   const floor = Array.from(C.surface, s => SURFACES[s]);
-  const map = new E.TileMap({ w: W, h: H, cells: Array.from(cells), floor, types, block: ['water', 'deep'] });
+  const map = new E.TileMap({ w: W, h: H, cells: Array.from(cells), floor, types, light: E.V3.norm([-.6, -.8, 0]), block: ['water', 'deep'] });   // (light: the game's look before my-3D2dge v0.57.0's view-relative default, U1)
   // (every solid with the same fields in the same order: one object shape, so the hot loops that read them stay fast)
   const one = q => ({ x: q.x, y: q.y, z: q.z, top: q.top, hx: q.hx, hy: q.hy, deck: q.deck ?? null, railing: q.railing ?? null, edge: q.edge ?? null, pillar: q.pillar ?? null, prop: q.prop ?? null, breakable: !!q.breakable });
   for (const sol of map.addSolids(solids.map(one))) if (sol.prop) sol.prop.solidRef = sol;   // (a prop knows its solid: a fallen lamp lowers it)
@@ -307,7 +307,7 @@ export function buildInterior(spec, o = {}) {
   C.pois = (spec.pois || []).map(p => ({ ...p, x: (p.at[0] + .5) * T, y: (p.at[1] + .5) * T }));
   C.zones = (spec.rooms || []).map(r => ({ kind: 'room', ...r }));
   C.lots = []; C.signs = []; C.tour = [];
-  const map = new E.TileMap({ w: W, h: H, cells: Array.from(cells), floor: Array.from(C.surface, q => SURFACES[q]), types, block: ['water', 'deep', 'sewer'] });
+  const map = new E.TileMap({ w: W, h: H, cells: Array.from(cells), floor: Array.from(C.surface, q => SURFACES[q]), types, light: E.V3.norm([-.6, -.8, 0]), block: ['water', 'deep', 'sewer'] });
   C.map = map; map.city = C;
   return C;
 }

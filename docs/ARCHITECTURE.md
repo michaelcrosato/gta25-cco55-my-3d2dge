@@ -8,7 +8,8 @@ the **frozen contracts**, which are frozen in M1.
 ```
 src/game     content (maps, scenes, vehicles, missions...): data and scripts. Imports only src/motor/index.js.
 src/motor    MOTOR: generic open-city systems over my-3D2dge's public API (plus the patches in vendor/my-3d2dge/PATCHES.md).
-vendor/      my-3D2dge v0.46.1 @ cfa866a, vendored with checksums (VERSION.json); patched minimally.
+vendor/      my-3D2dge v0.108.11 @ d033d37 (from v0.46.1 @ cfa866a: U1, D54), vendored with checksums (VERSION.json);
+             patched minimally. vendor/52in1-hub: 52in1's session client, harness, checker and protocol pages (U0, D53).
 src/about.js the Source Information and the engine summary: one source for the page header and Credits & About.
 ```
 

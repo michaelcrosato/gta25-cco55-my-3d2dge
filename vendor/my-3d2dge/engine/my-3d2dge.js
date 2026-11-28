@@ -1,5 +1,5 @@
 /*!
- * my-3D2dge v0.46.1  (My "3D" 2D Game Engine)
+ * my-3D2dge v0.108.11  (My "3D" 2D Game Engine)
  * Procedural pixel-puppet engine for every 2D perspective.
  * https://github.com/michaelcrosato/my-3d2dge  (MIT License)
  *
@@ -17,7 +17,8 @@
  *    (coins, bullets, icons) can be pixel sprites written as strings: E.sprite().
  * 4. PIXEL RULES. Draw with E.px (rect, line, disc, ell, poly, sprite...). Every shape
  *    snaps to whole pixels. Never use ctx.arc / ctx.stroke / ctx.fillText on the game
- *    buffer: they anti-alias and break the look. Translucency and glow go through
+ *    buffer: they anti-alias and break the look (E.font alone uses fillText, for letters its
+ *    glyphs lack: readable text in the player's language comes first). Translucency and glow go through
  *    px.blend / polyDither / ddisc / r.glowDisc: stepped alpha and blend modes like PS1
  *    hardware (E.style.trans = 'dither' switches to NES / Genesis style dithering).
  * 5. FRAME ORDER (handled by the Renderer):
@@ -32,17 +33,25 @@
  *    game.timeScale = slow motion, game.paused = pause, game.after(s, fn) = timer.
  * 7. LEVELS. Top-down / isometric / brawler floors: E.TileMap (walls on the ground
  *    plane). Side-scrollers: E.PlatformMap + E.Platformer (tiles on the x/z plane,
- *    solid, one-way, ladders, hazards, moving platforms). Both read ASCII rows. Third person (Assassin's Creed):
+ *    solid, one-way, ladders, hazards, moving platforms; crouching, ledges, clinging, water, ropes, bars, swinging and
+ *    momentum on request: 16c). Both read ASCII rows. Third person (Assassin's Creed):
  *    E.Mover on a TileMap of roofs climbs, vaults and leaps; E.ACTIONS, and E.sees / E.Suspicion for guards (17b-17d).
  * 8. SOUND, TEXT, MENUS. game.audio.sfx('jump'), game.audio.music(song);
  *    E.font.text(...) (5x7 proportional font), E.font.title(...), E.ui.box/bar/hearts,
- *    new E.Dialog(game), new E.Menu(game, items). An HTML interface (title, pause, settings, help, results, map
- *    screens and a HUD with a minimap) from data: new E.Shell(game, {...}) (21d).
+ *    new E.Dialog(game) (markup: {c=#hex}, {w=.5}, {s=12}, {shake}, {wave}, {$name}, {key:jump}; a line may be a function,
+ *    called again for a new device), new E.Menu(game, items) (by touch, their rows a thumb's size). An HTML interface
+ *    (title, pause, settings, help, results, map screens and a HUD with a minimap) from data: new E.Shell(game, {...})
+ *    (21d). Save slots: game.saves (10k).
+ * 8c. LANGUAGES (AI Hub Languages v1; docs/LANGUAGES.md, 6b). Every word a player reads is a line: the page's
+ *    <script type="application/json" id="game-lines"> block, shown with E.t('hud.lives', { count }) (whole sentences with
+ *    {blanks}, plural forms by {count}, {key:jump} for the player's key). A translation step adds a game-translations
+ *    block; the language follows ?lang=, the Language menu, the browser. The fonts draw what they lack with the device's
+ *    font; ?lang=en-XA, zh-XC, ar-XB test a game. Lay text out with E.font.lineHeight() and width(), never counted pixels.
  * 8a. STANDARD FEATURES come with every game (10b): a pause menu with settings and controls the player rebinds, saved
  *    per game (game.settings), full screen (game.fullscreen; a phone's first tap), pausing when the page is hidden, and
  *    input.label(action) for prompts, and a boot (10c): heavy setup in game.start({ boot: { steps } }) runs behind a
  *    boot screen, and an error before play shows a report to screenshot. Don't build your own: adjust them with
- *    new E.Game({ menu: { items, settings, controls, quit } }), or leave them out (menu: false, fullscreen: false,
+ *    new E.Game({ menu: { items, settings, controls, quit, saves } }), or leave them out (menu: false, fullscreen: false,
  *    corner: false, autoPause: false).
  * 8b. LOOK. Aim for PS1 / N64 era 2D, not NES: HD rigs (size, outfit, hair, armor),
  *    new E.Backdrop('castle-night') behind levels, textured tiles (stone, brick, wood,
@@ -58,7 +67,7 @@
  *    steps at once, game.input.tap('jump') and hold('right') script input, game.debug = { snapshot() { ... } } is
  *    your game's handle for tests and tools; game.stop(), start() and dispose() stop, resume and end it.
  * Errors in your game are shown on screen and in the console (game.errors).
- * THE HANDOFF PACKAGE holds this file and what it needs (dist/handoff/ in the repo, my-3d2dge.vercel.app/handoff/):
+ * THE HANDOFF PACKAGE holds this file and what it needs (dist/handoff/ in the repo):
  *    API.md, the card (read it whole; the single-file editions embed it), API-INDEX.md (every public name, one line
  *    each: search it), AI_GUIDE.md (the recipes), tools/check.mjs, filmstrip.mjs and replay.mjs, and game/, a
  *    template game with a headless test.
@@ -76,11 +85,18 @@
 /** TAU: 2π, a full turn in radians; DEG: π/180, one degree in radians (angle * DEG) */
 const TAU = Math.PI * 2, DEG = Math.PI / 180;
 /** version: the release (package.json, written everywhere by node tools/version.mjs); build: the commit this copy was built
- *  from, a placeholder in the repo that tools/stamp.mjs replaces when the site deploys (e.g. 'a1b2c3d 2026-10-07');
+ *  from, a placeholder in the repo that tools/stamp.mjs replaces in a copy made to share (e.g. 'a1b2c3d 2026-10-07');
  *  name: the engine's name, 'my-3D2dge'; current: the latest game made (My3D2dge.current, for tools and tests) */
-const E = { version: '0.46.1', build: 'dev-build', name: 'my-3D2dge', TAU, DEG, current: null };
+const E = { version: '0.108.11', build: 'dev-build', name: 'my-3D2dge', TAU, DEG, current: null };
 /** 'v0.7.0 · a1b2c3d 2026-10-07': the label to show on screens and in reports */
 E.versionLabel = () => 'v' + E.version + ' · ' + E.build;
+// the page's name for what it keeps (its settings, save slots and language): its path, and in the play file (index.html,
+// tools/play.mjs), where every page it carries shares the path, the page it plays (?play=<id>) too. href: a recorded
+// address (a session's), else this page's
+const pageKey = (href = typeof location !== 'undefined' ? (location.pathname || '') + (location.search || '') : '') => {   // (a stand-in location may have neither)
+  const path = href.split(/[?#]/)[0], play = /[?&]play=([^&#]*)/.exec(href.split('#')[0]);   // (no URLSearchParams: Node's sandboxes lack it)
+  return (path || 'game') + (play && play[1] ? '?play=' + play[1] : '');
+};
 const _warned = new Set();
 /** one console warning per distinct problem, prefixed so tools (and people) can spot engine advice: warn(key, message) */
 const warn = (key, msg) => { if (_warned.has(key)) return; _warned.add(key); console.warn('my-3D2dge: ' + msg); };
@@ -95,14 +111,23 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 /** a moved toward b by at most s, never past it: approach(speed, top, accel * dt) */
 const approach = (a, b, s) => a < b ? Math.min(b, a + s) : Math.max(b, a - s);
-/** easing curves for u 0..1 */
+/** easing curves for u 0..1: linear, outQuad, inQuad, inOut (inOutQuad), outCubic, outBack (it overshoots a little more
+ *  than Penner's: 1.9), and the rest of Penner's set (sine, quad, cubic, back, elastic and bounce, each in, out and
+ *  inOut: inSine, outSine, inOutSine, ...), the names every tween library uses (section 1b) */
 const ease = {
+  linear: u => u,   // even speed
   outCubic: u => 1 - Math.pow(1 - u, 3),   // fast start, smooth stop
   outQuad: u => 1 - (1 - u) * (1 - u),   // fast start, smooth stop (gentler than outCubic)
   inQuad: u => u * u,   // slow start, fast end
   inOut: u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2,   // slow start and end
   outBack: u => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); }   // overshoots past 1, then settles: pop-ups, landings
 };
+/** v wrapped into lo..hi (hi left out): wrap(-1, 0, 10) is 9, wrap(330, 0, 320) is 10. A world whose edges meet
+ *  (Asteroids, a looping stage): x = E.wrap(x, 0, W) */
+const wrap = (v, lo, hi) => { const s = hi - lo; return s > 0 ? lo + ((v - lo) % s + s) % s : lo; };
+/** the shortest signed difference from a to b on a span of size that wraps round: wrapDiff(9, 1, 10) is 2 (across the
+ *  seam, not -8). Aim and chase across the edge */
+const wrapDiff = (a, b, size) => wrap(b - a + size / 2, 0, size) - size / 2;
 /** the shortest signed turn from angle a to angle b, -π..π (radians) */
 const angDiff = (a, b) => ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI;
 /** an angle t of the way from a to b by the shorter way round */
@@ -127,13 +152,20 @@ function smoothDamp(cur, target, vel, st, dt) {
   const om = 2 / st, x = om * dt, ex = 1 / (1 + x + .48 * x * x + .235 * x * x * x), ch = cur - target, tmp = (vel + om * ch) * dt;
   return [target + (ch + tmp) * ex, (vel - om * tmp) * ex];
 }
-/** '#rrggbb' or '#rgb' (or an [r, g, b] array) -> [r, g, b] */
+// CSS colour functions and the basic names, read as hex (a full table of names would cost every kit; others draw magenta)
+const CSS_NAMES = { black: '000', white: 'fff', red: 'f00', lime: '0f0', green: '008000', blue: '00f', yellow: 'ff0', cyan: '0ff', aqua: '0ff', magenta: 'f0f', fuchsia: 'f0f', gray: '808080', grey: '808080', silver: 'c0c0c0', maroon: '800000', olive: '808000', navy: '000080', teal: '008080', purple: '800080', orange: 'ffa500', pink: 'ffc0cb', brown: 'a52a2a', gold: 'ffd700', transparent: '000' };
+const cssColor = s => {
+  const m = /^(rgb|hsl)a?\(\s*([-\d.]+)(?:deg)?(%?)[\s,]+([-\d.]+)(%?)[\s,]+([-\d.]+)(%?)/.exec(s); if (!m) return CSS_NAMES[s] || null;
+  const v = (i, max) => +m[i] * (m[i + 1] === '%' ? max / 100 : 1);
+  return (m[1] === 'rgb' ? toHex([v(2, 255), v(4, 255), v(6, 255)]) : hsl(+m[2], +m[4] / 100, +m[6] / 100)).slice(1);
+};
+/** '#rrggbb' or '#rgb', rgb(), rgba(), hsl(), hsla(), a basic CSS name ('orange', 'navy') or an [r, g, b] array -> [r, g, b] */
 const hex = h => {
   if (Array.isArray(h)) return h.slice(0, 3);
-  let s = String(h).trim(); if (s[0] === '#') s = s.slice(1);
+  let s = String(h).trim(); if (s[0] === '#') s = s.slice(1); else { const c = cssColor(s.toLowerCase()); if (c) s = c; }   // (rgb(), hsl(), a basic name)
   if (s.length === 3 || s.length === 4) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
   const n = parseInt(s.slice(0, 6), 16);
-  if (s.length < 6 || isNaN(n)) { warn('hex:' + h, 'color "' + h + '" is not a "#rrggbb" hex color; engine color helpers need hex (drawn magenta)'); return [255, 0, 255]; }
+  if (s.length < 6 || isNaN(n)) { warn('hex:' + h, 'color "' + h + '" is no color the engine reads ("#rrggbb", rgb(), hsl() or a basic name): drawn magenta'); return [255, 0, 255]; }
   return [n >> 16 & 255, n >> 8 & 255, n & 255];
 };
 /** [r, g, b] -> '#rrggbb' */
@@ -152,10 +184,10 @@ const mix = (h1, h2, t) => { const a = hex(h1), b = hex(h2); return toHex(a.map(
  *  whose drawing does nothing, so sprites and other images made while a game loads don't stop it */
 const mkCanvas = (w, h) => { if (typeof document === 'undefined') return nullCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const nullCanvas = (w, h) => {
-  const c = { width: w, height: h }, img = (iw, ih) => ({ width: iw, height: ih, data: new Uint8ClampedArray(Math.max(0, iw * ih * 4)) });
+  const c = { width: w, height: h, standIn: true }, img = (iw, ih) => ({ width: iw, height: ih, data: new Uint8ClampedArray(Math.max(0, iw * ih * 4)) });
   const made = { getImageData: (x, y, iw, ih) => img(iw, ih), createImageData: (iw, ih) => img(iw.width || iw, ih || iw.height), measureText: () => ({ width: 0 }),
     createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }), createPattern: () => ({}), canvas: c };
-  const g = new Proxy({}, { get: (t, k) => k in t ? t[k] : k in made ? made[k] : () => {}, set: (t, k, v) => { t[k] = v; return true; } });
+  const g = new Proxy({}, { get: (t, k) => k in t ? t[k] : k in made ? made[k] : typeof k === 'string' && k[0] === '_' ? undefined : () => {}, set: (t, k, v) => { t[k] = v; return true; } });   // (the engine's own _ fields: unset)
   c.getContext = () => g;
   return c;
 };
@@ -270,16 +302,63 @@ const targets = (from, list, o = {}) => {
   }
   return out.sort((p, q) => p.d - q.d);
 };
+/** the throw from a to b ({ x, y, z }) under gravity g (units a second squared, pulling z down): a lob to a teammate's
+ *  feet, a grenade, a leap to a ledge. o: { apex: how far it rises over the higher end (24), or time: the seconds it
+ *  flies, or speed: a launch speed (the lower arc that reaches; null when it can't) } -> { vx, vy, vz, t } */
+const arc = (a, b, g, o = {}) => {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = (b.z || 0) - (a.z || 0), d = Math.hypot(dx, dy);
+  let t;
+  if (o.time) t = o.time;
+  else if (o.speed) {
+    const v2 = o.speed * o.speed, q = v2 * v2 - g * (g * d * d + 2 * dz * v2);
+    if (q < 0 || d < 1e-6) return null;
+    const tan = (v2 - Math.sqrt(q)) / (g * d); t = d * Math.sqrt(1 + tan * tan) / o.speed;
+  } else { const vz = Math.sqrt(2 * g * (Math.max(0, dz) + (o.apex ?? 24))); t = (vz + Math.sqrt(Math.max(0, vz * vz - 2 * g * dz))) / g; }
+  return { vx: dx / t, vy: dy / t, vz: (dz + g * t * t / 2) / t, t };
+};
 /** remove items in place: prune(bullets, b => b.dead) */
 const prune = (list, fn) => { let j = 0; for (let i = 0; i < list.length; i++) if (!fn(list[i])) list[j++] = list[i]; list.length = j; return list; };
-/** saved data that survives reloads (localStorage, JSON). Never throws. */
+const STORE_MEM = new Map(), memGet = (k, fallback) => STORE_MEM.has(k) ? JSON.parse(STORE_MEM.get(k)) : fallback;   // (the visit's values, where storage is missing, blocked or full)
+/** saved data that survives reloads (localStorage, JSON). Never throws. Where there is no storage (Node, a sandboxed
+ *  frame such as the AI Hub's) or it is blocked or full, a value is kept for the visit instead */
 const store = {
-  get(key, fallback = null) { try { const v = localStorage.getItem('my3d2dge:' + key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },   // the value saved under key (any JSON), or fallback
-  set(key, value) { try { localStorage.setItem('my3d2dge:' + key, JSON.stringify(value)); return true; } catch (e) { return false; } },   // save value (any JSON) under key; false when storage is blocked
-  remove(key) { try { localStorage.removeItem('my3d2dge:' + key); } catch (e) { /* storage blocked */ } }   // forget key
+  get(key, fallback = null) { const k = 'my3d2dge:' + key; try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v); } catch (e) { return memGet(k, fallback); } return memGet(k, fallback); },   // the value saved under key (any JSON), or fallback
+  set(key, value) { const k = 'my3d2dge:' + key, v = JSON.stringify(value); try { localStorage.setItem(k, v); STORE_MEM.delete(k); return true; } catch (e) { STORE_MEM.set(k, v); return false; } },   // save value (any JSON) under key; false when it lasts for this visit only (no storage, blocked or full)
+  remove(key) { STORE_MEM.delete('my3d2dge:' + key); try { localStorage.removeItem('my3d2dge:' + key); } catch (e) { /* storage blocked */ } },   // forget key
+  clear() { STORE_MEM.clear(); try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('my3d2dge:')) localStorage.removeItem(k); } } catch (e) { /* no storage */ } }   // forget every key (all of this engine's on the page's origin): tests that make several games in one process
 };
-Object.assign(E, { clamp, lerp, approach, ease, angDiff, lerpAng, approachAng, rng, hash2, noise2, bayer, smoothDamp, hex, toHex, shade, mix, mkCanvas, ctx2d, V3, ik3,
-  rand, randInt, pick, chance, dist, angleTo, overlap, overlapBox, inArc, sameLevel, targets, HEIGHTS, prune, store });
+Object.assign(E, { clamp, lerp, approach, ease, wrap, wrapDiff, angDiff, lerpAng, approachAng, rng, hash2, noise2, bayer, smoothDamp, hex, toHex, shade, mix, mkCanvas, ctx2d, V3, ik3,
+  rand, randInt, pick, chance, dist, angleTo, arc, overlap, overlapBox, inArc, sameLevel, targets, HEIGHTS, prune, store });
+
+/* the ways in for the core's sections a kit may leave out (the kit diet: sprite turns, tweens, scripts, transitions,
+   weather, input sequences, the camera's window): each puts its functions here as it loads, so a kit without it has
+   nothing to call. input(game, dt) after the input's step, step(game, dt) after the timers (game time: paused, frozen
+   and slowed with the game), enter(game, old) as a scene starts (before its enter), draw(game, r, g) over the lit
+   world, under the overlays; rot(spr, a, steps): a sprite turned (section 2b); frame(game, shx, shy): a split screen's
+   viewports drawn (section 10j); pose(dt, s): the traversal moves' poses, on the rig (this; section 16c); pause(shell, acts):
+   the pause menu's Save and Load (section 10k); FADES: the transitions by name (game.go's fade) */
+const HOOKS = { input: [], step: [], enter: [], draw: [], rot: null, frame: null, pose: null, pause: null }, FADES = {};
+
+/* =============================================================================
+ * 1b. MORE EASINGS  the rest of Penner's set, beside the core's (E.ease): in a section of its own, so a kit whose game eases
+ *    with none of them leaves it out
+ * ============================================================================= */
+Object.assign(ease, {
+  inSine: u => 1 - Math.cos(u * Math.PI / 2),   // slow start (the gentlest)
+  outSine: u => Math.sin(u * Math.PI / 2),   // smooth stop (the gentlest)
+  inOutSine: u => (1 - Math.cos(Math.PI * u)) / 2,   // slow start and end (the gentlest)
+  inOutQuad: ease.inOut,   // slow start and end: inOut's other name
+  inCubic: u => u * u * u,   // slower start than inQuad
+  inOutCubic: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,   // slow start and end, quicker between
+  inBack: u => 2.70158 * u * u * u - 1.70158 * u * u,   // pulls back before it goes
+  inOutBack: u => { const c = 2.5949095; return u < .5 ? (2 * u) ** 2 * ((c + 1) * 2 * u - c) / 2 : ((2 * u - 2) ** 2 * ((c + 1) * (u * 2 - 2) + c) + 2) / 2; },   // pulls back, then overshoots
+  outElastic: u => u <= 0 ? 0 : u >= 1 ? 1 : Math.pow(2, -10 * u) * Math.sin((u * 10 - .75) * TAU / 3) + 1,   // springs past and wobbles to rest
+  inElastic: u => u <= 0 ? 0 : u >= 1 ? 1 : -Math.pow(2, 10 * u - 10) * Math.sin((u * 10 - 10.75) * TAU / 3),   // wobbles, then springs away
+  inOutElastic: u => u <= 0 ? 0 : u >= 1 ? 1 : u < .5 ? -Math.pow(2, 20 * u - 10) * Math.sin((20 * u - 11.125) * TAU / 4.5) / 2 : Math.pow(2, -20 * u + 10) * Math.sin((20 * u - 11.125) * TAU / 4.5) / 2 + 1,   // wobbles at both ends
+  outBounce: u => { const n = 7.5625, d = 2.75; return u < 1 / d ? n * u * u : u < 2 / d ? n * (u -= 1.5 / d) * u + .75 : u < 2.5 / d ? n * (u -= 2.25 / d) * u + .9375 : n * (u -= 2.625 / d) * u + .984375; },   // drops and bounces to rest
+  inBounce: u => 1 - ease.outBounce(1 - u),   // bounces, then leaps away
+  inOutBounce: u => u < .5 ? (1 - ease.outBounce(1 - 2 * u)) / 2 : (1 + ease.outBounce(2 * u - 1)) / 2   // bounces at both ends
+});
 
 /* =============================================================================
  * 2. PIXEL PRIMITIVES  (all snap to whole pixels, never anti-aliased)
@@ -288,7 +367,7 @@ Object.assign(E, { clamp, lerp, approach, ease, angDiff, lerpAng, approachAng, r
 /** the pixel primitives: px.rect, px.line, px.dot, px.disc, px.poly, px.sprite, ... (each snaps to whole pixels) */
 const px = {};
 /** set the fill color (px.* do it themselves) */
-px.col = (g, c) => { const s = g._info ? g._mat : c; if (g._c !== s) { g.fillStyle = s; g._c = s; } };
+px.col = (g, c) => { const s = g._info ? g._mat : Array.isArray(c) ? toHex(c) : c; if (g._c !== s) { g.fillStyle = s; g._c = s; } };   // (c: any CSS colour, or E.hex's [r, g, b])
 /** GPU lighting: what follows glows (0..1). No effect in Canvas mode, so call it freely. */
 px.glow = (g, e = 1) => { if (g._info && g._r) { g._mat = g._r._infoCol(g._z || 0, 10, e); g._c = null; } };
 /** forget the color cache (after drawing on g with the canvas API directly) */
@@ -404,26 +483,83 @@ function sprite(rows, colors = {}, scale = 1) {
       x += n;
     }
   });
-  return { w, h, cv, fl, runs, isSprite: true };
+  return { w, h, cv, fl, runs, isSprite: true, _src: [rows, colors, s] };
 }
 E.sprite = sprite;
-/** draw a sprite with its top-left corner at buffer pixel (x, y). flip mirrors it left-right. */
+/** draw a sprite with its top-left corner at buffer pixel (x, y). flip mirrors it left-right; or o: { flip, rot (radians,
+ *  turned about its center: E.rotSprite), steps, scale (nearest-neighbour) } */
 px.sprite = (g, spr, x, y, flip = false) => {
+  if (flip && typeof flip === 'object') { const o = flip; flip = !!o.flip; const w = spr.w, h = spr.h; if (o.scale && o.scale !== 1) spr = scaleSprite(spr, o.scale); if (o.rot) spr = _turn(spr, o); x += Math.floor((w - spr.w) / 2); y += Math.floor((h - spr.h) / 2); }
   x = Math.round(x); y = Math.round(y);
   if (g._info) { px.col(g, '#000'); for (const [rx, ry, rw, rh] of spr.runs) g.fillRect(flip ? x + spr.w - rx - rw : x + rx, y + ry, rw, rh); return; }
   g.drawImage(flip ? spr.fl : spr.cv, x, y);
 };
 E.px = px;
+// a sprite turned by o.rot (section 2b, which a kit may leave out: then a warning, and the sprite as it is)
+const _turn = (spr, o) => HOOKS.rot ? HOOKS.rot(spr, o.rot, o.steps) : (warn('rot', 'sprite turns (rot) are left out of this kit (section 2b): the full engine has them'), spr);
 /** a nearest-neighbour scaled copy of a sprite (cached per factor), used by the camera zoom */
 function scaleSprite(spr, z) {
   const c = spr._zc || (spr._zc = {}); if (c[z]) return c[z];
   const w = Math.max(1, Math.round(spr.w * z)), h = Math.max(1, Math.round(spr.h * z)), cv = mkCanvas(w, h), fl = mkCanvas(w, h);
   ctx2d(cv).drawImage(spr.cv, 0, 0, w, h); ctx2d(fl).drawImage(spr.fl || spr.cv, 0, 0, w, h);
   const runs = spr.runs.map(([rx, ry, rw, rh]) => [Math.round(rx * z), Math.round(ry * z), Math.max(1, Math.round(rw * z)), Math.max(1, Math.round(rh * z))]);
-  return (c[z] = Object.assign({}, spr, { w, h, cv, fl, runs, _zc: null, mx: (spr.mx || 0) * z, my: (spr.my || 0) * z }, spr.foot ? { foot: [Math.round(spr.foot[0] * z), Math.round(spr.foot[1] * z)] } : null));
+  return (c[z] = Object.assign({}, spr, { w, h, cv, fl, runs, _zc: null, _rc: null, _src: spr._src && Number.isInteger(z) ? [spr._src[0], spr._src[1], spr._src[2] * z] : null, mx: (spr.mx || 0) * z, my: (spr.my || 0) * z }, spr.foot ? { foot: [Math.round(spr.foot[0] * z), Math.round(spr.foot[1] * z)] } : null));
 }
 /** GPU surface class for a vertical face normal: 5 +x, 6 -x, 7 +y, 8 -y */
 const faceClass = (nx, ny) => nx > 0 ? 5 : nx < 0 ? 6 : ny > 0 ? 7 : 8;
+
+/* =============================================================================
+ * 2b. SPRITE FRAMES, TURNS AND SWAPS  E.anim (frames to play), E.rotSprite (r.sprite's and px.sprite's rot: turned in
+ *    whole pixels, cached in 16 or 32 steps a turn as games of the era pre-rotated theirs), E.recolor (palette swaps)
+ * ============================================================================= */
+// a sprite's pixels, x, y -> '#rrggbb' or null: from its rows (any sprite E.sprite made, in Node too), else read back from
+// its image (a shape's or a prop's sprite, in a page)
+const _sprPx = spr => {
+  const S = spr._src;
+  if (S) return (x, y) => { const row = S[0][Math.floor(y / S[2])], ch = row && row[Math.floor(x / S[2])]; return ch && ch !== '.' && ch !== ' ' ? S[1][ch] || '#ff00ff' : null; };
+  const d = spr.cv.getContext('2d').getImageData(0, 0, spr.w, spr.h).data;
+  return (x, y) => { const k = (y * spr.w + x) * 4; return d[k + 3] > 127 ? toHex([d[k], d[k + 1], d[k + 2]]) : null; };
+};
+// a sprite of w x h pixels from at(x, y) -> a color or null, by way of rows (so its pixels can be read back anywhere)
+const _sprOf = (w, h, at, keep) => {
+  const chars = new Map(), colors = {}, rows = [];
+  for (let y = 0; y < h; y++) { let row = ''; for (let x = 0; x < w; x++) { const c = at(x, y); if (!c) { row += '.'; continue; } let ch = chars.get(c); if (!ch) { ch = String.fromCharCode(0x4e00 + chars.size); chars.set(c, ch); colors[ch] = c; } row += ch; } rows.push(row.padEnd(w, '.')); }
+  return Object.assign(sprite(rows.length ? rows : ['.'], colors), keep || null);
+};
+const _kept = spr => { const o = {}; for (const k of ['foot', 'ox', 'oy', 'mx', 'my']) if (spr[k] !== undefined) o[k] = spr[k]; return o; };
+/** the sprite turned by angle a (radians; the way the world's angles turn, so a ship drawn facing east turns to its
+ *  facing): nearest-neighbour, whole pixels, about its center, in `steps` steps a turn (16; 32 for a smoother one) and
+ *  cached, as games of the era pre-rotated theirs. r.sprite's and px.sprite's rot option use it */
+function rotSprite(spr, a, steps = 16) {
+  const k = ((Math.round(a / TAU * steps) % steps) + steps) % steps; if (!k) return spr;
+  const c = spr._rc || (spr._rc = {}), key = steps + ':' + k; if (c[key]) return c[key];
+  const t = k / steps * TAU, cs = Math.cos(t), sn = Math.sin(t), w = spr.w, h = spr.h, at = _sprPx(spr);
+  const W = Math.ceil(Math.abs(w * cs) + Math.abs(h * sn) - 1e-6), H = Math.ceil(Math.abs(w * sn) + Math.abs(h * cs) - 1e-6);
+  return (c[key] = _sprOf(W, H, (x, y) => {
+    const dx = x + .5 - W / 2, dy = y + .5 - H / 2, sx = Math.floor(dx * cs + dy * sn + w / 2 + 1e-6), sy = Math.floor(-dx * sn + dy * cs + h / 2 + 1e-6);
+    return sx >= 0 && sy >= 0 && sx < w && sy < h ? at(sx, sy) : null;
+  }));
+}
+/** a copy of a sprite with its colors swapped (palette swaps: the second player, a hurt flash, a stronger enemy):
+ *  recolor(spr, { '#3a8a4a': '#8a3a4a', h: '#e0b040' }), each key a color or one of the sprite's own characters */
+function recolor(spr, map) {
+  const at = _sprPx(spr), m = {}, S = spr._src;
+  for (const k in map) m[k[0] === '#' ? toHex(hex(k)) : S && S[1][k] ? toHex(hex(S[1][k])) : k] = map[k];
+  return _sprOf(spr.w, spr.h, (x, y) => { const c = at(x, y); return c && (m[toHex(hex(c))] || c); }, _kept(spr));
+}
+/**
+ * frames to play: anim([spr1, spr2, spr3], fps = 8, { loop: true, pingpong: false }), or anim(sheet, 8, { frames: 4 })
+ * for several frames side by side in one sprite's rows. Draw it with r.sprite(x, y, z, a, { t }) (t: its clock, seconds;
+ * the game's time by default); a.frame(t) is the sprite at time t, a.index(t) its number, a.duration one play (seconds)
+ */
+function anim(frames, fps = 8, o = {}) {
+  if (frames && frames.isSprite) { const n = Math.max(1, o.frames | 0), w = Math.floor(frames.w / n), at = _sprPx(frames); frames = Array.from({ length: n }, (_, i) => _sprOf(w, frames.h, (x, y) => at(i * w + x, y))); }
+  const n = frames.length, loop = o.loop !== false, pp = !!o.pingpong && n > 1, period = pp ? 2 * n - 2 : n;
+  const index = t => { let k = Math.floor(Math.max(0, t) * fps + 1e-6); if (!loop) k = Math.min(k, period - (pp ? 0 : 1)); k %= period; return pp && k >= n ? period - k : k; };
+  return { frames, fps, loop, pingpong: pp, isAnim: true, duration: period / fps, index, frame: t => frames[index(t)] };
+}
+HOOKS.rot = rotSprite;
+Object.assign(E, { rotSprite, recolor, anim });
 
 /* =============================================================================
  * 3. VIEWS (projections)
@@ -437,6 +573,10 @@ class View {
   /** new E.View(id, label, yaw, pitch, scale, zBoost): an orthographic camera (degrees; scale = screen pixels per
    *  world unit; zBoost stretches heights). id: its name ('iso', or yours); label: its name for people ('Isometric') */
   constructor(id, label, yaw, pitch, scale = 1, zBoost = 1) { this.id = id; this.label = label; this.set(yaw, pitch, scale, zBoost); }
+  /** label: its name for people, in the player's language where the engine has a line for it (engine.view.<id>: the
+   *  standard views'); a label of a view's own stays as given */
+  get label() { const id = 'engine.view.' + String(this.id).replace(/[^a-z0-9_]/g, '_'); return typeof E.lang !== 'undefined' && LANG_OWN(ENGINE_LINES, id) === this._label ? E.t(id) : this._label; }
+  set label(v) { this._label = v; }
   /** change the angles and scale in place (game.setView and rotateView use their own copies); returns the view */
   set(yaw, pitch, scale = 1, zBoost = 1) {
     /** yawDeg: the turn about the up axis, degrees (0: north is up the screen; iso is 45); pitchDeg: the tilt, 0
@@ -522,9 +662,9 @@ class Screen {
   constructor(canvas, o, signal) {
     /** canvas: the page's canvas (null in a headless game); o: the sizing options (the game's o) */
     this.canvas = canvas; this._sctx = canvas ? canvas.getContext('2d') : null; this._o = o;
-    /** buf: the low-resolution buffer the game draws into (W + 2 by H + 2 pixels; null when headless); ctx: its 2D
-     *  context (r.ctx is the same) */
-    this.buf = canvas ? mkCanvas(8, 8) : null; this.ctx = canvas ? ctx2d(this.buf) : null;
+    /** buf: the low-resolution buffer the game draws into (W + 2 by H + 2 pixels; null when headless, a stand-in when a
+     *  headless game draws: o.draw); ctx: its 2D context (r.ctx is the same) */
+    this.buf = canvas || (o && o.draw) ? mkCanvas(8, 8) : null; this.ctx = this.buf ? ctx2d(this.buf) : null;
     /** W, H: the buffer's size in game pixels; S: the whole-number scale up to the canvas; OX, OY: the letterbox
      *  margins on the canvas, in canvas pixels; dpr: the device pixel ratio used (at most 3) */
     this.W = 320; this.H = 200; this.S = 3; this.OX = 0; this.OY = 0; this.dpr = 1;
@@ -534,8 +674,9 @@ class Screen {
     /** scale: how a fixed resolution fills the screen: 'sharp' (whole-number scale, every pixel the same size, black
      *  bars unless o.expand grows the picture into them), 'fill' (the largest fit, pixels a device pixel apart in size)
      *  or 'auto' (fill on high-density screens, phones and tablets, where that difference can't be seen; sharp
-     *  elsewhere). game.settings.scale sets it */
-    this.scale = 'auto';
+     *  elsewhere). game.settings.scale sets it; filter: 'clean' | 'scanlines' | 'crt', drawn over the picture as it is
+     *  presented, never on the buffer, and not under a test harness (navigator.webdriver). game.settings.filter sets it */
+    this.scale = 'auto'; this.filter = 'clean';
     this.resize();
     if (canvas) addEventListener('resize', () => this.resize(), { signal });
   }
@@ -581,11 +722,11 @@ class Screen {
    *  so a picture under the canvas shows through the game's (a 3D world drawn by engine/my-3d2dge-3d.js) */
   get clear() { return this._o.bg == null || this._o.bg === 'transparent'; }
   /** start a frame: clear the buffer to bg with the camera at (cx, cy) projected pixels (the renderer calls it) */
-  _begin(cx, cy, bg) {
-    this.ix = Math.floor(cx); this.iy = Math.floor(cy); this.fx = cx - this.ix; this.fy = cy - this.iy;
-    const g = this.ctx; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g._c = null;
-    if (bg == null || bg === 'transparent') g.clearRect(0, 0, this.buf.width, this.buf.height);
-    else { g.fillStyle = bg; g.fillRect(0, 0, this.buf.width, this.buf.height); }
+  _begin(cx, cy, bg, vp) {
+    this.ix = Math.floor(cx); this.iy = Math.floor(cy); this.fx = vp ? 0 : cx - this.ix; this.fy = vp ? 0 : cy - this.iy;   // (a split screen's viewports: whole pixels)
+    const g = this.ctx, [x, y, w, h] = vp ? [vp.x, vp.y, vp.w, vp.h] : [0, 0, this.buf.width, this.buf.height]; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g._c = null;
+    if (bg == null || bg === 'transparent') g.clearRect(x, y, w, h);
+    else { g.fillStyle = bg; g.fillRect(x, y, w, h); }
   }
   /** copy the buffer to the canvas, scaled up with whole pixels and the camera's sub-pixel offset (the renderer
    *  calls it) */
@@ -596,7 +737,23 @@ class Screen {
     else { s.fillStyle = '#000'; s.fillRect(0, 0, this.canvas.width, this.canvas.height); }
     s.save(); s.beginPath(); s.rect(this.OX, this.OY, this.W * S, this.H * S); s.clip();
     s.drawImage(this.buf, 0, 0, this.W + 1, this.H + 1, this.OX - Math.round(this.fx * S), this.OY - Math.round(this.fy * S), (this.W + 1) * S, (this.H + 1) * S);
+    if (this.filter !== 'clean' && S >= 2 && !(typeof navigator !== 'undefined' && navigator.webdriver)) this._filter(s, S);
     s.restore();
+  }
+  // the screen filter over the canvas: a dark line under each of the game's rows (a third of it), and for 'crt' each
+  // column's red, green and blue stripes and the corners' falloff, from images made once per size
+  _filter(s, S) {
+    const crt = this.filter === 'crt', w = this.W * S, h = this.H * S, key = S + ':' + w + ':' + h + ':' + crt;
+    if (this._fk !== key) {
+      this._fk = key; const c = this._fc || (this._fc = mkCanvas(1, 1)); c.width = Math.ceil(w); c.height = Math.ceil(h); const g = c.getContext('2d');
+      g.clearRect(0, 0, c.width, c.height); g.fillStyle = crt ? 'rgba(0,0,0,.38)' : 'rgba(0,0,0,.3)'; const lh = Math.max(1, Math.round(S / 3));
+      for (let i = 0; i < this.H + 1; i++) g.fillRect(0, Math.round((i + 1) * S) - lh, c.width, lh);
+      if (crt) {
+        if (S >= 3) for (let x = 0; x < c.width; x++) { g.fillStyle = ['rgba(255,40,40,.06)', 'rgba(40,255,40,.05)', 'rgba(60,60,255,.07)'][x % 3]; g.fillRect(x, 0, 1, c.height); }
+        const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.hypot(w, h) / 2); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = v; g.fillRect(0, 0, c.width, c.height);
+      }
+    }
+    s.drawImage(this._fc, this.OX, this.OY - Math.round(this.fy * S));
   }
   /** browser client coords -> projected screen pixels (same space as view.p) */
   clientToScreen(cx, cy) {
@@ -621,35 +778,65 @@ class Input {
     /** held: the key and button codes down right now ('KeyD', 'Mouse0', 'Pad0', 'Act:jump'); clock: seconds of input
      *  time (the steps' dt added up) */
     this.held = new Set(); this.clock = 0; this._pt = {}; this._used = {};
-    this._fresh = new Set(); this._now = new Set(); this._freshUp = new Set(); this._nowUp = new Set(); this._rk = {};
-    this._suppressed = new Set();
+    this._fresh = new Set(); this._now = new Set(); this._freshUp = new Set(); this._nowUp = new Set(); this._rk = {}; this._freshCodes = new Set();
+    this._suppressed = new Set(); this._nowCodes = new Set();
+    this._late = new Set(); this._lateUp = new Set(); this._lateClick = null;   // (what a hit-stop's steps made fresh, kept for the scene's next step: _keepLate)
     /** mouse: { cx, cy } its page position, active once it has moved over the canvas, t the input clock when it last
      *  moved */
     this.mouse = { cx: 0, cy: 0, active: false, t: -99 };
     /** clickAt: where a click or tap on the canvas landed, in screen pixels [x, y], for the one step after it (clicked()) */
-    this._clickAt = null; this._click = null; this._down = null;
+    this._clickAt = null; this._click = null;
+    // the presses that may be clicks or taps, each followed by its own pointer from its press to its lift: pointerId ->
+    // { x, y }, where it landed (CSS px); a finger's is let go once it strays past a tap's reach (_stray). Another finger
+    // landing, steering or lifting meanwhile changes none of them (a thumb on the stick, a touch button let go)
+    this._downs = new Map();
+    // the press on the canvas that can still be a tap (_press: { dev, the layout's device as it landed; id, its pointer;
+    // up, lifted; out, the steps since }: layoutDevice); when the game last read a steer
+    // (move(), drag()); a flick of the stick's finger for the engine's menus and dialogs (_flick)
+    this._press = null; this._steerAt = -1e9; this._gStick = this._stickAt = null;
     /** stick: the touch stick's direction [x, y], length <= 1; stickOn: a finger is on it; padMove: the gamepad's
      *  left stick after the dead zone; padAim: its right stick, or null when centered; padPrev: which gamepad buttons
      *  were down at the last step; aimSource: what aims right now: 'move' | 'mouse' | 'pad' */
     this.stick = [0, 0]; this.stickOn = false; this.padMove = [0, 0]; this.padAim = null; this.padPrev = []; this.aimSource = 'move';
+    /** padValues: each gamepad button's travel, 0 to 1 (the triggers; input.value reads them); invertMoveX, invertMoveY:
+     *  the move stick turned round (the Controller settings) */
+    this.padValues = []; this.invertMoveX = this.invertMoveY = false;
     /** deadzone: how far a gamepad stick moves before it counts (0..0.8); padIndex, padId: the gamepad in use (null
      *  and '' without one); lastDevice: 'keyboard' | 'mouse' | 'gamepad' | 'touch', the last one used (show the
      *  right button prompts) */
-    this.deadzone = .18; this.padIndex = null; this.padId = ''; this.lastDevice = 'keyboard';
+    this.deadzone = .18; this.padIndex = null; this.padId = ''; this.lastDevice = screen.canvas && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches ? 'touch' : 'keyboard';   // (a phone's prompts are its own from the first frame)
+    /** pad: the gamepad this input reads: 'any' (the first connected one another player hasn't: player 1's), an index (a
+     *  joined player's own), or null (none); keysTo: the other players' inputs the keyboard's codes go to as well (players
+     *  sharing it, each with half its keys: game.players) */
+    this.pad = 'any'; this.keysTo = null; this._claimed = null;
     /** touchEnabled: false turns the touch stick off; stickSide: 'left' or 'right', the half of the screen the stick
      *  lives on; stickRadius: how far (CSS pixels) a finger drags for full tilt; stickDeadzone: the part of that radius a
      *  thumb moves before the stick counts (0..0.5); steer: 'stick' (a stick drawn under the thumb) or 'drag' (a finger
      *  anywhere on the screen but the buttons steers by drag(), with no stick drawn: a shooter's ship that follows the
      *  thumb); padAxes: the gamepad's raw axes */
-    this.touchEnabled = true; this.stickSide = 'left'; this.steer = 'stick'; this.stickRadius = 44; this.stickDeadzone = .12; this.padAxes = []; this._taps = new Set(); this._tapsDue = new Set();
+    this.touchEnabled = true; this.stickSide = 'left'; this.steer = 'stick'; this.stickRadius = 44; this.stickDeadzone = .12; this.padAxes = []; this._taps = new Set(); this._tapsDue = new Set(); this._holds = new Set();
+    /** zones: areas of the screen a finger holds an action down in, [{ x0, y0, x1, y1, act }] (fractions of the canvas,
+     *  0..1; the first that holds the finger wins), or null: a pinball's two halves, a rhythm game's lanes. A finger
+     *  landing in one presses act until it lifts (several fingers, several zones), and starts no stick */
+    this.zones = null; this._zoneOf = new Map();
     /** pinching: two fingers on the canvas are pinching the camera's zoom (they moved apart or together: not the stick,
      *  not a tap). The game lets the player zoom only where its scene does (camera.zoom): then the wheel, - and = (keys no
      *  action uses) and a pinch ask for it, read by zoom() */
     this._pinching = false; this._zoomAcc = 1; this._zoomNow = 1; this._zoomOn = false; this._wheelOn = false; this._fingers = new Map();
-    /** glyphs: the gamepad's button symbols for label(): 'auto' (from the controller's name) | 'xbox' | 'playstation' |
-     *  'nintendo' | 'generic' (positions); rumbleScale: vibration strength 0..1 (0 = off; game.settings.rumble sets it);
-     *  padLost: true for the step after the gamepad in use was unplugged (a pausable scene pauses) */
-    this.glyphs = 'auto'; this.rumbleScale = .6; this.padLost = false;
+    /** pinches: true reads a pinch (zoom()) even where the scene doesn't zoom the camera: a game with a zoom of its own */
+    this.pinches = false;
+    /** padCursor: true gives the gamepad a cursor (a game the mouse plays: point-and-click, strategy): while the pad is the
+     *  device in use, the left stick moves pointer(), ✕ clicks there (clicked()), the engine draws it; a scene's cursor: true
+     *  sets it. setPointer(x, y) puts it somewhere, cursorSnap(points, radius) eases it onto things */
+    this.padCursor = false; this._padPt = null; this._snaps = null;
+    // the pointer's gestures (box, longPress, doubleTap, pan): the press followed (_g), what this step reads, what the next will
+    this._g = null; this._gBox = null; this._gLong = null; this._gTap2 = null; this._gPan = null; this._lastTap = null; this._zoomPt = null; this._fedAt = null;
+    this._boxAt = null; this._longAt = null; this._tap2At = null; this._panAt = null; this._swipeAt = null; this._gSwipe = null;
+    /** glyphs: the gamepad's button symbols for label(): 'playstation' (the default: the standard is a DualSense) |
+     *  'xbox' (the Controller setting's other choice) | 'auto' (from the controller's name) | 'nintendo' | 'generic'
+     *  (positions); rumbleScale: vibration strength 0..1 (0 = off; game.settings.rumble sets it); padLost: true for the
+     *  step after the gamepad in use was unplugged (a pausable scene pauses) */
+    this.glyphs = 'playstation'; this.rumbleScale = .6; this.padLost = false;
     /** names: the actions' names on the Controls screen ({ attack: 'Sword' }; false hides one from rebinding: the
      *  game's menu.controls); onBindings(b): called with the player's new bindings (the game saves and applies them) */
     this.names = null; this._onBindings = null;
@@ -673,53 +860,75 @@ class Input {
     on(window, 'keydown', e => {
       if (typing(e)) return;
       this.raw.keys.add(e.code); this.raw.activity = this.clock; if (!e.repeat) this.raw._fresh.add(e.code);   // GTM-PATCH(4): every key, bound or not
-      if (this._codes[e.code]) { e.preventDefault(); if (!e.repeat) this.press(e.code); }
-      else if (this._zoomOn && ZOOM_KEYS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) this._zoomAcc *= ZOOM_KEYS[e.code]; }   // - and =, where no action uses them
+      const share = this.keysTo && this.keysTo.filter(q => q._codes[e.code]);   // (players sharing the keyboard: each answers to its half)
+      if (this._codes[e.code] || (share && share.length)) { e.preventDefault(); if (!e.repeat) { if (this._codes[e.code]) this.press(e.code); if (share) for (const q of share) q.press(e.code); } }
+      else if (this._zoomOn && ZOOM_KEYS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) { this._zoomAcc *= ZOOM_KEYS[e.code]; this._zoomPt = null; } }   // - and =, where no action uses them (about the screen's middle)
     });
     // the wheel zooms where the game lets it (a mouse's notch 10%; a trackpad's pinch comes as the wheel with ctrlKey);
     // not over a menu, which scrolls
     el.addEventListener('wheel', e => {
       this.raw.activity = this.clock;   // GTM-PATCH(4)
+      const wc = e.deltaY < 0 ? 'WheelUp' : e.deltaY > 0 ? 'WheelDown' : null;
+      if (wc && this._codes[wc]) { e.preventDefault(); this._tapCode(wc); this.lastDevice = 'mouse'; return; }   // (a wheel bound to an action: a notch taps it, no zoom)
       if (!this._wheelOn) return; e.preventDefault();
       const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 : 1);
-      this._zoomAcc *= clamp(Math.exp(-d * (e.ctrlKey ? .01 : .001)), .8, 1.25);
+      this._zoomAcc *= clamp(Math.exp(-d * (e.ctrlKey ? .01 : .001)), .8, 1.25); this._zoomPt = this.screenPoint(e.clientX, e.clientY);
     }, { signal, passive: false });
-    on(window, 'keyup', e => { this.raw.keys.delete(e.code); this.release(e.code); });   // GTM-PATCH(4): raw.keys
-    on(window, 'blur', () => this.clear());
-    on(document, 'visibilitychange', () => { if (document.hidden) this.clear(); });
+    const all = f => { f(this); if (this.keysTo) for (const q of this.keysTo) f(q); };
+    on(window, 'keyup', e => { this.raw.keys.delete(e.code); all(q => q.release(e.code)); });   // GTM-PATCH(4): raw.keys
+    on(window, 'blur', () => all(q => q.clear()));
+    on(document, 'visibilitychange', () => { if (document.hidden) all(q => q.clear()); });
     on(el, 'contextmenu', e => e.preventDefault());
-    on(el, 'pointermove', e => { this.raw.activity = this.clock; if (e.pointerType === 'mouse') { this.mouse.cx = e.clientX; this.mouse.cy = e.clientY; this.mouse.active = true; this.mouse.t = this.clock; this.aimSource = 'mouse'; } else { this._pinchMove(e); this._stickMove(e); } });
+    on(el, 'pointermove', e => {
+      this.raw.activity = this.clock;   // GTM-PATCH(4)
+      if (e.pointerType !== 'mouse') this._lookMove(e); if (e.pointerType === 'mouse') { if (this.lastDevice !== 'mouse' && this.lastDevice !== 'keyboard' && Math.hypot(e.clientX - this.mouse.cx, e.clientY - this.mouse.cy) > 3) this.lastDevice = 'mouse'; this.mouse.cx = e.clientX; this.mouse.cy = e.clientY; this.mouse.active = true; this.mouse.t = this.clock; this.aimSource = 'mouse'; this._fedAt = null; } else { this._pinchMove(e); this._stickMove(e); } if (this._g && this._g.id === e.pointerId) this._gesture('move', ...this.screenPoint(e.clientX, e.clientY)); });
+    // a mouse button pressed or let go while another is held comes as a pointermove, not a pointerdown or pointerup
+    // (Pointer Events' chorded buttons: e.button the one that changed, e.buttons those down now): right held to aim, a
+    // left click fires; either let go first, the other stays held and this one lets go. A press counts on the canvas
+    on(window, 'pointermove', e => { const bit = e.pointerType === 'mouse' && e.button >= 0 && [1, 4, 2, 8, 16][e.button]; if (bit) { if (!(e.buttons & bit)) this.release('Mouse' + e.button); else if (e.target === el) this.press('Mouse' + e.button); } this._stray(e); });
     on(el, 'pointerdown', e => {
       this.raw.activity = this.clock;   // GTM-PATCH(4) (and pointermove above)
+      const dev = this.layoutDevice;   // (the device the screen is drawn for as it lands: _press)
       if (e.pointerType !== 'mouse') this.lastDevice = 'touch';   // any touch, on the stick's half or not: prompts follow it
-      if (e.pointerType !== 'mouse' || e.button === 0) this._down = { id: e.pointerId, x: e.clientX, y: e.clientY };   // a click or tap once it lifts near here (pointerup)
+      if (e.pointerType !== 'mouse' || e.button === 0) this._downs.set(e.pointerId, { x: e.clientX, y: e.clientY });   // a click or tap once it lifts near here (pointerup), a finger's never having strayed (_stray)
       if (e.pointerType === 'mouse') { this.mouse.cx = e.clientX; this.mouse.cy = e.clientY; this.mouse.active = true; this.aimSource = 'mouse'; this.press('Mouse' + e.button); }
       else {
         if (e.pointerType === 'touch' && !this._touched) { this._touched = true; if (this._touchArgs && !this._touchEl) this._touchSync(); }
-        this._fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); this._pinchArm();
-        if (!this.touchFilter || this.touchFilter(e)) this._stickStart(e);
+        this._fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x00: e.clientX, y00: e.clientY, t: this.clock, other: this._fingers.size > 0 }); this._pinchArm();   // (other: another finger was down: a second finger's tap)
+        const rc = this.zones && el.getBoundingClientRect(), z = rc && this._zone((e.clientX - rc.left) / rc.width, (e.clientY - rc.top) / rc.height);
+        if (z) this._zoneDown(e.pointerId, z); else if (!this.touchFilter || this.touchFilter(e)) this._stickStart(e);
       }
+      // the latest press that can still be a tap (one of _downs) holds the layout as drawn until its tap is read, not a
+      // zone's (its act, as a touch button's); it lets go once no tap can come (a finger past a tap's reach: _stray; its
+      // press forgotten: tick) and on a new screen (_relayout)
+      if (this._downs.has(e.pointerId) && !this._zoneOf.has(e.pointerId)) this._press = { dev, id: e.pointerId, up: false, out: 0 };
+      if (e.pointerType === 'mouse' || this._fingers.size === 1) this._gesture('down', ...this.screenPoint(e.clientX, e.clientY), { touch: e.pointerType !== 'mouse', button: e.button, id: e.pointerId }); else this._g = this._gBox = null;   // (a second finger: a pinch, no gesture)
     });
     on(window, 'pointerup', e => {
-      const d = this._down; this._down = null;   // a click or tap: lifted within a few pixels of where it landed (a drag, the stick's, is none): clicked() for a step,
-      // in screen pixels now: where it touched what was drawn, before a phone's first tap goes full screen and moves the canvas
-      if (d && d.id === e.pointerId && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) this._click = this.screenPoint(e.clientX, e.clientY);
-      if (e.pointerType === 'mouse') this.release('Mouse' + e.button); else { this._fingerUp(e); this._stickEnd(e); }
+      if (this._press && this._press.id === e.pointerId) this._press.up = true;   // (its tap, read the next step, on the layout it pressed on)
+      // a click or tap: this pointer's own press, lifted within 12 CSS px of where it landed (a drag is none, the stick's
+      // thumb steering too; a finger's that strayed, none though it came back: _stray): clicked() for a step, in screen
+      // pixels now: where it touched what was drawn, before a phone's first tap goes full screen and moves the canvas
+      const d = this._downs.get(e.pointerId); this._downs.delete(e.pointerId);
+      if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) this._click = this.screenPoint(e.clientX, e.clientY);
+      if (this._g && this._g.id === e.pointerId) this._gesture('up', ...this.screenPoint(e.clientX, e.clientY));
+      if (e.pointerType === 'mouse') this.release('Mouse' + e.button); else { this._fingerUp(e); this._stickEnd(e); this._zoneUp(e.pointerId); }
     });
-    on(window, 'pointercancel', e => { this._down = null; this._fingerUp(e); this._stickEnd(e); });
+    on(window, 'pointercancel', e => { this._downs.delete(e.pointerId); this._g = this._gBox = null; this._fingerUp(e); this._stickEnd(e); this._zoneUp(e.pointerId); });
     on(el, 'lostpointercapture', e => this._stickEnd(e));
   }
   /** switch key layout at runtime: input.use(E.Input.PLATFORMER) or input.use('SHMUP'). The player's own bindings
    *  (bindings, set by rebind() and the Controls screen) are laid over it. Every preset (E.Input.DEFAULT, PLATFORMER,
-   *  THIRDPERSON, SHMUP) has the moves (up, down, left, right) and the menu's actions (start, pause, confirm, cancel) */
+   *  THIRDPERSON, SHMUP) has the moves (up, down, left, right) and the menu's actions (start, pause, confirm, cancel).
+   *  The keys held stay held (down() in the new layout, not pressed() again), and a press no step has seen counts in it */
   use(map) {
-    if (this.held) this.clear();
     if (typeof map === 'string') map = Input[map.toUpperCase()] || Input.DEFAULT;
     const B = this.bindings || {};
     /** map: each action's codes ({ jump: ['Space', 'Pad0', 'Act:jump'] }); every action also answers to 'Act:<name>'
      *  (DOM buttons with data-act, tap, hold) */
     this.map = {};
     for (const a in map) {
+      if (!Array.isArray(map[a])) continue;   // (a preset's halves: Input.halfKeys)
       let codes = map[a].slice(); const b = B[a];
       if (b && this.rebindable(a, map)) for (const k of ['keys', 'pad']) if (Array.isArray(b[k])) codes = codes.filter(c => padCode(c) !== (k === 'pad') || FIXED_CODES.has(c)).concat(b[k]);
       if (a === 'start' || a === 'pause') codes.push('Act:menu');   // (the touch START)
@@ -729,6 +938,11 @@ class Input {
     this._codes = {}; for (const a in this.map) for (const c of this.map[a]) (this._codes[c] = this._codes[c] || []).push(a);
     /** preset: the layout last given to use() (E.Input.DEFAULT, PLATFORMER, SHMUP or your own) */
     this.preset = map;
+    if (this.held) {   // in play: a key held stays held (down in the new layout, not pressed again); a press no step has seen yet counts in it
+      for (const a in this.map) this._used[a] = true;
+      this._now.clear(); this._fresh.clear(); this._nowUp.clear(); this._freshUp.clear(); this._pt = {}; this._rk = {};
+      for (const c of this._freshCodes) for (const a of this._codes[c] || []) { this._pt[a] = this.clock; this._used[a] = false; this._rk[a] = -1; this._fresh.add(a); }
+    }
     return this;
   }
   /** can the player rebind action a? Every action but the menu's (start, pause, confirm, cancel: they are how a player
@@ -747,7 +961,8 @@ class Input {
     if (!this.rebindable(a) || (device !== 'keys' && device !== 'pad') || !BINDABLE.test(code) || padCode(code) !== (device === 'pad')) return 'reserved';
     const other = Object.keys(this.map).find(b => b !== a && !(b in MENU_KEYS) && this.map[b].includes(code));
     if (other) return other;
-    this._setBindings(Object.assign({}, this.bindings, { [a]: Object.assign({}, this.bindings[a], { [device]: [code] }) }));
+    const keep = code === 'Pad17' ? this.map[a].filter(c => padCode(c) && c !== 'Pad17' && !FIXED_CODES.has(c) && !c.startsWith('PadAxis') && !c.startsWith('PadRAxis')).slice(0, 1) : [];   // (the touchpad is a DualSense's alone: the button before it stays too)
+    this._setBindings(Object.assign({}, this.bindings, { [a]: Object.assign({}, this.bindings[a], { [device]: [code, ...keep] }) }));
     return null;
   }
   /** take away action a's codes for one device ('keys' or 'pad'); the arrow keys and d-pad stay on the moves */
@@ -756,14 +971,17 @@ class Input {
   resetBindings() { this._setBindings({}); }
   _setBindings(b) { if (this._onBindings) this._onBindings(b); else this.bindings = b; }   // (the game saves them in its settings)
   /** a code as a person reads it: 'W' (or the keyboard's own letter there), 'Space', '↑', 'Left click', and a gamepad
-   *  button by its symbol on the controller in use ('A', '✕', 'B'...; glyphs picks the family) */
-  codeLabel(code) {
+   *  button by its symbol on the controller in use ('A', '✕', 'B'...; glyphs picks the family). short: true, the form
+   *  for a small badge ('LMB', 'Spc', '↑' for the d-pad's) */
+  codeLabel(code, short = false) {
     if (!code) return '';
+    if (short) { const t = SHORT_LABELS[code]; if (t) return t; const L = this.codeLabel(code); return /^Pad\d+$/.test(code) && /^D-pad /.test(PAD_GLYPHS.xbox[+code.slice(3)] || '') ? L.slice(-1) : L; }
     const L = this._layout && this._layout.get && this._layout.get(code);
     if (/^Key[A-Z]$/.test(code)) return (L || code.slice(3)).toUpperCase();
     if (/^Digit\d$/.test(code)) return L || code.slice(5);
-    if (/^Pad\d+$/.test(code)) return (PAD_GLYPHS[this.padStyle()] || PAD_GLYPHS.xbox)[+code.slice(3)] || code;
-    return CODE_LABELS[code] || (code.startsWith('Numpad') ? 'Num ' + code.slice(6) : code.startsWith('Act:') ? code.slice(4).toUpperCase() : code);
+    if (/^Pad\d+$/.test(code)) { const gl = (PAD_GLYPHS[this.padStyle()] || PAD_GLYPHS.xbox)[+code.slice(3)] || code, w = /^(D-pad|L stick|R stick|Bottom|Right|Left|Top|Select|Start|Home|Touchpad)/.exec(gl); return w ? ENG('pad.' + PAD_WORDS[w[1]]) + gl.slice(w[1].length) : gl; }
+    const lbl = CODE_LABELS[code]; if (lbl) return /[A-Za-z]{2}/.test(lbl) ? ENG('key.' + idPart(code)) : lbl;   // (a name with words in it is a line: engine.key.space)
+    return code.startsWith('Numpad') ? ENG('key.numpad', { key: code.slice(6) }) : code.startsWith('Act:') ? code.slice(4).toUpperCase() : code;
   }
   /** the controller family whose symbols label() shows: glyphs, or with glyphs 'auto' the one its name says */
   padStyle() {
@@ -772,13 +990,35 @@ class Input {
     return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id) ? 'playstation' : /057e|nintendo|pro controller|joy-con/i.test(id) ? 'nintendo' : 'xbox';
   }
   /** the key or button to show in a prompt for action a, on the device the player used last (or the one named:
-   *  'keyboard' | 'mouse' | 'gamepad' | 'touch'), with their bindings: input.label('jump') -> 'Space', 'A' or '✕' */
-  label(a, device = this.lastDevice) {
+   *  'keyboard' | 'mouse' | 'gamepad' | 'touch'), with their bindings: input.label('jump') -> 'Space', '✕' (or 'A' with
+   *  Xbox symbols). o: { short: true } the form for a small badge ('LMB', 'Spc'), all: true every one it has there */
+  label(a, device = this.lastDevice, o) {
     const m = this.map[a]; if (!m) { this._check(a); return ''; }
-    if (device === 'touch') return (this._touchLabels && this._touchLabels[a]) || a.toUpperCase();
+    if (device === 'touch') { const t = this._touchSet && this._touchSet[a]; return (t && t.label) || (this._touchLabels && this._touchLabels[a]) || ((a === 'start' || a === 'pause') ? E.lang.upper(ENG('corner.menu')) : this._actionCaps(a)); }   // (start and pause: the corner's menu button is the touch START)   // (the button as it reads now: touchSet's label first)
     const real = m.filter(c => !c.startsWith('Act:') && !c.startsWith('PadAxis')), pads = real.filter(padCode), keys = real.filter(c => !padCode(c));
+    if (o && o.all) { const cs = device === 'gamepad' ? pads : keys.length ? keys : pads; return cs.map(c => this.codeLabel(c, !!o.short)).join(' / '); }   // (every key or button it has there: 'D-pad ← / □')
     const c = device === 'gamepad' ? pads[0] || keys[0] : device === 'mouse' ? keys.find(c => c.startsWith('Mouse')) || keys[0] || pads[0] : keys.find(c => !c.startsWith('Mouse')) || keys[0] || pads[0];
-    return c ? this.codeLabel(c) : '';
+    return c ? this.codeLabel(c, !!(o && o.short)) : '';
+  }
+  /** does action a have a key or button on that device ('keyboard': a key or a mouse button; 'mouse': a mouse button or
+   *  the wheel; 'gamepad'; 'touch': a touch button or zone)? A prompt for one that has none can point to the menu instead */
+  bound(a, device = this.lastDevice) {
+    const m = this.map[a]; if (!m) { this._check(a); return false; }
+    if (device === 'touch') return !!(this._touchArgs && this._touchArgs.actions.includes(a)) || !!(this.zones && this.zones.some(z => z.act === a));
+    return m.some(c => device === 'gamepad' ? padCode(c) : device === 'mouse' ? /^(Mouse|Wheel)/.test(c) : !padCode(c) && !c.startsWith('Act:'));
+  }
+  /** a touch screen's flick on an element of the page's own (a dialog, a panel of HTML over the game): fn(dir) with 'left'
+   *  | 'right' | 'up' | 'down', as swipe() reads one on the canvas. Returns a function that stops it */
+  swipeOn(el, fn) {
+    if (!el || !el.addEventListener) return () => {};
+    const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, o = ac ? { signal: ac.signal } : undefined; let at = null;
+    el.addEventListener('pointerdown', e => { at = e.pointerType === 'mouse' ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: this.clock }; }, o);
+    el.addEventListener('pointercancel', () => { at = null; }, o);
+    el.addEventListener('pointerup', e => {
+      const f = at; at = null; if (!f || f.id !== e.pointerId) return; const dx = e.clientX - f.x, dy = e.clientY - f.y, ax = Math.abs(dx), ay = Math.abs(dy);
+      if (this.clock - f.t <= .35 && Math.max(ax, ay) >= 50 && Math.max(ax, ay) >= 1.5 * Math.min(ax, ay)) fn(ax > ay ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
+    }, o);
+    return () => { if (ac) ac.abort(); };
   }
   /** shake the gamepad: strength 0..1 for seconds (scaled by rumbleScale; nothing where the controller can't). Returns
    *  true when it rumbled */
@@ -794,24 +1034,32 @@ class Input {
   /**
    * On-screen buttons for phones and tablets (shown on touch screens; the player's settings can show them always or hide
    * them, put them on the left, and size them): input.touchButtons(['jump', 'attack'], { labels: { jump: 'A', attack:
-   * 'B' }, force }). The other half of the screen is a move stick (past halfway it presses up, down, left and right too,
+   * 'B' }, force, layout, slide }). layout: 'row' (the default; a row too long for the screen wraps upward), 'diamond'
+   * (up to four, as a pad's face: the actions in the order bottom, right, left, top), 'grid' (two columns), 'arc' (the
+   * first big in the corner, the rest round it, the circle widened so they never overlap);
+   * slide: true lets a finger slide from button to button (a fighter's punch to kick) instead of holding the first. The other half of the screen is a move stick (past halfway it presses up, down, left and right too,
    * as a d-pad does: menus and ladders). START is the corner's menu button, top right: it opens the menu, or pauses a
    * pausable scene into it (without the corner a START button there starts a title and pauses, as a gamepad's Start)
    */
   touchButtons(actions, o = {}) {
     if (!this.screen.canvas) return null;
-    this._touchArgs = { actions, o }; this._touchLabels = o.labels || null; this._touchSet = {};
+    this._touchArgs = { actions, o }; this._touchLabels = o.labels || null; this._touchSet = {}; this._touchScene = false;   // (the game's own: a scene's touch sets it after, and only those a title clears)
     return this._touchSync();
   }
   /** one touch button as the moment changes: its label (TALK beside someone, NEXT in a dialog; null: its own) and whether
    *  it shows (false: nothing for it to do here). Cheap to call every step: input.touchSet('confirm', near ? 'TALK' : null,
-   *  near || talking) */
+   *  near || talking). In the row layout the others close up round a hidden one, so a button that comes and goes in play
+   *  goes first in the row (the far end from the corner), where its coming and going moves no other under a thumb; one
+   *  a thumb holds while another must not move (AIM and FIRE) stays shown and is relabelled instead */
   touchSet(a, label = null, show = true) {
     const t = this._touchSet || (this._touchSet = {}); t[a] = { label, show: !!show };
     const b = this._touchBtns && this._touchBtns[a]; if (b && b.isConnected) this._touchLook(b, a);
   }
+  // an action's name in capitals for its touch button: the game's line action.<name>, else the engine's (engine.action.<name>),
+  // else the action's own name
+  _actionCaps(a) { const id = idPart(a); return E.lang.has('action.' + id) ? E.lang.upper(E.t('action.' + id)) : E.lang.has('engine.action.' + id) ? E.lang.upper(E.t('engine.action.' + id)) : a.toUpperCase(); }
   _touchLook(b, a) {
-    const t = this._touchSet && this._touchSet[a], o = this._touchArgs ? this._touchArgs.o : {}, text = (t && t.label) || (o.labels && o.labels[a]) || a.toUpperCase(), d = t && !t.show ? 'none' : '';
+    const t = this._touchSet && this._touchSet[a], o = this._touchArgs ? this._touchArgs.o : {}, text = (t && t.label) || (o.labels && o.labels[a]) || this._actionCaps(a), d = t && !t.show ? 'none' : '';
     if (b.textContent !== text) b.textContent = text;
     if (b.style.display !== d) { b.style.display = d; if (d) { b._inputPointers && b._inputPointers.clear(); b.classList.remove('on'); this.release('Act:' + a); } }   // (hidden under a finger: let go)
   }
@@ -825,8 +1073,15 @@ class Input {
     const a = this.screenPoint(x0, y0), b = this.screenPoint(x1, y1);
     return { x0: a[0], y0: a[1], x1: b[0], y1: b[1] };
   }
+  // the touch buttons gone (a scene with none: a title, a game over): each let go, the elements taken away
+  _touchOff() {
+    for (const el of [this._touchEl, this._startEl]) if (el) { for (const b of el.querySelectorAll('[data-act]')) this.release('Act:' + b.dataset.act); el.remove(); }
+    if (this._slideFingers) this._slideFingers.clear();
+    this._touchEl = this._startEl = null; this._touchArgs = null; this._touchLabels = null; this._touchBtns = {};
+  }
   /** build the touch buttons again from the player's settings (touch, hand, touchSize, touchOpacity) */
   _touchSync() {
+    if (this._never) { this.touchEnabled = false; if (this.stickOn) this._stickEnd({ pointerId: this.stickId }); return null; }   // (touch: 'never')
     if (!this._touchArgs || !this.screen.canvas) return null;
     const { actions, o } = this._touchArgs, S = this._settings || {}, mode = S.touch || 'auto', left = S.hand === 'left', size = clamp(+S.touchSize || 62, 40, 96);
     const coarse = this._touched || (window.matchMedia && matchMedia('(pointer: coarse)').matches);   // (a laptop with a touch screen: once touched)
@@ -837,19 +1092,31 @@ class Input {
     if (!show) { if (this.stickOn) this._stickEnd({ pointerId: this.stickId }); return null; }
     const host = this.screen.canvas.parentElement || document.body, box = document.createElement('div'), side = left ? 'left' : 'right';
     box.dataset.sys = 'touch';
-    box.style.cssText = 'position:absolute;' + side + ':calc(14px + env(safe-area-inset-' + side + ',0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:4;touch-action:none;opacity:' + clamp(+S.touchOpacity || .8, .2, 1) + (left ? ';flex-direction:row-reverse' : '');
+    if (!document.getElementById('e3-touch-css')) { const st = document.createElement('style'); st.id = 'e3-touch-css'; st.textContent = '[data-sys=touch] button.on{background:rgba(255,255,255,.34)!important;border-color:#fff!important;transform:scale(.93)}[data-sys=touch] button{transition:transform .06s}'; document.head.appendChild(st); }   // (a press shows under the finger)
+    const lay = actions.length > 4 && o.layout === 'diamond' ? 'grid' : o.layout || 'row', at = {};   // (each button's middle and size, for a layout of its own)
+    box.style.cssText = 'position:absolute;' + side + ':calc(14px + env(safe-area-inset-' + side + ',0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:4;touch-action:none;opacity:' + clamp(+S.touchOpacity || .8, .2, 1) + (lay === 'row' ? ';display:flex;gap:10px;flex-wrap:wrap-reverse;max-width:calc(100vw - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));flex-direction:' + (left ? 'row' : 'row-reverse') : '');
+    if (lay !== 'row') {
+      const g = 8, n = actions.length;
+      if (lay === 'diamond') { const pos = [[1, 2], [2, 1], [0, 1], [1, 0]]; actions.forEach((a, i) => { at[a] = [pos[i][0] * (size * .82), pos[i][1] * (size * .82), size]; }); }   // (bottom, right, left, top)
+      else if (lay === 'grid') actions.forEach((a, i) => { at[a] = [(i % 2) * (size + g), Math.floor(i / 2) * (size + g), size]; });
+      else { const big = Math.round(size * 1.3), R = Math.max(big / 2 + size / 2 + g, n > 2 ? (n - 2) * (size + g) / (Math.PI / 2) : 0); at[actions[0]] = [0, 0, big]; actions.slice(1).forEach((a, k) => { const t = Math.PI * (1 + .5 * (n > 2 ? k / (n - 2) : .5)); at[a] = [R * Math.cos(t), R * Math.sin(t), size]; }); }   // arc: round the big one, from its left to above it
+      const xs = actions.map(a => at[a][0] - at[a][2] / 2), ys = actions.map(a => at[a][1] - at[a][2] / 2), x0 = Math.min(...xs), y0 = Math.min(...ys);
+      const W = Math.max(...actions.map(a => at[a][0] + at[a][2] / 2)) - x0, H = Math.max(...actions.map(a => at[a][1] + at[a][2] / 2)) - y0;
+      box.style.width = Math.ceil(W) + 'px'; box.style.height = Math.ceil(H) + 'px';
+      for (const a of actions) { const [x, y, z] = at[a], l = x - z / 2 - x0; at[a] = [left ? W - l - z : l, y - z / 2 - y0, z]; }   // (the left hand: mirrored)
+    }
     this._touchBtns = {};
     for (const a of actions) {
-      const b = this._touchBtns[a] = document.createElement('button'); b.dataset.act = a; b.setAttribute('aria-label', a);
-      b.style.cssText = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,16,40,.55);color:#fff;font:600 ' + Math.round(size / 5) + 'px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;padding:0';
+      const b = this._touchBtns[a] = document.createElement('button'), z = at[a] ? at[a][2] : size; b.dataset.act = a; b.setAttribute('aria-label', a);
+      b.style.cssText = 'width:' + z + 'px;height:' + z + 'px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,16,40,.55);color:#fff;font:600 ' + Math.round(z / 5) + 'px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;padding:0' + (at[a] ? ';position:absolute;left:' + Math.round(at[a][0]) + 'px;top:' + Math.round(at[a][1]) + 'px' : ';order:' + (actions.length - 1 - actions.indexOf(a)));   // (a row fills from the corner: the last action there, a row too long wraps its first ones upward)
       this._touchLook(b, a); box.appendChild(b);
     }
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-    host.appendChild(box); this.bindButtons(box); this._touchEl = box;
+    host.appendChild(box); if (o.slide) this._slide(box); else this.bindButtons(box); this._touchEl = box;
     if (!this._cornerMenu) {   // START: the corner's menu button is it; without the corner, a button of its own in the same place
       const st = this._startEl = document.createElement('div'), b = document.createElement('button'); st.dataset.sys = 'touch';
       st.style.cssText = 'position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));z-index:4;touch-action:none;opacity:' + clamp(+S.touchOpacity || .8, .2, 1);
-      b.dataset.act = 'menu'; b.textContent = 'START'; b.setAttribute('aria-label', 'Start or menu');
+      b.dataset.act = 'menu'; b.textContent = E.lang.upper(ENG('touch.start')); b.setAttribute('aria-label', ENG('touch.start_label'));
       b.style.cssText = 'min-width:44px;height:44px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(20,16,40,.55);color:#fff;font:600 11px system-ui,sans-serif;touch-action:none';
       st.appendChild(b); document.body.appendChild(st); this.bindButtons(st);
     }
@@ -859,7 +1126,8 @@ class Input {
    *  tests, bots */
   press(code) {
     this.raw.activity = this.clock;   // GTM-PATCH(4): scripted presses count as activity too
-    if (this.held.has(code)) return; this.held.add(code); this.raw._fresh.add(code);
+    if (this.held.has(code) || (code === 'Pad9' && this.held.has('Pad8'))) return;   // (Create + Options is the host's: the AI Hub opens its bar on it, so Options while Create is held is no press)
+    this.held.add(code); this._freshCodes.add(code); this.raw._fresh.add(code);   // GTM-PATCH(4): raw.pressed
     if (code.startsWith('Pad')) { this.lastDevice = 'gamepad'; this.aimSource = 'pad'; }
     else if (code.startsWith('Act:')) this.lastDevice = 'touch';
     else this.lastDevice = code.startsWith('Mouse') ? 'mouse' : 'keyboard';
@@ -872,10 +1140,14 @@ class Input {
   }
   /** press an action for one update step, as a quick tap of its key (scripted input, tests, an AI): pressed() and down()
    *  are true in the next step, released() in the one after */
-  tap(a) { if (!this.map[a]) { this._check(a); return; } this._tapCode('Act:' + a); }
+  tap(a) { if (!this.map[a]) { this._check(a); return; } const d = this.lastDevice; this._tapCode('Act:' + a); this.lastDevice = d; }   // (a script's tap is no device: prompts keep the player's)
   _tapCode(c) { this.press(c); this._taps.add(c); }
   /** hold an action down (on) or let it go (false), as its key would */
-  hold(a, on = true) { if (!this.map[a]) { this._check(a); return; } if (on) this.press('Act:' + a); else this.release('Act:' + a); }
+  hold(a, on = true) {
+    if (!this.map[a]) { this._check(a); return; }
+    const c = 'Act:' + a, d = this.lastDevice; if (on) { this._holds.add(c); this.press(c); } else { this._holds.delete(c); this.release(c); }
+    this.lastDevice = d;   // (no device either; and a tap of a held action leaves it held)
+  }
   _check(a) { if (!this.map[a]) warn('action:' + a, 'unknown input action "' + a + '". Known actions: ' + Object.keys(this.map).join(', ') + '. Add your own with new E.Game({ input: { ...E.Input.DEFAULT, ' + a + ": ['KeyQ'] } })"); }
   /** is the action held right now? */
   down(a) { const m = this.map[a]; if (!m) { this._check(a); return false; } if (this._suppressed.has(a)) return false; for (const c of m) if (this.held.has(c)) return true; return false; }
@@ -901,19 +1173,39 @@ class Input {
   suppressCode(code) {
     for (const a of this._codes[code] || []) if (!this.map[a].some(c => c !== code && this.held.has(c))) this.suppress(a);
   }
-  /** forget every pending press (after closing a menu or dialog, so the same press does not also attack) */
-  consumeAll() { for (const a in this.map) this._used[a] = true; this._now.clear(); this._fresh.clear(); this._clickAt = this._click = null; }
+  /** forget every pending press (after closing a menu or dialog, so the same press does not also attack; the pad cursor's
+   *  ✕ too, so its release clicks nothing) */
+  consumeAll() { for (const a in this.map) this._used[a] = true; this._now.clear(); this._fresh.clear(); this._freshCodes.clear(); this._late.clear(); this._clickAt = this._click = this._lateClick = null; this._swipeAt = this._stickAt = null; this._padCancel(); }   // (the pad cursor's ✕ taken too: no click when it is let go)
+  /** the page went full screen or back: the keys and mouse buttons let go (one held through the change may never come up),
+   *  but a finger on the glass goes on (the stick, a drag, a touch button) and a press that has landed counts: a phone's
+   *  first tap, the one that went full screen, is a JUMP */
+  _refit() { for (const c of [...this.held]) if (!c.startsWith('Act:') && !c.startsWith('Pad')) this.release(c); this._downs.clear(); }
+  // pointer e moved: a finger's press moved past a tap's reach (12 CSS px from where it landed: a drag, a thumb steering)
+  // is no tap, though it comes back (a phone's own rule), so it holds no layout either (layoutDevice); a mouse's click is
+  // lifted near where it pressed, wherever it went between (a browser's), and its press holds until then
+  _stray(e) {
+    const d = e.pointerType !== 'mouse' && this._downs.get(e.pointerId);
+    if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 12) { this._downs.delete(e.pointerId); if (this._press && this._press.id === e.pointerId) this._press = null; }
+  }
   /** Release all devices and discard buffered input on focus loss or a modal transition. */
   clear() {
-    this.held.clear(); this.raw.keys.clear(); this.consumeAll(); this._nowUp.clear(); this._freshUp.clear(); this._pt = {}; this._rk = {}; this._down = null;   // GTM-PATCH(4): raw.keys
-    this.padMove = [0, 0]; this.padAim = null; this._fingers.clear(); this._pinching = false; this._zoomAcc = 1;
+    this.held.clear(); this.raw.keys.clear(); this._holds.clear(); this.consumeAll(); this._nowUp.clear(); this._freshUp.clear(); this._lateUp.clear(); this._pt = {}; this._rk = {}; this._press = null; this._downs.clear();   // GTM-PATCH(4): raw.keys
+    this.padMove = [0, 0]; this.padAim = null; this._fingers.clear(); this._zoneOf.clear(); this._pinching = false; this._zoomAcc = 1;
     this._stickEnd({ pointerId: this.stickId });
     for (const b of this._boundButtons || []) { b.classList.remove('on'); b._inputPointers.clear(); }
+    if (this._slideFingers) { for (const b of this._slideFingers.values()) b.classList.remove('on'); this._slideFingers.clear(); }
   }
+  /** the last second of input, oldest first: [{ t (input.clock), dir (numpad 1-9 for a fighter facing right: 5 neutral),
+   *  pressed: the actions pressed then, directions aside }], one entry each time the direction changes or a button is
+   *  pressed: an input display draws it; sequence() and motion() read it (section 10h: a kit without it has none) */
+  get history() { return this._hist || []; }
   /** any action pressed this step (title screens: "press any button") */
   anyPressed() { return this._now.size > 0; }
   /** movement intent in screen directions: x right, y down, length <= 1 */
-  move() {
+  move() { this._steerAt = this.clock; return this._mv(); }
+  // the same, read where it steers nothing a flick of the stick's finger should leave alone (the engine's own camera pan by
+  // the keys and the Shell's focus: _flick)
+  _mv() {
     let x = (this.down('right') ? 1 : 0) - (this.down('left') ? 1 : 0), y = (this.down('down') ? 1 : 0) - (this.down('up') ? 1 : 0);
     if (this.stickOn) { x = this.stick[0]; y = this.stick[1]; }
     if (Math.hypot(this.padMove[0], this.padMove[1]) > 0) { x = this.padMove[0]; y = this.padMove[1]; }
@@ -923,25 +1215,164 @@ class Input {
   /** mouse position in projected screen pixels, or null */
   mouseScreen() { return this.mouse.active ? this.screen.clientToScreen(this.mouse.cx, this.mouse.cy) : null; }
   /** where a click or tap on the canvas landed, in screen pixels [x, y] (the HUD's space: r.W, r.H), during the step
-   *  after it lifted (a press that drags away, like the touch stick's, is none); else null. Menus and dialogs answer to
-   *  it; a HUD button of your own can: if (hit(input.clicked())) ... */
+   *  after it lifted within 12 CSS px of where it pressed; else null. A tap is its own finger's: that pointer went down
+   *  and came up, whatever other fingers did meanwhile (the stick's thumb landing, steering or lifting, a touch button let
+   *  go). A press that drags away is none, the stick's thumb steering too, and a finger that strayed past 12 px is none
+   *  though it comes back, as on a phone (a mouse's click is a browser's: lifted near where it pressed, wherever it went
+   *  between); a finger on the stick's half lifted unmoved is a tap. Menus and dialogs answer to it; a HUD button of
+   *  your own can: if (hit(input.clicked())) ... */
   clicked() { return this._clickAt; }
+  /** a quick one-finger flick on the canvas (a touch screen): { dir: 'left' | 'right' | 'up' | 'down', x, y } (where it
+   *  began, in screen pixels) during the step after the finger lifted, else null. take: true uses it up, so nothing
+   *  else reads it this step. Swiping away is the touch standard's way out of what is temporary: E.Dialog skips its
+   *  text, E.Menu cancels, game.note and the Shell's toast, card and screens go by themselves; a game's own canvas
+   *  menu or banner reads it: if (input.swipe(true)) close(). A flick that begins on the move stick is the stick's: none
+   *  here (E.Menu's cancel and E.Dialog's skip take it, where the game read no steer from the stick a moment before) */
+  swipe(take = false) { const s = this._swipeAt; if (take) this._swipeAt = null; return s; }
+  // a flick as the engine's menu and dialog read it: swipe()'s, or one that began on the move stick when the game read no
+  // steer (move(), drag()) from a quarter of a second before it landed until it lifted: on a game over or a result menu
+  // the stick steers nothing, and its half backs out as the other does (in play it is the stick's alone)
+  _flick(take = false) { const s = this._swipeAt || this._stickAt; if (take) this._swipeAt = this._stickAt = null; return s; }
+  /** how far a finger that is not the stick's dragged this step, in screen pixels [dx, dy], or null: a camera's look on a
+   *  touch screen (the left thumb on the stick, the right one turning the view) */
+  look() { return this._lookNow || null; }
+  /** [x, y] (screen pixels) in the step after a second finger tapped while another stayed down (the stick, a drag): a
+   *  puzzle's turn under one thumb while the other steers; else null */
+  secondTap() { return this._secTapAt || null; }
+  /** true while the player plays by touch (lastDevice 'touch') and Settings, Touch assists is on (the default): the
+   *  time for a game's touch assists (an attack or a shot by itself, the throttle held, aim nudged onto a target).
+   *  Never true on a gamepad, keyboard or mouse, so an assist gated on it leaves their play as it is */
+  get assist() { return this.lastDevice === 'touch' && !(this._settings && this._settings.assists === false); }
+  /** the device the screen is laid out for: lastDevice, except while a press on the canvas can still be a tap and for the
+   *  step that reads its tap, when it stays the one it was as the press landed (on the screen it landed on: a new scene
+   *  or Shell screen is laid out for the device in use). A finger moved past a tap's reach (12 CSS px: a thumb steering,
+   *  no tap though it comes back), a zone's, or one a newer press landed after (the latest that can still be a tap holds
+   *  it) holds nothing; a mouse's press holds until it lifts (its click may come back). A layout sized by the device (a
+   *  thumb's rows by touch: E.Menu's, E.Dialog's choices, a menu of the game's own) reads it, so a tap answers what was
+   *  under the finger as drawn when it pressed and the rows grow after it; prompts read lastDevice */
+  get layoutDevice() { return this._press ? this._press.dev : this.lastDevice; }
+  // a new screen (a scene entered, a Shell screen opened): nothing on it was drawn under the press, so it is laid out for
+  // the device in use (a thumb resting on the stick as GAME OVER or Settings comes up gets thumb-sized rows)
+  _relayout() { this._press = null; }
   /** how far the touch stick's finger moved since the last step, in screen pixels [dx, dy] (the HUD's space), or null while
    *  no finger holds it: to steer one to one (a shooter's ship follows the thumb) instead of by the stick's direction */
-  drag() { return this._drag || null; }
+  drag() { this._steerAt = this.clock; return this._drag || null; }
   /** the camera zoom the player asked for since the last step, as a factor (1.1: 10% closer, .9: farther; 1: none): the
    *  wheel, - and = and a pinch, where the scene lets them zoom. The game applies it (game.zoomBy) */
   zoom() { return this._zoomNow; }
-  /** the mouse pointer in screen pixels [x, y] (the HUD's space), or null before it has moved over the canvas */
-  pointer() { return this.mouse.active ? this.screenPoint(this.mouse.cx, this.mouse.cy) : null; }
+  /** the pointer in screen pixels [x, y] (the HUD's space): the mouse's, or the pad's cursor while it is in use
+   *  (padCursor); null before the mouse has moved over the canvas */
+  pointer() { return this._fedAt || (this.padCursor && this.lastDevice === 'gamepad' && this._padPt ? this._padPt.slice() : null) || (this.mouse.active ? this.screenPoint(this.mouse.cx, this.mouse.cy) : null); }
+  /** which of a HUD's boxes ([x, y, w, h] or { x, y, w, h }, screen pixels) a point is over: its index, or -1. p: the
+   *  pointer (the mouse, or the pad's cursor) by default; hit(boxes, input.clicked()) the one clicked or tapped */
+  hit(boxes, p = this.pointer()) {
+    if (!p) return -1;
+    return (boxes || []).findIndex(b => { if (!b) return false; const [x, y, w, h] = Array.isArray(b) ? b : [b.x, b.y, b.w, b.h]; return p[0] >= x && p[0] < x + w && p[1] >= y && p[1] < y + h; });
+  }
+  /** put the pad's cursor at [x, y] in screen pixels (a game's cycling through hotspots) */
+  setPointer(x, y) { this._padPt = [x, y]; this.mouse.t = this.clock; }
+  /** points the pad's cursor eases onto when the stick lets go near one ([[x, y]] or { x, y }, screen pixels; null: none),
+   *  within radius pixels */
+  cursorSnap(points, radius = 14) { this._snaps = points ? { points, radius } : null; }
+  /** the move keys or stick as a prompt names them, on the device used last (or the one named): 'WASD', '↑↓←→', 'L stick',
+   *  the touch screen's 'Stick' */
+  moveLabel(device = this.lastDevice) {
+    if (device === 'gamepad') return ENG('pad.lstick');
+    if (device === 'touch') return E.lang.upper(ENG('touch.stick'));
+    const k = ['up', 'left', 'down', 'right'].map(a => (this.map[a] || []).filter(c => !padCode(c) && !c.startsWith('Act:')));
+    return k.every((c, i) => c.includes('Key' + 'WASD'[i])) ? ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(c => this.codeLabel(c)).join('') : '↑↓←→';   // (the keys as the keyboard's layout prints them: ZQSD on an AZERTY)
+  }
+  // the pad's cursor, each step: the left stick moves it (slow near the middle of its travel, fast at the rim), it eases
+  // onto a snap point when let go near one, ✕ clicks where it is; the mouse's place is where the pad takes over
+  _cursorStep(dt) {
+    const S = this.screen, W = S.W || 320, H = S.H || 240;
+    if (this.lastDevice !== 'gamepad' || !this._padPt) { const m = this.mouse.active && this.screenPoint(this.mouse.cx, this.mouse.cy); this._padPt = m ? m.slice() : this._padPt || [W / 2, H / 2]; if (this.lastDevice !== 'gamepad') { if (this._padDown) this._padCancel(); return; } }   // (another device took over: a ✕ still held clicks nothing later)
+    const P = this._padPt, mv = this.padMove, l = Math.hypot(mv[0], mv[1]);
+    if (l > 0) { const sp = W * (.18 + 1.1 * l * l) * dt / l; P[0] += mv[0] * sp; P[1] += mv[1] * sp; this.mouse.t = this.clock; }
+    else if (this._snaps) {
+      let best = null, bd = this._snaps.radius; for (const q of this._snaps.points) { const x = Array.isArray(q) ? q[0] : q.x, y = Array.isArray(q) ? q[1] : q.y, d = Math.hypot(x - P[0], y - P[1]); if (d < bd) { bd = d; best = [x, y]; } }
+      if (best && bd > .5) { const k = Math.min(1, dt * 12); P[0] += (best[0] - P[0]) * k; P[1] += (best[1] - P[1]) * k; this.mouse.t = this.clock; }
+    }
+    P[0] = clamp(P[0], 0, W - 1); P[1] = clamp(P[1], 0, H - 1);
+    // ✕ is the cursor's left button: pressed, held and moved it draws a box (box()), let go where it went down it clicks
+    // (clicked()), twice quickly a double tap (doubleTap()), as a mouse does
+    const D = this._padDown;
+    if (this._freshCodes.has('Pad0') && !D) { this._padDown = { x: P[0], y: P[1] }; this._gesture('down', P[0], P[1], { touch: false, button: 0, id: 'pad' }); }
+    else if (D && this.held.has('Pad0')) this._gesture('move', P[0], P[1]);
+    else if (D) { this._padDown = null; if (Math.hypot(P[0] - D.x, P[1] - D.y) < 4) this._click = [P[0], P[1]]; this._gesture('up', P[0], P[1]); }
+  }
+  // the pad's ✕ let go of as the cursor's button without a click or a box (it picked a menu's entry, or the cursor went)
+  _padCancel() { this._padDown = null; if (this._g && this._g.id === 'pad') { if (this._g.mode === 'box') this._gBox = null; this._g = null; } }
+  /** the pointer's gestures, read each step in screen pixels (the HUD's space), from a mouse or one finger:
+   *  box() -> { x0, y0, x1, y1, from, to, done } while a box is drawn (a mouse's left button dragged; on a touch screen a long
+   *  press, then a drag), done the step it is let go; else null */
+  box() { return this._boxAt; }
+  /** [x, y] the step a press held still has been held .45 s (a long press), else null */
+  longPress() { return this._longAt; }
+  /** [x, y] the step a second tap or click lands within .35 s and 8 pixels of the first (a double tap), else null */
+  doubleTap() { return this._tap2At; }
+  /** [dx, dy] how far a drag moved this step: one finger on open ground (not a box), or a mouse's middle or right button;
+   *  else null. A free camera pans by it (game.cam.free) */
+  pan() { return this._panAt; }
+  /** [x, y] where the last zoom was asked for: the mouse pointer for the wheel, between the fingers for a pinch; null when
+   *  the keys zoomed (about the screen's middle) */
+  zoomPoint() { return this._zoomPt; }
+  /** true while two fingers pinch (a game's own one-finger drag waits for it: the pinch is not a pan) */
+  get pinching() { return this._pinching; }
+  /** a pointer event in screen pixels, as the browser's would give: feed('down' | 'move' | 'up', x, y, { touch: false,
+   *  button: 0, id: 0 (which finger, for zones) }) (a test's or a bot's mouse and fingers: clicks, boxes, long presses,
+   *  double taps and pans follow; a finger in one of the zones holds its act), or
+   *  feed('zoom', x, y, { k: 1.1 }): a wheel's notch or a pinch about that point, or feed('swipe', x, y, { dir: 'left' }):
+   *  a flick that began there (swipe() reads it next step) */
+  feed(type, x, y, o = {}) {
+    if (type === 'zoom') { this._zoomAcc *= o.k || 1.1; this._zoomPt = [x, y]; return; }
+    if (type === 'swipe') { this._gSwipe = { dir: o.dir || 'left', x, y }; return; }   // (a flick there, read by swipe() next step)
+    if (!o.touch) this._fedAt = [x, y];
+    const S = this.screen, z = o.touch && type === 'down' && this.zones && this._zone(x / S.W, y / S.H);
+    if (z) { this._zoneDown('fed' + (o.id || 0), z); return; }   // (a finger in a zone: its act, no gesture)
+    if (o.touch && type === 'up' && this._zoneOf.has('fed' + (o.id || 0))) { this._zoneUp('fed' + (o.id || 0)); return; }
+    if (type === 'down') { this._fed = [x, y]; if (!o.touch) this.press('Mouse' + (o.button || 0)); this._gesture('down', x, y, { touch: !!o.touch, button: o.button || 0, id: 'fed' }); }
+    else if (type === 'move') { if (!o.touch) { this.mouse.t = this.clock; this.mouse.active = true; } this._gesture('move', x, y); }   // (menus hover by mouse.t, as a real move)
+    else if (type === 'up') {
+      if (this._fed && Math.hypot(x - this._fed[0], y - this._fed[1]) < 4 && !(o.button > 0)) this._click = [x, y];
+      if (!o.touch) this.release('Mouse' + (o.button || 0)); this._fed = null; this._gesture('up', x, y);
+    }
+  }
+  // a press followed from down to up: past 4 pixels it is a box (a left button, or a finger after a long press) or a pan
+  // (a finger, a middle or right button); lifted unmoved it is a tap, and a second within .35 s a double tap
+  _gesture(type, x, y, o = {}) {
+    const g = this._g;
+    if (type === 'down') { this._g = { id: o.id, x0: x, y0: y, x, y, t: this.clock, touch: !!o.touch, button: o.button || 0, mode: null, long: false, moved: false, stick: this.stickOn && o.id !== undefined && o.id === this.stickId }; return; }
+    if (!g) return;
+    if (type === 'move') {
+      const px = g.x, py = g.y; g.x = x; g.y = y;
+      if (!g.moved && Math.hypot(x - g.x0, y - g.y0) > 4) { g.moved = true; g.mode = (!g.touch && g.button === 0) || (g.touch && g.long) ? 'box' : g.touch || g.button > 0 ? 'pan' : null; }
+      if (g.mode === 'box') this._gBox = { x0: Math.min(g.x0, x), y0: Math.min(g.y0, y), x1: Math.max(g.x0, x), y1: Math.max(g.y0, y), from: [g.x0, g.y0], to: [x, y], done: false };
+      else if (g.mode === 'pan') { const p = this._gPan || (this._gPan = [0, 0]); p[0] += x - (g.moved && g.panned ? px : g.x0); p[1] += y - (g.moved && g.panned ? py : g.y0); g.panned = true; }
+      return;
+    }
+    this._g = null;   // up
+    if (g.touch && g.mode === 'pan' && this.clock - g.t <= .35) {   // a flick: quick, far enough, mostly along one axis (swipe(); the stick's finger's, the engine's menus' alone)
+      const dx = x - g.x0, dy = y - g.y0, ax = Math.abs(dx), ay = Math.abs(dy), S = this.screen, min = Math.max(18, Math.min(S.W || 320, S.H || 240) * .08);
+      const f = Math.max(ax, ay) >= min && Math.max(ax, ay) >= 1.5 * Math.min(ax, ay) && { dir: ax > ay ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'), x: g.x0, y: g.y0 };
+      if (f && !g.stick) this._gSwipe = f; else if (f && this._steerAt < g.t - .25) this._gStick = f;   // (the stick's, with no steer read lately: the engine's menus and dialogs only, _flick)
+    }
+    if (g.mode === 'box' && this._gBox) this._gBox.done = true;
+    else if (!g.moved) {
+      const L = this._lastTap;
+      if (L && this.clock - L.t < .35 && Math.hypot(x - L.x, y - L.y) < 8) { this._gTap2 = [x, y]; this._lastTap = null; }
+      else this._lastTap = { x, y, t: this.clock };
+    }
+  }
   /** browser client coords -> screen pixels [x, y] (the HUD's space, with no camera), or null without a canvas */
   screenPoint(cx, cy) {
     const S = this.screen; if (!S.canvas) return null;
     const rc = S.canvas.getBoundingClientRect(); return [((cx - rc.left) * S.dpr - S.OX) / S.S, ((cy - rc.top) * S.dpr - S.OY) / S.S];
   }
   /** advance input by one step: read the gamepad and turn presses since the last step into this step's pressed() and
-   *  released() (the engine calls it every step) */
-  tick(dt) {
+   *  released() (the engine calls it every step: dt its clock's step, game time; own the player's own, which moves the
+   *  pad's cursor at any game speed) */
+  tick(dt, own = dt) {
     this._suppressed.clear();
     this.clock += dt;
     let pads = [];
@@ -949,39 +1380,92 @@ class Input {
     // GTM-PATCH(4): every pad's raw state (analog button values included); the pad in use is the last one used; the
     // codes pressed since the step before become this step's raw.pressed (a tap shorter than a step still shows once)
     { const R = this.raw, f = R.pressed; f.clear(); R.pressed = R._fresh; R._fresh = f; }
+    const C = this._claimed, ok = p => p && p.connected !== false && (this.pad === 'any' ? !(C && C.has(p.index)) : p.index === this.pad);   // (its own pad, or any another player hasn't)
     const live = Array.from(pads || []).filter(q => q && q.connected !== false), R = this.raw;
     R.pads = live.map(q => ({ index: q.index, id: q.id, mapping: q.mapping, buttons: Array.from(q.buttons || [], b => ({ pressed: !!b.pressed, value: +b.value || 0 })), axes: Array.from(q.axes || []) }));
     for (const q of R.pads) if (q.buttons.some(b => b.pressed || b.value > .1) || q.axes.some(v => Math.abs(v) > this.deadzone)) { R.active = q.index; R.activity = this.clock; }
     if (R.active !== null && !live.some(q => q.index === R.active)) R.active = null;
-    const p = (R.active !== null && live.find(q => q.index === R.active)) || live.find(q => q.index === this.padIndex) || live[0];
+    const p = this.pad === null ? null : (R.active !== null && live.find(q => q.index === R.active && ok(q))) || live.find(q => ok(q) && q.index === this.padIndex) || live.find(ok);   // GTM-PATCH(4): the pad used last first
     this.padLost = false;
     if (!p || p.index !== this.padIndex || p.id !== this.padId) {
       if (!p && this.padIndex !== null) { this.padLost = this.lastDevice === 'gamepad'; this.stopRumble(); }   // unplugged while in use
-      this.padPrev.forEach((on, i) => { if (on) this.release('Pad' + i); });
-      for (const c of ['PadAxisUp', 'PadAxisDown', 'PadAxisLeft', 'PadAxisRight']) this.release(c);
-      this.padPrev = []; this.padMove = [0, 0]; this.padAim = null; this.padAxes = [];
+      if (this.padIndex !== null) { this.padPrev.forEach((on, i) => { if (on) this.release('Pad' + i); }); for (const c of ['PadAxisUp', 'PadAxisDown', 'PadAxisLeft', 'PadAxisRight', 'PadRAxisUp', 'PadRAxisDown', 'PadRAxisLeft', 'PadRAxisRight']) this.release(c); }   // (a pad gone or changed lets go once; with none, a script's pad codes stay held)
+      this.padPrev = []; this.padMove = [0, 0]; this.padAim = null; this.padAxes = []; this.padValues = []; this._cr = null; this._opt = false;   // (a Create held as the pad went: forgotten)
       this.padIndex = p ? p.index : null; this.padId = p ? p.id : '';
       if (this.aimSource === 'pad') this.aimSource = 'move';
     }
     if (p) {
       const dz = (x, y) => { const l = Math.hypot(x, y), d = clamp(this.deadzone, 0, .8); return l <= d ? [0, 0] : [x / l * Math.min(1, (l - d) / (1 - d)), y / l * Math.min(1, (l - d) / (1 - d))]; };
       this.padAxes = Array.from(p.axes);
-      this.padMove = dz(p.axes[0] || 0, p.axes[1] || 0);
+      this.padMove = dz(p.axes[0] || 0, p.axes[1] || 0); if (this.invertMoveX) this.padMove[0] *= -1; if (this.invertMoveY) this.padMove[1] *= -1;   // (the Controller settings: a stick worn the wrong way)
       const aim = dz(p.axes[2] || 0, p.axes[3] || 0);
       this.padAim = Math.hypot(...aim) > 0 ? [aim[0], aim[1] * (this.invertAimY ? -1 : 1)] : null;
+      this.padValues = p.buttons.map(b => b.value || (b.pressed ? 1 : 0));
+      const ra = this.padAim || [0, 0], rd = [ra[1] < -.5, ra[1] > .5, ra[0] < -.5, ra[0] > .5];
+      ['PadRAxisUp', 'PadRAxisDown', 'PadRAxisLeft', 'PadRAxisRight'].forEach((c, i) => rd[i] ? this.press(c) : this.release(c));   // (the right stick past halfway: codes to bind)
       if (this.padAim || Math.hypot(...this.padMove) > 0) { this.aimSource = 'pad'; this.lastDevice = 'gamepad'; }
-      p.buttons.forEach((b, i) => { const on = b.pressed; if (on && !this.padPrev[i]) this.press('Pad' + i); if (!on && this.padPrev[i]) this.release('Pad' + i); this.padPrev[i] = on; });
+      p.buttons.forEach((b, i) => { if (i === 9 && !b.pressed) this._opt = false; const on = i === 8 ? this._create(b.pressed, p) : b.pressed && i !== 16 && !(i === 9 && this._opt); if (on && !this.padPrev[i]) this.press('Pad' + i); if (!on && this.padPrev[i]) this.release('Pad' + i); this.padPrev[i] = on; });   // (16, the PS or Guide button, is the host's: the 52in1 hub opens its bar on it)
       const dirs = [this.padMove[1] < -.5, this.padMove[1] > .5, this.padMove[0] < -.5, this.padMove[0] > .5];
       ['PadAxisUp', 'PadAxisDown', 'PadAxisLeft', 'PadAxisRight'].forEach((c, i) => dirs[i] ? this.press(c) : this.release(c));
     }
+    if (this.padCursor) this._cursorStep(own); else if (this._padDown) this._padCancel();   // (a press left as the cursor went: forgotten, never a click when it comes back)
     // a tap is held for the one step after it (its release comes the step after that)
-    for (const c of this._tapsDue) this.release(c);
+    for (const c of this._tapsDue) if (!this._holds.has(c)) this.release(c);
     const due = this._tapsDue; due.clear(); this._tapsDue = this._taps; this._taps = due;
     // presses since the last step become this step's pressed()/released()
-    const n = this._now; n.clear(); this._now = this._fresh; this._fresh = n;
+    const nc = this._nowCodes; nc.clear(); for (const c of this._freshCodes) nc.add(c);   // (the codes pressed this step: escape: 'back' reads Escape's)
+    const n = this._now; n.clear(); this._now = this._fresh; this._fresh = n; this._freshCodes.clear();
     const u = this._nowUp; u.clear(); this._nowUp = this._freshUp; this._freshUp = u;
     this._clickAt = this._click; this._click = null; this._zoomNow = this._zoomAcc; this._zoomAcc = 1;
+    // the held layout let go (layoutDevice follows the device again): the step that read the press's tap gone, or no tap to
+    // come from it (its press forgotten: a finger strayed, cancelled, a pinch, the page gone full screen)
+    const Pr = this._press; if (Pr && (Pr.up ? Pr.out++ : !this._downs.has(Pr.id))) this._press = null;
+    const G = this._g; if (G && !G.moved && !G.long && this.clock - G.t >= .45) { G.long = true; this._gLong = [G.x, G.y]; }   // a press held still
+    this._longAt = this._gLong; this._tap2At = this._gTap2; this._panAt = this._gPan; this._swipeAt = this._gSwipe; this._stickAt = this._gStick; this._secTapAt = this._tap2nd; this._gLong = this._gTap2 = this._gPan = this._gSwipe = this._gStick = this._tap2nd = null;
+    this._boxAt = this._gBox && Object.assign({}, this._gBox); if (this._gBox && this._gBox.done) this._gBox = null;
     const da = this._dragAcc || (this._dragAcc = [0, 0]), k = this.screen.dpr / this.screen.S; this._drag = this.stickOn ? [da[0] * k, da[1] * k] : null; da[0] = da[1] = 0;
+    const la = this._lookAcc; this._lookNow = la && (la[0] || la[1]) ? [la[0] * k, la[1] * k] : null; if (la) la[0] = la[1] = 0;
+  }
+  // a step that ticks input but holds the scene's update back (a hit-stop) keeps what it made fresh, pressed() and
+  // released() and clicked() but what a widget suppressed, for the first step that runs the scene (_takeLate), which
+  // reads it as its own: so no key, button or click is lost to a hit-stop. The engine's own readers (the pause, the Shell)
+  // and the 'input' hooks saw it in its own step: _takeLate comes after them, so they don't see it twice
+  _keepLate() {
+    for (const a of this._now) if (!this._suppressed.has(a)) this._late.add(a);
+    for (const a of this._nowUp) this._lateUp.add(a);
+    if (this._clickAt) this._lateClick = this._clickAt;
+  }
+  _takeLate() {
+    if (this._lateClick) { if (!this._clickAt) this._clickAt = this._lateClick; this._lateClick = null; }
+    if (this._late.size) { for (const a of this._late) this._now.add(a); this._late.clear(); }
+    if (this._lateUp.size) { for (const a of this._lateUp) this._nowUp.add(a); this._lateUp.clear(); }
+  }
+  // a scene's entry drops what a hit-stop kept: the new scene starts clean
+  _dropLate() { this._late.clear(); this._lateUp.clear(); this._lateClick = null; }
+  // Create (button 8) is held back a quarter of a second: with Options pressed meanwhile it is the 52in1 hub's chord (its
+  // bar), so the game sees neither; let go sooner it is a tap; held, a press. Returns whether it is down for the game
+  _create(down, p) {
+    const c = this._cr;
+    if (!down) { if (c && !c.chord && !c.out) this._tapCode('Pad8'); this._cr = null; return false; }
+    if (!c) { const ch = !!(p.buttons[9] && p.buttons[9].pressed); this._cr = { t: this.clock, chord: ch, out: false }; if (ch) this._opt = true; return false; }   // (Options in the same poll: the chord, Options held back from this poll on)
+    if (c.chord || (!c.out && p.buttons[9] && p.buttons[9].pressed)) { c.chord = true; this._opt = true; return false; }   // (Options held back too, until it is let go)
+    if (!c.out && this.clock - c.t >= .25) c.out = true;
+    return c.out;
+  }
+  // touch buttons a finger slides across (touchButtons' slide): the button under each finger is pressed, the one it left
+  // let go when no other finger holds it
+  _slide(box) {
+    const fingers = this._slideFingers = new Map(), signal = this._signal;
+    const under = e => { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('[data-act]'); return b && box.contains(b) && b.style.display !== 'none' ? b : null; };
+    const to = (id, b) => {
+      const was = fingers.get(id); if (was === b) return;
+      if (was) { fingers.delete(id); if (![...fingers.values()].includes(was)) { this.release('Act:' + was.dataset.act); was.classList.remove('on'); } }
+      if (b) { fingers.set(id, b); this.press('Act:' + b.dataset.act); b.classList.add('on'); }
+    };
+    const down = new Set();   // (the fingers on the buttons, on one or between two)
+    box.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); down.add(e.pointerId); try { box.setPointerCapture(e.pointerId); } catch (err) { /* gone */ } to(e.pointerId, under(e)); }, { signal });
+    box.addEventListener('pointermove', e => { if (down.has(e.pointerId)) to(e.pointerId, under(e)); }, { signal });
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) box.addEventListener(t, e => { down.delete(e.pointerId); to(e.pointerId, null); }, { signal });
   }
   /** wire every element with data-act="<action>" inside root to the action */
   bindButtons(root) {
@@ -996,23 +1480,37 @@ class Input {
       b.addEventListener('pointerup', off, { signal }); b.addEventListener('lostpointercapture', off, { signal }); b.addEventListener('pointercancel', off, { signal });
     });
   }
+  // the zone over a point (fractions of the canvas), a finger's press of its act, and its lift (the act let go when no
+  // other finger holds it)
+  _zone(fx, fy) { return (this.zones || []).find(z => fx >= z.x0 && fx < z.x1 && fy >= z.y0 && fy < z.y1) || null; }
+  _zoneDown(id, z) { this._zoneOf.set(id, z.act); this.press('Act:' + z.act); }
+  _zoneUp(id) { const a = this._zoneOf.get(id); if (a === undefined) return; this._zoneOf.delete(id); if (![...this._zoneOf.values()].includes(a)) this.release('Act:' + a); }
+  // a finger dragging that is not the stick's, a zone's or a pinch's: look() (a 3D camera's look on the free half)
+  _lookMove(e) {
+    const f = this._fingers.get(e.pointerId); if (!f || e.pointerId === this.stickId || this._zoneOf.has(e.pointerId) || this._pinching) return;
+    const a = this._lookAcc || (this._lookAcc = [0, 0]); a[0] += e.clientX - f.x; a[1] += e.clientY - f.y;
+  }
   // two fingers on the canvas: where each was as the second landed (a pinch is measured from there)
   _pinchArm() { this._pinching = false; if (this._fingers.size === 2) for (const f of this._fingers.values()) { f.x0 = f.x; f.y0 = f.y; } }
-  _fingerUp(e) { if (this._fingers.delete(e.pointerId)) { if (this._fingers.size < 2) this._pinching = false; else this._pinchArm(); } }
+  _fingerUp(e) {
+    const f = this._fingers.get(e.pointerId);
+    if (f && f.other && !this._pinching && e.pointerId !== this.stickId && this.clock - f.t < .3 && Math.hypot(e.clientX - f.x00, e.clientY - f.y00) < 14) this._tap2nd = this.screenPoint(e.clientX, e.clientY);   // a second finger's quick tap (secondTap())
+    if (this._fingers.delete(e.pointerId)) { if (this._fingers.size < 2) this._pinching = false; else this._pinchArm(); }
+  }
   // a pinch: both fingers moving along the line between them, opposite ways (apart or together). A thumb on the stick
   // with another finger resting on the glass, or two moving the same way, is none. It takes over the stick and the tap
   _pinchMove(e) {
     const f = this._fingers.get(e.pointerId); if (!f) return; f.x = e.clientX; f.y = e.clientY;
-    if (this._fingers.size !== 2 || !this._zoomOn) return;
+    if (this._fingers.size !== 2 || !(this._zoomOn || this.pinches)) return;
     const [a, b] = [...this._fingers.values()], d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     if (!this._pinching) {
       const ux = (b.x - a.x) / d, uy = (b.y - a.y) / d, pa = (a.x - a.x0) * ux + (a.y - a.y0) * uy, pb = (b.x - b.x0) * ux + (b.y - b.y0) * uy;
       if (Math.abs(pa) < 4 || Math.abs(pb) < 4 || pa * pb >= 0 || Math.abs(d - Math.hypot(b.x0 - a.x0, b.y0 - a.y0)) < 16) return;
-      this._pinching = true; this._pinchD = d; this._down = null;
+      this._pinching = true; this._pinchD = d; for (const id of this._fingers.keys()) this._downs.delete(id); this._g = this._gBox = null;   // (the two pinching are no taps)
       if (this.stickOn && this._fingers.has(this.stickId)) this._stickEnd({ pointerId: this.stickId });
       return;
     }
-    this._zoomAcc *= d / this._pinchD; this._pinchD = d;
+    this._zoomAcc *= d / this._pinchD; this._pinchD = d; this._zoomPt = this.screenPoint((a.x + b.x) / 2, (a.y + b.y) / 2);
   }
   _stickStart(e) {
     if (!this.touchEnabled || this.stickOn) return;
@@ -1060,24 +1558,32 @@ const MENU_KEYS = {
 };
 /* rebinding: the codes a player may bind (not Escape, Enter, the F keys, Start or Home: the menus and the browser keep
    them), the arrow keys and d-pad that stay on the moves whatever is bound, and which codes are a gamepad's */
-const BINDABLE = /^(Key[A-Z]|Digit\d|Numpad\d|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right)|Control(Left|Right)|Alt(Left|Right)|Tab|Backspace|Backquote|Minus|Equal|Bracket(Left|Right)|Backslash|Semicolon|Quote|Comma|Period|Slash|CapsLock|Mouse[0-4]|Pad([0-8]|1[0-5]))$/;
+const BINDABLE = /^(Key[A-Z]|Digit\d|Numpad\d|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right)|Control(Left|Right)|Alt(Left|Right)|Tab|Backspace|Backquote|Minus|Equal|Bracket(Left|Right)|Backslash|Semicolon|Quote|Comma|Period|Slash|CapsLock|Mouse[0-4]|Wheel(Up|Down)|Pad([0-8]|1[0-5]|17)|PadRAxis(Up|Down|Left|Right))$/;
 const FIXED_CODES = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Pad12', 'Pad13', 'Pad14', 'Pad15', 'PadAxisUp', 'PadAxisDown', 'PadAxisLeft', 'PadAxisRight']);
 /* the left stick past halfway presses the direction actions, as the d-pad does (menus, dialog choices, ladders) */
 const STICK_CODES = { up: 'PadAxisUp', down: 'PadAxisDown', left: 'PadAxisLeft', right: 'PadAxisRight' };
-const padCode = c => c.startsWith('Pad');
+const padCode = c => c.startsWith('Pad'), RSTICK = ['PadRAxisUp', 'PadRAxisDown', 'PadRAxisLeft', 'PadRAxisRight'];   // (the right stick's codes, past halfway)
 /* a standard gamepad's buttons by position (0 bottom, 1 right, 2 left, 3 top, 4-7 shoulders and triggers, 8 back, 9 start,
-   10-11 stick clicks, 12-15 d-pad, 16 home), as each family prints them */
+   10-11 stick clicks, 12-15 d-pad, 16 home, 17 a DualSense's touchpad click (Chrome reports it; Pad17), as each family
+   prints them. Home is never pressed into a game: it is the host's (the 52in1 hub's bar) */
 const PAD_GLYPHS = {
-  xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →', 'Guide'],
-  playstation: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →', 'PS'],
-  nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'L stick', 'R stick', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →', 'Home'],
-  generic: ['Bottom', 'Right', 'Left', 'Top', 'L1', 'R1', 'L2', 'R2', 'Select', 'Start', 'L3', 'R3', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →', 'Home']
+  xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'LS', 'RS', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →', 'Guide', 'Share'],
+  playstation: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →', 'PS', 'Touchpad'],
+  nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'L stick', 'R stick', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →', 'Home', 'Capture'],
+  generic: ['Bottom', 'Right', 'Left', 'Top', 'L1', 'R1', 'L2', 'R2', 'Select', 'Start', 'L3', 'R3', 'D-pad ↑', 'D-pad ↓', 'D-pad ←', 'D-pad →', 'Home', 'Touchpad']
 };
+/* the short forms of codes for a small badge (codeLabel(code, true)): the mouse's buttons, the long key names */
+const SHORT_LABELS = { Mouse0: 'LMB', Mouse1: 'MMB', Mouse2: 'RMB', Mouse3: 'M4', Mouse4: 'M5', Space: 'Spc', ShiftLeft: 'Shift', ShiftRight: 'RShft', ControlLeft: 'Ctrl', ControlRight: 'RCtrl',
+  AltLeft: 'Alt', AltRight: 'RAlt', Escape: 'Esc', Backspace: 'Bksp', Enter: 'Ent', NumpadEnter: 'Ent', CapsLock: 'Caps', WheelUp: 'Wh↑', WheelDown: 'Wh↓' };
 const CODE_LABELS = { Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'R Shift', ControlLeft: 'Ctrl', ControlRight: 'R Ctrl', AltLeft: 'Alt', AltRight: 'R Alt',
   Enter: 'Enter', NumpadEnter: 'Enter', Escape: 'Esc', Backspace: 'Backspace', Tab: 'Tab', CapsLock: 'Caps', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
   Mouse0: 'Left click', Mouse1: 'Middle click', Mouse2: 'Right click', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[',
   BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/',
-  PadAxisUp: 'L stick ↑', PadAxisDown: 'L stick ↓', PadAxisLeft: 'L stick ←', PadAxisRight: 'L stick →' };
+  PadAxisUp: 'L stick ↑', PadAxisDown: 'L stick ↓', PadAxisLeft: 'L stick ←', PadAxisRight: 'L stick →',
+  PadRAxisUp: 'R stick ↑', PadRAxisDown: 'R stick ↓', PadRAxisLeft: 'R stick ←', PadRAxisRight: 'R stick →', WheelUp: 'Wheel up', WheelDown: 'Wheel down' };
+/** the moves and the menu's keys alone: a game's own preset starts from it ({ ...E.Input.MENU, fire: [...] }), so the
+ *  Controls screen lists only the actions it reads (not DEFAULT's attack, dash, skill and jump) */
+Input.MENU = { up: ['KeyW', 'ArrowUp', 'Pad12'], down: ['KeyS', 'ArrowDown', 'Pad13'], left: ['KeyA', 'ArrowLeft', 'Pad14'], right: ['KeyD', 'ArrowRight', 'Pad15'], ...MENU_KEYS };
 /** top-down / isometric action (Zelda, Diablo): Space dashes, J or click attacks */
 Input.DEFAULT = {
   up: ['KeyW', 'ArrowUp', 'Pad12'], down: ['KeyS', 'ArrowDown', 'Pad13'], left: ['KeyA', 'ArrowLeft', 'Pad14'], right: ['KeyD', 'ArrowRight', 'Pad15'],
@@ -1091,11 +1597,11 @@ Input.PLATFORMER = {
   skill: ['KeyE', 'KeyV', 'Mouse2', 'Pad3'], ...MENU_KEYS
 };
 /** third-person action and stealth (Assassin's Creed, Metal Gear): WASD / stick move, Shift sprint, Space jump and parkour,
- *  C crouch (a toggle), E interact, J attack, K block, L dodge, Q use, M map. Pad: A jump, B crouch, X attack, Y interact,
- *  LB block, RB dodge, LT use, RT or L3 sprint, Back map */
+ *  C crouch (a toggle; never Ctrl beside WASD, where Ctrl+W closes the tab: D112), E interact, J attack, K block, L dodge,
+ *  Q use, M map. Pad: A jump, B crouch, X attack, Y interact, LB block, RB dodge, LT use, RT or L3 sprint, Back map */
 Input.THIRDPERSON = {
   up: ['KeyW', 'ArrowUp', 'Pad12'], down: ['KeyS', 'ArrowDown', 'Pad13'], left: ['KeyA', 'ArrowLeft', 'Pad14'], right: ['KeyD', 'ArrowRight', 'Pad15'],
-  sprint: ['ShiftLeft', 'ShiftRight', 'Pad7', 'Pad10'], jump: ['Space', 'Pad0'], crouch: ['KeyC', 'ControlLeft', 'Pad1'], interact: ['KeyE', 'KeyF', 'Pad3'],
+  sprint: ['ShiftLeft', 'ShiftRight', 'Pad7', 'Pad10'], jump: ['Space', 'Pad0'], crouch: ['KeyC', 'Pad1'], interact: ['KeyE', 'KeyF', 'Pad3'],
   attack: ['KeyJ', 'Mouse0', 'Pad2'], block: ['KeyK', 'Mouse2', 'Pad4'], dodge: ['KeyL', 'Pad5'], use: ['KeyQ', 'Pad6'], map: ['KeyM', 'Tab', 'Pad8'], ...MENU_KEYS
 };
 /** shoot-'em-ups (1942, Gradius): Space / Z / J fire (hold for autofire), X / K bomb */
@@ -1104,96 +1610,123 @@ Input.SHMUP = {
   fire: ['Space', 'KeyZ', 'KeyJ', 'Mouse0', 'Pad0', 'Pad7'], bomb: ['KeyX', 'KeyK', 'Mouse2', 'Pad1', 'Pad6'], ...MENU_KEYS
 };
 E.Input = Input;
+/** the touch standard's assists (docs/CONTROLS.md): what makes up for a thumb on glass. Gate each on input.assist, so a
+ *  gamepad, a keyboard or a mouse plays as before. Targets are { x, y } objects (bodies, foes) or [x, y] pairs, in
+ *  the same space as the point given (world units, or screen pixels) */
+E.assist = {
+  /** the target nearest (x, y) within range, or null: nearest(hero.x, hero.y, foes, 120) (a target with dead or hp
+   *  <= 0 is skipped) */
+  nearest(x, y, targets, range = Infinity) {
+    let best = null, bd = range * range;
+    for (const t of targets || []) {
+      if (!t || t.dead || (typeof t.hp === 'number' && t.hp <= 0)) continue;
+      const tx = Array.isArray(t) ? t[0] : t.x, ty = Array.isArray(t) ? t[1] : t.y, d = (tx - x) * (tx - x) + (ty - y) * (ty - y);
+      if (d <= bd) { bd = d; best = t; }
+    }
+    return best;
+  },
+  /** aim assist: the direction (dx, dy) from (x, y) turned onto the target that lies nearest it within cone radians
+   *  either side (default .35, about 20 degrees) and range, as a unit vector [dx, dy]; the direction given, made a
+   *  unit, when none does (or [0, 0] for none). o: { cone, range } */
+  aim(x, y, dx, dy, targets, o = {}) {
+    const l = Math.hypot(dx, dy); if (!(l > 0)) return [0, 0];
+    const ux = dx / l, uy = dy / l, cone = o.cone === undefined ? .35 : o.cone, range = o.range === undefined ? Infinity : o.range;
+    let best = null, score = Infinity;
+    for (const t of targets || []) {
+      if (!t || t.dead || (typeof t.hp === 'number' && t.hp <= 0)) continue;
+      const tx = (Array.isArray(t) ? t[0] : t.x) - x, ty = (Array.isArray(t) ? t[1] : t.y) - y, d = Math.hypot(tx, ty);
+      if (!(d > 0) || d > range) continue;
+      const a = Math.acos(clamp((tx * ux + ty * uy) / d, -1, 1)); if (a > cone) continue;
+      const sc = a / cone + d / (range === Infinity ? d * 4 : range) * .5;   // (the angle first, nearer breaks a tie)
+      if (sc < score) { score = sc; best = [tx / d, ty / d]; }
+    }
+    return best || [ux, uy];
+  }
+};
 
 /* =============================================================================
- * 6. PIXEL FONT  3x5 glyphs for in-world numbers and labels
+ * 6. PIXEL FONTS  the 5x7 text font (the default) and the 3x5 one for in-world numbers and labels
  * ============================================================================= */
-const GLYPHS = {
-  '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001',
-  '5': '111100111001111', '6': '111100111101111', '7': '111001010010010', '8': '111101111101111', '9': '111101111001111',
-  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100',
-  G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111',
-  M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', Q: '010101101110011', R: '110101110101101',
-  S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101',
-  Y: '101101010010010', Z: '111001010100111', '+': '000010111010000', '-': '000000111000000', '!': '010010010000010',
-  '.': '000000000000010', ':': '000010000010000', '/': '001001010100100', ' ': '000000000000000', 'x': '000101010101000',
-  '?': '111001010000010', ',': '000000000010100', "'": '010010000000000', '"': '101101000000000', '(': '001010010010001',
-  ')': '100010010010100', '%': '101001010100101', '*': '000101010101000', '=': '000111000111000', '<': '001010100010001',
-  '>': '100010001010100', '#': '101111101111101', '&': '010101010101011', '_': '000000000000111', ';': '000010000010100',
-  '[': '110100100100110', ']': '011001001001011', '$': '011110111011110', '^': '010101000000000', '@': '111101111100011',
-  '~': '000011110000000', '♥': '101111111010000', '♡': '101101101010000', '★': '010111010101000', '•': '000010111010000',
-  '←': '000010111010000', '→': '000010111010000', '↑': '010111010010010', '↓': '010010010111010', '©': '111101101101111'
-};
-GLYPHS['←'] = '000100111100000'; GLYPHS['→'] = '000001111001000';
-/* 5x7 proportional font with lower case and descenders: the default ('normal'). Rows are 7 above the baseline and up to 2 below */
-const G57 = {
-  "A": '.###.|#...#|#...#|#####|#...#|#...#|#...#', "B": '####.|#...#|#...#|####.|#...#|#...#|####.', "C": '.###.|#...#|#....|#....|#....|#...#|.###.', "D": '####.|#...#|#...#|#...#|#...#|#...#|####.', "E": '#####|#....|#....|####.|#....|#....|#####', "F": '#####|#....|#....|####.|#....|#....|#....',
-  "G": '.###.|#...#|#....|#.###|#...#|#...#|.####', "H": '#...#|#...#|#...#|#####|#...#|#...#|#...#', "I": '###|.#.|.#.|.#.|.#.|.#.|###', "J": '..###|...#.|...#.|...#.|...#.|#..#.|.##..', "K": '#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#', "L": '#....|#....|#....|#....|#....|#....|#####',
-  "M": '#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#', "N": '#...#|#...#|##..#|#.#.#|#..##|#...#|#...#', "O": '.###.|#...#|#...#|#...#|#...#|#...#|.###.', "P": '####.|#...#|#...#|####.|#....|#....|#....', "Q": '.###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#', "R": '####.|#...#|#...#|####.|#.#..|#..#.|#...#',
-  "S": '.####|#....|#....|.###.|....#|....#|####.', "T": '#####|..#..|..#..|..#..|..#..|..#..|..#..', "U": '#...#|#...#|#...#|#...#|#...#|#...#|.###.', "V": '#...#|#...#|#...#|#...#|#...#|.#.#.|..#..', "W": '#...#|#...#|#...#|#.#.#|#.#.#|#.#.#|.#.#.', "X": '#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#',
-  "Y": '#...#|#...#|.#.#.|..#..|..#..|..#..|..#..', "Z": '#####|....#|...#.|..#..|.#...|#....|#####', "a": '.....|.....|.###.|....#|.####|#...#|.####', "b": '#....|#....|####.|#...#|#...#|#...#|####.', "c": '.....|.....|.###.|#....|#....|#....|.###.', "d": '....#|....#|.####|#...#|#...#|#...#|.####',
-  "e": '.....|.....|.###.|#...#|#####|#....|.###.', "f": '..##|.#..|####|.#..|.#..|.#..|.#..', "g": '.....|.....|.####|#...#|#...#|#...#|.####|....#|.###.', "h": '#....|#....|####.|#...#|#...#|#...#|#...#', "i": '#|.|#|#|#|#|#', "j": '..#|...|..#|..#|..#|..#|..#|#.#|.#.',
-  "k": '#...|#...|#..#|#.#.|##..|#.#.|#..#', "l": '#.|#.|#.|#.|#.|#.|.#', "m": '.....|.....|##.#.|#.#.#|#.#.#|#.#.#|#.#.#', "n": '.....|.....|####.|#...#|#...#|#...#|#...#', "o": '.....|.....|.###.|#...#|#...#|#...#|.###.', "p": '.....|.....|####.|#...#|#...#|#...#|####.|#....|#....',
-  "q": '.....|.....|.####|#...#|#...#|#...#|.####|....#|....#', "r": '....|....|#.##|##..|#...|#...|#...', "s": '.....|.....|.####|#....|.###.|....#|####.', "t": '.#..|.#..|####|.#..|.#..|.#..|..##', "u": '.....|.....|#...#|#...#|#...#|#...#|.####', "v": '.....|.....|#...#|#...#|#...#|.#.#.|..#..',
-  "w": '.....|.....|#...#|#...#|#.#.#|#.#.#|.#.#.', "x": '.....|.....|#...#|.#.#.|..#..|.#.#.|#...#', "y": '.....|.....|#...#|#...#|#...#|#...#|.####|....#|.###.', "z": '.....|.....|#####|...#.|..#..|.#...|#####', "0": '.###.|#...#|#..##|#.#.#|##..#|#...#|.###.', "1": '..#..|.##..|..#..|..#..|..#..|..#..|.###.',
-  "2": '.###.|#...#|....#|...#.|..#..|.#...|#####', "3": '####.|....#|....#|.###.|....#|....#|####.', "4": '...#.|..##.|.#.#.|#..#.|#####|...#.|...#.', "5": '#####|#....|####.|....#|....#|#...#|.###.', "6": '.###.|#....|#....|####.|#...#|#...#|.###.', "7": '#####|....#|...#.|..#..|.#...|.#...|.#...',
-  "8": '.###.|#...#|#...#|.###.|#...#|#...#|.###.', "9": '.###.|#...#|#...#|.####|....#|....#|.###.', "!": '#|#|#|#|#|.|#', "\"": '#.#|#.#|...|...|...|...|...', "#": '.#.#.|.#.#.|#####|.#.#.|#####|.#.#.|.#.#.', "$": '..#..|.####|#.#..|.###.|..#.#|####.|..#..',
-  "%": '##..#|##..#|...#.|..#..|.#...|#..##|#..##', "&": '.##..|#..#.|#.#..|.#...|#.#.#|#..#.|.##.#', "'": '#|#|.|.|.|.|.', "(": '..#|.#.|#..|#..|#..|.#.|..#', ")": '#..|.#.|..#|..#|..#|.#.|#..', "*": '.....|#.#.#|.###.|#####|.###.|#.#.#|.....',
-  "+": '.....|..#..|..#..|#####|..#..|..#..|.....', ",": '..|..|..|..|..|.#|.#|#.', "-": '....|....|....|####|....|....|....', ".": '.|.|.|.|.|.|#', "/": '....#|....#|...#.|..#..|.#...|#....|#....', ":": '.|.|#|.|.|#|.',
-  ";": '..|..|.#|..|..|.#|.#|#.', "<": '...#|..#.|.#..|#...|.#..|..#.|...#', "=": '.....|.....|#####|.....|#####|.....|.....', ">": '#...|.#..|..#.|...#|..#.|.#..|#...', "?": '.###.|#...#|....#|...#.|..#..|.....|..#..', "@": '.###.|#...#|#.###|#.#.#|#.###|#....|.####',
-  "[": '###|#..|#..|#..|#..|#..|###', "\\": '#....|#....|.#...|..#..|...#.|....#|....#', "]": '###|..#|..#|..#|..#|..#|###', "^": '..#..|.#.#.|#...#|.....|.....|.....|.....', "_": '.....|.....|.....|.....|.....|.....|#####', "`": '#.|.#|..|..|..|..|..',
-  "{": '..##|.#..|.#..|#...|.#..|.#..|..##', "|": '#|#|#|#|#|#|#', "}": '##..|..#.|..#.|...#|..#.|..#.|##..', "~": '.....|.....|.#...|#.#.#|...#.|.....|.....', "♥": '.....|.#.#.|#####|#####|.###.|..#..|.....', "★": '..#..|..#..|#####|.###.|.#.#.|#...#|.....',
-  "←": '.....|..#..|.#...|#####|.#...|..#..|.....', "→": '.....|..#..|...#.|#####|...#.|..#..|.....', "↑": '..#..|.###.|#.#.#|..#..|..#..|..#..|.....', "↓": '.....|..#..|..#..|..#..|#.#.#|.###.|..#..', "•": '...|...|.#.|###|.#.|...|...', "©": '.###.|#...#|#.#.#|#.#..|#.#.#|#...#|.###.',
-  "×": '.....|#...#|.#.#.|..#..|.#.#.|#...#|.....', "▸": '#...|##..|###.|####|###.|##..|#...', "♪": '..##.|..#.#|..#..|..#..|.##..|###..|.#...'
-};
-const parseFont = (src, h) => {
+// Both fonts are tables of glyphs: each entry a character, then one digit for each row of its pixels, top to bottom, the
+// row's pixels being the digit's bits from the left. The 3x5 ('tiny', upper case, for in-world numbers and labels): five
+// octal digits, so '075557' is 0 drawn as 7 = ###, 5 = #.#, #.#, #.#, ###. The 5x7 ('normal', the default): its width,
+// then a base-32 digit a row (0-9 then a-v, 5 bits), seven above the baseline and up to two below, so 'A5ehhvhhh' is A,
+// 5 wide, e = .###., h = #...#, h, v = #####, h, h, h. The 5x7 is proportional with lower case and descenders; beside
+// ASCII it draws every symbol input.label() returns (✕ ○ □ △ and the arrows), ✓ ✗ · • … – — ° ² ³ × € £ ¢ ¡ ¿ ’ “ ”,
+// ▲ ▼ ◀ ▶ ◂ ▸ ● ■ ★ ♥ ♪ © and the accented letters of the Latin alphabets (é à ç ñ ü ö ß ..., a capital five rows tall
+// under its accent); any other character draws as ?. It is the agent edition's table. To see glyphs as rows of # and .:
+// node tools/font.mjs <characters> [--tiny]
+const GLYPHS = "075557 126227 271747 371717 455711 574717 674757 771222 875757 975717 A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 N65555 O25552 P65644 Q25563 R65655 S34216 T72222 U55557 V55552 W55775 X55255 Y55222 Z71247 +02720 -00700 !22202 .00002 :02020 /11244 x05250 ?71202 ,00024 '22000 \"55000 (12221 )42224 %51245 *05250 =07070 <12421 >42124 #57575 &25253 _00007 ;02024 [64446 ]31113 $36736 ^25000 @75743 ~03600 ♥57720 ♡55520 ★27250 •02720 ←04740 →01710 ↑27222 ↓22272 ©75557 ✕05250 ○02520 □07570 △02570 ✓01520 ·00200 –00700 —00700 ▲02700 ▼07200 ▶46764 ◀13731 ▸46764 ◂13731 °25200 −00700";
+const G57 = "05ehjlphe 154c4444e 25eh1248v 35u11e11u 4526aiv22 55vgu11he 65egguhhe 75v124888 85ehhehhe 95ehhf11e A5ehhvhhh B5uhhuhhu C5ehggghe D5uhhhhhu E5vgguggv F5vgguggg G5ehgnhhf H5hhhvhhh I37222227 J572222ic K5hikokih L5ggggggv M5hrllhhh N5hhpljhh O5ehhhhhe P5uhhuggg Q5ehhhlid R5uhhukih S5fgge11u T5v444444 U5hhhhhhe V5hhhhha4 W5hhhllla X5hha4ahh Y5hha4444 Z5v1248gv a500e1fhf b5gguhhhu c500eggge d511fhhhf e500ehvge f434f4444 g500fhhhf1e h5gguhhhh i11011111 j3101111152 k4889aca9 l22222221 m500qllll n500uhhhh o500ehhhe p500uhhhugg q500fhhhf11 r400bc888 s500fge1u t444f4443 u500hhhhf v500hhha4 w500hhlla x500ha4ah y500hhhhf1e z500v248v !11111101 \"35500000 #5aavavaa $54fke5u4 %5pp248jj &5cik8lid '11100000 (31244421 )34211124 *50level0 +5044v440 ,200000112 -4000f000 .10000001 /511248gg :10010010 ;200100112 <41248421 =500v0v00 >48421248 ?5eh12404 @5ehnlngf [37444447 \\5gg84211 ]37111117 ^54ah0000 _5000000v `22100000 {43448443 |11111111 }4c22122c ~5008l200 ♥50avve40 ★544veah0 ←5048v840 →5042v240 ↑54el4440 ↓50444le4 •30027200 ©5ehlklhe ×50ha4ah0 ▸48cefec8 ♪56544cs8 ✕50ha4ah0 ○50ehhhe0 □50vhhhv0 △504aahv0 ✓50012k80 ✗50ha4ah0 ◂4137f731 ◀4137f731 ▶48cefec8 ◄4137f731 ►48cefec8 ▲5004ev00 ▼500ve400 ●50evvve0 ■50vvvvv0 ·10001000 –4000f000 —5000v000 …5000000l ’21120000 ‘21220000 “45aa0000 ”455a0000 °32520000 ²36127000 ³37317000 €578u8u87 £5698s88v ¢504ekke4 ¡11011111 ¿54048ghe ß5ciimhhm á524e1fhf é524ehvge í31222222 ó524ehhhe ú524hhhhf ý524hhhhf1e Á524ehvhh É524vgugv Í31272227 Ó524ehhhe Ú524hhhhe Ý524ha444 à584e1fhf è584ehvge ì34222222 ò584ehhhe ù584hhhhf À584ehvhh È584vgugv Ì34272227 Ò584ehhhe Ù584hhhhe â54ae1fhf ê54aehvge î32522222 ô54aehhhe û54ahhhhf Â54aehvhh Ê54avgugv Î32572227 Ô54aehhhe Û54ahhhhe ä5a0e1fhf ë5a0ehvge ï35022222 ö5a0ehhhe ü5a0hhhhf ÿ5a0hhhhf1e Ä5a0ehvhh Ë5a0vgugv Ï35072227 Ö5a0ehhhe Ü5a0hhhhe ã59me1fhf õ59mehhhe ñ59muhhhh Ã59mehvhh Õ59mehhhe Ñ59mhpljh ç500eggge4c Ç5ehggghe4c −5000v000";
+const parseFont = (src, mono) => {   // -> { char: { w, runs: [[x, y, n] ...] } }, the lit pixels of each row in runs
   const out = {};
-  for (const ch in src) {
-    const rows = typeof src[ch] === 'string' && src[ch].includes('|') ? src[ch].split('|') : null;
-    let w, runs = [];
-    if (rows) { w = rows[0].length; rows.forEach((r, y) => { for (let x = 0; x < r.length;) { if (r[x] !== '#') { x++; continue; } let n = 1; while (r[x + n] === '#') n++; runs.push([x, y, n]); x += n; } }); }
-    else { w = 3; const bits = src[ch]; for (let k = 0; k < bits.length; k++) if (bits[k] === '1') runs.push([k % 3, (k / 3) | 0, 1]); }   // 3x5 bit strings
-    out[ch] = { w, runs };
+  for (const e of src.split(' ')) {
+    const w = mono || +e[1], rows = e.slice(mono ? 1 : 2), runs = [];
+    for (let y = 0; y < rows.length; y++) { const v = parseInt(rows[y], 32); for (let x = 0; x < w;) { if (!(v >> (w - 1 - x) & 1)) { x++; continue; } let n = 1; while (x + n < w && v >> (w - 1 - x - n) & 1) n++; runs.push([x, y, n]); x += n; } }
+    out[e[0]] = { w, runs };
   }
-  void h; return out;
+  return out;
 };
+/* the PlayStation face buttons' colours: input.label() gives ✕ ○ □ △ for a controller, and text draws them in their own
+   colours, as the console's prompts do (o.glyphs: false draws them in the text's colour) */
+const PS_INK = { '✕': '#7fa8ff', '○': '#ff7070', '□': '#f293d6', '△': '#3fd9aa' }, XB_INK = { A: '#62c552', B: '#ec5a46', X: '#4a96f2', Y: '#f2c230' };
 const FONTS = {
-  normal: { glyphs: parseFont(G57), h: 7, desc: 2, gap: 1, space: 3, upper: false },
-  tiny: { glyphs: parseFont(GLYPHS), h: 5, desc: 0, gap: 2, space: 3, upper: true, mono: 3 }
+  normal: { key: 'normal', glyphs: parseFont(G57), h: 7, desc: 2, gap: 1, space: 3, upper: false },
+  tiny: { key: 'tiny', glyphs: parseFont(GLYPHS, 3), h: 5, desc: 0, gap: 2, space: 3, upper: true, mono: 3 }
 };
 /**
  * Pixel fonts. 'normal' (default) is a 5x7 proportional font with lower case; 'tiny' is the 3x5 upper-case font.
  * text(g, str, x, y, color, opts) where opts is an outline color, false, or
  *   { font: 'normal' | 'tiny', outline: '#0b0814' | false, shadow: '#000' (1 px drop shadow), gradient: ['#fff', '#8ad'] (top to bottom),
- *     scale: 1, align: 'left' | 'center' | 'right', wrap: maxWidthPx, lineGap }
- * '\n' starts a new line. Returns { w, h } of the drawn block. title(...) draws big logo text.
+ *     scale: 1, align: 'left' | 'center' | 'right', wrap: maxWidthPx, lineGap, glyphs: false (✕ ○ □ △ in the text's colour,
+ *     not the PlayStation buttons' own: prompts from input.label() draw them in theirs) }
+ * '\n' starts a new line. Returns { w, h } of the drawn block. title(...) draws big logo text. A letter the font lacks
+ * (Chinese, Cyrillic, Arabic, Hindi ...) is drawn with the device's font, a run at a time (section 6b): a line with letters
+ * written right to left is drawn whole, and in a box (wrap) starts at its right edge; in a language whose text needs the
+ * device's font (E.lang.big) lines are taller, to fit it.
  */
 E.font = {
   /** the font used when none is named: 'normal' (5 x 7) or 'tiny' (3 x 5) */
   default: 'normal',
   _f(o) { const n = (o && typeof o === 'object' && o.font) || this.default; return FONTS[n] || FONTS.normal; },
   _o(o) { return typeof o === 'number' ? { scale: o } : (o || {}); },
-  _glyph(f, ch) { return f.glyphs[f.upper ? ch.toUpperCase() : ch] || f.glyphs[ch.toUpperCase()] || f.glyphs['?']; },
+  _g(f, ch) { return f.glyphs[f.upper ? ch.toUpperCase() : ch] || f.glyphs[ch.toUpperCase()]; },
+  _glyph(f, ch) { return this._g(f, ch) || f.glyphs['?']; },
+  _has(f) { return f._has || (f._has = ch => !!this._g(f, ch)); },
+  // a line's widths in the font's pixels (unscaled), the invisible marks (isolates, joiners) taking none
   _lineW(f, line) {
     let w = 0;
-    for (const ch of line) w += ch === ' ' ? f.space + 1 : (f.mono || this._glyph(f, ch).w) + 1;
+    for (const ch of line) { if (ch === ' ') { w += f.space + 1; continue; } const gl = this._g(f, ch); if (!gl && LANG_DEV.ZW.test(ch)) continue; w += (f.mono || (gl || f.glyphs['?']).w) + 1; }
     return Math.max(0, w - 1);
   },
+  // a line's width in pixels at scale sc, the device font's runs measured (g: a context to measure with)
+  _lw(f, line, sc, g) {
+    const R = LANG_DEV.runs(this._has(f), line, f.key); if (!R) return this._lineW(f, line) * sc;
+    const ds = LANG_DEV.size(f.h + f.desc, sc); let w = 0;
+    for (const [d, t] of R) w += (d ? LANG_DEV.measure(g, f.upper ? E.lang.upper(t) : t, ds) : this._lineW(f, t) * sc) + sc;
+    return Math.max(0, w - sc);
+  },
+  // a line's ascent, rows and step at scale sc: taller in a language the device's font draws (E.lang.big)
+  _m(f, o, sc) { return LANG_DEV.metrics(f.h, f.desc, o.lineGap === undefined ? f.gap : o.lineGap, sc, E.lang._ensure().big); },
+  /** true when the font draws every letter of s itself (none from the device's font). opts: { font } */
+  covers(s, o) { const f = this._f(o), has = this._has(f); for (const ch of String(s)) if (ch !== ' ' && ch !== '\n' && !has(ch) && !LANG_DEV.ZW.test(ch)) return false; return true; },
   /** width in pixels of the widest line. opts: a scale number or { font, scale } */
-  width(s, o) { o = this._o(o); const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)); let m = 0; for (const line of String(s).split('\n')) m = Math.max(m, this._lineW(f, line)); return m * sc; },
+  width(s, o) { o = this._o(o); const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)); let m = 0; for (const line of String(s).split('\n')) m = Math.max(m, this._lw(f, line, sc)); return m; },
   /** pixels from one line to the next */
-  lineHeight(o) { o = this._o(o); const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)); return (f.h + f.desc + (o.lineGap === undefined ? f.gap : o.lineGap)) * sc; },
+  lineHeight(o) { o = this._o(o); const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)); return this._m(f, o, sc).step; },
   /** the height in pixels of that many lines (with o's scale and font, and lineGap between them) */
-  height(lines = 1, o, lineGap) { o = this._o(o); if (lineGap !== undefined) o = Object.assign({}, o, { lineGap }); const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)); return this.lineHeight(o) * (lines - 1) + (f.h + f.desc) * sc; },
+  height(lines = 1, o, lineGap) { o = this._o(o); if (lineGap !== undefined) o = Object.assign({}, o, { lineGap }); const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)); const m = this._m(f, o, sc); return m.step * (lines - 1) + m.rows; },
   /** split text into lines no wider than maxW pixels */
   wrap(s, maxW, o) {
-    o = this._o(o); const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)), lim = maxW / sc, out = [];
+    o = this._o(o); const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)), lim = maxW / sc, out = [], has = this._has(f);
+    const W = t => LANG_DEV.runs(has, t, f.key) ? this._lw(f, t, sc) / sc : this._lineW(f, t);   // (the font's pixels, the device's runs measured)
     for (const para of String(s).split('\n')) {
+      const dw = LANG_DEV.wrap(para, lim, W); if (dw) { out.push(...dw); continue; }   // (Chinese, Japanese, Thai: between words, not at spaces)
       let line = '';
       for (const word of para.split(' ')) {
         const t = line ? line + ' ' + word : word;
-        if (this._lineW(f, t) <= lim || !line) line = t; else { out.push(line); line = word; }
-        while (this._lineW(f, line) > lim && line.length > 1) { let k = line.length - 1; while (k > 1 && this._lineW(f, line.slice(0, k)) > lim) k--; out.push(line.slice(0, k)); line = line.slice(k); }
+        if (W(t) <= lim || !line) line = t; else { out.push(line); line = word; }
+        while (W(line) > lim && line.length > 1) { let k = line.length - 1; while (k > 1 && W(line.slice(0, k)) > lim) k--; out.push(line.slice(0, k)); line = line.slice(k); }
       }
       out.push(line);
     }
@@ -1203,31 +1736,46 @@ E.font = {
    *  outline, shadow, gradient, scale, align, wrap, font }; returns { w, h } */
   text(g, s, x, y, color = '#ffffff', o = '#0b0814') {
     if (o === null || o === false || typeof o === 'string') o = { outline: o };
-    const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)), outline = o.outline === undefined ? '#0b0814' : o.outline, lh = this.lineHeight(o);
+    const f = this._f(o), sc = Math.max(1, Math.round(o.scale || 1)), outline = o.outline === undefined ? '#0b0814' : o.outline, m = this._m(f, o, sc), lh = m.step;
     const lines = o.wrap ? this.wrap(s, o.wrap, o) : String(s).split('\n');
-    const grad = o.gradient && o.gradient.length ? o.gradient : null, rowsH = f.h + f.desc;
+    const grad = o.gradient && o.gradient.length ? o.gradient : null, top = m.asc - f.h * sc, has = this._has(f), ds = LANG_DEV.size(f.h + f.desc, sc);
     x = Math.round(x); y = Math.round(y);
     let w = 0;
-    const draw = (ox, oy, c, useGrad) => {
+    const glyphs = (line, lx, ly, ox, oy, c, useGrad, main) => {   // the pixel font's letters of a line (or a run) from lx
+      let cx = 0;
+      for (const ch of line) {
+        if (ch === ' ') { cx += f.space + 1; continue; }
+        const g0 = this._g(f, ch); if (!g0 && LANG_DEV.ZW.test(ch)) continue;
+        const gl = g0 || f.glyphs['?'], off = f.mono ? Math.floor((f.mono - gl.w) / 2) : 0, ink = main && o.glyphs !== false && PS_INK[ch];   // (a PlayStation button in its colour)
+        for (const [rx, ry, rn] of gl.runs) {
+          px.col(g, ink || (useGrad ? grad[Math.min(grad.length - 1, Math.floor(ry / Math.max(1, f.h) * grad.length))] : c));
+          g.fillRect(lx + (cx + off + rx) * sc + ox, ly + ry * sc + oy, rn * sc, sc);
+        }
+        cx += (f.mono || gl.w) + 1;
+      }
+    };
+    const RS = lines.map(line => LANG_DEV.runs(has, line, f.key)), LW = lines.map((line, li) => RS[li] ? this._lw(f, line, sc, g) : this._lineW(f, line) * sc);   // (each line measured once, not once a pass)
+    const draw = (ox, oy, c, useGrad, main) => {
       lines.forEach((line, li) => {
-        const lw = this._lineW(f, line) * sc, lx = x + (o.align === 'center' ? -Math.round(lw / 2) : o.align === 'right' ? -lw : 0), ly = y + li * lh;
+        const R = RS[li], lw = LW[li], ly = y + li * lh;
+        const rtl = !!R && R.length === 1 && LANG_DEV.RTL.test(line), box = rtl && o.wrap && (!o.align || o.align === 'left');   // (right to left in a box: from its right edge)
+        const al = box ? 'right' : o.align, lx = (box ? x + Math.round(o.wrap) : x) + (al === 'center' ? -Math.round(lw / 2) : al === 'right' ? -lw : 0);
         w = Math.max(w, lw);
+        if (!R) { glyphs(line, lx, ly + top, ox, oy, c, useGrad, main); return; }
         let cx = 0;
-        for (const ch of line) {
-          if (ch === ' ') { cx += f.space + 1; continue; }
-          const gl = this._glyph(f, ch), off = f.mono ? Math.floor((f.mono - gl.w) / 2) : 0;
-          for (const [rx, ry, rn] of gl.runs) {
-            px.col(g, useGrad ? grad[Math.min(grad.length - 1, Math.floor(ry / Math.max(1, f.h) * grad.length))] : c);
-            g.fillRect(lx + (cx + off + rx) * sc + ox, ly + ry * sc + oy, rn * sc, sc);
-          }
-          cx += (f.mono || gl.w) + 1;
+        for (const [d, t] of R) {
+          if (!d) { glyphs(t, lx + cx, ly + top, ox, oy, c, useGrad, main); cx += this._lineW(f, t) * sc + sc; continue; }
+          const u = f.upper ? E.lang.upper(t) : t;
+          if (useGrad && g.createLinearGradient) { const gr = g.createLinearGradient(0, ly + oy, 0, ly + oy + m.rows); grad.forEach((k, i) => gr.addColorStop(i / Math.max(1, grad.length - 1), k)); g.fillStyle = gr; g._c = null; }
+          else px.col(g, useGrad ? grad[0] : c);
+          LANG_DEV.draw(g, u, lx + cx + ox, ly + m.asc + oy, ds, rtl); cx += LANG_DEV.measure(g, u, ds) + sc;
         }
       });
     };
     if (o.shadow) draw(sc, sc, o.shadow, false);
     if (outline) for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) draw(ox, oy, outline, false);   // 1 px at every scale, so 8 and 0 keep their holes
-    draw(0, 0, color, !!grad);
-    return { w, h: lh * (lines.length - 1) + rowsH * sc };
+    draw(0, 0, color, !!grad, true);
+    return { w, h: lh * (lines.length - 1) + m.rows };
   },
   /**
    * Big logo text for title screens: scaled glyphs with a vertical color gradient, an outline and an extruded 3D edge.
@@ -1240,23 +1788,326 @@ E.font = {
     for (let d = depth; d >= 1; d--) this.text(g, s, x + d, y + d, dc, base);
     if (outline) for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) this.text(g, s, x + ox, y + oy, outline, base);
     // smooth gradient: one color band per scaled pixel row
-    const rows = f.h * sc, bands = [];
+    const rows = f.h * sc, bands = [], mt = this._m(f, base, sc), top = mt.asc - f.h * sc, has = this._has(f), ds = LANG_DEV.size(f.h + f.desc, sc);
     for (let k = 0; k < rows; k++) { const t = k / Math.max(1, rows - 1) * (colors.length - 1), i = Math.min(colors.length - 2, Math.floor(t)); bands.push(colors.length < 2 ? colors[0] : mix(colors[i], colors[i + 1], t - i)); }
     const lines = String(s).split('\n'), lh = this.lineHeight(base);
     lines.forEach((line, li) => {
-      const lw = this._lineW(f, line) * sc, lx = Math.round(x) + (o.align === 'center' ? -Math.round(lw / 2) : o.align === 'right' ? -lw : 0), ly = Math.round(y) + li * lh;
-      let cx = 0;
-      for (const ch of line) {
-        if (ch === ' ') { cx += f.space + 1; continue; }
-        const gl = this._glyph(f, ch);
-        for (const [rx, ry, rn] of gl.runs) for (let sy = 0; sy < sc; sy++) { px.col(g, bands[Math.min(rows - 1, ry * sc + sy)] || colors[0]); g.fillRect(lx + (cx + rx) * sc, ly + ry * sc + sy, rn * sc, 1); }
-        if (o.shine !== false) for (const [rx, ry, rn] of gl.runs) if (ry === 0) { px.col(g, o.shine || '#ffffff'); g.fillRect(lx + (cx + rx) * sc, ly, rn * sc, 1); }
-        cx += (f.mono || gl.w) + 1;
+      const R = LANG_DEV.runs(has, line, f.key), lw = R ? this._lw(f, line, sc, g) : this._lineW(f, line) * sc, lx0 = Math.round(x) + (o.align === 'center' ? -Math.round(lw / 2) : o.align === 'right' ? -lw : 0), ly = Math.round(y) + li * lh + top;
+      if (R) {   // the device's runs: one gradient top to bottom; the pixel font's: the bands below
+        let cx = 0;
+        for (const [d, t] of R) {
+          if (!d) { this._titleRun(g, f, t, lx0 + cx, ly, sc, bands, rows, colors, o); cx += this._lineW(f, t) * sc + sc; continue; }
+          if (g.createLinearGradient) { const gr = g.createLinearGradient(0, ly - top, 0, ly - top + mt.rows); colors.forEach((k, i) => gr.addColorStop(i / Math.max(1, colors.length - 1), k)); g.fillStyle = gr; g._c = null; } else px.col(g, colors[0]);
+          LANG_DEV.draw(g, t, lx0 + cx, ly - top + mt.asc, ds, R.length === 1 && LANG_DEV.RTL.test(line)); cx += LANG_DEV.measure(g, t, ds) + sc;
+        }
+        return;
       }
+      this._titleRun(g, f, line, lx0, ly, sc, bands, rows, colors, o);
     });
     return { w: this.width(s, base), h: this.height(lines.length, base) };
+  },
+  // title's gradient bands over the pixel font's letters of a line (or a run) from lx
+  _titleRun(g, f, line, lx, ly, sc, bands, rows, colors, o) {
+    let cx = 0;
+    for (const ch of line) {
+      if (ch === ' ') { cx += f.space + 1; continue; }
+      const g0 = this._g(f, ch); if (!g0 && LANG_DEV.ZW.test(ch)) continue;
+      const gl = g0 || f.glyphs['?'];
+      for (const [rx, ry, rn] of gl.runs) for (let sy = 0; sy < sc; sy++) { px.col(g, bands[Math.min(rows - 1, ry * sc + sy)] || colors[0]); g.fillRect(lx + (cx + rx) * sc, ly + ry * sc + sy, rn * sc, 1); }
+      if (o.shine !== false) for (const [rx, ry, rn] of gl.runs) if (ry === 0) { px.col(g, o.shine || '#ffffff'); g.fillRect(lx + (cx + rx) * sc, ly, rn * sc, 1); }
+      cx += (f.mono || gl.w) + 1;
+    }
   }
 };
+
+/* =============================================================================
+ * 6b. LANGUAGES  a game in the player's own language (AI Hub Languages v1: lib/hub/languages.md in the AI Hub). The
+ *    words players read live in the page's <script type="application/json" id="game-lines"> block, each under an id; a
+ *    translation step adds a "game-translations" block later and changes nothing else. E.t(id, values) is a line in the
+ *    player's language: {blanks} filled (numbers in its format), plural forms picked by {count}, {key:jump} the key or
+ *    button that does the action; a translation missing, empty or broken shows the original line. The language: ?lang=
+ *    (the hub's), then the player's choice (saved under 'lang:' + the page's path), the browser's, the game's own.
+ *    ?lang=en-XA, zh-XC or ar-XB make the three test languages from the game's own lines. The fonts draw what their
+ *    glyphs lack with the device's font (section 6), E.Dialog types whole letters at the original line's pace, and the
+ *    engine's own words are lines too (engine.* ids, English until the page's lines say otherwise; E.lang.engineLines())
+ * ============================================================================= */
+// @lang-shared-start (the agent edition has this text too, the same to the letter: contract-test holds it)
+const LANG_RTL = /^(ar|fa|ur|he|ps|sd|ug|yi|ckb|dv)\b/i, LANG_JOINED = /^(ar|fa|ur|ps|sd|ug|ckb)\b/i, LANG_FAKE = ['en-XA', 'zh-XC', 'ar-XB'];
+const LANG_OWN = (o, k) => (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+const LANG_OK = v => (typeof v === 'string' && v !== '') || (!!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.values(v).every(s => typeof s === 'string'));
+const LANG_CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}　-〿＀-￯]/u;
+const LANG_INTL = (k, lang, o) => { const c = LANG_INTL.c || (LANG_INTL.c = new Map()), key = k + '|' + lang + '|' + JSON.stringify(o || ''); if (!c.has(key)) { let v = null; try { v = typeof Intl !== 'undefined' && Intl[k] ? new Intl[k](lang, o) : null; } catch (e) { try { v = new Intl[k]('en', o); } catch (e2) { v = null; } } c.set(key, v); } return c.get(key); };
+/** the engine's own words by id, in English: each part that shows words adds its own where it is written (the menus, the
+ *  saves, the notes, the key names); E.lang.engineLines() lists them */
+const ENGINE_LINES = {};
+/** the player's language: the page's lines and translations, the language chosen, E.t's work (see the section's header) */
+E.lang = {
+  /** code: the language shown ('en', 'es-419', or a test language) */
+  code: 'en',
+  /** source: the game's own language (its game-lines block's) */
+  source: 'en',
+  /** dir: 'ltr' | 'rtl', the language's direction (set it where text is drawn: the fonts and E.Dialog do) */
+  dir: 'ltr',
+  /** available: the languages the page has, its own first */
+  available: ['en'],
+  /** test: true in a test language (en-XA, zh-XC, ar-XB) */
+  test: false,
+  /** asked: the address's ?lang=, or null */
+  asked: null,
+  /** big: true when the language's text needs the device's font (lines grow to fit it: section 6) */
+  big: false,
+  _src: { lines: {} }, _tr: {}, _table: {}, _loaded: false, _len: new Map(),
+  /** read the page's two blocks and choose the language (the first E.t does it; call it again after changing them).
+   *  o, in place of the page and the address (Node, tests): { lines: a game-lines object, translations, lang } */
+  load(o) {
+    const dom = typeof document !== 'undefined' && !!document.getElementById, block = id => { try { return JSON.parse(document.getElementById(id).textContent); } catch (e) { return null; } };
+    const src = o && o.lines ? o.lines : dom ? block('game-lines') : null, tr = o && o.translations ? o.translations : o && o.lines ? null : dom ? block('game-translations') : null;
+    this._src = src && typeof src === 'object' && src.lines && typeof src.lines === 'object' ? src : { language: 'en', lines: {} };
+    this._tr = tr && typeof tr === 'object' && !Array.isArray(tr) ? tr : {};
+    this.source = typeof this._src.language === 'string' && this._src.language ? this._src.language : 'en';
+    this.available = [this.source, ...Object.keys(this._tr).filter(k => k !== this.source && LANG_OWN(this._tr[k], 'lines'))];
+    let asked = o && 'lang' in o ? o.lang || null : null;
+    if (!o && typeof location !== 'undefined') try { asked = new URLSearchParams(location.search).get('lang'); } catch (e) { /* no address */ }
+    this.asked = asked;
+    this.code = this.pick(this.available, asked, !!o); this.test = LANG_FAKE.includes(this.code);
+    this.dir = LANG_RTL.test(this.code) ? 'rtl' : 'ltr';
+    const t = LANG_OWN(this._tr[this.code], 'lines'); this._table = t && typeof t === 'object' ? t : {};
+    this.big = this.test ? this.code !== 'en-XA' : Object.values(this._table).some(l => LANG_OK(l) && !E.font.covers(typeof l === 'string' ? l : Object.values(l).join(' ')));
+    this._loaded = true; this._len.clear();
+    if (dom && document.documentElement && !(o && o.page === false)) document.documentElement.lang = this.code;
+    return this;
+  },
+  _ensure() { if (!this._loaded) this.load(); return this; },
+  /** the language to show among available: asked (?lang=), then the player's saved choice, the browser's languages, the
+   *  game's own. A code matches in full, then the same language in the same writing, then the same language (a browser
+   *  set to zh-TW gets zh-Hant before zh-Hans; es-MX gets es-419). quiet: neither storage nor the browser (Node, tests) */
+  pick(available, asked = this.asked, quiet = false) {
+    if (LANG_FAKE.includes(asked)) return asked;
+    let saved = null, nav = [];
+    if (!quiet && typeof document !== 'undefined') {
+      try { saved = localStorage.getItem('lang:' + pageKey()); } catch (e) { /* storage blocked */ }
+      const S = E.session, rec = S && S.replaying && S.data && S.data.env && S.data.env.languages;   // (a replay: the recorded browser's)
+      nav = rec || (typeof navigator !== 'undefined' && navigator.languages) || [];
+    }
+    const parts = c => { try { const l = new Intl.Locale(c).maximize(); return [l.language, l.script]; } catch (e) { return [String(c).toLowerCase().split('-')[0], '']; } };
+    for (const want of [asked, saved, ...nav].filter(Boolean)) {
+      const [lg, sc] = parts(want);
+      const hit = available.find(a => a.toLowerCase() === String(want).toLowerCase()) || available.find(a => { const p = parts(a); return p[0] === lg && p[1] === sc; }) || available.find(a => parts(a)[0] === lg);
+      if (hit) return hit;
+    }
+    return available[0] || 'en';
+  },
+  /** true when the Language menu should offer a choice: the page has two languages or more and the address names none
+   *  (with ?lang= the hub's own menu is in charge) */
+  offer() { this._ensure(); return this.available.length > 1 && !this.asked; },
+  /** true when the game's lines (or the engine's) have this id */
+  has(id) { this._ensure(); return LANG_OK(LANG_OWN(this._src.lines, id)) || LANG_OK(LANG_OWN(ENGINE_LINES, id)); },
+  /**
+   * a line in the player's language: E.t('hud.lives', { count: 3 }). values fill its {blanks} (a number in the
+   * language's format, wrapped in Unicode isolates in a right-to-left language); {count} picks a plural form ({ zero,
+   * one, two, few, many, other }); {key:jump} is the key or button that does jump on the device in use; other tags
+   * ({c=#hex}, {w=.5}) stay for E.Dialog. A translation missing, empty or broken shows the game's own line (Critical),
+   * an id in neither the game's lines nor the engine's shows fallback, else the id itself
+   */
+  t(id, values, fallback) {
+    this._ensure();
+    const v = values || {}, tr = LANG_OWN(this._table, id), translated = LANG_OK(tr);
+    let src = LANG_OWN(this._src.lines, id), lang = this.source;
+    if (!LANG_OK(src)) { src = LANG_OWN(ENGINE_LINES, id); lang = 'en'; if (!LANG_OK(src)) { src = fallback; if (!LANG_OK(src)) return fallback === undefined ? String(id) : String(fallback); } }
+    if (!translated && !this.test) return this._fill(src, v, lang, false);
+    const out = translated ? this._fill(tr, v, this.code, false) : this._fill(src, v, lang, LANG_OWN(this._src.max, id));
+    if (out !== src) { if (this._len.size > 4000) this._len.clear(); this._len.set(out, this.letters(this._fill(src, v, lang, false))); }   // (the original's length: E.Dialog types it at the original's pace)
+    return out;
+  },
+  // a line (or its plural forms) in lang with its blanks filled; max: a test language's (made before the blanks)
+  _fill(line, v, lang, max) {
+    if (typeof line === 'object') { const n = typeof v.count === 'number' ? v.count : 0, pr = LANG_INTL('PluralRules', lang); line = (n === 0 && line.zero) || (pr && line[pr.select(n)]) || line.other || Object.values(line)[0]; }
+    if (max !== false && this.test) line = this.fake(line, max);
+    const rtl = this.dir === 'rtl', nf = LANG_INTL('NumberFormat', lang);
+    line = String(line).replace(/\{key:(\w+)\}/g, (tag, a) => { const c = this.control(a); return c ? (rtl ? '⁨' + c + '⁩' : c) : tag; }).replace(/\{(\w+)\}/g, (tag, k) => {
+      if (!Object.prototype.hasOwnProperty.call(v, k)) return tag;
+      const x = v[k], s = typeof x === 'number' && nf ? nf.format(x) : String(x);
+      return rtl ? '⁨' + s + '⁩' : s;   // (isolated: a Latin name or a number can't scramble the line round it)
+    });
+    if (!this.test && lang !== this.code && LANG_RTL.test(lang) !== rtl) line = '⁨' + line + '⁩';   // (the game's own line in the other direction)
+    return line;
+  },
+  /** the key, button or touch label that does action a on the device in use (the latest game's input.label); set it to a
+   *  function of your own for a game without E.Game's input */
+  control(a) { const g = E.current, I = g && g.input; if (a === 'move' && I && I.map && !I.map.move && I.moveLabel) return I.moveLabel(); return (I && I.map && I.map[a] && I.label(a)) || a; },   // ({key:move}: the move keys or stick, where no action is called move)
+  /** text a game draws itself (not a line) with its {key:action} tags filled: E.font.text(g, E.lang.keys('{key:jump} to
+   *  jump'), ...) shows the player's own key or button for it, on the device used last */
+  keys(text) { return String(text).replace(/\{key:(\w+)\}/g, (tag, a) => this.control(a)); },
+  /** the original line's letter count for text E.t gave in another language (E.Dialog types it over the original's time), or 0 */
+  sourceLength(text) { return this._len.get(text) || 0; },
+  /** whole letters in s, tags left out (a Chinese, Japanese or Korean character is one) */
+  letters(s) { return this.pieces(String(s).replace(/\{[^{}]*\}/g, ''), 'grapheme').length; },
+  /** what a typewriter reveals one step at a time: whole letters (whole words in Arabic script), a {tag} one step of its
+   *  own. by: 'grapheme' or 'word' to choose */
+  pieces(line, by) {
+    this._ensure();
+    const g = by || (LANG_JOINED.test(this.code) ? 'word' : 'grapheme'), seg = LANG_INTL('Segmenter', this.code, { granularity: g });
+    return String(line).split(/(\{[^{}]*\})/).flatMap((p, i) => (i % 2 ? [p] : seg && seg.segment ? Array.from(seg.segment(p), s => s.segment) : Array.from(p))).filter(p => p !== '');
+  },
+  /** a line's width for max: whole letters, a Chinese, Japanese or Korean character counting two; tags count nothing */
+  width(line) { return this.pieces(String(line).replace(/\{[^{}]*\}/g, ''), 'grapheme').reduce((n, g) => n + (LANG_CJK.test(g) ? 2 : 1), 0); },
+  /** a test language's line, made from the game's own before its blanks are filled: accented and longer in brackets (en-XA,
+   *  exactly max wide when there is one), Chinese characters without spaces (zh-XC), Arabic letters (ar-XB) */
+  fake(line, max, code = this.code) {
+    const HAN = '的一是不了人我在有他这中大来上国个到说们为子和你地出道也时年得就那要下以生会自着去之过家学对', AR = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+    const ACC = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', n: 'ñ', c: 'ç', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú', N: 'Ñ' };
+    const out = String(line).split(/(\{[^{}]*\})/).map((p, i) => {
+      if (i % 2) return p;
+      if (code === 'zh-XC') return p.replace(/[\p{L}\p{M}]+/gu, w => Array.from({ length: Math.ceil([...w].length / 2) }, (_, k) => HAN[(w.codePointAt(k) * 7 + k) % HAN.length]).join('')).replace(/[,.!?:;]/g, c => '，。！？：；'[',.!?:;'.indexOf(c)]).replace(/[ \t]+/g, '');
+      if (code === 'ar-XB') return p.replace(/\p{L}\p{M}*/gu, c => AR[c.codePointAt(0) % AR.length]);
+      return code === 'en-XA' ? p.replace(/[aeiounc]/gi, c => ACC[c] || c) : p;
+    }).join('');
+    if (code !== 'en-XA') return out;
+    if (max) return '[' + out + '·'.repeat(Math.max(0, max - this.width(out) - 2)) + ']';
+    return out.split('\n').map(p => '[' + p + ' ' + '·'.repeat(Math.ceil(this.width(p) * .4)) + ']').join('\n');
+  },
+  /** a language's name in that language, for the Language menu: Español latinoamericano, 繁體中文 */
+  name(code) { const d = LANG_INTL('DisplayNames', code, { type: 'language' }); let n = code; try { n = (d && d.of(code)) || code; } catch (e) { /* not a code it knows */ } return n.charAt(0).toLocaleUpperCase(code) + n.slice(1); },
+  /** the player picks a language (the Language menu): kept under 'lang:' + the page's path, and the page starts again in
+   *  it. Headless (no page to reload) it changes at once */
+  choose(code) {
+    if (typeof document === 'undefined' || typeof location === 'undefined') { this.load({ lines: this._src, translations: this._tr, lang: code }); return; }
+    try { localStorage.setItem('lang:' + pageKey(), code); } catch (e) { /* storage blocked: this visit only */ }
+    try { location.reload(); } catch (e) { this.load(); }
+  },
+  /** a number in the player's language: num(12500) is 12,500 in English, 12.500 in German (o: Intl.NumberFormat's) */
+  num(n, o) { this._ensure(); const f = LANG_INTL('NumberFormat', this.code, o); return f ? f.format(n) : String(n); },
+  /** a date in the player's language (o: Intl.DateTimeFormat's) */
+  date(d, o) { this._ensure(); const f = LANG_INTL('DateTimeFormat', this.code, o); return f ? f.format(d) : String(d); },
+  /** a list joined in the player's language: list(['Pip', 'Vex', 'Lynx']) is 'Pip, Vex, and Lynx' in English */
+  list(a, o) { this._ensure(); const f = LANG_INTL('ListFormat', this.code, o || { type: 'conjunction' }); return f ? f.format(a.map(String)) : a.join(', '); },
+  /** capitals in the player's language (Turkish i is İ) */
+  upper(s) { this._ensure(); try { return String(s).toLocaleUpperCase(this.test ? 'en' : this.code); } catch (e) { return String(s).toUpperCase(); } },
+  /** names sorted in the player's language: list.sort(E.lang.compare) */
+  compare(a, b) { this._ensure(); try { return String(a).localeCompare(String(b), this.test ? 'en' : this.code); } catch (e) { return a < b ? -1 : a > b ? 1 : 0; } },
+  /** HTML in the page with data-line="id" gets its line (and the direction); call it once the page has loaded */
+  fillPage(root = typeof document !== 'undefined' ? document : null) { if (!root) return; for (const el of root.querySelectorAll('[data-line]')) { el.textContent = this.t(el.dataset.line); el.dir = this.dir; } },
+  /** the engine's own lines by id, in English: put them in the page's game-lines block (tools/lines.mjs does) for the
+   *  translation step to translate the menus with the game */
+  engineLines() { return Object.assign({}, ENGINE_LINES); },
+  /** an engine part's own lines (the 3D engine's, a module's), English by id: engineLines() lists them with the rest */
+  engine(lines) { for (const k in lines) if (/^engine\.[a-z0-9_]+(\.[a-z0-9_]+)*$/.test(k) && LANG_OK(lines[k])) ENGINE_LINES[k] = lines[k]; return this; }
+};
+/* the device's font, for the letters a pixel font lacks (both editions' E.font): a line is cut into runs, the pixel
+   font's and the device's, each of the device's drawn in one call so its letters join; a line with letters written right
+   to left is the device's whole, so its directions settle as they should. Spaces, ASCII punctuation and the invisible
+   marks (isolates, joiners) go with the run before them */
+const LANG_DEV = {
+  family: 'sans-serif',
+  ZW: /[​-‏‪-‮⁦-⁩؜﻿]/, RTL: /[֐-ࣿיִ-﷿ﹰ-ﻼ]/,
+  NOSPACE: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u,
+  _runs: new Map(), _w: new Map(), _mctx: null,
+  /** the device font's size for a pixel font of rows (its height and descent) at scale sc: never under 12 px, the least a
+   *  Chinese, Japanese or Korean character reads at */
+  size(rows, sc) { return Math.max(12, Math.round(rows * sc * 1.2)); },
+  /** a line's ascent, rows and step to the next (pixels at scale sc): the pixel font's, or taller when big (the language's
+   *  text is the device font's: room above and below for its marks) */
+  metrics(h, desc, gap, sc, big) {
+    const rows = (h + desc) * sc; if (!big) return { asc: h * sc, rows, step: rows + gap * sc };
+    const ds = this.size(h + desc, sc), asc = Math.max(h * sc, Math.ceil(ds * .9)), r = asc + Math.max(desc * sc, Math.ceil(ds * .3));
+    return { asc, rows: r, step: r + gap * sc };
+  },
+  /** null when the pixel font draws the whole line (has(ch): it has that glyph), else [[device, text], ...] */
+  runs(has, line, key) {
+    const k = key + '\u0000' + line, hit = this._runs.get(k); if (hit !== undefined) return hit;   // (a line drawn again: one lookup)
+    let any = false, out = null;
+    for (const ch of line) if (ch !== ' ' && ch !== '\n' && !has(ch) && !this.ZW.test(ch)) { any = true; break; }
+    if (any && this.RTL.test(line)) out = [[true, line]];
+    else if (any) {
+      out = []; let pend = '';
+      for (const ch of line) {
+        if (ch === ' ' || this.ZW.test(ch) || /[!-/:-@[-`{-~]/.test(ch)) { pend += ch; continue; }
+        const d = !has(ch), cur = out[out.length - 1];
+        if (cur && cur[0] === d) cur[1] += pend + ch; else if (cur) { cur[1] += pend; out.push([d, ch]); } else out.push([d, pend + ch]);
+        pend = '';
+      }
+      if (pend) { if (out.length) out[out.length - 1][1] += pend; else out.push([false, pend]); }
+    }
+    if (this._runs.size > 2000) this._runs.clear();
+    this._runs.set(k, out); return out;
+  },
+  /** a run's width in pixels at size: measured where a canvas can (g, or one of its own), else reckoned (Node) */
+  measure(g, s, size) {
+    const k = size + '|' + this.family + '|' + s; let w = this._w.get(k); if (w !== undefined) return w;
+    let c = g && g.measureText ? g : this._mctx;
+    if (!c && typeof document !== 'undefined' && document.createElement) try { c = this._mctx = document.createElement('canvas').getContext('2d'); } catch (e) { c = null; }
+    if (c && c.measureText) { c.font = size + 'px ' + this.family; w = Math.ceil(c.measureText(s).width); }
+    else w = Math.ceil(E.lang.pieces(s.replace(this.ZW, ''), 'grapheme').reduce((n, ch) => n + (ch === ' ' ? .3 : LANG_CJK.test(ch) ? 1 : .6), 0) * size);
+    if (this._w.size > 4000) this._w.clear();
+    this._w.set(k, w); return w;
+  },
+  /** draw a run at x with its baseline at base (its colour set already: px.col) */
+  draw(g, s, x, base, size, rtl) { if (!g || !g.fillText) return; g.font = size + 'px ' + this.family; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.direction = rtl ? 'rtl' : 'ltr'; g.fillText(s, x, base); },
+  /** a paragraph's lines no wider than lim (width(text)): scripts written without spaces (Chinese, Japanese, Thai) break
+   *  between words (Intl.Segmenter), punctuation kept with the word before it; else null (the font breaks at spaces) */
+  wrap(para, lim, width) {
+    if (!this.NOSPACE.test(para)) return null;
+    const seg = LANG_INTL('Segmenter', E.lang._ensure().code, { granularity: 'word' }), toks = [];
+    for (const s of seg && seg.segment ? Array.from(seg.segment(para)) : Array.from(para, c => ({ segment: c, isWordLike: true }))) {
+      const sp = /^\s+$/.test(s.segment), last = toks[toks.length - 1];
+      if (!sp && !s.isWordLike && last && !last.sp && !/^[(\[{“‘「『（《]/.test(s.segment)) last.t += s.segment; else toks.push({ t: s.segment, sp });
+    }
+    const out = []; let line = '', gap = '';
+    for (const k of toks) {
+      if (k.sp) { if (line) gap = k.t; continue; }
+      const c = line + gap + k.t;
+      if (!line || width(c) <= lim) { line = c; gap = ''; } else { out.push(line); line = k.t; gap = ''; }
+      while (width(line) > lim && line.length > 1) { const g = E.lang.pieces(line, 'grapheme'); let n = g.length - 1; while (n > 1 && width(g.slice(0, n).join('')) > lim) n--; out.push(g.slice(0, n).join('')); line = g.slice(n).join(''); }
+    }
+    out.push(line); return out;
+  }
+};
+/** E.t(id, values): E.lang.t, a line in the player's language */
+E.t = (id, values, fallback) => E.lang.t(id, values, fallback);
+// @lang-shared-end
+/** an id's part from a name: 'frameRate' -> 'frame_rate', 'ShiftLeft' -> 'shift_left' (ids are lower case: the spec's) */
+const idPart = s => String(s).replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase().replace(/[^a-z0-9_]+/g, '_');
+/** the engine's own words: ENG('shell.resume') is the line engine.shell.resume in the player's language */
+const ENG = (id, v) => E.lang.t('engine.' + id, v);
+for (const c in CODE_LABELS) if (/[A-Za-z]{2}/.test(CODE_LABELS[c])) ENGINE_LINES['engine.key.' + idPart(c)] = CODE_LABELS[c];   // (the key names with words in them: Space, Left click)
+for (const a of ['up', 'down', 'left', 'right', 'attack', 'dash', 'skill', 'jump', 'start', 'pause', 'confirm', 'cancel', 'sprint', 'crouch', 'interact', 'block', 'dodge', 'use', 'map', 'fire', 'bomb', 'menu']) ENGINE_LINES['engine.action.' + a] = a.charAt(0).toUpperCase() + a.slice(1);   // (the presets' actions, named on the controls screen)
+const PAD_WORDS = { 'D-pad': 'dpad', 'L stick': 'lstick', 'R stick': 'rstick', Bottom: 'bottom', Right: 'right', Left: 'left', Top: 'top', Select: 'select', Start: 'start', Home: 'home', Touchpad: 'touchpad' };   // (a gamepad's words; its makers' names, A or Options, stay)
+for (const w in PAD_WORDS) ENGINE_LINES['engine.pad.' + PAD_WORDS[w]] = w;
+for (const k in E.VIEWS) ENGINE_LINES['engine.view.' + k] = E.VIEWS[k]._label;   // (the standard views' names: Isometric, Side)
+Object.assign(ENGINE_LINES, {
+  'engine.key.numpad': 'Num {key}',
+  // the standard menu (E.Shell's screens), its notices and the corner's button
+  'engine.shell.paused': 'Paused', 'engine.shell.paused_by': 'Paused by P{player}', 'engine.shell.resume': 'Resume', 'engine.shell.settings': 'Settings',
+  'engine.shell.controls': 'Controls', 'engine.shell.help': 'Help', 'engine.shell.map': 'Map', 'engine.shell.back': 'Back', 'engine.shell.select': 'Select', 'engine.shell.tabs': 'Tabs', 'engine.shell.close': 'Close',
+  'engine.shell.restore': 'Restore defaults', 'engine.shell.fullscreen': 'Full screen', 'engine.shell.fullscreen_leave': 'Leave full screen', 'engine.shell.save_session': 'Save session',
+  'engine.shell.quit': 'Quit', 'engine.shell.quit_to_title': 'Quit to title', 'engine.shell.quit_to': 'Quit to {scene}', 'engine.shell.quit_title': 'Leave this game?',
+  'engine.shell.quit_text': 'Progress since the last save is lost.', 'engine.shell.keep_playing': 'Keep playing', 'engine.shell.on': 'On', 'engine.shell.off': 'Off',
+  'engine.shell.app': 'App', 'engine.shell.not_here': 'Not here', 'engine.shell.fullscreen_app': 'Opened from the home screen: no browser bars.',
+  'engine.shell.fullscreen_iphone': 'On an iPhone: Share, then Add to Home Screen, plays without the browser\'s bars.', 'engine.shell.fullscreen_blocked': 'This browser or page doesn\'t allow it.',
+  'engine.shell.calibrate': 'Calibrate', 'engine.shell.keep_it': 'Keep it', 'engine.shell.cancel': 'Cancel', 'engine.shell.dismiss': 'Dismiss', 'engine.shell.tutorial': 'Tutorial',
+  'engine.shell.interact': 'Interact', 'engine.shell.hold_to_interact': 'Hold to interact', 'engine.shell.language': 'Language',
+  'engine.shell.distance': '{m} m', 'engine.shell.distance_above': '{m} m  ·  ABOVE YOU', 'engine.shell.distance_below': '{m} m  ·  BELOW YOU',
+  'engine.controls.how': 'Choose a key or button, then press the new one. The arrow keys, the d-pad, Enter and Escape always work in menus.', 'engine.controls.how_pad': 'Choose an action, then press its new button. The d-pad, the left stick and the menu\'s buttons always work.',
+  'engine.controls.keyboard': 'Keyboard', 'engine.controls.controller': 'Controller', 'engine.controls.press': 'Press…',
+  'engine.controls.bind_keys': '{action}, keyboard: {keys}', 'engine.controls.bind_pad': '{action}, controller: {keys}', 'engine.controls.none': 'none', 'engine.controls.player': 'Player {player}',
+  'engine.controls.player_pad': 'Player {player} (controller)', 'engine.controls.player_left': 'Player {player} (left keys)', 'engine.controls.player_right': 'Player {player} (right keys)',
+  'engine.controls.pad_found': 'Controller: {name}', 'engine.controls.pad_none': 'No controller found: press a button on one to connect it.',
+  'engine.controls.press_pad': 'Press a controller button for {action} (Start cancels).', 'engine.controls.press_key': 'Press a key or mouse button for {action} (Escape cancels).',
+  'engine.controls.not_changed': 'Not changed.', 'engine.controls.restored': 'Every control is back to its default.',
+  'engine.controls.reserved': '{key} is kept for the menus. Choose another, or press Escape.', 'engine.controls.taken': '{key} is already {action}. Rebind {action} first, or choose another.',
+  'engine.controls.saved': '{action}: {key}. Saved.',
+  'engine.calibrate.how': 'Tap on each click you hear, in time with it, not before ({taps} of 8). The higher click starts each bar.',
+  'engine.calibrate.done': 'Your sound comes {ms} ms after the beat. Keep it, or tap on to measure again.', 'engine.calibrate.tap': 'Tap',
+  'engine.note.fullscreen_blocked': 'Full screen not allowed here', 'engine.note.pad_lost': 'Controller disconnected', 'engine.note.pad_lost_text': 'Press a button on a controller to use it, or play on.',
+  'engine.note.back_again': 'Back again to leave', 'engine.note.joined': '{player} joined', 'engine.note.paused_how': 'Press {key:pause}', 'engine.note.paused_how_touch': 'Tap the menu button', 'engine.touch.start': 'Start', 'engine.touch.stick': 'Stick', 'engine.join.prompt': 'Press {pad} on a controller, or {key} on the keyboard', 'engine.join.prompt_pad': 'Press {pad} on a controller', 'engine.touch.start_label': 'Start or menu', 'engine.note.zoom': 'Zoom {zoom}x', 'engine.note.zoom_min': 'Zoom {zoom}x min', 'engine.note.zoom_max': 'Zoom {zoom}x max', 'engine.corner.menu': 'Menu',
+  // save slots (game.saves)
+  'engine.saves.auto': 'Autosave', 'engine.saves.slot': 'Slot {n}', 'engine.saves.empty': 'Empty', 'engine.saves.damaged': 'Damaged: it cannot be read',
+  'engine.saves.newer': 'From a newer version of the game', 'engine.saves.level': 'Level {level}', 'engine.saves.save': 'Save', 'engine.saves.load': 'Load',
+  'engine.saves.title_save': 'Save your game', 'engine.saves.title_load': 'Load a game', 'engine.saves.blocked': 'Saving is blocked here: these saves last for this visit.',
+  'engine.saves.saved': 'Saved', 'engine.saves.loaded': 'Loaded', 'engine.saves.save_here': 'Save here', 'engine.saves.save_over': 'Save over {slot}?', 'engine.saves.save_over_it': 'Save over it',
+  'engine.saves.lost': '{what} is lost.', 'engine.saves.copy_to': 'Copy to…', 'engine.saves.copy': 'Copy', 'engine.saves.copy_title': 'Copy {slot} to', 'engine.saves.copy_over': 'Copy over {slot}?',
+  'engine.saves.copy_over_it': 'Copy over it', 'engine.saves.erase': 'Erase', 'engine.saves.erase_title': 'Erase {slot}?', 'engine.saves.erase_it': 'Erase it'
+});
 
 /* =============================================================================
  * 7. LIGHTING  per-pixel darkness with dithered bands, lights measured on the ground
@@ -1272,11 +2123,19 @@ class Lighting {
      *  between them); glow: the color, [r, g, b, a], where light is brightest; glowAt: the light level (1 = fully
      *  lit) above which it glows */
     this.dark = [10, 6, 24]; this.levels = [.9, .7, .48, .26, .08, 0]; this.glow = [255, 200, 140, 0]; this.glowAt = 1.7;
+    /** darkness: how dark the darkest places get, 0..1 (the smooth style, E.style.trans 'alpha'); tint: how strongly
+     *  lights add their own color, 0..1; screen: true measures lights on the screen, not the ground (side views and
+     *  PlatformMaps do it by themselves) */
+    this.darkness = .9; this.tint = .32; this.screen = false;
     /** casters: this frame's shadow casters from caster(); heats: this frame's heat shimmers from heat() */
     this._casters = []; this._heats = [];
-    if (!game.headless) { this._cv = mkCanvas(8, 8); this._g = this._cv.getContext('2d'); this._build(); }   // (a headless game never draws)
+    if (!game.headless || game.o.draw) { this._cv = mkCanvas(8, 8); this._g = this._cv.getContext('2d'); this.refresh(); }   // (a headless game never draws, unless it was made with draw: true)
   }
-  _build() {
+  /** true when the canvas lighting draws this frame: enabled, or standing in for GPU lighting the game turned on that
+   *  can't draw (no WebGPU, still loading, a side view); gpu.fallback = false keeps such a frame unlit */
+  get on() { const G = this._game.gpu; return this.enabled || !!(G && G.enabled && G.fallback !== false); }
+  /** rebuild the darkness bands after changing dark, levels or glow (lights.dark = [r, g, b]; lights.refresh()) */
+  refresh() {
     const L = this.levels, d = this.dark;
     this._cols = new Uint32Array(L.length + 1);
     L.forEach((a, i) => { this._cols[i] = ((Math.round(a * 255) << 24) | (d[2] << 16) | (d[1] << 8) | d[0]) >>> 0; });
@@ -1284,7 +2143,8 @@ class Lighting {
   }
   /** forget this frame's lights, casters and heat (the renderer does it every frame: add lights in draw) */
   _clear() { this.list.length = 0; this._casters.length = 0; this._heats.length = 0; this._screenFrame = false; }
-  /** radius in world units; intensity ~0.5..1.5. opts (GPU lighting only): { color: '#ffaa55', shadow: true } */
+  /** radius in world units; intensity ~0.5..1.5. opts: { color: '#ffaa55' (both lightings), shadow: true (GPU lighting:
+   *  walls and casters block it) } */
   add(x, y, z, radius, intensity = 1, o) {
     if (!(isFinite(x) && isFinite(y) && isFinite(z) && radius > 0)) { warn('light:nan', 'lights.add(x, y, z, radius, intensity) got a non-number or zero radius; light skipped'); return; }
     this.list.push({ x, y, z, r: radius, i: intensity, color: o && o.color, shadow: !!(o && o.shadow) });
@@ -1509,8 +2369,11 @@ class Renderer {
     /** checker: a 2 x 2 checkerboard canvas (a pattern for x-ray and dithered fills) */
     this._checker = ck;
     /** outline: the color of the 1-pixel outline round every actor; rim: the rim light's color on actors' lit edges;
-     *  rimAlpha: its strength 0..1; xrayColor: the default color of x-ray silhouettes */
-    this.outline = '#140c1c'; this.rim = '#ffe2b8'; this.rimAlpha = .28; this.xrayColor = '#8fe3ff';
+     *  rimAlpha: its strength 0..1; xrayColor: the default color of x-ray silhouettes; xrayOutline: the default 1-px
+     *  outline round a silhouette's hidden part (null for none); glowMask: false lets emissive
+     *  glows show over everything under canvas lighting (cheaper: the default keeps walls and bodies in front of a glow
+     *  dark) */
+    this.outline = '#140c1c'; this.rim = '#ffe2b8'; this.rimAlpha = .28; this.xrayColor = '#8fe3ff'; this.xrayOutline = '#e8fdff'; this.glowMask = true;
     // GPU mode: a hidden "info" image (height, surface type, glow) and an unlit overlay image
     this._iCv = mkCanvas(8, 8); this._iG = this._iCv.getContext('2d'); this._iG._info = true; this._iG._r = this; this._iG._mat = '#000';
     /** gpu: true during a frame drawn with GPU lighting (draw code can check r.gpu) */
@@ -1522,6 +2385,9 @@ class Renderer {
   get ctx() { return this.game.screen.ctx; }
   /** the view this frame is drawn in (the game's, with zoom and turn) */
   get view() { return this.game.view; }
+  /** pixels per world unit on the ground here: the view's scale times the zoom (iso 1.41, the others 1.5, overhead 1, at
+   *  zoom 1). Rigs, maps and props grow with it; a sprite's pixel is a screen pixel at zoom 1 unless drawn with world: true */
+  get ppu() { return (this.view.scale || 1) * (this.view.zoom || 1); }
   /** the screen's width in game pixels */
   get W() { return this.game.screen.W; }
   /** the screen's height in game pixels */
@@ -1531,16 +2397,17 @@ class Renderer {
   /** the buffer's height (H + 2) */
   get bh() { return this.game.screen.buf.height; }
   /** start a frame with the camera at (cx, cy) projected pixels (the game calls it before your draw) */
-  _begin(cx, cy) {
+  _begin(cx, cy, vp) {
     const sc = this.game.screen; this._frameNo = (this._frameNo || 0) + 1;   // (kept actor images count frames drawn)
-    sc._begin(cx, cy, this.game.o.bg);
+    sc._begin(cx, cy, this.game.o.bg, vp); this._vp = vp || null;
+    if (vp) { const g = this.ctx; g.save(); g.beginPath(); g.rect(vp.x, vp.y, vp.w, vp.h); g.clip(); }   // (a viewport: the scene drawn inside it, the floor too)
     /** ix, iy: the camera's whole-pixel offset this frame (a world point is at r.w(x, y, z) on the buffer) */
     this.ix = sc.ix; this.iy = sc.iy; this._items.length = 0; this._decals.length = 0; this._overlays.length = 0; this._map = null; (this._emis || (this._emis = [])).length = 0;
     const st = this.game.stats; st.actors = 0; st.culled = 0;
     if (this._xCv.width !== this.bw || this._xCv.height !== this.bh) { this._xCv.width = this._xoCv.width = this._oCv.width = this._eCv.width = this._sCv.width = this.bw; this._xCv.height = this._xoCv.height = this._oCv.height = this._eCv.height = this._sCv.height = this.bh; }
     this._xrayUsed = false; this._xrayOl = false; this._emOn = false;
     const gpu = this.game.gpu;
-    this.gpu = !!(gpu && gpu.active(this.view));
+    this.gpu = !!(gpu && gpu.active(this.view)) && !this.game._split;   // (no GPU lighting on a split screen)
     if (gpu) gpu._show(this.gpu);
     if (this.gpu) {
       if (this._iCv.width !== this.bw || this._iCv.height !== this.bh) { this._iCv.width = this._vCv.width = this.bw; this._iCv.height = this._vCv.height = this.bh; }
@@ -1550,9 +2417,12 @@ class Renderer {
   }
   /** world -> buffer pixel coords */
   w(x, y, z = 0) { const v = this.game.view; return [v.ax * x + v.ay * y - this.ix, v.bx * x + v.by * y + v.bz * z - this.iy]; }
-  /** queue a depth-sorted draw. fn(g) draws into g. opts: {bias, occluder, hides, xray, emissive, solid (hides a glow behind it), footprint}
-   *  occluder: a wall (x-ray silhouettes show through it, it sorts as a block). hides: only lets x-ray silhouettes show
-   *  through it (props, sprites, bodies), nothing else changes */
+  /** queue a depth-sorted draw. fn(g) draws into g. opts: {bias, occluder, hides, xray, emissive, solid (hides a glow behind it), footprint,
+   *  box, top} occluder: a wall (x-ray silhouettes show through it, it sorts as a block). hides: only lets x-ray silhouettes show
+   *  through it (props, sprites, bodies), nothing else changes. box: [x0, y0, x1, y1], what it covers in buffer pixels:
+   *  an occluder joins the x-ray only where its box meets a silhouette (without one, a 48 x 140 box round its foot: give
+   *  a long wall its box, or queue it with queueSpan); top: its top's height (one under the knees hides nothing). It
+   *  sorts by its one point (x, y, z): a long thing that other things stand along sorts wrong somewhere: queueSpan */
   queue(x, y, z, fn, o) {
     let k = this.game.view.order(x, y, z) + (o && o.bias || 0);
     // things standing on top of a TileMap wall block must sort after that block; a footprint ([x0, y0, x1, y1], world units)
@@ -1563,7 +2433,7 @@ class Renderer {
       else k = M._liftOrder(this.game.view, x, y, z, k);
       if (M.solids && M.solids.length) k = M._liftSolids(this.game.view, x, y, z, k);
     }
-    const it = { k, fn, occ: o && o.occluder, hides: o && o.hides, box: o && o.box, actor: o && o.actor, xray: o && o.xray, x, y, z, info: o && o.info, noInfo: o && o.noInfo, em: !!(o && o.emissive), solid: !!(o && (o.solid || o.occluder)) };
+    const it = { k, fn, occ: o && o.occluder, hides: o && o.hides, top: o && o.top, box: o && o.box, actor: o && o.actor, xray: o && o.xray, x, y, z, info: o && o.info, noInfo: o && o.noInfo, em: !!(o && o.emissive), solid: !!(o && (o.solid || o.occluder)), pick: o ? o.pick : undefined, pb: o && o._pb };
     this._items.push(it);
     if (it.em) this._emis.push(it);   // glowing things: canvas lighting leaves them out of the darkness (see flush)
   }
@@ -1571,6 +2441,10 @@ class Renderer {
   decal(fn, o) { this._decals.push({ fn, e: o && o.emissive || 0 }); }
   /** draw fn(g) on top of everything, in screen pixels (HUD, dialog, menus) */
   overlay(fn) { this._overlays.push(fn); }
+  /** what was drawn under a screen point (the HUD's pixels: input.clicked(), input.pointer()) in the last frame, front to
+   *  back: the pick values of the actors, sprites, props and queued draws given one (r.actor(x, y, z, fn, { pick: unit })),
+   *  each where its pixels went (an actor's drawn bounds; others' box, or a body's size round its point). [] for none */
+  pick(sx, sy) { const P = this._picked || [], out = []; for (let i = P.length - 1; i >= 0; i--) { const [v, b] = P[i]; if (sx >= b[0] && sx < b[2] && sy >= b[1] && sy < b[3] && !out.includes(v)) out.push(v); } return out; }
   // ground helpers (all dithered, correct in every view)
   /** n screen points round a circle of radius rad on the ground at (x, y), height z: the outline of a ring or a fan */
   groundPts(x, y, rad, n = 18, z = 0) { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU; pts.push(this.w(x + Math.cos(a) * rad, y + Math.sin(a) * rad, z)); } return pts; }
@@ -1605,20 +2479,22 @@ class Renderer {
     this.decal(g => px.polyDither(g, pts, color, alpha, this.ix, this.iy));
   }
   /** an objective marker over a world point: a bobbing diamond (and its label) while it is on screen, an arrow at the
-   *  screen's edge pointing to it while it is off (offscreen: false hides it then). o: { label, color: '#ffd040', offscreen: 'arrow' } */
+   *  screen's edge pointing to it while it is off (offscreen: false hides it then). o: { label, color: '#ffd040', offscreen: 'arrow',
+   *  font: 'tiny' (the label's; 'normal' reads from a sofa) } */
   marker(x, y, z = 0, o = {}) {
     const [sx, sy] = this.w(x, y, z), color = o.color || '#ffd040', dark = shade(color, -.6), W = this.W, H = this.H, m = 9, bob = this.game.reduceMotion ? 0 : Math.sin(this.game.real * 4) * 1.5;
+    const lf = o.font === 'normal' ? 'normal' : 'tiny', lh = lf === 'tiny' ? 0 : 2;   // (the normal font stands 2 px taller)
     this.overlay(g => {
       if (sx >= m && sx <= W - m && sy >= m + 14 && sy <= H - m) {
         const cx = Math.round(sx), cy = Math.round(sy - 14 + bob);
         px.poly(g, [[cx, cy - 5], [cx + 4, cy], [cx, cy + 5], [cx - 4, cy]], dark); px.poly(g, [[cx, cy - 4], [cx + 3, cy], [cx, cy + 4], [cx - 3, cy]], color);
-        if (o.label) E.font.text(g, o.label, cx, cy - 13, color, { align: 'center', font: 'tiny', shadow: '#000', outline: false });
+        if (o.label) E.font.text(g, o.label, cx, cy - 13 - lh, color, { align: 'center', font: lf, shadow: '#000', outline: false });
       } else if (o.offscreen !== false) {
         const mx = W / 2, my = H / 2, a = Math.atan2(sy - my, sx - mx), k = Math.min((W / 2 - m) / Math.max(1e-6, Math.abs(Math.cos(a))), (H / 2 - m) / Math.max(1e-6, Math.abs(Math.sin(a))));
         const ax = Math.round(mx + Math.cos(a) * k), ay = Math.round(my + Math.sin(a) * k), c = Math.cos(a), s = Math.sin(a), tip = [ax + c * 5, ay + s * 5];
         px.poly(g, [[tip[0] + c, tip[1] + s], [ax - s * 5 - c * 2, ay + c * 5 - s * 2], [ax + s * 5 - c * 2, ay - c * 5 - s * 2]], dark);
         px.poly(g, [tip, [ax - s * 4 - c, ay + c * 4 - s], [ax + s * 4 - c, ay - c * 4 - s]], color);
-        if (o.label) E.font.text(g, o.label, clamp(ax - c * 10, 14, W - 14), clamp(ay - s * 10 - 3, 2, H - 8), color, { align: 'center', font: 'tiny', shadow: '#000', outline: false });
+        if (o.label) E.font.text(g, o.label, clamp(ax - c * 10, 14, W - 14), clamp(ay - s * 10 - 3 - lh / 2, 2, H - 8 - lh), color, { align: 'center', font: lf, shadow: '#000', outline: false });
       }
     });
   }
@@ -1647,11 +2523,18 @@ class Renderer {
   /**
    * Queue a pixel sprite (from E.sprite) standing at world point (x, y, z). Depth sorted like an actor.
    * opts: { flip, anchor: 'bottom' (feet on the point, default; E.shapeSprite's: its own feet) | 'center' | 'top', glow: 0..1,
-   *         bias, flash, outline, alpha, xray, ghost }  (the last five use the actor path)
+   *         bias, flash, outline, alpha, xray, ghost (the last five use the actor path), t (an E.anim's clock: spr may be
+   *         one), rot (radians, about its center: anchor 'center' unless given), steps (16), scale, world: true (it grows
+   *         with the view's scale, as rigs and maps: r.ppu pixels a unit), wrap: [w, h] (a world that wraps round: a copy
+   *         across each edge it crosses; w alone wraps x) }
    */
   sprite(x, y, z, spr, o = {}) {
+    if (o.wrap) { const [ww, wh] = Array.isArray(o.wrap) ? o.wrap : [o.wrap, 0], q = Object.assign({}, o, { wrap: null }); for (const i of [-1, 0, 1]) for (const j of wh ? [-1, 0, 1] : [0]) this.sprite(x + i * ww, y + j * wh, z, spr, q); return; }
+    if (spr && spr.isAnim) spr = spr.frame(o.t === undefined ? this.game.time : o.t);
     if (!spr || !spr.isSprite) { warn('r.sprite', 'r.sprite(x, y, z, spr) needs a sprite made with E.sprite(rows, colors)'); return; }
-    if (this.view.zoom && this.view.zoom !== 1) spr = scaleSprite(spr, this.view.zoom);   // camera zoom: whole-pixel nearest-neighbour copy
+    const zs = (this.view.zoom || 1) * (o.world ? this.view.scale || 1 : 1) * (o.scale || 1);
+    if (zs !== 1) spr = scaleSprite(spr, zs);   // camera zoom (and scale; with o.world the view's scale too, as rigs and maps): whole-pixel nearest-neighbour copy
+    if (o.rot) { spr = _turn(spr, o); if (o.anchor === undefined) o = Object.assign({}, o, { anchor: 'center' }); }
     const flip = !!o.flip, gl = o.glow || 0, ft = o.anchor === undefined && spr.foot;   // (a shape's sprite stands on its feet)
     const ax = ft ? (flip ? spr.w - ft[0] : ft[0]) : Math.floor(spr.w / 2), ay = ft ? ft[1] : o.anchor === 'center' ? Math.floor(spr.h / 2) : o.anchor === 'top' ? 0 : spr.h;
     if (o.flash || o.outline || o.xray || o.ghost || (o.alpha !== undefined && o.alpha < 1)) {
@@ -1659,13 +2542,14 @@ class Renderer {
       return;
     }
     if (!this.visible(x, y, z, spr.w + 8, spr.h + 8, spr.h + 8)) return;
-    this.queue(x, y, z, g => { if (gl) px.glow(g, gl); const [sx, sy] = this.w(x, y, z); px.sprite(g, spr, Math.round(sx) - ax, Math.round(sy) - ay, flip); }, { bias: o.bias, emissive: gl > .4, hides: o.hides, footprint: o.footprint });
+    const pb = o.pick === undefined || o.pick === null ? undefined : (q => [Math.round(q[0]) - ax, Math.round(q[1]) - ay, Math.round(q[0]) - ax + spr.w, Math.round(q[1]) - ay + spr.h])(this.w(x, y, z));   // (r.pick: its pixels' box)
+    this.queue(x, y, z, g => { if (gl) px.glow(g, gl); const [sx, sy] = this.w(x, y, z); px.sprite(g, spr, Math.round(sx) - ax, Math.round(sy) - ay, flip); }, { bias: o.bias, emissive: gl > .4, hides: o.hides, footprint: o.footprint, pick: o.pick, _pb: pb });
   }
   /**
    * set dressing from E.prop: r.prop('torch', x, y, z, { size, color, flip, light: true, halo: true, bias, hides, footprint })
    * feet on the world point; flames animate and glow. light: true also adds a warm light to game.lights.
-   * A prop drawn in front of an x-ray actor (a pillar, a statue, a brazier) shows the actor's silhouette through it;
-   * hides: false opts a prop out.
+   * A prop at least chest high (E.HEIGHTS.chest, 22: a pillar, a statue, a lamp) drawn in front of an x-ray actor shows
+   * the actor's silhouette through it; a lower one (grass, a crate, a barrel) doesn't; hides: true or false says so.
    */
   prop(name, x, y, z, o = {}) {
     const zm = this.view.zoom || 1, p = E.prop(name, zm !== 1 ? Object.assign({}, o, { size: (o.size || 1) * zm }) : o); if (!p) return;
@@ -1674,7 +2558,8 @@ class Renderer {
     const gf = p.glow ? p.glow[Math.floor((t * 9 + x * .37) % p.glow.length)] : null;
     const at = () => { const [sx, sy] = this.w(x, y, z); return [Math.round(sx) - ax, Math.round(sy) - ay]; };
     const [bX, bY] = at();
-    this.queue(x, y, z, g => { const [X, Y] = at(); if (p.emissive) px.glow(g, .8); px.sprite(g, spr, X, Y, flip); }, { bias: o.bias, hides: o.hides !== false, box: [bX, bY, bX + spr.w, bY + spr.h], footprint: o.footprint });
+    const hw = spr.h / Math.max(.1, (this.view.scale || 1) * zm);   // its height in world units
+    this.queue(x, y, z, g => { const [X, Y] = at(); if (p.emissive) px.glow(g, .8); px.sprite(g, spr, X, Y, flip); }, { bias: o.bias, hides: o.hides !== undefined ? !!o.hides : hw >= HEIGHTS.chest, top: z + hw, box: [bX, bY, bX + spr.w, bY + spr.h], footprint: o.footprint, pick: o.pick });
     if (p.glowAt && o.halo !== false) this.queue(x, y, z, g => {   // lamps, lanterns and crystals glow even with lighting off; cone: true adds a light cone below
       if (g._info) return;
       const [X, Y] = at(), gx = X + spr.w * p.glowAt[0], gy = Y + spr.h * p.glowAt[1], R = o.haloR || Math.max(6, spr.w * .9), c = o.haloColor || p.glowAt[2];
@@ -1725,10 +2610,10 @@ class Renderer {
   text(str, x, y, color = '#ffffff', o) { this.overlay(g => E.font.text(g, str, x, y, color, o)); }
   /** text floating at a world point (names, prompts): r.textAt(x, y, z, 'OPEN', '#ffe08a') */
   textAt(x, y, z, str, color = '#ffffff', o = {}) { this.overlay(g => { const [sx, sy] = this.w(x, y, z); E.font.text(g, str, sx, sy, color, Object.assign({ align: 'center' }, o)); }); }
-  /** 4x4 dithered black pattern covering `level` (0..1) of the pixels, for fades */
-  _fadePattern(level) {
+  /** 4x4 dithered pattern (black, or color) covering `level` (0..1) of the pixels, for fades */
+  _fadePattern(level, color = '#000') {
     const q = Math.round(clamp(level, 0, 1) * 16);
-    return this._stamp('fade' + q, () => { const c = mkCanvas(4, 4), g = c.getContext('2d'); g.fillStyle = '#000'; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (bayer(x, y) < q / 16) g.fillRect(x, y, 1, 1); return c; });
+    return this._stamp('fade' + q + color, () => { const c = mkCanvas(4, 4), g = c.getContext('2d'); g.fillStyle = color; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (bayer(x, y) < q / 16) g.fillRect(x, y, 1, 1); return c; });
   }
   /** glow halo from a cache: additive light rings (alpha style) or a dithered disc (dither style). a = 0..1 strength */
   glowDisc(g, cx, cy, rad, color, a) {
@@ -1784,30 +2669,38 @@ class Renderer {
    * Queue a character. drawFn(g, ox, oy) must draw with (ox, oy) as the projected
    * position of world point (x, y, z). The engine adds outline, rim light, hit flash,
    * afterimages and x-ray silhouettes.
-   * opts: {outline=true, rim=true, flash=false, alpha=1, xray=false, ghost:{color, life, alpha, owner}, hides, bias, every, key}
-   * - xray: true shows a checkered silhouette wherever a wall (or a prop, or anything queued with hides) is drawn in
-   *     front of the actor; xray: { color, outline, actors } picks the fill color, adds a solid 1-px outline in that
-   *     color around the hidden part (reads through busy pillars and dark walls), and with actors: true other bodies
-   *     drawn in front hide it too (a hero lost in a crowd keeps his shape)
+   * opts: {outline=true, rim=true, flash=false, alpha=1, xray=false, ghost:{color, life, alpha, owner}, hides, bias, every, key,
+   *   emissive (it stays bright under lighting, as r.queue's)}
+   * - xray: true shows the actor's hidden part (a translucent tint with a 1-px outline, r.xrayColor and r.xrayOutline; a
+   *     checker in E.style.trans 'dither') wherever a wall, a prop or shape at least chest high, or anything queued with
+   *     hides is drawn in front of it (not one rising less than E.HEIGHTS.level, 8, above its feet: the roof it stands on,
+   *     a cut-down wall); xray: { color,
+   *     outline (false: none), actors } picks the colors, and with actors: true other bodies drawn in front hide it too
+   *     (a hero lost in a crowd keeps his shape)
    * - hides: true: this actor counts as an x-ray occluder even when no x-ray actor asked for actors
    * - ghost: ghost.owner (any {x, y, z}, usually the actor itself) keeps its afterimages sorted behind the live body
    * - every, key: every: n, key (any object, the character's own): its finished image is drawn again for n - 1 frames
    *     before drawFn runs again, at the place it is now (a background character animating at a lower rate, as classic
    *     games' townsfolk do: a phone's frame keeps the time for the ones that matter); not while it flashes, with a
    *     ghost, x-ray or GPU lighting
+   * - wrap: [w, h], as r.sprite's: a world that wraps round shows the actor across each edge it crosses
    */
   actor(x, y, z, drawFn, o = {}) {
+    if (o.wrap) { const [ww, wh] = Array.isArray(o.wrap) ? o.wrap : [o.wrap, 0], q = Object.assign({}, o, { wrap: null }); for (const i of [-1, 0, 1]) for (const j of wh ? [-1, 0, 1] : [0]) this.actor(x + i * ww, y + j * wh, z, drawFn, q); return; }
     const st = this.game.stats;
     if (!this.visible(x, y, z, o.margin || 60)) { st.culled++; return; }
     st.actors++;
     // fast path: nothing needs the offscreen composite, so draw straight into the frame
     if (o.outline === false && !o.flash && !o.ghost && !o.xray && (o.rim === false || this.gpu) && (o.alpha === undefined || o.alpha >= 1)) {
       const info = o.emissive ? gI => { gI._mat = this._infoCol(z, 10, o.emissive); gI._c = null; const [a, b] = this.w(x, y, z); drawFn(gI, Math.round(a), Math.round(b)); } : undefined;
-      this.queue(x, y, z, g => { const [a, b] = this.w(x, y, z); drawFn(g, Math.round(a), Math.round(b)); }, { bias: o.bias, info, solid: true, actor: true, hides: o.hides });
+      this.queue(x, y, z, g => { const [a, b] = this.w(x, y, z); drawFn(g, Math.round(a), Math.round(b)); }, { bias: o.bias, info, solid: true, actor: true, hides: o.hides, pick: o.pick });
       return;
     }
-    this.queue(x, y, z, g => this._composite(g, x, y, z, drawFn, o), { bias: o.bias, xray: o.xray, info: gI => this._actorInfo(gI, x, y, z, o), solid: o.alpha === undefined || o.alpha > .5, actor: !o.xray, hides: o.hides });
+    this.queue(x, y, z, g => this._composite(g, x, y, z, drawFn, o), { bias: o.bias, xray: o.xray, info: gI => this._actorInfo(gI, x, y, z, o), solid: o.alpha === undefined || o.alpha > .5, actor: !o.xray, hides: o.hides, top: o.top, pick: o.pick });
   }
+  /** draw an actor at once, over what is drawn so far, not sorted by depth (a pass of the game's own: a body falling into
+   *  a void painted over the level), with r.actor's options (outline, flash, alpha, ...) */
+  actorNow(x, y, z, drawFn, o = {}) { this._composite(this.ctx, x, y, z, drawFn, o); }
   _tint(dst, src, color, R = [0, 0, AS, AS]) {
     const [x0, y0, w, h] = R;
     dst.globalCompositeOperation = 'source-over'; dst.clearRect(x0, y0, w, h); dst.drawImage(src, x0, y0, w, h, x0, y0, w, h);
@@ -1819,7 +2712,7 @@ class Renderer {
     let K = keep && keep.get(o.key);
     if (K && this._frameNo - K.n < o.every) {   // its kept image, where it stands now
       const [sx, sy] = this.w(x, y, z); g.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
-      g.drawImage(K.cv, 0, 0, K.w, K.h, Math.round(sx) - AOX + K.x0, Math.round(sy) - AOY + K.y0, K.w, K.h); g.globalAlpha = 1; this._comp = null; return;
+      const X = Math.round(sx) - AOX + K.x0, Y = Math.round(sy) - AOY + K.y0; g.drawImage(K.cv, 0, 0, K.w, K.h, X, Y, K.w, K.h); g.globalAlpha = 1; this._comp = null; if (g === this.ctx) this._pk = [X + 1, Y + 1, X + K.w - 1, Y + K.h - 1]; return;   // (its pick box the redrawn one's: the kept image has a pixel of margin)
     }
     const aG = this._aG, bb = this._bb, P = this._R;
     aG.clearRect(P[0], P[1], P[2], P[3]); aG._c = null;
@@ -1829,7 +2722,7 @@ class Renderer {
     if (x1 <= x0 || y1 <= y0) { this._R = [0, 0, 0, 0]; return; }
     const R = this._R = [x0, y0, x1 - x0, y1 - y0], w = R[2], h = R[3];
     const [sx, sy] = this.w(x, y, z), bx = Math.round(sx) - AOX, by = Math.round(sy) - AOY, al = o.alpha === undefined ? 1 : o.alpha;
-    if (g === this.ctx) this._comp = { x0, y0, w, h, bx, by, ol: o.outline !== false };
+    if (g === this.ctx) { this._comp = { x0, y0, w, h, bx, by, ol: o.outline !== false }; this._pk = [bx + x0, by + y0, bx + x0 + w, by + y0 + h]; }
     let T = g, tx = bx, ty = by, ta = al;   // where the layers go: the frame, or the kept image (a pixel of margin for the outline), drawn into it after
     if (keep) {
       if (!K) keep.set(o.key, K = { cv: mkCanvas(8, 8) });
@@ -1865,8 +2758,9 @@ class Renderer {
       const X = o.xray === true ? null : o.xray;
       this._tint(this._mG, this._aCv, X && X.color || this.xrayColor, R); this._xG.drawImage(this._mCv, x0, y0, w, h, bx + x0, by + y0, w, h); this._xrayUsed = true;
       const B = this._xrB || (this._xrB = [1e9, 1e9, -1e9, -1e9]); B[0] = Math.min(B[0], bx + x0 - 2); B[1] = Math.min(B[1], by + y0 - 2); B[2] = Math.max(B[2], bx + x0 + w + 2); B[3] = Math.max(B[3], by + y0 + h + 2);   // where silhouettes are: occluders elsewhere need not join the mask
-      if (X && X.outline) {   // the ring just outside the silhouette: four shifted copies, less the silhouette itself
-        const xo = this._xoG; this._tint(this._mG, this._aCv, X.outline, R);
+      const ol = X && X.outline !== undefined ? X.outline : this.xrayOutline;
+      if (ol) {   // the ring just outside the silhouette: four shifted copies, less the silhouette itself
+        const xo = this._xoG; this._tint(this._mG, this._aCv, ol, R);
         for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) xo.drawImage(this._mCv, x0, y0, w, h, bx + x0 + dx, by + y0 + dy, w, h);
         xo.globalCompositeOperation = 'destination-out'; xo.drawImage(this._aCv, x0, y0, w, h, bx + x0, by + y0, w, h); xo.globalCompositeOperation = 'source-over';
         this._xrayOl = true;
@@ -1905,7 +2799,7 @@ class Renderer {
     items.sort((a, b) => a.k - b.k);
     const pb = this._xrPrev; if (pb) { this._xG.clearRect(pb[0], pb[1], pb[2] - pb[0], pb[3] - pb[1]); this._xoG.clearRect(pb[0], pb[1], pb[2] - pb[0], pb[3] - pb[1]); this._xrPrev = null; }   // (the x-ray layers only ever hold the silhouettes' box)
     this._oG.clearRect(0, 0, this.bw, this.bh); this._oG._c = null;
-    let xr = false, xa = false, xRe = 0;   // an x-ray actor has been drawn (walls and hiding things after it cover it); one asked for bodies too
+    let xr = false, xa = false, xRe = 0, xz = Infinity;   // an x-ray actor has been drawn (walls and hiding things after it cover it); one asked for bodies too
     this._xrB = null;
     const xOver = (x0, y0, x1, y1) => { const B = this._xrB; return !!B && x1 > B[0] && x0 < B[2] && y1 > B[1] && y0 < B[3]; };
     const gpu = this.gpu, iG = this._iG;
@@ -1913,7 +2807,7 @@ class Renderer {
     // behind what stands in front: in depth order, a wall or a body drawn after a glow adds its shape to K, and a glow
     // drawn later still (in front of that) takes its whole footprint back out. finish() then restores K's lit pixels
     // (a coarse grid of where glows have been drawn so far lets the walls and bodies nowhere near one skip the mask)
-    const em = this.glowMask !== false && !gpu && this.game.lights.enabled && this._emis.length > 0, eG = this._eG;   // (r.glowMask = false: glows over everything, cheaper)
+    const em = this.glowMask !== false && !gpu && this.game.lights.on && this._emis.length > 0, eG = this._eG;   // (r.glowMask = false: glows over everything, cheaper)
     let eOn = false, kOn = false, eg = null, gw = 0;
     if (em) {
       eG.globalCompositeOperation = 'source-over'; eG.globalAlpha = 1; eG.clearRect(0, 0, this.bw, this.bh); eG._c = null;
@@ -1924,9 +2818,11 @@ class Renderer {
       for (let y = c; y <= d; y++) for (let x = a; x <= b; x++) { if (mark) eg[y * gw + x] = 1; else if (eg[y * gw + x]) return true; }
       return false;
     };
+    const picks = this._picking || (this._picking = []); picks.length = 0;
     for (const it of items) {
-      this._comp = null;
+      this._comp = null; this._pk = null;
       it.fn(g);
+      if (it.pick !== undefined && it.pick !== null) { picks.push([it.pick, this._pk || it.pb || it.box || (q => { const s = this.view.zoom || 1; return [q[0] - 8 * s, q[1] - 26 * s, q[0] + 8 * s, q[1] + 3 * s]; })(this.w(it.x, it.y, it.z))]); }   // (r.pick: where it went)
       if (em) {
         if (it.em) {
           eOn = true; const [sx, sy] = this.w(it.x, it.y, it.z); cell(sx - 56 | 0, sy - 96 | 0, sx + 56 | 0, sy + 40 | 0, true);
@@ -1942,8 +2838,8 @@ class Renderer {
         if (it.info) it.info(iG);
         else { iG._mat = this._infoVert(iG, it.x, it.y, it.z, 10, 0); iG._z = it.z; iG._c = null; it.fn(iG); }
       }
-      if (it.xray) { xr = true; if (it.xray.actors) xa = true; }
-      else if (xr && (it.occ || it.hides || (xa && it.actor))) {   // x-ray occluders go into the mask: walls and props drawn again, bodies from their composite
+      if (it.xray) { xr = true; xz = Math.min(xz, it.z); if (it.xray.actors) xa = true; }
+      else if (xr && (it.occ || it.hides || (xa && it.actor)) && !(it.top !== undefined && it.top < xz + HEIGHTS.level)) {   // (a top under the knees hides nothing: the roof he stands on, a cut-down wall)   // x-ray occluders go into the mask: walls and props drawn again, bodies from their composite
         const c = this._comp;   // (props and bodies only where they overlap a silhouette: a crowd redrawn in full cost a third of the frame)
         if (it.actor && !it.occ) {
           if (c) { if (xOver(c.bx + c.x0, c.by + c.y0, c.bx + c.x0 + c.w, c.by + c.y0 + c.h)) this._oG.drawImage(this._aCv, c.x0, c.y0, c.w, c.h, c.bx + c.x0, c.by + c.y0, c.w, c.h); }
@@ -1952,14 +2848,17 @@ class Renderer {
       }
     }
     this._emOn = kOn;
+    const was = this._picked; this._picked = picks; this._picking = was || [];   // (r.pick reads the frame last drawn)
     if (this._xrayUsed && this._xrB) {   // every x-ray pass works inside the silhouettes' box only (full-frame composites cost more than the rest of it)
       const B = this._xrB, x0 = Math.max(0, Math.floor(B[0])), y0 = Math.max(0, Math.floor(B[1])), x1 = Math.min(this.bw, Math.ceil(B[2])), y1 = Math.min(this.bh, Math.ceil(B[3])), w = x1 - x0, h = y1 - y0;
       if (w > 0 && h > 0) {
         this._xrPrev = [x0, y0, x1, y1];
         const xG = this._xG, dst = gpu ? this._vG : g, mask = G => { G.save(); G.beginPath(); G.rect(x0, y0, w, h); G.clip(); G.globalCompositeOperation = 'destination-in'; G.drawImage(this._oCv, x0, y0, w, h, x0, y0, w, h); };
-        mask(xG); xG.fillStyle = xG.createPattern(this._checker, 'repeat'); xG._c = null;
-        xG.translate((this.ix + this.iy) & 1, 0); xG.fillRect(x0 - 2, y0, w + 2, h); xG.restore(); xG.globalCompositeOperation = 'source-over';
-        dst.drawImage(this._xCv, x0, y0, w, h, x0, y0, w, h);
+        // the hidden part: a translucent tint in the smooth style (E.style.trans 'alpha', the default), a checker in 'dither'
+        const dith = E.style.trans === 'dither';
+        mask(xG); if (dith) { xG.fillStyle = xG.createPattern(this._checker, 'repeat'); xG._c = null; xG.translate((this.ix + this.iy) & 1, 0); xG.fillRect(x0 - 2, y0, w + 2, h); }
+        xG.restore(); xG.globalCompositeOperation = 'source-over';
+        if (!dith) dst.globalAlpha = .45; dst.drawImage(this._xCv, x0, y0, w, h, x0, y0, w, h); dst.globalAlpha = 1;
         if (this._xrayOl) { const xo = this._xoG; mask(xo); xo.restore(); xo.globalCompositeOperation = 'source-over'; dst.drawImage(this._xoCv, x0, y0, w, h, x0, y0, w, h); }
       } else this._xrPrev = [0, 0, this.bw, this.bh];
     }
@@ -1982,7 +2881,8 @@ class Renderer {
   /** end the frame: particles, decals, the queue, lighting, overlays, then present (the game calls it after your
    *  draw) */
   _finish() {
-    const game = this.game, g = this.ctx, gpu = this.gpu, iG = this._iG;
+    const game = this.game, g = this.ctx, gpu = this.gpu, iG = this._iG, vp = this._vp;
+    if (this._only) { this._only = false; for (const f of this._overlays) f(g); game.screen._present(); return; }   // (a split screen's last pass: the frame's own overlays over every viewport)
     game.particles.draw(this); this._drawGhosts();
     for (const d of this._decals) {
       this._tg = null; d.fn(g);
@@ -1992,11 +2892,11 @@ class Renderer {
     this._flush();
     if (gpu) {
       if (game._zoomTo) this._zoomPreview(game._zoomTo / game.zoom);   // (the lights stay where they were until it is drawn at the new size)
-      this._tg = this._vG; for (const f of this._overlays) f(this._vG); this._tg = null;
+      this._tg = this._vG; for (const f of HOOKS.draw) f(game, this, this._vG); for (const f of this._overlays) f(this._vG); this._tg = null;
       try { game.gpu._render(this); } catch (e) { game.gpu._fail(e); game.screen._present(); }
     } else {
-      if (game.lights.enabled) {
-        game.lights.render(this);
+      if (game.lights.on) {
+        if (!g.canvas.standIn) game.lights.render(this);   // (a stand-in screen, headless: no pixels to light)
         if (this._emis.length) {
           const sG = this._sG, cv = g.canvas;
           if (this._emOn) { sG.globalCompositeOperation = 'source-over'; sG.globalAlpha = 1; sG.clearRect(0, 0, this.bw, this.bh); sG.drawImage(cv, 0, 0); sG.globalCompositeOperation = 'destination-in'; sG.drawImage(this._eCv, 0, 0); sG.globalCompositeOperation = 'source-over'; }
@@ -2004,13 +2904,31 @@ class Renderer {
           if (this._emOn) g.drawImage(this._sCv, 0, 0);   // walls and bodies in front of a glow keep their lit pixels
         }
       }
-      if (game._zoomTo) this._zoomPreview(game._zoomTo / game.zoom);
+      if (game._zoomTo && !vp) this._zoomPreview(game._zoomTo / game.zoom);
+      for (const f of HOOKS.draw) f(game, this, g);
       for (const f of this._overlays) f(g);
+      if (vp) { g.restore(); g._c = null; this._vp = null; return; }
       game.screen._present();
     }
   }
 }
 
+/* =============================================================================
+ * 9b. SPANS  r.queueSpan: a long piece of geometry queued a cell at a time, so each piece sorts at its own place. In a
+ *    section of its own: a kit whose game queues none leaves it out
+ * ============================================================================= */
+/** queue a long piece of geometry (a wall, a fence, a roof's edge, drawn whole by fn(g)) a cell at a time from a to b
+ *  ([x, y] world units) at height z, h tall: each cell-long piece sorts at its own middle, clipped to its part, with
+ *  its box (as the engine's own walls are). o: queue's options, depth (its thickness across, 0), step (16 units) */
+Renderer.prototype.queueSpan = function (a, b, z, h, fn, o = {}) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.ceil(L / (o.step || 16) - 1e-9)), d = (o.depth || 0) / 2, nx = -dy / L * d, ny = dx / L * d, P = t => [a[0] + dx * t, a[1] + dy * t];
+  for (let i = 0; i < n; i++) {
+    const p0 = P(Math.max(0, i / n - .5 / L)), p1 = P(Math.min(1, (i + 1) / n + .5 / L)), m = P((i + .5) / n), pts = [];   // (each piece half a unit over its neighbours: no seam)
+    for (const p of [p0, p1]) for (const s of d ? [-1, 1] : [0]) for (const zz of [z, z + h]) pts.push(this.w(p[0] + nx * s, p[1] + ny * s, zz));
+    const hull = hull2(pts), xs = hull.map(q => q[0]), ys = hull.map(q => q[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    this.queue(m[0], m[1], z, g => { g.save(); g.beginPath(); hull.forEach((q, j) => j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.clip(); g._c = null; fn(g); g.restore(); g._c = null; }, Object.assign({ box, top: z + h }, o));
+  }
+};
 /* =============================================================================
  * 10. GAME  loop, clock, camera, hit-stop, shake, slow motion
  * ============================================================================= */
@@ -2039,10 +2957,22 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   window.addEventListener('unhandledrejection', ev => E.showError('unhandled promise rejection', ev.reason));
 }
 
+/** the players' colors: player 1 blue, 2 red, 3 green, 4 yellow (game.players) */
+E.PLAYER_COLORS = ['#4a8aff', '#ff4a4a', '#4ad860', '#ffd040'];
+/* a scene's fields the engine reads (view, views, input, res, expand, touch, camera): one of the wrong type, a method
+   named camera() or views: 'side', is left alone and warns once, by name (it would have shadowed the game's own) */
+const SCENE_FIELDS = { view: v => typeof v === 'string' || (!!v && typeof v === 'object'), views: Array.isArray, input: v => typeof v === 'string' || (!!v && typeof v === 'object'),
+  res: v => typeof v === 'string' || (Array.isArray(v) && v.length === 2), expand: v => typeof v === 'boolean' || (!!v && typeof v === 'object'), touch: v => Array.isArray(v) || (!!v && typeof v === 'object' && Array.isArray(v.buttons)), cursor: v => typeof v === 'boolean', camera: v => v === false || (!!v && typeof v === 'object' && !Array.isArray(v)) };
+const sceneField = (name, s) => k => {
+  const v = s[k]; if (v === undefined || v === null) return false;
+  if (SCENE_FIELDS[k](v)) return true;
+  warn('scene:' + name + ':' + k, 'scene "' + name + '": its ' + k + ' is ' + (typeof v === 'function' ? 'a function (a method of that name?)' : JSON.stringify(v)) + ', but the engine reads scene.' + k + " as the scene's " + k + ' option (the index says what it takes): it is left alone; rename it');
+  return false;
+};
 class Game {
   /**
    * new E.Game({ canvas, view, views, res, expand, input, bg, step: 1 / 120, loop: true, headless: false, menu,
-   * fullscreen: 'tap', corner: true, backGesture: true, autoPause: true, id, pace, camera }). The standard features
+   * fullscreen: 'tap', corner: true, backGesture: true, autoPause: true, live: false, id, pace, camera }). The standard features
    * (section 10b) every game gets: menu, fullscreen, corner, backGesture, autoPause.
    * - res: a fixed resolution ('ps1' or [w, h]), whole pixels
    * - expand: true makes res the least the screen shows and grows the picture to fill the window, any shape, no bars
@@ -2051,13 +2981,16 @@ class Game {
    *   under it (a 3D world, engine/my-3d2dge-3d.js)
    * - headless: no screen, renderer, sound or DOM input (tests, tools, a simulation in Node, where it is the default):
    *   scenes update and draw is skipped; drive it with advance() and input.press / release / tap / hold
+   * - draw: true (headless): draw runs each advance on a stand-in renderer, its errors in game.errors
    * - loop: false makes a game in a page that runs only by advance()
    * - menu: the pause, settings and controls screens ({ items, settings, controls, quit } adjusts them, false leaves them out)
    * - fullscreen: 'tap' (a phone goes full screen at its first tap and when a game starts, unless the player turned it
    *   off), 'button' (only when asked) or false
-   * - corner, backGesture: corner: the menu and full-screen buttons (top right; top left on a touch screen); backGesture: a
+   * - corner, backGesture: corner: the menu and full-screen buttons (top right); backGesture: a
    *   phone's back steps back in the game first (false: it leaves the page)
    * - autoPause: a pausable scene pauses when the page is hidden or loses focus
+   * - live: true: a world that never stops for one player (online, a shared screen): a pause opens the menus over it,
+   *   the scene's update goes on (game.paused says a menu is up) and the menu holds that player's input back
    * - id: the name the player's settings are saved under (the page's path)
    * - pace: false draws every refresh of a fast display even when the frames can't keep up (by default it draws every
    *   other one, evenly), unless the player picks Frame rate 60
@@ -2094,18 +3027,28 @@ class Game {
     this.views = this.o.views || null;
     /** time: game seconds since start (it stops during pause and hit-stop, and slows with timeScale); real: seconds
      *  the game has stepped through, pauses and hit-stop included (blinking HUD, notes); hitstop: seconds of
-     *  hit-stop left (freeze); timeScale: game speed, 1 normal, .25 slow motion, 0 stopped; reduceMotion: the player
+     *  hit-stop left (freeze: a scene's entry ends it); timeScale: game speed, 1 normal, .25 slow motion, 0 stopped (it outlives a scene change: a game's speed setting; restore a slow motion with a kept timer); reduceMotion: the player
      *  asked for less motion (prefers-reduced-motion): shake and flashes are softened */
     this.time = 0; this.real = 0; this.hitstop = 0; this.timeScale = 1; this._shakeAmt = 0; this.reduceMotion = !this.headless && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     /** camera. smooth = seconds of lag; bounds(view) = clamp rect; room = [w, h] world units for screen-by-screen
      *  rooms; moving = sliding between rooms; offset = [dx, dy] screen pixels from the screen's centre to where the
      *  focus sits (above a phone's touch buttons: [0, -40]); x, y: the camera's position in projected pixels (its
      *  top-left corner); vx, vy: how fast it is moving there; tx, ty, tz: the world point it is following (focus
-     *  sets it); snap: true makes it jump there at the next step instead of gliding (a new level, a teleport) */
-    this.cam = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, tz: 0, smooth: .18, bounds: null, snap: true, room: null, moving: false, offset: null };
+     *  sets it); snap: true makes it jump there at the next step instead of gliding (a new level, a teleport);
+     *  window: [w, h] screen pixels, a dead zone round the focus it moves in before the camera follows (Super Mario
+     *  World's; [48, 0] for sideways only); snapY: true follows a followed body's height only when it lands (onGround)
+     *  or nears the screen's edge (side-scrollers); frame(targets, { margin: 24, zoom: [min, max] or false }) keeps
+     *  every one of them (anything with x, y, z) in view, centered between them and zoomed out (no further than min)
+     *  when they spread apart, until frame(null); free: a free camera (strategy, sims, board games): true or { keys: true,
+     *  edge: 10, drag: true, speed: 300, bounds: [x0, y0, x1, y1] }: the keys or a pad's stick pan it (input.move(), speed screen
+     *  pixels a second), the mouse at the screen's edge (within edge pixels), a drag (input.pan(): a finger on open
+     *  ground, a mouse's middle or right button) one to one; a zoom (wheel, pinch) zooms toward the pointer or the pinch;
+     *  its focus keeps to bounds (world x, y); focus() still moves it; in every view and turn; null (as it starts): off */
+    this.cam = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, tz: 0, smooth: .18, bounds: null, snap: true, room: null, moving: false, offset: null, window: null, snapY: false, free: null,
+      frame: (list, o = {}) => { this._framed = list && list.length ? { list, margin: o.margin === undefined ? 24 : o.margin, zoom: o.zoom === undefined ? [.5, 1] : o.zoom } : null; this.cam.snap = true; } };
     /** particles: dust, sparks, debris and text in the world; lights: canvas lighting (lights.enabled, lights.add in
      *  draw); r: the renderer handed to draw(r) (null when headless) */
-    this.particles = new Particles(this); this.lights = new Lighting(this); this.r = this.headless ? null : new Renderer(this);
+    this.particles = new Particles(this); this.lights = new Lighting(this); this.r = this.headless && !o.draw ? null : new Renderer(this);   // (draw: true, headless: a stand-in renderer)
     /** fps: frames drawn per second over the last half second of real time; hz: the display's refresh rate, measured;
      *  drawEvery: 1, or 2 while a fast display (a 120 Hz phone) refreshes quicker than the game can draw (a frame's cost,
      *  or refreshes missed: its GPU behind): every other refresh is drawn, evenly, instead of random ones missed (the
@@ -2114,8 +3057,10 @@ class Game {
     this.fps = 60; this.hz = 60; this.drawEvery = 1; this._viewListeners = []; this.gpu = null;
     /** paused: true while paused (a pausable scene toggles it on 'pause'; steps still run, scenes don't update);
      *  pauseOverlay: false hides the engine's PAUSED overlay (a game drawing its own pause screen); errors: the
-     *  errors caught in update and draw, each { where, scene, message, stack }, once per kind */
-    this.paused = false; this.pauseOverlay = true; this._timers = []; this.errors = []; this._errKeys = new Set();
+     *  errors caught in update and draw, each { where, scene, message, stack }, once per kind; live: true (o.live): a pause
+     *  opens the menus over a world that keeps stepping (an online or shared world can't stop for one player): paused
+     *  is true and the scene's update goes on, the menu holding the player's own input back */
+    this.paused = false; this.pauseOverlay = true; this._timers = []; this.errors = []; this._errKeys = new Set(); this.live = !!o.live; this._goOn = false;
     /** the E.Shell over this game (an HTML interface: screens and HUD), or null */
     this.shell = null;
     /** seconds for the dithered fade between scenes (0 = instant cuts) */
@@ -2136,6 +3081,7 @@ class Game {
     /** the fraction of a fixed step (0..1) of real time not yet run: interpolate drawing with it if motion must be smooth
      *  at any refresh rate. The accumulator starts half a step in, so frame times that wobble keep a steady step count */
     this.alpha = .5; this._acc = this.o.step / 2;
+    if ((this.input._never = this.o.touch === 'never')) this.input.touchEnabled = false;   // (a game that never shows touch controls)
     /** the player's choices (game.settings.volume, game.settings.set('volume', .5), your own from menu.settings), saved
      *  and applied (section 10b) */
     this.settings = new Settings(this, (this.o.menu && this.o.menu.settings) || []);
@@ -2160,7 +3106,8 @@ class Game {
   get W() { return this.screen.W; }
   /** the screen's height in game pixels (W is its width) */
   get H() { return this.screen.H; }
-  /** turn on WebGPU lighting (falls back to Canvas lighting automatically). opts: { map, bands, ambient, ... } */
+  /** turn on WebGPU lighting: where it can't draw (no WebGPU, a side view) the canvas lighting stands in, with its own
+   *  ambient (game.lights.ambient) and the same lights. opts: { map, bands, ambient, fallback, ... } */
   enableGPU(o = {}) { if (this.headless) return null; this.gpu = new GPULighting(this, o); return this.gpu; }
   _view(v) {
     if (v instanceof View) return v;
@@ -2188,26 +3135,34 @@ class Game {
    * the player zooms the camera by a factor (1.1: 10% closer, .9: farther), as the wheel, - and = and a pinch do (a zoom
    * button of the game's own can): within the scene's camera.zoom range, kept as their setting (settings.zoom, on top of
    * the game's zoom), and noted at the top of the screen ('ZOOM 1.65x': the number a scene's camera.start takes). Does
-   * nothing where the scene doesn't let the player zoom. Returns the zoom
+   * nothing where the scene doesn't let the player zoom. at: the screen point [x, y] a free camera keeps still (the
+   * wheel's pointer, a pinch's middle), the screen's middle when left out (a pad's trigger, a button). Returns the zoom
    */
-  zoomBy(k) {
+  zoomBy(k, at = null) {
     const R = this.zoomRange(), b = this._zoomBase; if (!R || !(k > 0) || !this._zoomStd()) return this.zoom;
+    this.input._zoomPt = at;   // (the point _freeCam zooms toward: one left from an old wheel turn would drag a trigger's zoom aside)
     const lo = Math.max(ZOOM_PLAYER[0], R[0] / b), hi = Math.min(ZOOM_PLAYER[1], R[1] / b); if (lo > hi) return this.zoom;
     const f = clamp(clamp(+this.settings.zoom || 1, lo, hi) * k, lo, hi); this.settings.set('zoom', f);   // (one carried from a scene with more room starts at this one's end: every step moves it)
-    const z = this._zoomTo || this.zoom; this.note('ZOOM ' + z + 'x' + (f <= lo + 1e-9 && k < 1 ? ' MIN' : f >= hi - 1e-9 && k > 1 ? ' MAX' : ''), 1);
+    const z = this._zoomTo || this.zoom; this.note(E.lang.upper(ENG(f <= lo + 1e-9 && k < 1 ? 'note.zoom_min' : f >= hi - 1e-9 && k > 1 ? 'note.zoom_max' : 'note.zoom', { zoom: z })), 1);
     return z;
   }
   /** the zooms the player may take the camera to here, [min, max] (the scene's camera.zoom, or the game's; a function of
    *  the game gives one per screen shape or level), or null where they can't (camera.zoom false or none) */
   zoomRange() {
-    let z = (this._camera() || {}).zoom; if (typeof z === 'function') try { z = z(this); } catch (e) { this._fail('camera.zoom', e); z = null; }
+    let z = (this._camera() || {}).zoom; if (typeof z === 'function') try { z = z(this); } catch (e) { this.fail('camera.zoom', e); z = null; }
     return Array.isArray(z) && z.length === 2 && z[0] > 0 && z[1] >= z[0] ? [clamp(z[0], .5, 3), clamp(z[1], .5, 3)] : null;
   }
   /** true while the game's screen (r.W x r.H) is upright, taller than 1.3 times its width: a phone held upright, with
    *  expand: true (a fixed res keeps its own shape on any phone, so it is never upright there). A scene's camera.tall zoom
    *  applies then: it zooms a tall picture in to fill it */
   get upright() { return this.H > this.W * 1.3; }
-  _camera() { const s = this.scene; return (s && s.camera) || this.o.camera || null; }
+  /** the players: [game.input (player 1), ...the ones who joined (game.allowJoin, game.addPlayer: section 10j)]; each an
+   *  input with player (1..4), name ('P1'), color (E.PLAYER_COLORS) and device. A game of one: [game.input] */
+  get players() { if (!this._players) { const I = this.input; Object.assign(I, { player: 1, name: 'P1', color: E.PLAYER_COLORS[0] }); this._players = [I]; } return this._players; }
+  /** a split screen's viewports ({ i, x, y, w, h, cam, focus(x, y, z), follow(target, { z }): game.splitScreen), or []
+   *  on one screen */
+  get viewports() { return this._split ? this._split.vps : []; }
+  _camera() { const s = this.scene, c = s && s.camera; return (c && typeof c === 'object' ? c : null) || this.o.camera || null; }   // (a method named camera() is no camera: sceneField warns)
   _zoomStart() { const c = this._camera(); if (!c) return 1; return clamp(+(this.upright && c.tall !== undefined ? c.tall : c.start) || 1, .5, 3); }
   // the camera's zoom: the game's (_zoomBase), times the player's where the scene allows it, snapped to twentieths (each
   // zoom is a view, its own baked floor, walls and props)
@@ -2234,13 +3189,16 @@ class Game {
   _zoomStd() { const sp = this.settings && this.settings.spec('zoom'); return !!sp && sp.apply === STANDARD_SETTINGS.zoom.apply; }
   /** does any of the game's scenes let the player zoom (the settings screen shows Camera zoom)? */
   _zooms() { const z = c => !!c && (Array.isArray(c.zoom) || typeof c.zoom === 'function'); return z(this.o.camera) || Object.values(this.scenes || {}).some(s => s && z(s.camera)) || z(this.scene && this.scene.camera); }
-  /** a short notice at the top of the screen (zoom level, saved, ...): game.note('ZOOM 1.5x', 1) */
-  note(text, seconds = 1.2) { this._note = { text: String(text), end: this.real + seconds }; }
+  /** a short notice at the top of the screen (zoom level, saved, ...): game.note('ZOOM 1.5x', 1). game.shownNote is the
+   *  one showing, { text, end } (end in game.real seconds), or null: a game that draws it its own way takes it and sets
+   *  shownNote to null */
+  note(text, seconds = 1.2) { this.shownNote = { text: String(text), end: this.real + seconds }; }
   /** pause the game, saying why ('player' | 'focus' | 'controller' | 'menu': pauseReason); returns true if it paused.
    *  The player resumes (Escape, Start, Resume); resume() does it from code */
   pause(reason = 'player') { this.input.stopRumble(); if (this.paused) return false; this.paused = true; this.pauseReason = reason; return true; }
+  _ownRun(kind, ...a) { const L = this._own && this._own[kind]; if (L) for (const f of L.slice()) try { f(...a); } catch (e) { this.fail('hook ' + kind, e); } }
   /** take the game out of pause (and close the pause screen) */
-  resume() { this.paused = false; this.pauseReason = null; }
+  resume() { this.paused = false; this.pauseReason = null; this._goOn = false; }
   /** a pausable scene in play pauses when the page is hidden, the window loses focus or the controller is unplugged
    *  (new E.Game({ autoPause: false }) turns that off); coming back never resumes by itself */
   _autoPause(reason) { this.input.stopRumble(); return this.o.autoPause !== false && !!this.scene && !!this.scene.pausable && this.pause(reason); }
@@ -2248,10 +3206,12 @@ class Game {
    * open the menu (the corner's menu button and the touch START do it): a pausable scene (or a game started without
    * scenes) pauses on its pause screen; any other scene, a title, waits under the settings. menu('settings') or
    * menu('controls') opens that screen. Without a menu (menu: false, or the agent edition) it pauses a scene in play.
-   * Returns true when a menu opened
+   * o: { pause: false } opens it over a world that keeps stepping, as game.live does for every pause. Returns true when
+   * a menu opened
    */
-  menu(name) {
+  menu(name, o) {
     const sh = this.shell, s = this.scene, play = !!s && (!!s.pausable || this.sceneName === 'main');
+    if (o && o.pause === false && !this.paused) this._goOn = true;   // (until it resumes)
     if (!sh || !sh._menu()) { if (play) this.pause('player'); return false; }
     if (!name && play) { this.pause('player'); return true; }
     if (this.pause('menu')) sh._ownPause = true;
@@ -2265,8 +3225,8 @@ class Game {
     on(window, 'blur', () => this._autoPause('focus'));
     on(document, 'visibilitychange', () => { if (document.hidden) this._autoPause('focus'); this.audio._background(document.hidden && !this.settings.background); });   // a hidden page sleeps its sound
     on(window, 'pagehide', () => this._autoPause('focus'));
-    // held keys and the stick let go as the screen changes; a tap that has landed (the one that went full screen) still counts
-    const fsChange = () => { const I = this.input, c = I._click; I.clear(); I._click = c; if (this.shell && this.shell.screen) this.shell._render(); };   // (the player's choice is what they asked for: fullscreen.toggle() keeps it)
+    // held keys let go as the screen changes; a finger on the glass goes on, and a tap that has landed (the one that went full screen) counts
+    const fsChange = () => { this.input._refit(); if (this.shell && this.shell.screen) this.shell._render(); };   // (the player's choice is what they asked for: fullscreen.toggle() keeps it)
     on(document, 'fullscreenchange', fsChange); on(document, 'webkitfullscreenchange', fsChange);
     on(window, 'pointerup', e => {   // (a browser goes full screen only from a tap: this one, or a game started by it)
       if (e.pointerType === 'mouse') return;
@@ -2275,11 +3235,12 @@ class Game {
     }, { capture: true });
     // the phone's back gesture (and the browser's back button, after a tap) steps back in the game before it leaves the page:
     // an entry of the game's own in the page's history while there is somewhere to go back to (a menu open, a game in play)
-    on(window, 'popstate', e => { if (!this._guard || (e.state && e.state.e3 === 'back')) return; this._guard = false; if (!this.back()) this.note('BACK AGAIN TO LEAVE', 1.5); });
+    on(window, 'popstate', e => { if (!this._guard || (e.state && e.state.e3 === 'back')) return; this._guard = false; if (!this.back()) this.note(E.lang.upper(ENG('note.back_again')), 1.5); });
     on(window, 'pointermove', e => { if (e.pointerType === 'mouse' && e.clientY < 80 && (e.movementX || e.movementY)) this._mouseTop = performance.now(); }, { passive: true });   // (a real mouse moved: not a page's synthetic event)
     this.input.names = (this.o.menu && this.o.menu.controls) || null;
     if (this.o.corner !== false && (this.o.menu !== false || this.o.fullscreen !== false)) this._corner = makeCorner(this);
     this.input._cornerMenu = !!this._corner;   // (on a touch screen the corner's menu button is the touch START)
+    if (this.o.touch === 'never') on(window, 'keydown', () => { this._keyed = true; });   // (a keyboard is there: the notice below goes)
     if (this.o.menu !== false) new Shell(this, { system: true });
   }
   /** full screen by itself on a touch screen (fullscreen: 'tap', the default): at the first tap, and again when a game
@@ -2308,8 +3269,10 @@ class Game {
     return true;
   }
   /** where the corner's buttons (menu and full screen, top right; the touch START) cover the screen, in screen pixels
-   *  { x0, y0, x1, y1 } (r.W and r.H's space), or null while none show: keep a HUD clear of it */
-  cornerArea() {
+   *  { x0, y0, x1, y1 } (r.W and r.H's space), or null while none show: keep a HUD clear of it. o: { pinned: true } only
+   *  where the menu button stays in play (a touch screen), so a HUD doesn't jump as the mouse nears the top */
+  cornerArea(o) {
+    if (o && o.pinned && !(this.input._touched || (window.matchMedia && matchMedia('(pointer: coarse)').matches))) return null;
     const c = this._corner && this._corner.style.display !== 'none' ? this._corner : this.input._startEl; if (!c || !c.isConnected || !this.screen.canvas) return null;
     const q = c.getBoundingClientRect(); if (!q.width) return null;
     const a = this.input.screenPoint(q.left, q.top), b = this.input.screenPoint(q.right, q.bottom);
@@ -2319,6 +3282,7 @@ class Game {
    *  the menu), for a moment after the mouse comes near the top, and the menu always on a touch screen (with the
    *  engine's touch buttons it is their START); hidden under an open menu screen (its close button is there) */
   _cornerSync() {
+    if (this.o.touch === 'never' && this._needSync) this._needSync();   // (section 10l)
     const c = this._corner; if (!c) return;
     const sh = this.shell, s = this.scene, I = this.input, fs = this.fullscreen, open = !!(sh && sh.screen);
     const main = !!s && (!!s.pausable || this.sceneName === 'main'), play = main && !this.paused, near = performance.now() - (this._mouseTop || -1e9) < 2500;
@@ -2364,12 +3328,14 @@ class Game {
     if (o.damage !== undefined) P.text(x + (Math.random() - .5) * 10, y, z + (o.textZ === undefined ? 22 : o.textZ), o.damage, o.textColor || '#fff2c4', { bounce: o.bounce !== false, scale: o.textScale || 1 });
     if (o.sound !== false) this.audio.sfx(o.sound || (p > 1.3 ? 'kick' : 'hit'));
     if (p >= 2) this.flash('#ffffff', .06);
-    if (this.input.lastDevice === 'gamepad' && o.rumble !== false) this.input.rumble(.2 + .2 * Math.min(2, p), .06 + .03 * p);
+    const R = o.rumble && typeof o.rumble === 'object' ? o.rumble : this.input;   // (o.rumble: the input whose pad shakes, a player's; false: none)
+    if (o.rumble !== false && R.lastDevice === 'gamepad' && R.rumble) R.rumble(.2 + .2 * Math.min(2, p), .06 + .03 * p);
   }
   /** flash the whole screen with a color for `seconds` (dithered fade out): hits, explosions, lightning. Shorter when
    *  reduceMotion, dimmer by the player's settings.flashes */
   flash(color = '#ffffff', seconds = .12, strength = 1) { if (this.reduceMotion) seconds *= .4; this._flash = { color, t: 0, dur: seconds, k: strength * clamp(this.settings.flashes, 0, 1) }; }
-  /** hit-stop: the game stands still for s seconds (.04-.08 for a hit); input still ticks */
+  /** hit-stop: the game stands still for s seconds (.04-.08 for a hit); input still ticks, and a key, button or click
+   *  pressed or let go in it is pressed(), released() or clicked() on the first step after it, once */
   freeze(s) { this.hitstop = Math.max(this.hitstop, s); }
   /** camera follows this world point. Side-scrollers: game.focus(x, 0, z) */
   focus(x, y, z = 0) { this.cam.tx = x; this.cam.ty = y; this.cam.tz = z; }
@@ -2378,12 +3344,14 @@ class Game {
    * opts: { z: extra height to look at (default 16), lead: look ahead in the facing / moving direction }. follow(null) stops.
    */
   follow(target, o = {}) { this._follow = target ? { target, z: o.z === undefined ? 16 : o.z, lead: o.lead || 0 } : null; this.cam.snap = true; }
-  /** mouse position on the ground (world units), or null */
+  /** the mouse's point on the ground: [x, y] in world units (an array, not { x, y }), or null with no mouse over the
+   *  canvas */
   mouseGround() { const m = this.input.mouseScreen(); return m ? this.view.toGround(m[0], m[1]) : null; }
-  /** run fn once after `seconds` of game time. Cleared on scene change. Returns { cancel() } */
-  after(seconds, fn) { const t = { at: this.time + seconds, fn, every: 0, dead: false }; this._timers.push(t); return { cancel() { t.dead = true; } }; }
-  /** run fn every `seconds` of game time. Cleared on scene change. Returns { cancel() } */
-  every(seconds, fn) { const t = { at: this.time + seconds, fn, every: Math.max(1e-3, seconds), dead: false }; this._timers.push(t); return { cancel() { t.dead = true; } }; }
+  /** run fn once after `seconds` of game time. Cleared on scene change, unless { keep: true } (a site's clock, a
+   *  watcher of the whole game: it outlives scenes, as a kept tween does). Returns { cancel() } */
+  after(seconds, fn, o = {}) { const t = { at: this.time + seconds, fn, every: 0, dead: false, keep: !!o.keep }; this._timers.push(t); return { cancel() { t.dead = true; } }; }
+  /** run fn every `seconds` of game time. Cleared on scene change, unless { keep: true }. Returns { cancel() } */
+  every(seconds, fn, o = {}) { const t = { at: this.time + seconds, fn, every: Math.max(1e-3, seconds), dead: false, keep: !!o.keep }; this._timers.push(t); return { cancel() { t.dead = true; } }; }
   _camStep(dt) {
     const c = this.cam; let fx = c.tx, fy = c.ty, fz = c.tz;
     if (c.room) {
@@ -2393,6 +3361,7 @@ class Game {
     }
     const [sx, sy] = this.view.p(fx, fy, fz), off = c.offset;
     let tx = sx - this.screen.W / 2 - (off ? off[0] : 0), ty = sy - this.screen.H / 2 - (off ? off[1] : 0);
+    if (this._framed || c.window || c.snapY) { const a = this._camAim(tx, ty); if (a) [tx, ty] = a; }   // (section 10i)
     const b = c.bounds && c.bounds(this.view);
     if (b) {
       const W = this.screen.W, H = this.screen.H, bottom = (c.align || (this.view.pitchDeg < 40 ? 'bottom' : 'center')) === 'bottom';
@@ -2412,10 +3381,11 @@ class Game {
    * A scene is { enter(data), exit(), update(dt), draw(r), back(), pausable, view, views, input, res, expand, touch, camera }
    * (all optional). start() with nothing resumes a stopped loop. A headless game, or one made with loop: false, runs only
    * by advance().
-   * - view, views, input, res, expand, touch: a scene's, applied when it starts: input ('PLATFORMER'), res ('snes'),
-   *   expand (true), touch (['jump', 'attack']); res and expand stay until another scene sets them
+   * - view, views, input, res, expand, touch, cursor: a scene's, applied when it starts: input ('PLATFORMER'), res
+   *   ('snes'), expand (true), touch (['jump', 'attack'], or { buttons, layout: 'diamond', slide: true }: touchButtons'
+   *   options), cursor (true: the pad's cursor, input.padCursor); res and expand stay until another scene sets them
    * - back: a scene's back() takes a phone's back gesture (game.back()) first: return true when it went back somewhere (a
-   *   sub-menu closed)
+   *   sub-menu closed); escape: 'back' lets Escape ask it first too, before the pause (a PC's Esc closes the open window)
    * - camera: a scene's { zoom: [.75, 2], start: 1, tall: 1.5, wheel: true }: the player zooms the camera within zoom (the
    *   wheel, - and =, a pinch, Settings, Camera zoom: theirs, kept, on top of the game's; false or none: they can't; a
    *   function of the game: a range per screen shape, g => [g.upright ? 1 : .85, 2]), from start, the zoom it starts at
@@ -2456,9 +3426,10 @@ class Game {
       }
       fresh = false;
       const t0 = performance.now(), steps = this._run(raw), t1 = performance.now();
+      this.audio._frame(now);   // (the music clock between steps, and the sound held to it)
       if (since >= (this.drawEvery - .5) * per) {   // drawn once drawEvery refreshes have passed (else a refresh left as it was: its updates have run)
         n++;
-        try { this._frame(); } catch (e) { this._fail('draw', e); try { this.screen._present(); } catch (e2) { /* nothing to show */ } }
+        try { this._frame(); } catch (e) { this.fail('draw', e); try { this.screen._present(); } catch (e2) { /* nothing to show */ } }
         const st = this.stats, t2 = performance.now(); st.updateMs = t1 - t0; st.renderMs = t2 - t1; st.frameMs = since * 1000; st.steps = steps;
         // a display at 90 Hz and up that the frames won't fit: every other refresh, back to each once they fit again. Two
         // signs they won't: a frame's own cost, and refreshes missed between frames drawn at each (the GPU behind, which no
@@ -2495,7 +3466,7 @@ class Game {
     if (live) { BOOT._open(this, o); BOOT._checks(this); }
     const now = () => typeof performance !== 'undefined' ? performance.now() : 0, t0 = now(), n = steps.length;   // (no clock in a bare Node context)
     let i = 0;
-    const fail = (label, e) => { this._booting = false; this.bootError = e; this._fail('boot step "' + label + '"', e); BOOT.fail('boot step "' + label + '"', e); res(this); };
+    const fail = (label, e) => { this._booting = false; this.bootError = e; this.fail('boot step "' + label + '"', e); BOOT.fail('boot step "' + label + '"', e); res(this); };
     const next = () => {
       if (this.disposed) return;
       while (i < n) {
@@ -2508,7 +3479,9 @@ class Game {
       }
       if (live && o.min && now() - t0 < o.min * 1000) { requestAnimationFrame(next); return; }
       if (live) BOOT._step(n + 1, n + 1, 'Warming up');
-      this._booting = false; this.start(h); res(this);
+      this._booting = false; const bg = this._bootGo; this._bootGo = null;
+      if (bg && h.scenes && h.scenes[bg.name]) Object.assign(h, { scene: bg.name, data: bg.data }); else if (bg) warn('go:' + bg.name, 'game.go("' + bg.name + '") in a boot step: no such scene. Scenes: ' + Object.keys(h.scenes || {}).join(', '));
+      this.start(h); res(this);
     };
     next();
     return this;
@@ -2533,13 +3506,15 @@ class Game {
   }
   /**
    * run the game for `seconds` of real time in exact fixed steps, at once, without requestAnimationFrame: tests, tools and
-   * headless runs (advance(1) is 120 updates). o.draw: then draw one frame (not in a headless game). Returns the updates run
+   * headless runs (advance(1) is 120 updates). o.draw: then draw one frame (not in a headless game). A headless game made
+   * with draw: true draws one frame each advance, on a stand-in renderer, so a draw error lands in game.errors (a test
+   * that catches what a player would see break). Returns the updates run
    */
   advance(seconds = this.o.step, o = {}) {
     if (!this.scene && !this._next) throw new Error('game.advance() needs a started game: game.start({ update, draw }) first');
     this._acc += Math.max(0, seconds);
     const n = this._steps(); this.stats.steps = n;
-    if (o.draw && !this.headless) try { this._frame(); } catch (e) { this._fail('draw', e); }
+    if (this.r && (this.headless ? this.o.draw : o.draw)) try { this._frame(); } catch (e) { this.fail('draw', e); }
     return n;
   }
   /**
@@ -2559,21 +3534,31 @@ class Game {
       while (this._acc > step - 1e-9) {   // (the tolerance absorbs the rounding in frame times: 1/60 s is two steps)
         this._acc -= step; this._wall += step;   // (_wall: seconds stepped through, unscaled: slow motion or a stop doesn't hold up the player's zoom)
         const k = this.timeScale > 1 ? Math.ceil(this.timeScale - 1e-9) : 1, h = step * Math.max(0, this.timeScale) / k;
-        for (let i = 0; i < k; i++, n++) this._step(h);
+        for (let i = 0; i < k; i++, n++) { this._uDt = step / k; this._step(h); }   // (_uDt: the step unscaled, the player's own time)
       }
-      if (!n && !this._stepped) { n++; this._step(0); }   // the first frame updates before it draws, even when its time is short
-    } catch (e) { this._acc %= step; this._fail('update', e); }   // an error drops the frame's other steps, as before
+      if (!n && !this._stepped) { n++; this._uDt = 0; this._step(0); }   // the first frame updates before it draws, even when its time is short
+    } catch (e) { this._acc %= step; this.fail('update', e); }   // an error drops the frame's other steps, as before
     if (n) this._stepped = true;
     if (this._acc < 0) this._acc = 0;
     this.alpha = this._acc / step;
     return n;
   }
-  /** switch scene: game.go('play', { level: 2 }). It fades through black (dithered) unless opts.fade is 0 */
+  /**
+   * switch scene: game.go('play', { level: 2 }). It fades through black (dithered) unless opts.fade is 0 (a cut) or another
+   * number of seconds; opts.fade can name a transition instead: 'black', 'white', 'wipe', 'iris', 'mosaic', 'swirl' or
+   * 'dissolve', each way taking opts.seconds (.4), round opts.at (iris and swirl: a world point { x, y, z }, which each
+   * scene's camera places, or [x, y] on the screen; its centre by default). With reduce motion each is a plain fade
+   */
   go(name, data, o = {}) {
+    if (this._booting) { this._bootGo = { name, data }; return; }   // (a boot step's go: that scene, when the boot ends)
     if (!this.scenes) { warn('go:noscenes', 'game.go() needs game.start({ scenes: {...}, scene }) first'); return; }
     if (!this.scenes[name]) { warn('go:' + name, 'game.go("' + name + '"): no such scene. Scenes: ' + Object.keys(this.scenes).join(', ')); return; }
-    const fade = o.fade === undefined ? this.fadeTime : o.fade;
-    if (fade > 0 && this.scene) this._fade = { t: 0, dur: fade, name, data, out: true };
+    let fade = o.fade === undefined ? this.fadeTime : o.fade, kind = null;
+    if (typeof fade === 'string') {
+      kind = fade; fade = o.seconds === undefined ? .4 : +o.seconds || 0;
+      if (kind !== 'black' && kind !== 'white' && !FADES[kind]) warn('fade:' + kind, 'game.go: no transition "' + kind + '" here (black, white, wipe, iris, mosaic, swirl, dissolve; a kit may leave them out: the full engine has them): a fade through black');
+    }
+    if (fade > 0 && this.scene) this._fade = { t: 0, dur: fade, name, data, out: true, kind, at: o.at };
     else { this._fade = null; this._next = { name, data }; }
   }
   _fadeStep(dt) {
@@ -2588,19 +3573,29 @@ class Game {
     const old = this.scene;
     if (old && old.exit) old.exit();
     if (old && old._propWas !== undefined) { E.style.propSize = old._propWas; old._propWas = undefined; }
-    this.scene = s; this.sceneName = name; this.paused = false; this._timers.length = 0; this.hitstop = 0;
-    this.particles.list.length = 0; this.cam.snap = true; this.audio._duck(false); this._follow = null;
-    if (s.view) this.setView(s.view);
-    if (s.views) this.views = s.views;
-    if (s.input) this.input.use(s.input);
-    if (s.res || s.expand !== undefined) this.screen.setOptions(Object.assign(s.res ? { res: s.res } : {}, s.expand !== undefined ? { expand: s.expand } : {}));
-    if (s.touch) this.input.touchButtons(s.touch);
+    this.scene = s; this.sceneName = name; this.paused = false; if (old) prune(this._timers, t => !t.keep); this.hitstop = 0;   // (timers made before the first scene live into it)
+    for (const I of this._players || [this.input]) I._dropLate();   // (and the presses a hit-stop kept for the old scene)
+    if (this.input) this.input._relayout();   // (a new screen: laid out for the device in use, not one a press held)
+    this.particles.list.length = 0; this.cam.snap = true; this.audio._duck(false); this._follow = this._framed = null;
+    const ok = sceneField(name, s);
+    if (ok('view')) this.setView(s.view);
+    if (ok('views')) this.views = s.views;
+    if (ok('input')) this.input.use(s.input);
+    if (ok('res') || ok('expand')) this.screen.setOptions(Object.assign(ok('res') ? { res: s.res } : {}, ok('expand') ? { expand: s.expand } : {}));
+    if (ok('touch')) { this.input.touchButtons(Array.isArray(s.touch) ? s.touch : s.touch.buttons, Array.isArray(s.touch) ? {} : s.touch); this.input._touchScene = true; }
+    else if (!s.pausable && this.input._touchArgs && (this.input._touchScene || (old && SCENE_FIELDS.touch(old.touch)))) this.input._touchOff();   // (a title or a game over that names no buttons: those a scene named go, even ones its enter set again; buttons the game set itself from a scene that names none stay)
+    if (ok('cursor')) { this.input.padCursor = s.cursor; this._sceneCursor = true; } else if (this._sceneCursor) { this.input.padCursor = false; this._sceneCursor = false; }   // (a scene's cursor ends with it)
+    ok('camera');
     if (s.propSize !== undefined) { s._propWas = E.style.propSize; E.style.propSize = s.propSize; }   // scene option: prop scale while this scene runs
     this._zoomFit(true);   // its camera: its zoom to start at, and whether the player's applies
     if (s.pausable || name === 'main') this._fsAuto = this._autoFull();   // a game starting from a tap goes full screen again
+    for (const f of HOOKS.enter) f(this, old);
+    this._ownRun('enter', name, data);
     if (s.enter) s.enter(data);
   }
-  _fail(where, e) {
+  /** report an error in game code without stopping the game: logged once per place and message, kept in game.errors
+   *  and shown on the error panel (the engine reports its own callbacks' errors this way): game.fail('power ' + id, err) */
+  fail(where, e) {
     const msg = (e && e.message) || String(e), key = where + ':' + msg;
     if (!this._errKeys.has(key)) {
       this._errKeys.add(key); this.errors.push({ where, scene: this.sceneName, message: msg, stack: e && e.stack });
@@ -2611,28 +3606,40 @@ class Game {
   }
   _step(dt) {
     if (this._next) { const nx = this._next; this._next = null; this._enter(nx.name, nx.data); }
-    this.real += dt; this._shakeAmt *= Math.exp(-dt * 9); this.input.tick(dt);
-    if (this.input.padLost) { this._autoPause('controller'); if (this.shell) this.shell.toast('Controller disconnected', 'Press a button on a controller to use it, or play on.'); else this.note('CONTROLLER DISCONNECTED', 2.5); }
+    const u = this._uDt != null ? this._uDt : dt, idt = this.timeScale > 0 ? dt : u; this._uDt = null;   // u: this step in the player's own time (slow motion and timeScale 0 don't touch it): the pad's cursor and a free camera run on it; input's clock keeps game time (a buffer in slow motion as long as before), the player's while time stands still
+    this.real += dt; this._shakeAmt *= Math.exp(-dt * 9); this.input.tick(idt, u); if (this._players) for (let i = 1; i < this._players.length; i++) this._players[i].tick(idt, u);   // (the other players: section 10j)
+    this.audio._tick(false);   // (the music clock: a song on game.real plays on through a pause)
+    for (const f of HOOKS.input) f(this, dt);
+    this._ownRun('input', dt);
+    if (this.input.padLost) { this._autoPause('controller'); if (this.shell) this.shell.toast(ENG('note.pad_lost'), ENG('note.pad_lost_text')); else this.note(E.lang.upper(ENG('note.pad_lost')), 2.5); }
+    if ((this.shell && this.shell.screen) || this.paused) this.input._padCancel();   // (✕ on a menu or while paused is the menu's: let go after it closes, never a click on the game)
     if (this.shell) this.shell._step();   // its screens move the focus with this step's input, and hold it back from the game
+    if (this.shownNote && this.real < this.shownNote.end) {   // a notice swiped away: a flick up or sideways that began in the screen's top quarter, where it shows
+      const sw = this.input.swipe(); if (sw && sw.dir !== 'down' && sw.y < this.H * .25) { this.input.swipe(true); this.shownNote = null; }
+    }
     if (this._flash) this._flash.t += dt / Math.max(.05, this.timeScale);   // real time: slow motion does not stretch a flash
     if (this._fade) { const out = this._fade.out; this._fadeStep(dt); if (out) return; }   // the old scene freezes while it fades out
     const s = this.scene;
-    if (s && s.pausable && this.input.pressed('pause')) { this.paused = !this.paused; this.pauseReason = this.paused ? 'player' : null; this.audio.sfx('pause'); }
-    if (!this.paused) this.pauseReason = null;
+    if (s && s.pausable && this.input.pressed('pause') && !(s.escape === 'back' && !this.paused && this.input._nowCodes.has('Escape') && s.back && s.back())) { this.paused = !this.paused; this.pauseReason = this.paused ? 'player' : null; this.audio.sfx('pause'); }   // (escape: 'back': Escape steps back through the scene's back() first, the pause when it has nothing to close)
+    if (!this.paused) { this.pauseReason = null; this._goOn = false; }
     this.audio._duck(this.paused);
     // the player's zoom: the wheel, - and = and a pinch ask for it while a scene that allows it plays (input.zoom())
     const I = this.input, zr = !this.paused && !(this.shell && this.shell.screen) && !!this.zoomRange();
     I._zoomOn = zr; I._wheelOn = zr && (this._camera() || {}).wheel !== false;
     if (this._zoomTo && !I._pinching && this._wall - this._zoomAt > .25) this._zoomApply();   // they stopped: the new zoom, drawn crisp
-    if (this.paused) return;
-    this._zoomFit(); const zk = I.zoom(); if (zk !== 1) this.zoomBy(zk);
-    if (this.hitstop > 0) { this.hitstop -= dt; return; }
+    if (this.paused && !this.live && !this._goOn) return;   // (live: the world steps on under the menu)
+    if (!this.paused) { this._zoomFit(); const zk = I.zoom(); if (zk !== 1) this.zoomBy(zk, I.zoomPoint()); }
+    if (this.hitstop > 0) { this.hitstop -= dt; for (const I of this._players || [this.input]) I._keepLate(); return; }   // (input ticks in a hit-stop, the scene waits: what this step made fresh waits for it)
+    for (const I of this._players || [this.input]) I._takeLate();   // (the scene's first step after a hit-stop: what its steps kept is this step's, for the scene alone)
     this.time += dt;
+    this.audio._tick(true);   // (a synced song: on game.time, it waits with the game)
     const T = this._timers;
     if (T.length) {
       for (let i = 0; i < T.length; i++) { const t = T[i]; if (t.dead || this.time < t.at) continue; if (t.every) t.at += t.every; else t.dead = true; t.fn(); }
       prune(T, t => t.dead);
     }
+    for (const f of HOOKS.step) f(this, dt);
+    this._ownRun('step', dt);
     if (s && s.update) s.update(dt);
     const f = this._follow;
     if (f && f.target) {
@@ -2640,31 +3647,54 @@ class Game {
       this.focus(t.x + dir[0] * f.lead, (t.y || 0) + dir[1] * f.lead, (t.z || 0) + f.z);
     }
     this.particles.update(dt);
+    if (this.cam.free) this._freeCam(u);   // (the player's time: a stopped sim's camera still pans)
     this._camStep(dt);
+  }
+  // a screen-pixel move [dx, dy] as the ground's (world x, y) at the zoom the player sees (during a zoom's preview, the goal)
+  _screenToGround(dx, dy) {
+    const v = this.view, k = this.zoom / (this._zoomTo || this.zoom);
+    return v.inv ? [(v.inv[0] * dx + v.inv[1] * dy) * k, (v.inv[2] * dx + v.inv[3] * dy) * k] : [dx / (v.ax || 1) * k, 0];
+  }
+  // cam.free: the keys and a stick, the screen's edges, a drag, a zoom toward its point; the focus kept to bounds
+  _freeCam(dt) {
+    const c = this.cam, F = c.free === true ? {} : c.free, I = this.input, S = this.screen, z = this._zoomTo || this.zoom;
+    let dx = 0, dy = 0, moved = false;
+    const cur = I.padCursor && I.lastDevice === 'gamepad';   // (the pad's cursor: its left stick is the cursor's, the right stick pans, the cursor at an edge pushes)
+    if (F.keys !== false && !(this.shell && this.shell.screen) && !I.stickOn) { const m = cur ? I.padAim || [0, 0] : I._mv(), sp = (F.speed || 300) * dt; dx += m[0] * sp; dy += m[1] * sp; }   // (a finger pans by its drag, not as a stick)
+    const p = I.pointer(), e = F.edge === undefined ? 10 : F.edge;
+    if (e > 0 && p && I.lastDevice !== 'touch' && (I.mouse.active || cur) && !I._fedAt) { const sp = (F.speed || 300) * dt; if (p[0] < e) dx -= sp; else if (p[0] > S.W - e) dx += sp; if (p[1] < e) dy -= sp; else if (p[1] > S.H - e) dy += sp; }
+    const pan = F.drag !== false && I.pan(); if (pan) { dx -= pan[0]; dy -= pan[1]; moved = true; }
+    if (dx || dy) { const [gx, gy] = this._screenToGround(dx, dy); c.tx += gx; c.ty += gy; moved = true; }
+    // a zoom keeps the world point under its pointer (or pinch) where it was: the focus moves toward it by (1 - 1/k) of the way
+    const was = c._freeZ || z; c._freeZ = z;
+    if (z !== was && F.zoomAt !== false) { const q = I.zoomPoint(); if (q) { const k = z / was, [gx, gy] = this._screenToGround((q[0] - S.W / 2) * (1 - 1 / k) * k, (q[1] - S.H / 2) * (1 - 1 / k) * k); c.tx += gx; c.ty += gy; moved = true; } }
+    const b = F.bounds; if (b) { c.tx = clamp(c.tx, b[0], b[2]); c.ty = clamp(c.ty, b[1], b[3]); }
+    if (moved) c.snap = true;
   }
   _frame() {
     if (this._next) { const nx = this._next; this._next = null; this._enter(nx.name, nx.data); }
     const c = this.cam, s = this._shakeAmt;
     const shx = s > .05 ? (Math.sin(this.real * 83) + Math.sin(this.real * 57.3)) * .5 * s : 0, shy = s > .05 ? (Math.sin(this.real * 71) + Math.sin(this.real * 49.7)) * .5 * s : 0;
-    this.lights._clear();
-    this.r._begin(c.x + shx, c.y + shy);
     const sc = this.scene;
-    if (sc && sc.draw) sc.draw(this.r);
-    if (this._note && this.real < this._note.end) { const n = this._note; this.r.overlay(g => E.font.text(g, n.text, this.r.W / 2, 3, '#ffffff', { align: 'center', shadow: '#000', outline: false, font: 'tiny' })); }
+    if (this._split && HOOKS.frame) HOOKS.frame(this, shx, shy);   // a split screen: the scene drawn in each viewport (section 10j)
+    else { this.lights._clear(); this.r._begin(c.x + shx, c.y + shy); if (sc && sc.draw) sc.draw(this.r); }
+    if (this.shownNote && this.real < this.shownNote.end) { const n = this.shownNote; this.r.overlay(g => { const w = E.font.width(n.text) + 10, h = E.font.lineHeight() + 4, x = Math.round(this.r.W / 2 - w / 2); px.blend(g, .6, 'normal', () => px.rect(g, x, 3, w, h, '#05040c')); E.font.text(g, n.text, this.r.W / 2, 5, '#ffffff', { align: 'center', shadow: '#000', outline: false }); }); }   // (the 5 x 7 font on a dark band: read from a sofa)
+    const IC = this.input; if (IC.padCursor && IC.lastDevice === 'gamepad' && IC._padPt) { const [cx, cy] = IC._padPt.map(Math.round); this.r.overlay(g => { const A = [[0, 0], [0, 11], [3, 8], [5, 12], [7, 11], [5, 7], [9, 7]].map(([x, y]) => [cx + x, cy + y]); px.poly(g, A.map(([x, y], i) => [x + (i ? (x > cx ? 1 : -1) : -1), y + (i ? 1 : -1)]), '#0b0814'); px.poly(g, A, '#ffffff'); }); }   // the pad's cursor (padCursor)
     if (this.settings.showFps) { const st = this.stats, t = this.fps + ' FPS  ' + this.hz + ' HZ' + (this.drawEvery > 1 ? ' (EVERY ' + this.drawEvery + ')' : '') + '  ' + (st.updateMs + st.renderMs).toFixed(1) + ' MS';   // Settings, Display
       this.r.overlay(g => { const w = E.font.width(t, { font: 'tiny' }) + 6; g.fillStyle = '#000000b0'; g.fillRect(Math.round(this.r.W / 2 - w / 2), 0, w, 9); g._c = null; E.font.text(g, t, this.r.W / 2, 2, '#9cff9c', { align: 'center', outline: false, font: 'tiny' }); }); }
     this._cornerSync();
     if (this.paused && this.pauseOverlay && !(this.shell && this.shell._sys && this.shell.screen)) this.r.overlay(g => {
       const r = this.r; g.save(); if (E.style.trans === 'dither') g.fillStyle = g.createPattern(r._checker, 'repeat'); else { g.fillStyle = '#05030c'; g.globalAlpha = .55; } g.fillRect(0, 0, r.bw, r.bh); g.restore(); g._c = null;
-      E.font.text(g, 'PAUSED', r.W / 2, r.H / 2 - 8, '#ffffff', { align: 'center', scale: 2 });
-      E.font.text(g, 'PRESS ESC OR START', r.W / 2, r.H / 2 + 8, '#c9c0e0', { align: 'center' });
+      E.font.text(g, E.lang.upper(this._players && this._players.length > 1 && this.pausedBy ? ENG('shell.paused_by', { player: this.pausedBy }) : ENG('shell.paused')), r.W / 2, r.H / 2 - 8, '#ffffff', { align: 'center', scale: 2 });   // (several players: who)
+      E.font.text(g, E.lang.upper(ENG(this.input.lastDevice === 'touch' ? 'note.paused_how_touch' : 'note.paused_how')), r.W / 2, r.H / 2 + 8, '#c9c0e0', { align: 'center' });
     });
     const fx = this._flash;
     if (fx) { const a = (1 - fx.t / fx.dur) * (fx.k === undefined ? 1 : fx.k); if (a <= 0) this._flash = null; else this.r.overlay(g => { const r = this.r; g.save(); if (E.style.trans === 'dither') { const pat = r._fadePattern(a * .85), c = mkCanvas(4, 4), cg = c.getContext('2d'); cg.drawImage(pat, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = fx.color; cg.fillRect(0, 0, 4, 4); g.fillStyle = g.createPattern(c, 'repeat'); } else { g.fillStyle = fx.color; g.globalAlpha = qa(a * .75); g.globalCompositeOperation = 'lighter'; } g.fillRect(0, 0, r.bw, r.bh); g.restore(); g._c = null; }); }
-    const fl = this._fadeLevel();
-    if (fl > 0) this.r.overlay(g => { const r = this.r; g.save(); if (E.style.trans === 'dither') g.fillStyle = g.createPattern(r._fadePattern(fl), 'repeat'); else { g.fillStyle = '#000000'; g.globalAlpha = Math.round(fl * 16) / 16; } g.fillRect(0, 0, r.bw, r.bh); g.restore(); g._c = null; });
+    const fl = this._fadeLevel(), F = this._fade, T = fl > 0 && F.kind && !this.reduceMotion && !this.r.gpu && FADES[F.kind];
+    if (T) this.r.overlay(g => { T(g, fl, this.r, F); g._c = null; });
+    else if (fl > 0) this.r.overlay(g => { const r = this.r, c = F.kind === 'white' ? '#ffffff' : '#000000'; g.save(); if (E.style.trans === 'dither') g.fillStyle = g.createPattern(r._fadePattern(fl, c), 'repeat'); else { g.fillStyle = c; g.globalAlpha = Math.round(fl * 16) / 16; } g.fillRect(0, 0, r.bw, r.bh); g.restore(); g._c = null; });
     this.r._finish();
-    if (!BOOT.played && !this._booting && (this._drawn = (this._drawn || 0) + 1) >= 2) BOOT._finish();   // play has begun (two frames drawn under the boot screen: the caches are warm)
+    if (!this.headless && !BOOT.played && !this._booting && (this._drawn = (this._drawn || 0) + 1) >= 2) BOOT._finish();   // play has begun (two frames drawn under the boot screen: the caches are warm; a headless game's has none)
   }
 }
 E.Game = Game;
@@ -2673,7 +3703,11 @@ E.Game = Game;
  * 10b. STANDARD FEATURES  what every game gets without writing it, so a game's code goes to the game:
  *    - game.settings: the player's choices (display, sound, comfort, controls), saved per game (a version, every value
  *      checked when it loads, a bad one falls back to its default), applied at once. A game adds its own with
- *      new E.Game({ menu: { settings: [{ key: 'hints', label: 'Hints', value: true }] } }) and reads game.settings.hints.
+ *      new E.Game({ menu: { settings: [{ key: 'hints', label: 'Hints', value: true }] } }) and reads game.settings.hints;
+ *      one with a standard key and no label changes that setting, its other fields kept: { key: 'glyphs', value:
+ *      'xbox' } shows Xbox symbols unless the player picks PlayStation (the standard's default is PlayStation:
+ *      game.settings.set('glyphs', 'xbox') switches); one with a label of its own is the game's, in the
+ *      standard one's place (a map's 'zoom'). The controller's settings reach every player, and one who joins later.
  *    - game.fullscreen: the page full screen from a tap, click or key. A phone's first tap takes it there, and a game
  *      started by a tap does again; turning it off (the corner's button, the menu) is the player's choice, kept.
  *    - the back gesture: a phone's back steps back in the game (game.back(): a menu screen closes, play pauses) before it
@@ -2697,24 +3731,43 @@ const STANDARD_SETTINGS = {
   frameRate: { group: 'Display', label: 'Frame rate', type: 'select', value: 'auto', options: [['auto', 'Auto'], ['60', '60'], ['full', 'Full']], help: 'Auto: every refresh while the game keeps up, every other one, evenly, when it can\'t. 60: every other refresh on a 120 Hz screen. Full: every refresh' },
   showFps: { group: 'Display', label: 'Show frame rate', type: 'toggle', value: false, help: 'At the top of the screen: frames drawn a second, the screen\'s refresh and a frame\'s cost' },
   scale: { group: 'Display', label: 'Pixel scaling', type: 'select', value: 'auto', options: [['auto', 'Auto'], ['sharp', 'Sharp'], ['fill', 'Fill']], help: 'Sharp: every pixel the same size. Fill: the whole screen', apply: (g, v) => g.screen.setScale(v) },
+  filter: { group: 'Display', label: 'Screen filter', type: 'select', value: 'clean', options: [['clean', 'Clean'], ['scanlines', 'Scanlines'], ['crt', 'CRT']], help: 'Scanlines: the dark lines between a TV\'s rows. CRT: those, its colored stripes and its darker corners', apply: (g, v) => { g.screen.filter = v; } },
   sound: { group: 'Sound', label: 'Sound', type: 'toggle', value: true, apply: (g, v) => g.audio.mute(!v) },
   volume: { group: 'Sound', label: 'Volume', type: 'slider', value: .7, apply: (g, v) => g.audio.setVolume(v) },
-  music: { group: 'Sound', label: 'Music', type: 'slider', value: .5, apply: (g, v) => { g.audio.musicVolume = v; g.audio._levels(); } },
-  effects: { group: 'Sound', label: 'Effects', type: 'slider', value: 1, apply: (g, v) => { g.audio.sfxVolume = v; g.audio._levels(); } },
+  music: { group: 'Sound', label: 'Music', type: 'slider', value: .5, apply: (g, v) => { g.audio.musicVolume = v; g.audio.applyVolume(); } },
+  effects: { group: 'Sound', label: 'Effects', type: 'slider', value: 1, apply: (g, v) => { g.audio.sfxVolume = v; g.audio.applyVolume(); } },
   background: { group: 'Sound', label: 'Sound in the background', type: 'toggle', value: false, help: 'Keep playing sound while the page is hidden' },
+  audioOffset: { group: 'Sound', label: 'Audio offset', type: 'slider', value: 0, min: -100, max: 300, step: 5, unit: ' ms', calibrate: true, help: 'The music this much earlier, for speakers or headphones that lag (wireless ones: 150 to 250). Calibrate: tap on the clicks you hear', apply: (g, v) => { g.audio.offset = v / 1000; } },
   motion: { group: 'Comfort', label: 'Reduce motion', type: 'toggle', value: g => !!g.reduceMotion, help: 'No screen shake, shorter flashes, still menus', apply: (g, v) => { g.reduceMotion = !!v; } },
   shake: { group: 'Comfort', label: 'Screen shake', type: 'slider', value: 1 },
   flashes: { group: 'Comfort', label: 'Screen flashes', type: 'slider', value: 1 },
   bindings: { group: 'Controls', type: 'bindings', value: () => ({}), apply: (g, v) => { g.input.bindings = v; } },
-  deadzone: { group: 'Controller', label: 'Stick dead zone', type: 'slider', value: .18, min: .05, max: .5, step: .01, apply: (g, v) => { g.input.deadzone = v; } },
-  invertY: { group: 'Controller', label: 'Invert aim up and down', type: 'toggle', value: false, apply: (g, v) => { g.input.invertAimY = !!v; } },
-  glyphs: { group: 'Controller', label: 'Button symbols', type: 'select', value: 'auto', options: [['auto', 'Auto'], ['xbox', 'Xbox'], ['playstation', 'PlayStation'], ['nintendo', 'Nintendo'], ['generic', 'Positions']], apply: (g, v) => { g.input.glyphs = v; } },
-  rumble: { group: 'Controller', label: 'Vibration', type: 'slider', value: .6, apply: (g, v) => { g.input.rumbleScale = v; } },
+  deadzone: { group: 'Controller', label: 'Stick dead zone', type: 'slider', value: .18, min: .05, max: .5, step: .01, apply: (g, v) => { for (const q of g._players || [g.input]) q.deadzone = v; } },
+  invertY: { group: 'Controller', label: 'Invert aim up and down', type: 'toggle', value: false, apply: (g, v) => { for (const q of g._players || [g.input]) q.invertAimY = !!v; } },
+  invertMoveX: { group: 'Controller', label: 'Invert move left and right', type: 'toggle', value: false, apply: (g, v) => { for (const q of g._players || [g.input]) q.invertMoveX = !!v; } },
+  invertMoveY: { group: 'Controller', label: 'Invert move up and down', type: 'toggle', value: false, apply: (g, v) => { for (const q of g._players || [g.input]) q.invertMoveY = !!v; } },
+  glyphs: { group: 'Controller', label: 'Button symbols', type: 'select', value: 'playstation', options: [['playstation', 'PlayStation'], ['xbox', 'Xbox']], help: 'The buttons prompts show for a controller: ✕ ○ □ △, or A B X Y', apply: (g, v) => { for (const q of g._players || [g.input]) q.glyphs = v; } },
+  rumble: { group: 'Controller', label: 'Vibration', type: 'slider', value: .6, apply: (g, v) => { for (const q of g._players || [g.input]) q.rumbleScale = v; } },
   touch: { group: 'Touch', label: 'Touch buttons', type: 'select', value: 'auto', options: [['auto', 'Automatic'], ['on', 'Always'], ['off', 'Hidden']], apply: g => g.input._touchSync() },
   hand: { group: 'Touch', label: 'Buttons on', type: 'select', value: 'right', options: [['right', 'Right'], ['left', 'Left']], apply: g => g.input._touchSync() },
   touchSize: { group: 'Touch', label: 'Button size', type: 'slider', value: 62, min: 44, max: 88, step: 2, unit: ' px', apply: g => g.input._touchSync() },
-  touchOpacity: { group: 'Touch', label: 'Button opacity', type: 'slider', value: .8, min: .3, max: 1, step: .05, apply: g => g.input._touchSync() }
+  touchOpacity: { group: 'Touch', label: 'Button opacity', type: 'slider', value: .8, min: .3, max: 1, step: .05, apply: g => g.input._touchSync() },
+  assists: { group: 'Touch', label: 'Touch assists', type: 'toggle', value: true, help: 'On a touch screen the game does the simple things by itself where it offers to: a basic attack, firing, the throttle, aim nudged onto a target' }
 };
+for (const k in STANDARD_SETTINGS) {   // their words are the engine's lines: engine.setting.<key>, .help, .<option>; their groups engine.group.<group>
+  const sp = STANDARD_SETTINGS[k], id = 'engine.setting.' + idPart(k);
+  if (sp.label) ENGINE_LINES[id] = sp.label; if (sp.help) ENGINE_LINES[id + '.help'] = sp.help;
+  for (const o of sp.options || []) if (Array.isArray(o) && /[A-Za-z]/.test(o[1])) ENGINE_LINES[id + '.' + idPart(o[0])] = o[1];
+}
+for (const g of ['Display', 'Sound', 'Comfort', 'Controls', 'Controller', 'Touch', 'Game']) ENGINE_LINES['engine.group.' + idPart(g)] = g;
+/** a setting's words in the player's language (part: 'label', 'help', or an option's value): an engine's setting (the
+ *  standard ones, the 3D engine's) shows its line; words a game gave of its own (en, not the engine's) stay as given */
+const settingWords = (key, sp, part, en) => {
+  const id = 'engine.setting.' + idPart(key) + (part === 'label' ? '' : '.' + (part === 'help' ? 'help' : idPart(part)));
+  return en && ENGINE_LINES[id] === en ? E.t(id) : en;
+};
+/** a group's name in the player's language (the standard groups'; a game's own stays as given) */
+const groupWords = g => E.lang.has('engine.group.' + idPart(g)) ? E.t('engine.group.' + idPart(g)) : g;
 /** a value for a setting, checked: the value kept, or undefined when it can't be one */
 function settingValue(sp, v) {
   if (sp.type === 'toggle') return typeof v === 'boolean' ? v : undefined;
@@ -2738,7 +3791,7 @@ class Settings {
    */
   constructor(game, own = []) {
     const hide = (k, v) => Object.defineProperty(this, k, { value: v, writable: true });
-    hide('_g', game); hide('_specs', {}); hide('_saved', {}); hide('_key', 'settings:' + (game.o.id || (typeof location !== 'undefined' && location.pathname) || 'game'));
+    hide('_g', game); hide('_specs', {}); hide('_saved', {}); hide('_key', 'settings:' + (game.o.id || pageKey()));
     hide('saved', true);
     /** onChange(key, value): called after every change (E.Shell's settings.onChange goes through it) */
     hide('onChange', null);
@@ -2746,8 +3799,8 @@ class Settings {
     hide('_raw', raw && typeof raw === 'object' && raw.values && typeof raw.values === 'object' ? raw.values : {});   // (a newer version's values are checked like the rest)
     if (!(raw && raw.v >= 2) && this._raw.fullscreen === false) delete this._raw.fullscreen;
     game.input._settings = this; game.input._onBindings = b => this.set('bindings', b);
-    for (const k in STANDARD_SETTINGS) this.define(Object.assign({ key: k }, STANDARD_SETTINGS[k]));
-    for (const sp of own) this.define(sp);
+    for (const k in STANDARD_SETTINGS) if (!(game.o.touch === 'never' && STANDARD_SETTINGS[k].group === 'Touch')) this.define(Object.assign({ key: k }, STANDARD_SETTINGS[k]));   // (touch: 'never': no Touch group)
+    for (const sp of own) this.define(sp && !sp.label && Object.prototype.hasOwnProperty.call(STANDARD_SETTINGS, sp.key) ? Object.assign({ key: sp.key }, STANDARD_SETTINGS[sp.key], sp) : sp);   // (a standard key with no label: the game's fields over the standard ones; with a label it is the game's own)
   }
   /** add a setting: { key, label, type: 'toggle' | 'slider' | 'select', value, min, max, step, options: [[value,
    *  label]] or [value], help, group: 'Game', apply(game, value) }. Its saved value is loaded (when it is a valid one) and
@@ -2757,7 +3810,7 @@ class Settings {
     if (sp.key in Settings.prototype || sp.key === 'saved' || sp.key === 'onChange' || sp.key[0] === '_') { warn('setting:' + sp.key, 'a setting cannot be called "' + sp.key + '" (a name the settings object uses)'); return undefined; }
     const s = Object.assign({ group: 'Game', type: sp.options ? 'select' : typeof sp.value === 'number' ? 'slider' : typeof sp.value === 'boolean' || sp.value === undefined ? 'toggle' : 'value' }, sp);
     this._specs[s.key] = s;
-    const saved = settingValue(s, this._raw[s.key]);
+    const saved = settingValue(s, s.key in this._saved ? this._saved[s.key] : this._raw[s.key]);   // (defined again, as a scene's enter does: the player's choice this session, not the one the page loaded with)
     if (saved !== undefined) this._saved[s.key] = saved;
     this[s.key] = saved !== undefined ? saved : this.default(s.key);
     this._apply(s.key);
@@ -2775,15 +3828,15 @@ class Settings {
     const s = this._specs[key]; if (!s) { warn('setting:' + key, 'unknown setting "' + key + '". Settings: ' + this.keys().join(', ')); return undefined; }
     const ok = settingValue(s, v); if (ok === undefined) return this[key];
     this[key] = ok; this._saved[key] = ok; this._save(); this._apply(key);
-    if (this.onChange) try { this.onChange(key, ok); } catch (e) { this._g._fail('settings.onChange', e); }
+    if (this.onChange) try { this.onChange(key, ok); } catch (e) { this._g.fail('settings.onChange', e); }
     return ok;
   }
   /** put a group's settings (or all of them) back to their defaults; a game's saves are not touched */
   reset(group) {
-    for (const k of this.keys(group)) { if (k === 'fullscreen') continue; delete this._saved[k]; this[k] = this.default(k); this._apply(k); if (this.onChange) this.onChange(k, this[k]); }
+    for (const k of this.keys(group)) { if (k === 'fullscreen') continue; delete this._saved[k]; delete this._raw[k]; this[k] = this.default(k); this._apply(k); if (this.onChange) this.onChange(k, this[k]); }
     this._save();
   }
-  _apply(key) { const s = this._specs[key]; if (s && s.apply) try { s.apply(this._g, this[key]); } catch (e) { this._g._fail('setting "' + key + '"', e); } }
+  _apply(key) { const s = this._specs[key]; if (s && s.apply) try { s.apply(this._g, this[key]); } catch (e) { this._g.fail('setting "' + key + '"', e); } }
   _save() {
     if (this._g.headless) return;
     this.saved = store.set(this._key, { v: SETTINGS_VERSION, values: this._saved });   // false when the last save failed (storage blocked or full: the choices last for this visit)
@@ -2809,7 +3862,7 @@ class FullScreen {
   enter(quiet) {
     if (this.on || !this.supported) return Promise.resolve(this.on);
     const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
-    const no = e => { this.failed = (e && e.message) || 'refused'; if (!quiet) this._game.note('FULL SCREEN NOT ALLOWED HERE', 2); return false; };
+    const no = e => { this.failed = (e && e.message) || 'refused'; if (!quiet) this._game.note(E.lang.upper(ENG('note.fullscreen_blocked')), 2); return false; };
     try { const p = f.call(el, { navigationUI: 'hide' }); this.failed = null; return p && p.then ? p.then(() => true, no) : Promise.resolve(true); } catch (e) { return Promise.resolve(no(e)); }
   }
   /** leave full screen (Escape and the phone's back gesture do it too) */
@@ -2835,8 +3888,8 @@ function makeCorner(game) {
     b.addEventListener('click', e => { e.stopPropagation(); b.blur(); fn(); });   // (blurred, so a later Space or Enter is the game's)
     box.appendChild(b); return b;
   };
-  btn('Menu', () => { if (game.o.menu !== false) game.menu(); else game.input._tapCode('Act:menu'); }).innerHTML = cornerIcon(CORNER_ICONS.menu);   // (menu: false: the touch START)
-  btn('Full screen', () => game.fullscreen.toggle());
+  btn(ENG('corner.menu'), () => { if (game.o.menu !== false) game.menu(); else game.input._tapCode('Act:menu'); }).innerHTML = cornerIcon(CORNER_ICONS.menu);   // (menu: false: the touch START)
+  btn(ENG('shell.fullscreen'), () => game.fullscreen.toggle());
   document.body.appendChild(box); return box;
 }
 /* a page made for phones, once: a viewport that reaches the safe areas (pinch zoom left alone), the home-screen app tags,
@@ -2872,6 +3925,7 @@ function pageSetup(canvas) {
 const BOOT_MESSAGES = ['Reticulating splines', 'Snapping every pixel to the grid', 'Teaching skeletons to walk', 'Counting to 120, every second',
   'Dithering the shadows', 'Untangling the capes', 'Warming up the chip synth', 'Sorting the world by depth', 'Lighting the torches',
   'Bribing the camera', 'Seeding the random numbers', 'Bending knees the inverse way', 'Polishing the parallax', 'Folding the pixels into 3D'];
+BOOT_MESSAGES.forEach((m, i) => { ENGINE_LINES['engine.boot.' + (i + 1)] = m; });   // (lines: the boot screen says them in the player's language)
 const BOOT_CSS = `#e3-boot{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:#05040a;color:#a9a1c8;
 font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));transition:opacity .3s;overflow:auto}
 #e3-boot.out{opacity:0;pointer-events:none}#e3-boot b{color:#f4f0ff;font-size:16px;letter-spacing:.08em}#e3-boot .ok{color:#8fd49a}#e3-boot .no{color:#e8a06a}
@@ -2941,7 +3995,7 @@ Object.assign(BOOT, {
     el.innerHTML = '<pre class="e3-sys"></pre><div><b></b><div class="e3-step">Starting</div><span class="e3-bar"><i style="width:4%"></i></span><div class="e3-quip"></div></div>';
     el.querySelector('b').textContent = title;
     this.el = el; this.game = game; this.lines = []; this.played = false;
-    const msgs = o && o.messages === false ? [] : (o && o.messages) || BOOT_MESSAGES, pick = rng((Date.now() >>> 0) || 1), q = el.querySelector('.e3-quip');   // (its own random numbers: never the game's)
+    const msgs = o && o.messages === false ? [] : (o && o.messages) || BOOT_MESSAGES.map((m, i) => ENG('boot.' + (i + 1))), pick = rng((Date.now() >>> 0) || 1), q = el.querySelector('.e3-quip');   // (its own random numbers: never the game's)
     const quip = () => { if (msgs.length && this.el === el) q.textContent = msgs[Math.floor(pick() * msgs.length)] + '…'; };
     quip(); clearInterval(this._quip); this._quip = setInterval(quip, 1400);
     if (o && o.checks === false) el.querySelector('.e3-sys').hidden = true;
@@ -3003,6 +4057,683 @@ const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { 
 if (typeof document !== 'undefined' && document.getElementById && document.getElementById('e3-boot')) BOOT._open(null, null);
 
 /* =============================================================================
+ * 10d. TWEENS AND SCRIPTS  motion and timing on game time (what Phaser calls tweens and timelines, Unity coroutines):
+ *    game.tween(target, { x: 10 }, seconds, o) eases a target's numbers to new values; game.script(function* () { ... })
+ *    runs a coroutine in the update step that waits at each yield (seconds, a condition, a tween, other scripts). Both
+ *    pause with the game, stand still in hit-stop, slow with timeScale and end with the scene unless kept (o.keep): the
+ *    same at every refresh rate, as the steps are.
+ * ============================================================================= */
+const _jobs = g => g._jobs || (g._jobs = []);
+// each step: every tween and script made before it, then any script whose wait ended in it (a tween or a script it waits
+// on finished after it in the list) goes on in the same step
+HOOKS.step.push((g, dt) => {
+  const J = g._jobs; g._jobN = (g._jobN || 0) + 1; if (!J || !J.length) return;
+  const n = J.length; for (let i = 0; i < n; i++) if (!J[i].done) J[i]._step(dt);
+  for (let k = 0, more = true; more && k < 8; k++) { more = false; for (const j of J) if (!j.done && j._w && j._w(0)) { j._go(); more = true; } }
+  prune(J, j => j.done);
+});
+HOOKS.enter.push(g => { const J = g._jobs; if (J) for (const j of J.slice()) if (!j.keep) j.cancel(); });
+class Tween {
+  /** a tween, made by game.tween: done (it ended, or was cancelled), cancel(); a script can yield it */
+  constructor(game, target, to, seconds, o = {}) {
+    /** target: what it moves; to: the values it moves them to; keep: it outlives the scene; done: it ended, or was
+     *  cancelled */
+    this.target = target; this.to = to; this.keep = !!o.keep; this.done = false;
+    this._g = game; this._dur = Math.max(0, +seconds || 0); this._t = -(+o.delay || 0); this._from = null; this._k = 0; this._yoyo = !!o.yoyo; this._onDone = o.onDone || null;
+    this._left = o.repeat === undefined ? 0 : o.repeat < 0 ? Infinity : o.repeat;
+    const e = o.ease === undefined ? 'outQuad' : o.ease;
+    this._ease = typeof e === 'function' ? e : ease[e] || (warn('ease:' + e, 'unknown ease "' + e + '": E.ease has ' + Object.keys(ease).join(', ')), ease.outQuad);
+  }
+  _step(dt) {
+    if ((this._t += dt) < 0) return;
+    const D = this._dur, T = this.target;
+    if (!this._from) { this._from = {}; for (const k in this.to) this._from[k] = +T[k] || 0; }
+    const end = this._t >= D - 1e-9;   // (the steps' rounding: 30 of 1/120 s are a quarter second)
+    if (end && this._left > 0) { this._left--; this._k++; this._t = D > 0 ? Math.max(0, this._t - D) : 0; }
+    else if (end) {   // the end: exactly its values (or where it started, a yoyo's odd play)
+      const back = this._yoyo && this._k % 2; for (const k in this.to) T[k] = back ? this._from[k] : this.to[k];
+      this.done = true; if (this._onDone) try { this._onDone(T); } catch (e) { this._g.fail('tween onDone', e); }
+      return;
+    }
+    const u = D > 0 ? Math.min(1, this._t / D) : 1, v = this._ease(this._yoyo && this._k % 2 ? 1 - u : u);
+    for (const k in this.to) T[k] = this._from[k] + (this.to[k] - this._from[k]) * v;
+  }
+  /** stop it where it is (no onDone) */
+  cancel() { this.done = true; }
+}
+/**
+ * ease target's numbers to new values over seconds of game time: game.tween(door, { y: 40 }, .5, { ease: 'outBack',
+ * delay, repeat (more plays; -1 forever), yoyo (every other play runs back), onDone(target), keep (outlive the scene) }).
+ * ease: a name in E.ease ('outQuad' by default) or a function of u 0..1. It starts from the values the target has once
+ * its delay is over. Returns the Tween: tween.done, tween.cancel()
+ */
+Game.prototype.tween = function (target, to, seconds, o) { const t = new Tween(this, target, to, seconds, o); _jobs(this).push(t); return t; };
+// what a script's yield waits for, as a function of the step's dt that is true once it is over (called with 0 at once)
+const _waitFor = (sc, w) => {
+  if (w == null) { const g = sc._g, s = g._jobN || 0; return () => (g._jobN || 0) > s; }   // yield; : the next step
+  if (typeof w === 'number') { let left = w; return dt => (left -= dt) <= 1e-9; }
+  if (w instanceof Tween || w instanceof Script) return () => w.done;
+  if (typeof w === 'function' && !/Generator/.test(w.constructor && w.constructor.name)) return () => !!w();
+  if (typeof w === 'function' || typeof w.next === 'function') { const k = new Script(sc._g, w, { keep: sc.keep }); _jobs(sc._g).push(k); sc._kids.push(k); return () => k.done; }
+  if (typeof w.until === 'function') return () => !!w.until();
+  const L = Array.isArray(w) ? w : w.all || w.any;
+  if (L) { const f = L.map(x => _waitFor(sc, x)), got = f.map(() => false), any = !!w.any; return dt => { f.forEach((x, i) => { if (!got[i]) got[i] = x(dt); }); return any ? got.some(Boolean) : got.every(Boolean); }; }
+  warn('script:yield', 'a script yielded something it cannot wait for (seconds, a condition, a tween, a script, a generator, E.until, E.all, E.any): it waits one step');
+  return _waitFor(sc, null);
+};
+class Script {
+  /** a script, made by game.script: done (it returned, or was cancelled), value (what it returned), cancel(); another
+   *  script can yield it */
+  constructor(game, fn, o = {}) {
+    /** keep: it outlives the scene; done: it returned, or was cancelled; value: what it returned */
+    this.keep = !!o.keep; this.done = false; this.value = undefined; this._g = game; this._kids = []; this._w = null;
+    this._it = typeof fn === 'function' ? fn(game) : fn;
+    if (!this._it || typeof this._it.next !== 'function') { warn('script', 'game.script needs a generator: game.script(function* () { yield .5; ... })'); this.done = true; return; }
+    this._go();
+  }
+  _step(dt) { if (!this._w || this._w(dt)) this._go(); }
+  // run it to its next yield that has to wait (each one already over runs on at once)
+  _go() {
+    for (let n = 0; n < 1e4 && !this.done; n++) {
+      let r; try { r = this._it.next(); } catch (e) { this.done = true; this._g.fail('script', e); return; }
+      if (r.done) { this.done = true; this.value = r.value; return; }
+      this._w = _waitFor(this, r.value); if (!this._w(0)) return;
+    }
+  }
+  /** stop it, and the scripts it is waiting on (its finally blocks run) */
+  cancel() { if (this.done) return; this.done = true; for (const k of this._kids) k.cancel(); try { this._it.return(); } catch (e) { /* it was running, or its finally threw */ } }
+}
+/**
+ * run a coroutine on game time, in the update step: game.script(function* (game) { yield .5; yield E.until(() =>
+ * door.open); yield game.tween(cam, { y: 0 }, 1); yield E.all([a, b]); ... }, { keep }). Each yield waits: a number
+ * (seconds), nothing (one step), a condition (a function, or E.until(fn)), a tween or script (until it is done), a
+ * generator (run as a script of its own, and waited for), E.all([...]) or E.any([...]) (each of these). It runs at once
+ * to its first yield. Cutscenes, boss patterns, wave timelines, tutorials, attract modes. Returns the Script
+ */
+Game.prototype.script = function (fn, o) { const s = new Script(this, fn, o); _jobs(this).push(s); return s; };
+/** a script's wait until fn() is true: yield E.until(() => door.open) */
+E.until = fn => ({ until: fn });
+/** a script's wait for every one of its waits (seconds, conditions, tweens, scripts): yield E.all([a, b]) */
+E.all = list => ({ all: list });
+/** a script's wait for the first of its waits to be over: yield E.any([boss.script, 30]) */
+E.any = list => ({ any: list });
+Object.assign(E, { Tween, Script });
+
+/* =============================================================================
+ * 10e. PATHS  a line through points, measured by distance along it: moving platforms, enemy dives and waves, a race's
+ *    racing line and its racers' progress, rails, camera tracks.
+ * ============================================================================= */
+class Path {
+  /**
+   * new E.Path(points, { closed: false, smooth: null }): points [x, y, z] (z optional) or { x, y, z } (a side view's
+   * height is z); closed runs back to the first; smooth: 'catmull' curves through every point (Catmull-Rom).
+   * length: its length in world units; at(d), nearest(x, y, z), draw(r) below
+   */
+  constructor(points, o = {}) {
+    const P = points.map(p => Array.isArray(p) ? [+p[0] || 0, +p[1] || 0, +p[2] || 0] : [+p.x || 0, +p.y || 0, +p.z || 0]), n = P.length;
+    /** points: the points it was made from, [x, y, z] each; closed: it runs back to the first */
+    this.points = P; this.closed = !!o.closed && n > 2;
+    const at = i => P[this.closed ? ((i % n) + n) % n : clamp(i, 0, n - 1)], S = [];
+    for (let i = 0; i < (this.closed ? n : n - 1); i++) {
+      const a = at(i), b = at(i + 1);
+      if (o.smooth !== 'catmull') { S.push(a); continue; }
+      const p0 = at(i - 1), p3 = at(i + 2), m = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 4));
+      for (let k = 0; k < m; k++) { const t = k / m, t2 = t * t, t3 = t2 * t; S.push([0, 1, 2].map(j => .5 * (2 * a[j] + (b[j] - p0[j]) * t + (2 * p0[j] - 5 * a[j] + 4 * b[j] - p3[j]) * t2 + (3 * a[j] - p0[j] - 3 * b[j] + p3[j]) * t3))); }
+    }
+    S.push(this.closed ? P[0] : P[n - 1] || [0, 0, 0]);
+    const D = [0]; for (let i = 1; i < S.length; i++) D.push(D[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1], S[i][2] - S[i - 1][2]));
+    /** length: world units from end to end (round, when closed) */
+    this.length = D[D.length - 1]; this._pts = S; this._cum = D;
+  }
+  /** the point d along it: { x, y, z, angle (its heading on the ground, radians: 0 east), d } (closed: d wraps round;
+   *  open: held at the ends) */
+  at(d) {
+    const L = this.length, S = this._pts, D = this._cum; d = this.closed && L > 0 ? wrap(d, 0, L) : clamp(d, 0, L);
+    let lo = 0, hi = S.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (D[m] <= d) lo = m; else hi = m; }
+    const a = S[lo], b = S[hi] || a, u = D[hi] > D[lo] ? (d - D[lo]) / (D[hi] - D[lo]) : 0;
+    return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), z: lerp(a[2], b[2], u), angle: Math.atan2(b[1] - a[1], b[0] - a[0]), d };
+  }
+  /** the distance along it of its point nearest (x, y) on the ground (and z, when given): a racer's progress round a
+   *  track, a rail's grab point */
+  nearest(x, y, z) {
+    const S = this._pts, D = this._cum, h = z !== undefined; let best = Infinity, out = 0;
+    for (let i = 0; i + 1 < S.length; i++) {
+      const a = S[i], b = S[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], dz = h ? b[2] - a[2] : 0, l2 = dx * dx + dy * dy + dz * dz;
+      const t = l2 > 0 ? clamp(((x - a[0]) * dx + (y - a[1]) * dy + (h ? (z - a[2]) * dz : 0)) / l2, 0, 1) : 0;
+      const e = (a[0] + dx * t - x) ** 2 + (a[1] + dy * t - y) ** 2 + (h ? (a[2] + dz * t - z) ** 2 : 0);
+      if (e < best) { best = e; out = D[i] + (D[i + 1] - D[i]) * t; }
+    }
+    return out;
+  }
+  /** draw it over the scene to see it (debugging): a line, and a dot at each of its points */
+  draw(r, color = '#ffe070') {
+    r.overlay(g => { const S = this._pts; for (let i = 0; i + 1 < S.length; i++) px.line(g, ...r.w(...S[i]), ...r.w(...S[i + 1]), color); for (const p of this.points) px.rect(g, r.w(...p)[0] - 1, r.w(...p)[1] - 1, 3, 3, '#ffffff'); });
+  }
+}
+E.Path = Path;
+
+/* =============================================================================
+ * 10f. TRANSITIONS  the ways from one scene to the next besides a fade: game.go(name, data, { fade: 'wipe' | 'iris' |
+ *    'mosaic' | 'swirl' | 'dissolve', seconds, at }). Each is drawn over the finished picture, out of the old scene and
+ *    into the new one (k: 0 clear .. 1 covered); reduce motion makes each a plain fade.
+ * ============================================================================= */
+Object.assign(FADES, {
+  wipe(g, k, r, F) {   // a band sweeping left to right, its edge dithered
+    const W = r.bw, H = r.bh, e = 8, x = Math.round(F.out ? k * (W + e) - e : (1 - k) * (W + e));
+    if (F.out) px.rect(g, 0, 0, Math.max(0, x), H, '#000000'); else px.rect(g, x, 0, Math.max(0, W - x), H, '#000000');
+    g.save(); g.fillStyle = g.createPattern(r._fadePattern(.5), 'repeat'); g.fillRect(F.out ? x : x - e, 0, e, H); g.restore();
+  },
+  iris(g, k, r, F) {   // a circle closing on a point (and opening from it)
+    const [cx, cy] = _fadeAt(r, F), W = r.bw, H = r.bh, R = (1 - k) * Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+    px.col(g, '#000000');
+    for (let y = 0; y < H; y++) { const dy = y + .5 - cy, hw = R > Math.abs(dy) ? Math.sqrt(R * R - dy * dy) : -1, a = Math.round(cx - hw), b = Math.round(cx + hw); if (hw < 0) g.fillRect(0, y, W, 1); else { if (a > 0) g.fillRect(0, y, a, 1); if (b < W) g.fillRect(b, y, W - b, 1); } }
+  },
+  mosaic(g, k, r) {   // blocks growing to 16 pixels, darkening as they go
+    const W = r.bw, H = r.bh, b = 1 + Math.round(k * 15), tw = Math.ceil(W / b), th = Math.ceil(H / b);
+    const t = r._mosaic || (r._mosaic = mkCanvas(8, 8)); if (t.width < tw || t.height < th) { t.width = Math.max(t.width, tw); t.height = Math.max(t.height, th); }
+    const tg = ctx2d(t); tg.clearRect(0, 0, t.width, t.height); tg.drawImage(g.canvas, 0, 0, W, H, 0, 0, tw, th);
+    g.save(); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, tw, th, 0, 0, tw * b, th * b); g.fillStyle = '#000000'; g.globalAlpha = qa(k * k); g.fillRect(0, 0, W, H); g.restore();
+  },
+  swirl(g, k, r, F) {   // the picture twisting round a point as it darkens
+    const W = r.bw, H = r.bh, [cx, cy] = _fadeAt(r, F), R = Math.hypot(W, H) / 2, img = g.getImageData(0, 0, W, H), src = img.data.slice(), d = img.data, tw = k * 5, fade = 1 - k * k;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy), a = tw * Math.max(0, 1 - l / R) ** 2, c = Math.cos(a), s = Math.sin(a);
+      const sx = Math.round(cx + dx * c - dy * s), sy = Math.round(cy + dx * s + dy * c), o = (y * W + x) * 4, i = (clamp(sy, 0, H - 1) * W + clamp(sx, 0, W - 1)) * 4;
+      d[o] = src[i] * fade; d[o + 1] = src[i + 1] * fade; d[o + 2] = src[i + 2] * fade; d[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  },
+  dissolve(g, k, r) {   // pixel by pixel, in a fixed scattered order
+    const q = Math.round(k * 32), pat = r._stamp('dissolve' + q, () => { const c = mkCanvas(32, 32), cg = c.getContext('2d'); cg.fillStyle = '#000'; for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (hash2(x, y) < q / 32) cg.fillRect(x, y, 1, 1); return c; });
+    g.save(); g.fillStyle = g.createPattern(pat, 'repeat'); g.fillRect(0, 0, r.bw, r.bh); g.restore();
+  }
+});
+// where iris and swirl centre: go's at (a world point, or [x, y] on the screen), or the screen's centre
+const _fadeAt = (r, F) => { const a = F.at; return Array.isArray(a) ? a : a ? r.w(a.x || 0, a.y || 0, a.z || 0) : [r.W / 2, r.H / 2]; };
+
+/* =============================================================================
+ * 10g. WEATHER  game.weather = { kind: 'rain' | 'snow' | 'ash' | 'leaves' | 'sand', amount: 0..1 (.5), wind: -1..1,
+ *    lightning: 0..1 } (null: clear skies). It falls through the world's height in ground views and in three layers in
+ *    side and flat views, lands on the floor (particles.ground: a side view's platforms) and splashes or settles; with
+ *    lightning, flashes (the player's Screen flashes) and thunder. Cosmetic: its own seeded stream (never Math.random,
+ *    so replays and the game's randomness are untouched), its drops pooled, stepped on game time. It ends with the scene:
+ *    set it in the scene's enter.
+ * ============================================================================= */
+/** the kinds of weather: n drops at amount 1, fall speed (world units a second), colors, streak (seconds of motion a
+ *  drop's line shows), sway, rest (seconds it lies where it lands), splash, wind (how hard the wind pushes it), size, big
+ *  (the share a pixel bigger). Add your
+ *  own: E.WEATHER.embers = { ... } */
+const WEATHER = {
+  rain: { n: 260, fall: 300, colors: ['#9fb6dc', '#c8d8f0'], streak: .03, splash: true, wind: 1 },
+  snow: { n: 280, fall: 30, colors: ['#ffffff', '#e8f0fa'], sway: 10, rest: .6, wind: 1, big: .55 },
+  ash: { n: 200, fall: 20, colors: ['#d0c8c8', '#a09898', '#ff8a40'], sway: 6, wind: .8, big: .35 },
+  leaves: { n: 56, fall: 28, colors: ['#c8642a', '#e0a040', '#8a5a2a', '#a8b040'], sway: 24, rest: 1, size: 2, wind: 1.2 },
+  sand: { n: 220, fall: 12, colors: ['#d8b878', '#c8a060'], streak: .05, wind: 3 }
+};
+E.WEATHER = WEATHER;
+const WX_TOP = 150, WX_LAYERS = [[.45, .6, 1], [1, 1, 1], [1.7, 1.5, 2]];   // the drops' height in ground views; side and flat views' layers: [parallax, speed, size]
+HOOKS.enter.push((g, old) => { if (old) g.weather = null; });
+HOOKS.step.push((g, dt) => {
+  const w = g.weather, S = g._wx; if (!w || !w.kind) { if (S) S.drops.length = 0; return; }
+  const K = WEATHER[w.kind]; if (!K) { warn('weather:' + w.kind, 'unknown weather "' + w.kind + '": ' + Object.keys(WEATHER).join(', ')); return; }
+  _wxStep(g, g._wx || (g._wx = { R: rng(0x5eed), drops: [], t: 0, bolt: 0, flick: 0, thunder: 0 }), w, K, dt);
+});
+HOOKS.draw.push((g, r, ctx) => { const w = g.weather, S = g._wx; if (w && w.kind && S && WEATHER[w.kind]) _wxDraw(g, r, ctx, S, w, WEATHER[w.kind]); });
+// the world box the screen shows: side views [x0, 0, x1, 0, z0, z1]; ground views the ground under the screen [x0, y0,
+// x1, y1]
+const _wxBox = g => {
+  const v = g.view, c = g.cam, W = g.W, H = g.H;
+  if (v.isSide) return [(c.x - 20) / v.ax, 0, (c.x + W + 20) / v.ax, 0, (c.y + H) / v.bz, (c.y - 20) / v.bz];
+  const pts = [[0, 0], [W, 0], [0, H], [W, H]].map(([sx, sy]) => v.toGround(c.x + sx, c.y + sy) || [0, 0]);
+  return [Math.min(...pts.map(p => p[0])) - 16, Math.min(...pts.map(p => p[1])) - 16, Math.max(...pts.map(p => p[0])) + 16, Math.max(...pts.map(p => p[1])) + 16];
+};
+function _wxStep(g, S, w, K, dt) {
+  const R = S.R, v = g.view, mode = v.pitchDeg >= 70 ? 'flat' : v.isSide ? 'side' : 'world', n = Math.round(clamp(w.amount === undefined ? .5 : w.amount, 0, 1) * K.n), D = S.drops;
+  const box = _wxBox(g), wind = (w.wind || 0) * 60 * (K.wind || 1), ground = g.particles.ground, W = g.W, H = g.H;
+  const dcx = S.cx === undefined ? 0 : g.cam.x - S.cx; S.cx = g.cam.x; S.t += dt;
+  // a drop starting from the top, in the screen's box (or anywhere in its height: the first ones fill the sky at once)
+  const spawn = (d, any) => {
+    d.layer = mode === 'world' ? 1 : (R() * 3) | 0; d.c = K.colors[(R() * K.colors.length) | 0]; d.k = .8 + R() * .4; d.ph = R() * TAU; d.rest = 0; d.s = (K.size || 1) + (K.big && R() < K.big ? 1 : 0);
+    if (mode === 'world') { const q = v.toGround(g.cam.x + R() * W, g.cam.y + R() * H) || [0, 0]; d.x = q[0]; d.y = q[1]; }   // (it lands on a point of the screen)
+    if (mode === 'world' || (mode === 'side' && d.layer === 1)) {
+      if (mode === 'side') { d.x = lerp(box[0], box[2], R()); d.y = 0; }
+      d.fl = ground ? ground(d.x, d.y, mode === 'side' ? box[5] : WX_TOP) || 0 : 0;
+      const top = mode === 'side' ? box[5] : d.fl + WX_TOP; d.z = any ? lerp(d.fl, top, R()) : top;
+    } else { d.x = R() * W; d.y = any ? R() * H : -4; d.z = d.fl = undefined; }
+  };
+  while (D.length < n) { const d = {}; spawn(d, true); D.push(d); }
+  D.length = n;
+  for (const d of D) {
+    if (d.rest > 0) { if ((d.rest -= dt) <= 0) spawn(d, false); continue; }
+    const sway = K.sway ? Math.sin(S.t * 2 + d.ph) * K.sway : 0;
+    if (d.z !== undefined) {
+      d.x += (wind + sway) * dt; d.z -= K.fall * d.k * dt;
+      if (d.x < box[0] || d.x > box[2] || (mode === 'world' && (d.y < box[1] || d.y > box[3]))) { d.x = wrap(d.x, box[0], box[2]); if (mode === 'world') d.y = wrap(d.y, box[1], box[3]); d.fl = ground ? ground(d.x, d.y, d.z) || 0 : 0; }
+      if (mode === 'side' && d.z < box[4] - 16) spawn(d, false);   // (fell past the bottom of the screen: a pit)
+      else if (d.z <= d.fl) { d.z = d.fl; d.rest = K.splash ? .12 : K.rest || 0; if (!d.rest) spawn(d, false); }
+    } else {
+      const L = WX_LAYERS[d.layer];
+      d.x = wrap(d.x + ((wind + sway) * L[1] * dt) - dcx * L[0], -8, W + 8); d.y += K.fall * d.k * L[1] * dt;
+      if (d.y > H + 4) spawn(d, false);
+    }
+  }
+  // lightning: a flash, a second flicker, then thunder after the light
+  const L = w.lightning || 0;
+  if (L > 0) {
+    if (S.bolt <= 0) S.bolt = (3 + R() * 9) / L;
+    if ((S.bolt -= dt) <= 0) { g.flash('#e4ecff', .14, .9); S.flick = .12; S.thunder = .3 + R() * .9; S.bolt = (3 + R() * 9) / L; }
+    if (S.flick > 0 && (S.flick -= dt) <= 0) g.flash('#e4ecff', .1, .6);
+    if (S.thunder > 0 && (S.thunder -= dt) <= 0) g.audio.sfx('boom', { pitch: .45 + R() * .2, vol: .8 });
+  }
+}
+function _wxDraw(g, r, ctx, S, w, K) {
+  const draw = () => {
+    for (const d of S.drops) {
+      const L = WX_LAYERS[d.layer], sz = (d.s || 1) * (d.z !== undefined ? 1 : L[2]), wx = (w.wind || 0) * 60 * (K.wind || 1);
+      let x, y, x2, y2;
+      if (d.z !== undefined) { [x, y] = r.w(d.x, d.y, d.z); if (K.streak && !d.rest) [x2, y2] = r.w(d.x - wx * K.streak, d.y, d.z + K.fall * K.streak); }
+      else { x = d.x; y = d.y; if (K.streak) { x2 = x - wx * K.streak * L[1]; y2 = y - K.fall * K.streak * L[1]; } }
+      if (x < -12 || y < -40 || x > r.bw + 12 || y > r.bh + 12) continue;
+      if (d.rest > 0) { if (K.splash) { px.dot(ctx, x - 2, y - 1, d.c); px.dot(ctx, x + 2, y - 1, d.c); px.dot(ctx, x, y - 2, d.c); } else px.rect(ctx, x, y, sz, 1, d.c); continue; }
+      if (x2 !== undefined) px.line(ctx, x, y, x2, y2, d.c, sz > 1 ? 2 : 1);
+      else if (K.sway && sz > 1) { const f = Math.sin(S.t * 6 + d.ph) > 0; px.rect(ctx, x, y, f ? 2 : 1, f ? 1 : 2, d.c); }
+      else px.rect(ctx, x, y, sz, sz, d.c);
+    }
+  };
+  if (useAlpha(ctx) && K.streak) px.blend(ctx, .75, 'normal', draw); else draw();
+}
+
+/* =============================================================================
+ * 10h. INPUT SEQUENCES  moves made of several inputs in a row (a fighter's special moves, a cheat code, a rhythm
+ *    pattern), read from input.history: the last second of directions and presses, which an input display can draw too.
+ *    Numpad notation names directions as the keys of a number pad, for a fighter facing right: 1 down-back, 2 down, 3
+ *    down-forward, 4 back, 5 neutral, 6 forward, 7 up-back, 8 up, 9 up-forward; facing left mirrors them.
+ * ============================================================================= */
+const _DIRS = ['up', 'down', 'left', 'right'], _PAD = { 0: 5, 1: 8, 2: 2, 4: 4, 8: 6, 5: 7, 9: 9, 6: 1, 10: 3 };   // direction bits (up 1, down 2, left 4, right 8) -> numpad, facing right
+HOOKS.input.push(g => { for (const I of g._players || [g.input]) {   // (each player's own history: game.players)
+  const H = I._hist || (I._hist = []); let b = 0;
+  for (let i = 0; i < 4; i++) if (I.map[_DIRS[i]] && I.down(_DIRS[i])) b |= 1 << i;
+  if (b & 3) b = (b & 3) === 3 ? b & ~3 : b; if ((b & 12) === 12) b &= ~12;   // (both ways at once: neither)
+  const last = H[H.length - 1], pressed = [...I._now].filter(a => !_DIRS.includes(a));
+  if (!last || last._b !== b || pressed.length) H.push({ t: I.clock, dir: _PAD[b] || 5, pressed, _b: b });
+  while (H.length > 2 && H[1].t < I.clock - 1) H.shift();
+} });
+// one step of a sequence, 'down+right' or 'attack' or 'down+attack': the directions it holds (bits) and the buttons pressed
+const _seqStep = s => { let b = 0, dirs = false; const btn = []; for (const p of String(s).split('+')) { const i = _DIRS.indexOf(p); if (i >= 0) { b |= 1 << i; dirs = true; } else if (p === 'neutral') dirs = true; else if (p) btn.push(p); } return { b, dirs, btn }; };
+/**
+ * true on the step a sequence of inputs ends, each one after the last within window seconds (.5) of the first:
+ * input.sequence(['down', 'down+right', 'right', 'attack']). A step names actions joined by +: its directions are held
+ * exactly as it says (up, down, left, right; 'neutral' for none) as they change to that, its buttons pressed. A cheat
+ * code: input.sequence(['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'kick', 'attack'], { window: 3 })
+ */
+Input.prototype.sequence = function (steps, o = {}) {
+  const H = this._hist, n = steps.length; if (!H || !H.length || !n) return false;
+  const win = o.window === undefined ? .5 : o.window, last = H[H.length - 1], now = this.clock;
+  if (last.t !== now) return false;
+  const ok = (st, k) => { const h = H[k]; if (st.dirs && h._b !== st.b) return false; if (st.btn.length) return st.btn.every(a => h.pressed.includes(a)); return k === 0 || H[k - 1]._b !== h._b; };
+  const S = steps.map(_seqStep); let i = n - 1, k = H.length - 1; if (!ok(S[i], k)) return false;
+  if (S[i].dirs || !S[i - 1] || S[i - 1].btn.length) k--;   // (a button may land on the step its motion ends)
+  for (i--; i >= 0 && k >= 0; k--) { if (now - H[k].t > win) return false; if (ok(S[i], k)) i--; }
+  return i < 0;
+};
+/**
+ * a fighter's move in numpad notation, mirrored by facing: input.motion('236', 'attack', { facing: hero.facing, window })
+ * is a quarter circle forward and punch (down, down-forward, forward, attack: a fireball); '623' a dragon punch, '41236'
+ * a half circle. facing: 1 (right, the default) or -1. button: an action, 'attack+kick', or none (the motion alone)
+ */
+Input.prototype.motion = function (digits, button, o = {}) {
+  const fw = (o.facing || 1) < 0 ? 'left' : 'right', bk = fw === 'left' ? 'right' : 'left';
+  const D = { 1: 'down+' + bk, 2: 'down', 3: 'down+' + fw, 4: bk, 5: 'neutral', 6: fw, 7: 'up+' + bk, 8: 'up', 9: 'up+' + fw };
+  const steps = String(digits).split('').map(c => D[c]).filter(Boolean);
+  if (button) steps.push(button);
+  return this.sequence(steps, Object.assign({ window: .45 }, o));
+};
+
+/* =============================================================================
+ * 10i. CAMERA WINDOW AND FRAMING  game.cam.window (a dead zone), cam.snapY (height on landing), cam.frame(targets)
+ *    (several things kept in view): where the camera aims, from where it would aim (tx, ty: its top-left corner, in
+ *    projected pixels). Game's _camStep asks it while one of them is set
+ * ============================================================================= */
+// where the camera aims: framed between its targets (zooming to fit), its height held until a landing, kept still while
+// the focus stays in the window
+Game.prototype._camAim = function (tx, ty) {
+  const c = this.cam, W = this.screen.W, H = this.screen.H, fr = this._framed;
+  if (fr) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const t of fr.list) { if (!t) continue; const [px2, py2] = this.view.p(t.x || 0, t.y || 0, t.z || 0); x0 = Math.min(x0, px2); x1 = Math.max(x1, px2); y0 = Math.min(y0, py2 - 16); y1 = Math.max(y1, py2); }
+    if (x1 >= x0) {
+      tx = (x0 + x1 - W) / 2; ty = (y0 + y1 - H) / 2;
+      const Z = fr.zoom; if (Z) {   // out at once when they don't fit, back in once they would fit well
+        const k = Math.min((W - 2 * fr.margin) / Math.max(1, x1 - x0), (H - 2 * fr.margin) / Math.max(1, y1 - y0)), z = this._zoomBase;
+        const want = clamp(Math.floor(z * Math.min(k, 1.25) * 20) / 20, Z[0], Z[1]);
+        if (want < z - 1e-9 || (k > 1.2 && want > z + 1e-9)) this.setZoom(want);
+      }
+    }
+  }
+  const f = this._follow;
+  if (c.snapY) { const t = f && f.target, lim = H * .3; if (c.snap || c._ly === undefined || !t || t.onGround !== false) c._ly = ty; else c._ly = clamp(c._ly, ty - lim, ty + lim); ty = c._ly; }
+  if (c.window) { const [ww, wh] = c.window; if (c.snap || c._wx === undefined) { c._wx = tx; c._wy = ty; } c._wx = clamp(c._wx, tx - ww / 2, tx + ww / 2); c._wy = clamp(c._wy, ty - (wh || 0) / 2, ty + (wh || 0) / 2); tx = c._wx; ty = c._wy; }
+  return [tx, ty];
+};
+
+/* =============================================================================
+ * 10j. PLAYERS AND SPLIT SCREEN  two to four on one machine. game.players: game.input is player 1 (a game of one is
+ *    unchanged), each other an input of its own, with game.input's API, its device and its bindings: a gamepad each, or
+ *    half a keyboard each for two (Input.halfKeys: WASD with F G H R T Y on the left, the arrows with . / , L ; ' and the
+ *    numpad on the right), touch for player 1. game.allowJoin({ max, onJoin }) lets them in: Start on a free pad, or 2 (the
+ *    right half's start) on the keyboard, player 1 then playing on its left half; game.removePlayer(p). Each has player (its
+ *    number), name ('P2') and color. A pause says who paused, a lost controller names its player, the Controls screen
+ *    has a page each. game.splitScreen(n, { layout, follow }): two to four viewports, each its own camera (viewport.follow,
+ *    viewport.focus), the scene drawn once in each (r.viewport says which: { i, x, y, w, h }) and scene.hud(r) once over
+ *    the whole screen; GPU lighting off while split. A scene's start ends a split.
+ * ============================================================================= */
+const KEY_HALVES = {   // each half's moves, its buttons in order (the preset's other actions take them in turn) and its menu keys
+  left: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], buttons: [['KeyF'], ['KeyG'], ['KeyH'], ['KeyR'], ['KeyT'], ['KeyY'], ['KeyV'], ['KeyB']], start: ['Digit1'], pause: ['Escape', 'Digit1'], confirm: ['KeyF'], cancel: ['KeyG'] },
+  right: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], buttons: [['Period', 'Numpad1'], ['Slash', 'Numpad2'], ['Comma', 'Numpad3'], ['KeyL', 'Numpad4'], ['Semicolon', 'Numpad5'], ['Quote', 'Numpad6'], ['KeyK', 'Numpad7'], ['KeyM', 'Numpad8']],
+    start: ['Digit2', 'Enter', 'NumpadEnter'], pause: ['Digit2', 'Backspace'], confirm: ['Period', 'Enter', 'NumpadEnter'], cancel: ['Slash', 'Backspace'] }
+};
+/** a preset for half a keyboard ('left' or 'right'): its moves and menu keys, the preset's other actions on its buttons
+ *  in order, and the preset's gamepad codes (Input.halfKeys(Input.SHMUP, 'right') -> fire on . and Numpad 1, bomb on /).
+ *  A preset's own halves come first: preset.halves = { left: { pass: ['KeyR'] }, right: { pass: ['KeyL'] } } (an action
+ *  a menu reads beside confirm would take confirm's F otherwise) */
+Input.halfKeys = (preset, side) => {
+  const P = typeof preset === 'string' ? Input[preset.toUpperCase()] || Input.DEFAULT : preset || Input.DEFAULT, H = KEY_HALVES[side] || KEY_HALVES.left, own = (P.halves && P.halves[side]) || {}, out = {};
+  let k = 0;
+  for (const a in P) if (Array.isArray(P[a])) out[a] = (own[a] || H[a] || H.buttons[k++] || []).concat(P[a].filter(c => padCode(c)));
+  return out;
+};
+const _pStub = game => Object.create(game.screen, { canvas: { value: null } });   // (another player's input: the screen's sizes, no listeners of its own)
+const _pPreset = (game, q) => q.half ? Input.halfKeys(game.input._full || game.input.preset, q.half) : (game.input._full || game.input.preset);
+function _pClaim(game) {   // player 1 reads no pad another player holds; the keyboard's codes go to the players sharing it
+  const P = game.players, I = P[0];
+  I._claimed = new Set(P.slice(1).filter(q => typeof q.pad === 'number').map(q => q.pad));
+  I.keysTo = P.slice(1).filter(q => q.half).concat(game._lobby ? [game._lobby] : []);
+  if (!I.keysTo.length) I.keysTo = null;
+}
+/** let players join, up to max (2..4): Start on a gamepad no one holds, or 2 on the keyboard (o.keys: false not); onJoin
+ *  (input, number) as each does. allowJoin(false) closes it (the names split and join are String's and Array's) */
+Game.prototype.allowJoin = function (o = {}) {
+  if (o === false) { this._join = null; this._lobby = null; _pClaim(this); return this; }
+  this._join = { max: clamp(o.max || 2, 2, 4), onJoin: o.onJoin || null, keys: o.keys !== false };
+  this._lobby = this._join.keys && this.screen.canvas ? new Input(_pStub(this), { join: ['Digit2'] }) : null;   // (listens for 2 while player 1 has the whole keyboard)
+  _pClaim(this); return this;
+};
+/** how a player joins, in the player's own words and symbols: 'Press Options on a controller, or 2 on the keyboard'
+ *  (Menu with Xbox symbols; only the controller where allowJoin's keys are off). A join screen's line, with no START or
+ *  2 written into it */
+Game.prototype.joinPrompt = function () {
+  const I = this.input, pad = I.codeLabel('Pad9'), keys = !this._join || this._join.keys;
+  return keys ? ENG('join.prompt', { pad, key: I.codeLabel('Digit2') }) : ENG('join.prompt_pad', { pad });
+};
+/** a player in now: { pad: index } (a gamepad) or { keys: 'right' } (the keyboard's right half; player 1 takes the
+ *  left). Returns its input (null when four play already) */
+Game.prototype.addPlayer = function (o = {}) {
+  const P = this.players; if (P.length >= 4) return null;
+  const q = new Input(_pStub(this), Input.DEFAULT), n = P.length + 1;
+  Object.assign(q, { player: n, name: 'P' + n, color: E.PLAYER_COLORS[n - 1], pad: typeof o.pad === 'number' ? o.pad : null, half: o.keys ? 'right' : null, device: o.keys ? 'keyboard' : 'gamepad' });
+  for (const k of ['glyphs', 'deadzone', 'invertAimY', 'invertMoveX', 'invertMoveY', 'rumbleScale']) q[k] = this.input[k];   // (the player's settings: button symbols, dead zone, aim, the move stick, vibration)
+  q.lastDevice = q.device; if (q.pad !== null) { q.tick(0); q.consumeAll(); }   // (the buttons held as it joins, its Start among them, are no presses)
+  const I = P[0]; if (q.half && !I.half) { I._full = I.preset; I.half = 'left'; I.use(Input.halfKeys(I._full, 'left')); }   // player 1 moves to the left half
+  q.use(_pPreset(this, q));
+  if (!this.settings.spec('playerBindings')) this.settings.define({ key: 'playerBindings', group: 'Controls', type: 'bindings', value: () => ({}), apply: (g, v) => { for (const p of g.players.slice(1)) p.bindings = (v || {})[p.player] || {}; } });
+  q.bindings = (this.settings.playerBindings || {})[n] || {};
+  q._onBindings = b => this.settings.set('playerBindings', Object.assign({}, this.settings.playerBindings, { [n]: b }));
+  P.push(q); _pClaim(this);
+  if (this._join && this._join.onJoin) try { this._join.onJoin(q, n); } catch (e) { this.fail('allowJoin onJoin', e); }
+  this.note(E.lang.upper(ENG('note.joined', { player: q.name })), 1.5); this.audio.sfx('confirm');
+  return q;
+};
+/** a player leaves (its input, or its number, 2 to 4); player 1 has the whole keyboard back when no one shares it */
+Game.prototype.removePlayer = function (p) {
+  const P = this.players, i = typeof p === 'number' ? p - 1 : P.indexOf(p); if (i < 1 || i >= P.length) return;
+  P.splice(i, 1); P.forEach((q, k) => { q.player = k + 1; q.name = 'P' + (k + 1); q.color = E.PLAYER_COLORS[k]; });
+  const I = P[0]; if (I.half && !P.some(q => q !== I && q.half)) { I.half = null; I.use(I._full || I.preset); I._full = null; }
+  _pClaim(this);
+};
+/** split the screen into n viewports (2 to 4; 0 or 1: one screen again), o: { layout: 'auto' (side by side on a wide
+ *  screen, stacked on a tall one; a grid for 3 or 4) | 'columns' | 'rows' | 'grid', follow: [targets], z: 16, gap: 1 } */
+Game.prototype.splitScreen = function (n, o = {}) {
+  if (!(n >= 2)) { this._split = null; return this; }
+  const prev = this._split, vps = Array.from({ length: Math.min(4, n) }, (_, i) => (prev && prev.vps[i]) || _vp(i));
+  this._split = { layout: o.layout || 'auto', gap: o.gap === undefined ? 1 : o.gap, vps };
+  if (o.follow) o.follow.forEach((t, i) => vps[i] && vps[i].follow(t, o));
+  _vpLayout(this); return this;
+};
+// a viewport: where it is on the screen, and its camera (as game.cam: a focus it eases to, the bounds of game.cam)
+function _vp(i) {
+  const v = { i, x: 0, y: 0, w: 0, h: 0, target: null, z: 16, cam: { tx: 0, ty: 0, tz: 0, x: undefined, y: 0, vx: 0, vy: 0, smooth: .12, snap: true, bounds: null } };
+  /** look at a world point */
+  v.focus = (x, y, z = 0) => { v.target = null; Object.assign(v.cam, { tx: x, ty: y, tz: z }); };
+  /** keep the camera on an object ({ x, y, z }); o.z: the height looked at (16) */
+  v.follow = (t, o = {}) => { v.target = t || null; if (o.z !== undefined) v.z = o.z; v.cam.snap = true; };
+  return v;
+}
+function _vpLayout(game) {
+  const S = game._split, n = S.vps.length, W = game.screen.W, H = game.screen.H, g = S.gap;
+  const mode = S.layout === 'auto' ? (n > 2 ? 'grid' : W >= H ? 'columns' : 'rows') : S.layout;
+  S.vps.forEach((v, i) => {
+    const [c, r, cols, rows] = mode === 'grid' ? [i % 2, Math.floor(i / 2), 2, 2] : mode === 'rows' ? [0, i, 1, n] : [i, 0, n, 1];
+    const x0 = Math.round(c * W / cols), x1 = Math.round((c + 1) * W / cols), y0 = Math.round(r * H / rows), y1 = Math.round((r + 1) * H / rows);
+    Object.assign(v, { x: x0 + (c ? g : 0), y: y0 + (r ? g : 0), w: x1 - x0 - (c ? g : 0), h: y1 - y0 - (r ? g : 0) });
+  });
+}
+function _vpCam(game, v, dt) {   // (game.cam's rules in the viewport's size: centred on its focus, inside the bounds, eased)
+  const c = v.cam, t = v.target; if (t) { c.tx = t.x; c.ty = t.y || 0; c.tz = (t.z || 0) + v.z; }
+  const [sx, sy] = game.view.p(c.tx, c.ty, c.tz), bf = c.bounds || game.cam.bounds, b = bf && bf(game.view);
+  let tx = sx - v.w / 2, ty = sy - v.h / 2;
+  if (b) { tx = b.x1 - b.x0 < v.w ? (b.x0 + b.x1 - v.w) / 2 : clamp(tx, b.x0, b.x1 - v.w); ty = b.y1 - b.y0 < v.h ? (b.y0 + b.y1 - v.h) / 2 : clamp(ty, b.y0, b.y1 - v.h); }
+  if (c.snap || c.x === undefined || !(c.smooth > 0)) { c.x = tx; c.y = ty; c.vx = c.vy = 0; c.snap = false; return; }
+  [c.x, c.vx] = smoothDamp(c.x, tx, c.vx, c.smooth, dt); [c.y, c.vy] = smoothDamp(c.y, ty, c.vy, c.smooth, dt);
+}
+// each step: the other players' inputs, a pause by any of them, a lost controller, and joining
+HOOKS.input.push((game, dt) => {
+  const P = game._players; if (!P || (P.length < 2 && !game._join)) return;
+  for (const q of P.slice(1)) {
+    if (q.padLost) { game._autoPause('controller'); game.note(q.name + ': CONTROLLER DISCONNECTED', 2.5); }
+    if (game.scene && game.scene.pausable && q.pressed('pause')) { game.paused = !game.paused; game.pauseReason = game.paused ? 'player' : null; game.pausedBy = q.player; game.audio.sfx('pause'); q.consumeAll(); }
+  }
+  const I = P[0], was = game._p1 || [I.lastDevice, I.padIndex, I.aimSource]; game._p1 = [I.lastDevice, I.padIndex, I.aimSource];
+  if (I.pressed('pause')) game.pausedBy = 1;
+  const J = game._join; if (!J || P.length >= J.max || game.paused) return;
+  if (game._lobby) { game._lobby.tick(dt); if (game._lobby.pressed('join') && !P.some(q => q.half === 'right') && I.lastDevice !== 'gamepad') game.addPlayer({ keys: 'right' }); }
+  let pads = []; try { pads = navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : []; } catch (e) { /* gamepads blocked */ }
+  for (const p of pads) {   // Start on a pad no one holds: player 1's own once it plays on it (the press that just woke it joins)
+    if (!p || p.connected === false || P.some(q => q.pad === p.index) || (was[0] === 'gamepad' && was[1] === p.index)) continue;
+    const on = !!(p.buttons[9] && p.buttons[9].pressed), prev = (game._joinPrev || (game._joinPrev = {}))[p.index]; game._joinPrev[p.index] = on;
+    if (!on || prev || P.length >= J.max || (p.buttons[8] && p.buttons[8].pressed)) continue;   // (Create + Options is the host's)
+    if (I.padIndex === p.index) { I.consumeAll(); [I.lastDevice, , I.aimSource] = was; game._p1 = was; }   // (that Start was the joiner's: player 1 neither pauses nor turns to the pad)
+    game.addPlayer({ pad: p.index });
+  }
+});
+HOOKS.enter.push(game => {   // a scene's start: the others take its keys too (a half each where they share the keyboard); a split ends
+  game._split = null; const P = game._players; if (!P || P.length < 2) return;
+  const I = P[0]; if (I.half && game.scene && game.scene.input) { I._full = I.preset; I.use(Input.halfKeys(I._full, 'left')); }
+  for (const q of P.slice(1)) q.use(_pPreset(game, q));
+});
+HOOKS.step.push((game, dt) => { if (game._split) for (const v of game._split.vps) _vpCam(game, v, dt); });
+// a split screen's frame: the scene drawn in each viewport (its own camera, lights and overlays, clipped to it), then
+// the dividers, the scene's hud(r) over the whole screen and the frame's own overlays (notes, pause, fades)
+HOOKS.frame = (game, shx, shy) => {
+  const r = game.r, sc = game.scene, S = game._split; _vpLayout(game);
+  for (const v of S.vps) {
+    if (v.cam.x === undefined) _vpCam(game, v, 0);
+    game.lights._clear(); r._begin(v.cam.x + shx - v.x, v.cam.y + shy - v.y, v); r.viewport = v;
+    if (sc && sc.draw) sc.draw(r);
+    r._finish();
+  }
+  r.viewport = null; r._items.length = 0; r._decals.length = 0; r._overlays.length = 0; r._only = true;
+  r.overlay(g => { for (const v of S.vps) { if (v.x > 0) px.rect(g, v.x - S.gap, v.y, S.gap, v.h, '#05040a'); if (v.y > 0) px.rect(g, v.x, v.y - S.gap, v.w, S.gap, '#05040a'); } });
+  if (sc && sc.hud) sc.hud(r);
+};
+
+/* =============================================================================
+ * 10k. SAVE SLOTS  game.saves: three slots and an autosave, each holding the game's own data with its place, time
+ *    played and level, as Dragon Quest's adventure log and Final Fantasy's save screen do. A save is versioned (the
+ *    game's version of its data, migrate for older ones); nothing here throws, and when storage is blocked play goes
+ *    on with the saves kept for the visit (a headless game keeps them in memory only).
+ *      game.saves.write = () => ({ data: { hero, flags }, place: 'Brightwater', level: hero.lv });   // what a save holds
+ *      game.saves.read = save => { hero = save.data.hero; ... };                                    // what a load does
+ *      game.saves.save(0); game.saves.load(0); game.saves.copy(0, 1); game.saves.erase(1); game.saves.autosave();
+ *      game.saves.list()   // the slots, autosave first: [{ slot: 'auto' | 0 | 1 | 2, empty, place, level, time, at, damaged, newer }]
+ *    new E.Game({ menu: { saves: true } }) puts Save (while saves.canSave: a JRPG sets it at a save point) and Load in
+ *    the pause menu, each opening the standard screen (the slots with their place, level and time; save, load, copy and
+ *    erase, asking before a save is lost); game.saves.show('save' | 'load') opens it from a game's own menu or title.
+ *    menu: { saves: { slots: 3, version: 2, migrate(data, from) { ...; return data; } } } sets them.
+ * ============================================================================= */
+const SAVE_FORMAT = 1;   // the record's own shape: { v, version, data, place, level, time, at }
+class Saves {
+  /** game.saves (made when first read): o is menu.saves ({ slots, version, migrate, write, read }) */
+  constructor(game, o) {
+    o = o && typeof o === 'object' ? o : {};
+    /** game: its game; slots: how many slots besides the autosave (3); version: the game's version of its data (1),
+     *  saved with each save; migrate(data, from): an older version's data brought up to this one (or null: kept as it
+     *  is); write(): what a save holds ({ data, place, level }); read(save): what a load does with { data, place,
+     *  level, time, slot } */
+    this.game = game; this.slots = o.slots || 3; this.version = o.version || 1; this.migrate = o.migrate || null; this.write = o.write || null; this.read = o.read || null;
+    /** canSave: the pause menu offers Save (a JRPG turns it off away from save points); played: seconds played in the
+     *  game's scenes (paused time and titles left out), saved with each save and set by a load; blocked: storage
+     *  refused a save (they last for the visit) */
+    this.canSave = true; this.played = 0; this.blocked = false;
+    this._mem = {};   // each slot's record as text, this visit's (what storage refused stays here)
+  }
+  _key(slot) { return 'save:' + (this.game.o.id || pageKey()) + ':' + slot; }
+  _ok(slot) { return slot === 'auto' || (Number.isInteger(slot) && slot >= 0 && slot < this.slots); }
+  _raw(slot) {
+    if (slot in this._mem) return this._mem[slot];
+    if (this.game.headless) return null;
+    try { return localStorage.getItem('my3d2dge:' + this._key(slot)); } catch (e) { return null; }
+  }
+  _put(slot, text) {
+    this._mem[slot] = text; if (this.game.headless) return true;
+    try { if (text === null) localStorage.removeItem('my3d2dge:' + this._key(slot)); else localStorage.setItem('my3d2dge:' + this._key(slot), text); return true; }
+    catch (e) { if (!this.blocked) warn('saves:blocked', 'game.saves: storage is blocked or full: the saves last for this visit'); this.blocked = true; return false; }
+  }
+  /** a slot's save as it is stored, checked: null when empty; { slot, damaged: true } when it can't be read; { newer:
+   *  true } from a newer version of the game; else { slot, data, place, level, time, at (the date saved), version } */
+  get(slot) {
+    if (!this._ok(slot)) return null;
+    const t = this._raw(slot); if (t === null || t === undefined) return null;
+    let s; try { s = JSON.parse(t); } catch (e) { s = null; }
+    if (!s || typeof s !== 'object' || s.v !== SAVE_FORMAT || !('data' in s)) return { slot, damaged: true };
+    const out = { slot, data: s.data, place: typeof s.place === 'string' ? s.place : '', level: s.level === undefined ? null : s.level, time: +s.time || 0, at: +s.at || 0, version: +s.version || 1 };
+    if (out.version > this.version) out.newer = true;
+    return out;
+  }
+  /** every slot, the autosave first: [{ slot, empty, place, level, time, at, damaged, newer }] (a menu's rows) */
+  list() { return ['auto'].concat(Array.from({ length: this.slots }, (_, i) => i)).map(slot => Object.assign({ slot, empty: false }, this.get(slot) || { empty: true })); }
+  /** save to a slot (0.., or 'auto'): o ({ data, place, level }) or what write() gives. Returns true when it is kept
+   *  (in storage, or for the visit when storage is blocked: blocked tells), false when there was nothing to save */
+  save(slot, o) {
+    if (!this._ok(slot)) { warn('saves:slot:' + slot, 'game.saves: no slot ' + slot + ' (0 to ' + (this.slots - 1) + ', or "auto")'); return false; }
+    if (!o && this.write) try { o = this.write(slot); } catch (e) { this.game.fail('saves.write', e); return false; }
+    if (!o || !('data' in o)) { warn('saves:write', 'game.saves: nothing to save: give save(slot, { data, place, level }) or set saves.write'); return false; }
+    let text; try { text = JSON.stringify({ v: SAVE_FORMAT, version: this.version, data: o.data, place: o.place || '', level: o.level === undefined ? null : o.level, time: Math.round(this.played * 10) / 10, at: Date.now() }); }
+    catch (e) { this.game.fail('saves.save', e); return false; }
+    this._put(slot, text); return true;
+  }
+  /** save to the autosave (what write() gives) */
+  autosave(o) { return this.save('auto', o); }
+  /** load a slot: its data brought up to this version (migrate), played set from it, read(save) called. Returns the save
+   *  ({ data, place, level, time, slot }), or null when the slot is empty, damaged or from a newer version */
+  load(slot) {
+    const s = this.get(slot); if (!s || s.damaged || s.newer) return null;
+    if (s.version < this.version && this.migrate) try { s.data = this.migrate(s.data, s.version); } catch (e) { this.game.fail('saves.migrate', e); return null; }
+    this.played = s.time;
+    if (this.read) try { this.read(s); } catch (e) { this.game.fail('saves.read', e); return null; }
+    return s;
+  }
+  /** copy a slot's save onto another (over what is there); false when the first is empty */
+  copy(from, to) { if (!this._ok(from) || !this._ok(to)) return false; const t = this._raw(from); if (t === null || t === undefined) return false; this._put(to, t); return true; }
+  /** erase a slot */
+  erase(slot) { if (this._ok(slot)) this._put(slot, null); }
+  /** is there any save to load (a title's Continue)? */
+  get any() { return this.list().some(s => !s.empty && !s.damaged && !s.newer); }
+  /** the most recent save that loads, or null (a title's Continue loads it) */
+  latest() { return this.list().filter(s => !s.empty && !s.damaged && !s.newer).sort((a, b) => b.at - a.at)[0] || null; }
+  /** open the standard save screen over the game (E.Shell's): 'save' (to a slot) or 'load'; done(save) after a load or
+   *  a save. False without a menu (a headless game, menu: false) */
+  show(mode = 'load', done) {
+    const sh = this.game.shell; if (!sh || !sh._menu()) return false;
+    const T = s => { const m = Math.floor(s.time / 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+    const name = slot => slot === 'auto' ? ENG('saves.auto') : ENG('saves.slot', { n: slot + 1 }), lost = s => ENG('saves.lost', { what: about(s) });
+    const about = s => s.empty ? ENG('saves.empty') : s.damaged ? ENG('saves.damaged') : s.newer ? ENG('saves.newer') : [s.place, s.level !== null ? ENG('saves.level', { level: s.level }) : '', T(s), s.at ? E.lang.date(new Date(s.at)) : ''].filter(Boolean).join(' · ');
+    const page = () => sh.show('saves', { kicker: ENG(mode === 'save' ? 'saves.save' : 'saves.load'), title: ENG(mode === 'save' ? 'saves.title_save' : 'saves.title_load'), text: this.blocked ? ENG('saves.blocked') : '',
+      actions: this.list().filter(s => mode === 'load' || s.slot !== 'auto').map(s => ({ label: name(s.slot) + ' — ' + about(s), fn: () => slot(s) })).concat([[ENG('shell.back'), () => sh.back()]]) });
+    const ask = (title, text, label, fn) => sh.show('confirm', { kicker: ENG('saves.save'), title, text, actions: [{ label: ENG('shell.keep_it'), fn: () => sh.back() }, { label, fn: () => { sh.back(); fn(); } }] });
+    const saved = () => { sh.toast(ENG('saves.saved'), name(this._last)); if (done) done(this.get(this._last)); };
+    const slot = s => {
+      const acts = [];
+      if (mode === 'save' && s.slot !== 'auto') acts.push({ label: ENG('saves.save_here'), primary: true, fn: () => {
+        const go = () => { this._last = s.slot; this.save(s.slot); page(); saved(); };
+        if (s.empty) { sh.back(); go(); } else ask(ENG('saves.save_over', { slot: name(s.slot) }), lost(s), ENG('saves.save_over_it'), () => { sh.back(); go(); });
+      } });
+      if (mode === 'load' && !s.empty) acts.push({ label: ENG('saves.load'), primary: true, disabled: s.damaged || s.newer, fn: () => { const r = this.load(s.slot); sh.hide(); if (r) { sh.toast(ENG('saves.loaded'), name(s.slot)); if (done) done(r); } } });
+      if (!s.empty) acts.push({ label: ENG('saves.copy_to'), fn: () => sh.show('saves-copy', { kicker: ENG('saves.copy'), title: ENG('saves.copy_title', { slot: name(s.slot) }), actions: this.list().filter(t => t.slot !== 'auto' && t.slot !== s.slot).map(t => ({ label: name(t.slot) + ' — ' + about(t), fn: () => {
+        const go = () => { this.copy(s.slot, t.slot); sh.back(); sh.back(); page(); };
+        if (t.empty) go(); else ask(ENG('saves.copy_over', { slot: name(t.slot) }), lost(t), ENG('saves.copy_over_it'), go);
+      } })).concat([[ENG('shell.back'), () => sh.back()]]) }) });
+      if (!s.empty) acts.push({ label: ENG('saves.erase'), fn: () => ask(ENG('saves.erase_title', { slot: name(s.slot) }), lost(s), ENG('saves.erase_it'), () => { this.erase(s.slot); sh.back(); page(); }) });
+      acts.push([ENG('shell.back'), () => sh.back()]);
+      sh.show('saves-slot', { kicker: ENG(mode === 'save' ? 'saves.save' : 'saves.load'), title: name(s.slot), text: about(s), actions: acts });
+    };
+    if (this.game.pause('menu')) sh._ownPause = true;
+    page(); return true;
+  }
+}
+/** game.saves: the save slots (section 10k), made when first read */
+Object.defineProperty(Game.prototype, 'saves', { configurable: true, get() { return this._saves || (this._saves = new Saves(this, this.o.menu && this.o.menu.saves)); } });
+E.Saves = Saves;
+HOOKS.step.push((game, dt) => { const s = game._saves, sc = game.scene; if (s && sc && (sc.pausable || game.sceneName === 'main')) s.played += dt; });   // time played: the game's scenes, not its titles
+HOOKS.pause = (sh, acts) => {   // the pause menu's Save and Load, with menu: { saves }
+  const g = sh._game; if (!(g.o.menu && g.o.menu.saves)) return;
+  if (g.saves.canSave) acts.push([ENG('saves.save'), () => g.saves.show('save')]);
+  acts.push([ENG('saves.load'), () => g.saves.show('load')]);
+};
+
+/* =============================================================================
+ * 10l. MORE INPUT  input.value(a) (how far an action is pressed: a trigger's travel, a stick's push), game.hook (a
+ *    game's own function on the engine's clock), and the notice a game made with touch: 'never' shows on a phone. In a
+ *    section of its own: a kit whose game calls none of them leaves it out
+ * ============================================================================= */
+/** how far action a is pressed, 0 to 1: a gamepad button by its travel (the triggers, even short of a press), a stick's
+ *  direction (PadAxisUp ..., or up / down / left / right on the touch stick) by its push, any other code held 1 */
+Input.prototype.value = function (a) {
+  const m = this.map[a]; if (!m) { this._check(a); return 0; } if (this._suppressed.has(a)) return 0;
+  const PV = this.padValues || [], mv = this.padMove || [0, 0], st = this.stickOn ? this.stick : [0, 0], push = { up: [1, -1], down: [1, 1], left: [0, -1], right: [0, 1] };
+  let v = 0;
+  for (const c of m) {
+    const k = /^Pad(\d+)$/.exec(c), ax = /^Pad(R?)Axis(Up|Down|Left|Right)$/.exec(c), pv = k ? PV[+k[1]] || 0 : 0;
+    if (k) v = Math.max(v, pv);
+    if (ax) { const [i, s] = push[ax[2].toLowerCase()], q = ax[1] ? this.padAim || [0, 0] : mv; v = Math.max(v, clamp(q[i] * s, 0, 1)); }
+    else if (this.held.has(c)) v = Math.max(v, k && pv > 0 ? pv : 1);
+  }
+  if (push[a]) { const [i, s] = push[a]; v = Math.max(v, clamp(st[i] * s, 0, 1)); }
+  return v;
+};
+/** a function of the game's own on the engine's clock: kind 'input' fn(dt) every step, paused or not, after the input
+ *  is read (a host's guard, an idle timer); 'step' fn(dt) every update step in play, before the scene's update (an
+ *  attract mode's watcher); 'enter' fn(name, data) as a scene starts. Returns a function that removes it */
+Game.prototype.hook = function (kind, fn) {
+  const L = (this._own || (this._own = { input: [], step: [], enter: [] }))[kind];
+  if (!L) throw new Error('game.hook("' + kind + '"): the hooks are input, step and enter');
+  L.push(fn); return () => { const i = L.indexOf(fn); if (i >= 0) L.splice(i, 1); };
+};
+/** touch: 'never' on a device with touch alone: "Controller or keyboard required", with Settings, until a controller
+ *  is connected or a key pressed */
+Game.prototype._needSync = function () {
+  const fine = window.matchMedia && matchMedia('(any-pointer: fine)').matches, coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const need = coarse && !fine && !this._keyed && this.input.padIndex === null, el = this._needEl;
+  if (!need) { if (el) el.style.display = 'none'; return; }
+  if (!el) {
+    const d = this._needEl = document.createElement('div'); d.setAttribute('data-sys', 'need'); d.setAttribute('role', 'alert');
+    d.style.cssText = 'position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(5,3,12,.88);color:#f4f0ff;font:600 17px/1.45 system-ui,sans-serif';
+    d.innerHTML = '<div><div style="font-size:21px;margin-bottom:8px">Controller or keyboard required</div><div style="opacity:.8;margin-bottom:18px">This game plays with a controller or a keyboard. Connect one, then press any button.</div><button type="button" style="font:inherit;padding:10px 22px;border-radius:10px;border:2px solid #b8a8ff;background:#2a2050;color:#fff;min-width:44px;min-height:44px">Settings</button></div>';
+    d.querySelector('button').onclick = () => this.menu('settings');
+    (this.screen.canvas.parentElement || document.body).appendChild(d);
+  }
+  this._needEl.style.display = this.shell && this.shell.screen ? 'none' : 'flex';   // (Settings open over it: hidden while it is)
+};
+/* =============================================================================
  * 11. HUMANOID RIG
  *    Local frame: f = forward, r = right, z = up. The rig poses itself every step
  *    from movement, attacks and state, then projects through any view.
@@ -3028,7 +4759,9 @@ class Humanoid {
   /** new E.Humanoid({ size: 1.3, build, weapon, outfit, hair, hat, sleeves, armor, hood, cape, colors, ... }): a
    *  character rig posed from math every step (API.md, "Characters", lists the options); update(dt, state) each
    *  step, draw(g, ox, oy, view) inside r.actor. hat: 'cap' | 'band' | 'crown' | 'helmet' | 'pointed' (or { style,
-   *  color }); hood: true */
+   *  color }; E.Humanoid.hat adds one); weapon: 'sword' | 'gun' | 'staff' (E.Humanoid.weapon adds one); hood: true
+   *  (drawn in colors.hair); draw: { under(g, Q, rig), over(g, Q, rig) } the game's own drawing before and after the body
+   *  (Q: the joints on screen, [x, y, depth]: outfits, accessories); seed: its own random stream (blinks, its clock) */
   constructor(o = {}) {
     if (o.build && !BUILDS[o.build]) warn('build:' + o.build, 'Humanoid build "' + o.build + '" is unknown (chibi, heroic, bulky, skeleton)');
     o = Object.assign({}, BUILDS[o.build] || {}, o);
@@ -3045,7 +4778,7 @@ class Humanoid {
     if (typeof this.o.hair === 'string' || !this.o.hair) this.o.hair = { style: this.o.hair || 'short' };
     /** hairPts: the long hair's simulated points (null until it has some) */
     this._hairPts = null;
-    if (this.o.weapon && !['sword', 'gun', 'staff'].includes(this.o.weapon)) { warn('weapon:' + this.o.weapon, 'Humanoid weapon "' + this.o.weapon + '" is not built in (sword, gun, staff or null); drawing a sword'); this.o.weapon = 'sword'; }
+    if (this.o.weapon && !HUMANOID_WEAPONS[this.o.weapon]) { warn('weapon:' + this.o.weapon, 'Humanoid weapon "' + this.o.weapon + '" is not on E.Humanoid.weapons (sword, gun, staff, a game\'s own by E.Humanoid.weapon(id, spec), or null); drawing a sword'); this.o.weapon = 'sword'; }
     if (typeof this.o.hat === 'string') this.o.hat = { style: this.o.hat };
     /** C: its colors (skin, hair, cloth, pants, boot, belt, cape, capeIn, metal, hilt, eye, ...), the defaults with
      *  o.colors over them; change one and it shows at the next draw */
@@ -3054,9 +4787,10 @@ class Humanoid {
     if (this.o.skeleton) C.skin = C.pants = C.boot = C.glove = C.bone || '#e6dfc8';
     C.clothDk = C.clothDk || shade(C.cloth, -.3); C.clothLt = C.clothLt || shade(C.cloth, .25);
     C.pantsDk = C.pantsDk || shade(C.pants, -.3); C.bootDk = C.bootDk || shade(C.boot, -.3); C.skinDk = C.skinDk || shade(C.skin, -.2);
+    this._rnd = rng(o.seed !== undefined ? o.seed : Math.floor(Math.random() * 2147483647) + 1);   // (its own stream: o.seed, else one draw of Math.random; its blinks never draw from Math.random)
     /** t: seconds of its own clock (idle breathing, blinks); phase: the walk cycle's phase, radians; mv: the last
      *  ground direction it moved, a unit vector; hurtW: 0..1, how far into the hurt flinch */
-    this.t = Math.random() * 10; this.phase = 0; this._spW = 0; this._mv = [1, 0]; this._dashW = 0; this.hurtW = 0; this._atkW = 0;
+    this.t = this._rnd() * 10; this.phase = 0; this._spW = 0; this._mv = [1, 0]; this._dashW = 0; this.hurtW = 0; this._atkW = 0;
     /** atkZ: the height of the weapon hand during an attack; reach: how far it reaches forward; spin: the body's
      *  extra turn during a spinning move, radians */
     this._theta = 1.2; this.atkZ = 10; this.reach = 7; this._twist = 0; this.spin = 0; this._atkLean = 0;
@@ -3067,7 +4801,7 @@ class Humanoid {
     this.sq = 0; this.sqV = 0; this.blink = 2; this.facing = 0; this.x = 0; this.y = 0; this.z = 0; this.J = {}; this._smear = null;
     /** capeL: the cape's left edge points (null until it has a cape and has moved) */
     this.capeL = null; this._airW = 0; this._pointW = 0; this._kicking = false;
-    this._pose();
+    this.solvePose();
   }
   /** a squash-and-stretch kick: + stretches (a jump), - squashes (a landing, a hit) */
   kick(v) { this.sqV += v; }
@@ -3096,7 +4830,7 @@ class Humanoid {
   /** world position of a hand ('R' holds the weapon): spawn bullets, sparks or thrown things here */
   hand(which = 'R') { const w = this._w(this.J['hand' + which] || this.J.handR); return [this.x + w[0], this.y + w[1], this.z + w[2]]; }
   /** world position of the weapon tip (sword tip, gun muzzle, staff orb) */
-  tip() { const J = this.J, L = this.o.weapon === 'gun' ? 5 : this.o.weapon === 'staff' ? 10 : this.o.bladeLen, w = this._w(V3.add(J.handR, V3.mul(J.bladeDir, L))); return [this.x + w[0], this.y + w[1], this.z + w[2]]; }
+  tip() { const J = this.J, W = HUMANOID_WEAPONS[this.o.weapon], l = W ? W.length : this.o.bladeLen, L = typeof l === 'function' ? l(this) : l, w = this._w(V3.add(J.handR, V3.mul(J.bladeDir, L))); return [this.x + w[0], this.y + w[1], this.z + w[2]]; }
   /** where a point in the rig's own frame ([forward, right, up]; a joint such as rig.J.head, or one offset from it)
    *  sits, in world units from the rig's feet: add rig.x, y, z for the world point, or project it to draw at a joint */
   worldOffset(p) { return this._w(p); }
@@ -3110,8 +4844,10 @@ class Humanoid {
    *   air: true while jumping or falling (legs tuck), point: true to hold the weapon hand forward (aiming a gun)
    *   attack: { spec, phase: 'wind' | 'active' | 'recover', u: 0..1 }. spec.kick = true swings the right foot instead of the hand
    *   also aim (radians up), crouch, sprint, climb, hang (hangZ: the top it hangs from, above the feet), flip: 0..1 (a roll),
-   *   pose: 'cheer' | 'cast' | 'guard' | 'kneel' | 'crouch' | 'wave' | 'hips' | 'down' | 'die', stance: 'guard' | 'ready',
-   *   down: 0..1
+   *   pose: 'cheer' | 'cast' | 'guard' | 'kneel' | 'crouch' | 'wave' | 'hips' | 'down' | 'die' | 'block' or one of
+   *   E.Humanoid.pose's, tilt (radians: the whole body forward about the feet, a dive) and roll (sideways),
+   *   stance: 'guard' | 'ready', down: 0..1, vz (with climb: the climbing speed), land: k (a heavy landing),
+   *   expr: 'smile' | 'shout' | 'angry' | 'wince', run: 0..1 (run in place)
    */
   update(dt, s = {}) {
     const o = this.o;
@@ -3132,8 +4868,8 @@ class Humanoid {
     }
     this._spW = approach(this._spW, clamp(speed / o.speedRef, 0, 1.25), dt * 7);
     if (speed > 3 && !s.run) {
-      const c = Math.cos(this.facing), sn = Math.sin(this.facing), k = Math.min(1, dt * 10);
-      this._mv[0] = lerp(this._mv[0], (s.vx * c + s.vy * sn) / speed, k); this._mv[1] = lerp(this._mv[1], (-s.vx * sn + s.vy * c) / speed, k);
+      const c = Math.cos(this.facing), sn = Math.sin(this.facing), k = Math.min(1, dt * 10), vx = +s.vx || 0, vy = +s.vy || 0;   // (vx alone, or a NaN, is no move on that axis: never a NaN gait)
+      this._mv[0] = lerp(this._mv[0], (vx * c + vy * sn) / speed, k); this._mv[1] = lerp(this._mv[1], (-vx * sn + vy * c) / speed, k);
     }
     this.phase += dt * speed / (o.stride * o.size * this._strideK() * Math.max(.4, Math.min(1, this._spW)));
     this._dashW = approach(this._dashW, s.dash ? 1 : 0, dt * (s.dash ? 24 : 8));
@@ -3145,7 +4881,7 @@ class Humanoid {
     const pk = this.poseW || (this.poseW = { cheer: 0, cast: 0, guard: 0, kneel: 0, crouch: 0, wave: 0, hips: 0, block: 0 });
     for (const k in pk) pk[k] = approach(pk[k], s.pose === k ? 1 : 0, dt * 9);
     this._stW = approach(this._stW || 0, s.stance === 'guard' ? 1 : 0, dt * 10); this._rdW = approach(this._rdW || 0, s.stance === 'ready' ? 1 : 0, dt * 10);
-    this._climbW = approach(this._climbW || 0, s.climb ? 1 : 0, dt * 12); if (s.climb) this._climbP = (this._climbP || 0) + dt * Math.abs(s.vz || 0) / (.4 * (o.armUpper + o.armLower) * o.size) * Math.PI;   // hands keep pace with the climb   // climb: hand over hand on a ladder
+    this._climbW = approach(this._climbW || 0, s.climb ? 1 : 0, dt * 12); if (s.climb) this._climbP = (this._climbP || 0) + dt * Math.hypot(s.vz || 0, s.vx || 0, s.vy || 0) / (.4 * (o.armUpper + o.armLower) * o.size) * Math.PI;   // hands keep pace with the climb   // climb: hand over hand on a ladder
     this.dieT = s.pose === 'die' ? (this.dieT || 0) + dt : 0;   // pose 'die': a stagger, the knees give, then the body topples
     const dT = s.down !== undefined ? clamp(+s.down, 0, 1) : s.pose === 'down' || this.dieT > .45 ? 1 : 0;
     /** downW: how far down it is, 0..1 (state down, pose 'down' or 'die'): it falls faster and faster and gets up steadily */
@@ -3154,7 +4890,7 @@ class Humanoid {
     this._pointW = approach(this._pointW, s.point ? 1 : 0, dt * (s.point ? 30 : 8));
     this._aimA = approach(this._aimA || 0, s.aim || 0, dt * 14);   // aim: radians above (+) or below (-) level while pointing
     if (s.attack) this._kicking = !!s.attack.spec.kick;
-    this.blink -= dt; if (this.blink < -.12) this.blink = 2 + Math.random() * 3;
+    this.blink -= dt; if (this.blink < -.12) this.blink = 2 + this._rnd() * 3;
     this.sqV += (-260 * this.sq - 15 * this.sqV) * dt; this.sq = clamp(this.sq + this.sqV * dt, -.3, .3);
 
     const A = s.attack; let tLean = 0, tTwist = 0, tLunge = 0, tHop = 0, tCrouch = 0, armT = A ? 1 : 0;
@@ -3206,10 +4942,15 @@ class Humanoid {
     this.lunge = lerp(this.lunge || 0, tLunge, Math.min(1, dt * 22)); this.hop = lerp(this.hop || 0, tHop, Math.min(1, dt * 25)); this._crouchA = lerp(this._crouchA || 0, tCrouch, Math.min(1, dt * 20));
     this._atkLean = lerp(this._atkLean, tLean, Math.min(1, dt * 25));
     this._twist = lerp(this._twist, tTwist, Math.min(1, dt * 25));
-    this._pose();
+    this.solvePose();
     if (o.cape) this._cape(dt);
     if (o.hair.style === 'long' || o.hair.style === 'ponytail') this._hair(dt);
+    if (HOOKS.pose) HOOKS.pose.call(this, dt, s);   // (crawling, swimming, swinging: section 16c)
     if (s.flip > 0 && s.flip < 1) this._roll(s.flip);
+    const OW = this._ownW || (this._ownW = {});   // a game's own held poses (E.Humanoid.pose), eased in and out as state.pose names them, over the solve
+    for (const id in HUMANOID_POSES) { const w = OW[id] = approach(OW[id] || 0, s.pose === id ? 1 : 0, dt * 9); if (w > 0) HUMANOID_POSES[id](this.J, w, this); }
+    const tl = s.tilt || 0, rl = s.roll || 0;   // the whole body tilted forward (a dive, a fall) and rolled sideways (a cartwheel's lean), radians, about the feet
+    if (tl || rl) { const ct = Math.cos(tl), st = Math.sin(tl), cr = Math.cos(rl), sr = Math.sin(rl); for (const k in this.J) { const q = this.J[k]; if (!q) continue; const f = q[0] * ct + q[2] * st, z0 = -q[0] * st + q[2] * ct; this.J[k] = [f, q[1] * cr + z0 * sr, -q[1] * sr + z0 * cr]; } }
     // weapon trail: remember where the blade (or fist, or foot) really went, so the smear works in every view
     const T = this.trail;
     for (const p of T) p.age += dt;
@@ -3217,7 +4958,7 @@ class Humanoid {
     while (T.length && T[0].age > maxAge) T.shift();
     const atk = s.attack, swinging = atk && (atk.phase === 'active' || (atk.phase === 'recover' && atk.u < .12));
     if (swinging && (atk.spec.blade !== 0 || atk.spec.kick || !o.weapon || atk.spec.hand === 'L')) {
-      const J = this.J, kick = atk.spec.kick, left = atk.spec.hand === 'L', sword = o.weapon === 'sword' && !kick && !left;
+      const J = this.J, kick = atk.spec.kick, left = atk.spec.hand === 'L', sword = !!(HUMANOID_WEAPONS[o.weapon] || {}).blade && !kick && !left;
       const b = kick ? J.kneeR : sword ? V3.add(J.handR, V3.mul(J.bladeDir, 2)) : left ? J.elbowL : J.elbowR, t = kick ? J.footR : sword ? V3.add(J.handR, V3.mul(J.bladeDir, o.bladeLen)) : left ? J.handL : J.handR;
       const wb = this._w(b), wt = this._w(t), last = T[T.length - 1];
       if (last && Math.hypot(this.x + wt[0] - last.t[0], this.y + wt[1] - last.t[1], this.z + wt[2] - last.t[2]) > 14 * o.size) T.length = 0;   // a jump (teleport, respawn): start a new ribbon
@@ -3243,7 +4984,9 @@ class Humanoid {
       if (B.z > headTop) B.z = headTop;   // no plume over the head on attacks and knockbacks
     }
   }
-  _pose() {
+  /** set the joints J from the rig's state this step (update and setPose call it); a clip player may wrap it on one rig:
+   *  const base = rig.solvePose; rig.solvePose = function () { base.call(this); ...move J... } */
+  solvePose() {
     const o = this.o, J = this.J, sp = Math.min(1, this._spW), mf = this._mv[0], mr = this._mv[1], ph = this.phase, dash = this._dashW, hurt = this.hurtW, rz = V3.rz, add = V3.add;
     const breathe = Math.sin(this.t * 2.3) * (1 - sp);
     const bob = (.5 - Math.abs(Math.cos(ph)) * 1.3) * sp;
@@ -3312,7 +5055,7 @@ class Humanoid {
       const [elbow, h2] = ik3(sh, hand, o.armUpper, o.armLower, [-1, s * .7, -.2]);
       J[s > 0 ? 'elbowR' : 'elbowL'] = elbow; J[s > 0 ? 'handR' : 'handL'] = h2;
     }
-    const wp = o.weapon, rest = V3.norm(wp === 'staff' ? [.3, .15, 1] : wp === 'gun' ? [.8, 0, -.6] : [.55, .35, -.75]), atk = aDir;
+    const wp = o.weapon, rest = V3.norm((HUMANOID_WEAPONS[wp] || HUMANOID_WEAPONS.sword).rest), atk = aDir;
     let bd = V3.lerp(rest, atk, this._kicking || sA < 0 ? 0 : aw);
     if (this._from && this._windK < 1 && !this._kicking && sA > 0) bd = V3.lerp(this._from.bd, bd, this._windK);   // the weapon turns from where it was
     if (PW.cheer > 0) bd = V3.lerp(bd, [.15, .05, 1], PW.cheer);   // raised in triumph, point up
@@ -3347,7 +5090,7 @@ class Humanoid {
     cg.clearRect(0, 0, S, S); g2.clearRect(0, 0, S, S);
     const PW = this.poseW || {}, keep = { trail: this.trail, cheat: this._cheat, pitch: this._pitch, cape: this.o.cape, weapon: this.o.weapon, down: this.downW, kneel: PW.kneel, cheer: PW.cheer, cast: PW.cast, hurt: this.hurtW };
     const pose = o.upright !== false && (keep.down > 0 || keep.kneel > 0 || keep.cheer > 0 || keep.cast > 0 || keep.hurt > 0);
-    if (pose) { this.downW = 0; this.hurtW = 0; if (this.poseW) PW.kneel = PW.cheer = PW.cast = 0; this._pose(); }
+    if (pose) { this.downW = 0; this.hurtW = 0; if (this.poseW) PW.kneel = PW.cheer = PW.cast = 0; this.solvePose(); }
     if (o.cape === false) this.o.cape = null;
     if (o.weapon === false) this.o.weapon = null;
     { const st = clamp(1 - v.pitchDeg / 45, 0, 1), camA = Math.atan2(v.fy, v.fx); this._cheat = st > 0 && this.o.cheat ? clamp(angDiff(this.facing, camA), -this.o.cheat, this.o.cheat) * st : 0; }   // frame the head where draw() will put it
@@ -3357,7 +5100,7 @@ class Humanoid {
       this.draw(cg, Math.round(S / 2 - hp[0]), Math.round(S * (o.headY || .46) - hp[1]), v);
     } finally {
       this.trail = keep.trail; this._cheat = keep.cheat; this._pitch = keep.pitch; this.o.cape = keep.cape; this.o.weapon = keep.weapon;
-      if (pose) { this.downW = keep.down; this.hurtW = keep.hurt; if (this.poseW) { PW.kneel = keep.kneel; PW.cheer = keep.cheer; PW.cast = keep.cast; } this._pose(); }
+      if (pose) { this.downW = keep.down; this.hurtW = keep.hurt; if (this.poseW) { PW.kneel = keep.kneel; PW.cheer = keep.cheer; PW.cast = keep.cast; } this.solvePose(); }
     }
     if (o.tint) { cg.globalCompositeOperation = 'source-atop'; cg.globalAlpha = .6; cg.fillStyle = o.tint; cg.fillRect(0, 0, S, S); cg.globalAlpha = 1; cg.globalCompositeOperation = 'source-over'; }
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g2.drawImage(cv, dx, dy);   // outline like the in-game sprite
@@ -3423,7 +5166,7 @@ class Humanoid {
   draw(g, ox, oy, view) {
     this._pitch = view.pitchDeg;
     if (this.o.charView !== false) view = charView(view);
-    if (view.id !== 'portrait') this._lastView = view;   // drawSmear projects the trail with the same view
+    if (view.id !== 'portrait') this.lastView = view;   // drawSmear projects the trail with the same view
     // cheated 3/4 pose: in side-ish views turn the body partly toward the camera, like hand-drawn sprites
     const st = clamp(1 - view.pitchDeg / 45, 0, 1), camA = Math.atan2(view.fy, view.fx);
     this._camSide = Math.cos(camA - this.facing - Math.PI / 2) >= 0 ? 1 : -1;   // which hand the camera sees
@@ -3616,28 +5359,9 @@ class Humanoid {
       ops.push({ d: hd[2] + .02, f: () => { px.disc(g, hd[0], hd[1], Math.max(.6, .82 * u * lw - .35), far ? ht.deep : ht.sh); px.disc(g, hd[0] - .5, hd[1] - .5, Math.max(.4, .58 * u * lw - .35), far ? ht.sh : ht.base); } });
       if (o.armor) { const pad = Sp(s > 0 ? J.shR : J.shL, -.1, s * .3, .5), m = tones(C.plate || C.metal); ops.push({ d: sh[2] + .03, f: () => { px.disc(g, pad[0], pad[1], 1.55 * u, far ? m.deep : m.sh); px.disc(g, pad[0] - .6, pad[1] - .6, Math.max(.5, 1.55 * u - 1), far ? m.sh : m.base); px.dot(g, pad[0] - u * .8, pad[1] - u * .8, m.hi); } }); }
     }
-    // ---- weapons ----
-    if (o.weaponDraw) o.weaponDraw(this._weaponApi(g, Sp, Q, u, ops, view));   // GTM-PATCH(8): a game's own weapon models, sorted with the limbs
-    else if (o.weapon === 'gun') {
-      const hd = J.handR, bd = J.bladeDir, Hn = Q.handR, mz = Sp(hd, bd[0] * 5.5, bd[1] * 5.5, bd[2] * 5.5), gp = Sp(hd, -bd[0] * .6, -bd[1] * .6, -bd[2] * .6 - 1.4), m = tones(C.metal);
-      ops.push({ d: Hn[2] + .03, f: () => { cap(Hn, gp, .8 * u, .7 * u, m.deep); cap(Hn, mz, .95 * u, .75 * u, m.sh); cap(Hn, mz, Math.max(.4, .95 * u - .8), Math.max(.4, .75 * u - .8), m.base, -.5, -.5); px.dot(g, mz[0], mz[1], '#ffffff'); } });
-    } else if (o.weapon === 'staff') {
-      const hd = J.handR, bd = J.bladeDir, Hn = Q.handR, top = Sp(hd, bd[0] * 10, bd[1] * 10, bd[2] * 10), bot = Sp(hd, -bd[0] * 7, -bd[1] * 7, -bd[2] * 7), wt = tones(C.staff || '#8a5a32'), ot = tones(C.orb || '#7fe3ff');
-      ops.push({ d: (Hn[2] + top[2]) / 2, f: () => { cap(bot, top, .6 * u, .6 * u, wt.sh); px.line(g, bot[0] - .5, bot[1] - .5, top[0] - .5, top[1] - .5, wt.lt); px.glow(g, 1); px.disc(g, top[0], top[1], Math.max(1, u * 1.5), ot.sh); px.disc(g, top[0] - .6, top[1] - .6, Math.max(.6, u * 1.5 - 1), ot.base); px.dot(g, top[0] - 1, top[1] - 1, '#ffffff'); } });
-    }
-    if (o.weapon === 'sword' && !o.weaponDraw) {
-      const hd = J.handR, bd = J.bladeDir, Lb = o.bladeLen, Hn = Q.handR, sl = Math.hypot(bd[0], bd[1]) || 1, gx = -bd[1] / sl * 1.8, gy = bd[0] / sl * 1.8;
-      const tip = Sp(hd, bd[0] * Lb, bd[1] * Lb, bd[2] * Lb), b0 = Sp(hd, bd[0] * 1.5, bd[1] * 1.5, bd[2] * 1.5), pom = Sp(hd, -bd[0] * 1.5, -bd[1] * 1.5, -bd[2] * 1.5);
-      const g0 = Sp(hd, bd[0] * 1.5 + gx, bd[1] * 1.5 + gy, bd[2] * 1.5), g1 = Sp(hd, bd[0] * 1.5 - gx, bd[1] * 1.5 - gy, bd[2] * 1.5), m = tones(C.metal), h = tones(C.hilt);
-      ops.push({ d: (Hn[2] + tip[2]) / 2, f: () => {
-        const vx = tip[0] - b0[0], vy = tip[1] - b0[1], l = Math.hypot(vx, vy) || 1, nx = -vy / l * Math.max(.7, .65 * u), ny = vx / l * Math.max(.7, .65 * u);
-        px.poly(g, [[b0[0] + nx, b0[1] + ny], [tip[0], tip[1]], [b0[0] - nx, b0[1] - ny]], m.sh);
-        px.line(g, b0[0] - nx * .4, b0[1] - ny * .4, tip[0], tip[1], m.hi); px.line(g, b0[0] + nx * .5, b0[1] + ny * .5, tip[0], tip[1], m.base);
-        px.line(g, pom[0], pom[1], Hn[0], Hn[1], '#5a3620', Math.max(1, Math.round(u * .7)));
-        cap(g0, g1, .55 * u, .55 * u, h.sh); px.line(g, g0[0] - .5, g0[1] - .5, g1[0] - .5, g1[1] - .5, h.lt);
-        px.disc(g, pom[0], pom[1], Math.max(.5, .6 * u - .35), h.base); px.dot(g, tip[0], tip[1], '#ffffff');
-      } });
-    }
+    // ---- the weapon (E.Humanoid.weapons), and the game's own drawing under and over the body ----
+    { const W = HUMANOID_WEAPONS[o.weapon]; if (W && W.draw) W.draw(this._weaponDraw('hd', g, Q, Sp, u, ops, cap)); }
+    if (o.draw) this._drawHooks(g, Q, ops);
     ops.sort((a, b) => a.d - b.d);
     for (const op of ops) op.f();
   }
@@ -3698,60 +5422,31 @@ class Humanoid {
       seg(sh, el, far ? C.clothDk : C.cloth, lw); seg(el, hd, far ? C.skinDk : C.skin, lw);
       ops.push({ d: hd[2] + .02, f: () => px.rect(g, hd[0] - 1, hd[1] - 1, 2, 2, far ? C.skinDk : C.skin) });
     }
-    if (o.weaponDraw) o.weaponDraw(this._weaponApi(g, Sp, Q, sc, ops, view));   // GTM-PATCH(8): as in the HD rig
-    else if (o.weapon === 'gun') {
-      const hd = J.handR, bd = J.bladeDir, Hn = Q.handR, mz = Sp(hd, bd[0] * 5, bd[1] * 5, bd[2] * 5), gp = Sp(hd, -bd[0] * .6, -bd[1] * .6, -bd[2] * .6 - 1.2);
-      ops.push({ d: Hn[2] + .03, f: () => { px.line(g, Hn[0], Hn[1], gp[0], gp[1], C.metalDk, 2); px.line(g, gp[0], gp[1], mz[0], mz[1], C.metalDk, 2); px.line(g, Hn[0], Hn[1] - 1, mz[0], mz[1] - 1, C.metal); px.dot(g, mz[0], mz[1], '#ffffff'); } });
-    } else if (o.weapon === 'staff') {
-      const hd = J.handR, bd = J.bladeDir, Hn = Q.handR, top = Sp(hd, bd[0] * 10, bd[1] * 10, bd[2] * 10), bot = Sp(hd, -bd[0] * 7, -bd[1] * 7, -bd[2] * 7);
-      ops.push({ d: (Hn[2] + top[2]) / 2, f: () => { px.line(g, bot[0], bot[1], top[0], top[1], C.staff || '#8a5a32', Math.max(1, Math.round(sc * .9))); px.glow(g, 1); px.disc(g, top[0], top[1], Math.max(1, sc * 1.4), C.orb || '#7fe3ff'); px.dot(g, top[0] - 1, top[1] - 1, '#ffffff'); } });
-    }
-    if (o.weapon === 'sword' && !o.weaponDraw) {
-      const hd = J.handR, bd = J.bladeDir, L = o.bladeLen, Hn = Q.handR, sl = Math.hypot(bd[0], bd[1]) || 1, sx = -bd[1] / sl * 1.6, sy = bd[0] / sl * 1.6;
-      const tip = Sp(hd, bd[0] * L, bd[1] * L, bd[2] * L), b0 = Sp(hd, bd[0] * 1.4, bd[1] * 1.4, bd[2] * 1.4), pom = Sp(hd, -bd[0] * 1.2, -bd[1] * 1.2, -bd[2] * 1.2);
-      const g0 = Sp(hd, bd[0] * 1.4 + sx, bd[1] * 1.4 + sy, bd[2] * 1.4), g1 = Sp(hd, bd[0] * 1.4 - sx, bd[1] * 1.4 - sy, bd[2] * 1.4);
-      ops.push({
-        d: (Hn[2] + tip[2]) / 2, f: () => {
-          px.line(g, pom[0], pom[1], Hn[0], Hn[1], '#5a3620'); px.line(g, g0[0], g0[1], g1[0], g1[1], C.hilt);
-          px.line(g, b0[0] + 1, b0[1], tip[0], tip[1], C.metalDk); px.line(g, b0[0], b0[1], tip[0], tip[1], C.metal); px.dot(g, tip[0], tip[1], '#ffffff');
-        }
-      });
-    }
+    { const W = HUMANOID_WEAPONS[o.weapon]; if (W && W.draw) W.draw(this._weaponDraw('classic', g, Q, Sp, sc, ops, null)); }   // (E.Humanoid.weapons)
+    if (o.draw) this._drawHooks(g, Q, ops);
     ops.sort((a, b) => a.d - b.d);
     for (const op of ops) op.f();
   }
-  /** GTM-PATCH(8): what o.weaponDraw(api) gets to draw a weapon of its own in the rig's frame, sorted with the limbs:
-   *  { g, P(p, df, dr, dz) (a rig-local [f, r, z] point plus an offset -> [screen x, screen y, depth]), J (the joints:
-   *  handR, handL, bladeDir...), Q (the joints on screen), u (screen pixels a unit), push(depth, fn) (draw fn at that
-   *  depth among the limbs), view, rig, classic (the stick style) } */
-  _weaponApi(g, Sp, Q, u, ops, view) { return { g, P: Sp, J: this.J, Q, u, view, rig: this, classic: this.o.style === 'classic', push: (d, f) => ops.push({ d, f }) }; }
   _hat(g, Sp, J, r, H) {
-    const h = this.o.hat, st = h.style || 'cap', c = h.color || '#d83a2a', R = this.o.headR, dk = shade(c, -.3);
-    if (st === 'cap') {            // plumber / baseball cap with a brim facing forward
-      const t = Sp(J.head, -.4, 0, R * .55), b = Sp(J.head, R * 1.05, 0, R * .25), b2 = Sp(J.head, R * 1.7, 0, R * .1);
-      px.disc(g, t[0], t[1], r * .92, c); px.line(g, b[0], b[1], b2[0], b2[1], dk, 2);
-    } else if (st === 'pointed') { // elf / wizard cap flopping backward (two triangles so it reads from the side and the front)
-      const a = Sp(J.head, R * .2, -R * .95, R * .45), b = Sp(J.head, R * .2, R * .95, R * .45), f = Sp(J.head, R * .75, 0, R * .5), k = Sp(J.head, -R * .9, 0, R * .25), tip = Sp(J.head, -R * 2.3, 0, R * 1.6);
-      px.poly(g, [f, k, tip], c); px.poly(g, [a, b, tip], c); px.line(g, a[0], a[1], b[0], b[1], dk); px.line(g, f[0], f[1], k[0], k[1], dk);
-    } else if (st === 'helmet') {  // robot / knight helmet that leaves the face open
-      const t = Sp(J.head, -.8, 0, .6), cr = Sp(J.head, 0, 0, R * 1.05);
-      px.disc(g, t[0], t[1], r * 1.02, c); px.disc(g, cr[0], cr[1], Math.max(1, r * .28), shade(c, .35));
-      const f = Sp(J.head, R * .75, 0, -.2); px.disc(g, f[0], f[1], r * .55, this.C.skin);
-    } else if (st === 'band') {    // headband around the forehead with two tails
-      const a = Sp(J.head, R * .6, -R * .9, R * .55), b = Sp(J.head, R * .6, R * .9, R * .55), f = Sp(J.head, R * .95, 0, R * .5), k = Sp(J.head, -R * .95, 0, R * .5), t2 = Sp(J.head, -R * 2.2, -.6, -.4), t3 = Sp(J.head, -R * 2, .6, -1.2);
-      px.line(g, a[0], a[1], b[0], b[1], c, 2); px.line(g, f[0], f[1], k[0], k[1], c, 2); px.line(g, k[0], k[1], t2[0], t2[1], c); px.line(g, k[0], k[1], t3[0], t3[1], c);
-    } else if (st === 'crown') {
-      for (const k of [-1, 0, 1]) { const p = Sp(J.head, 0, k * R * .6, R * .9), q = Sp(J.head, 0, k * R * .6, R * 1.6); px.line(g, p[0], p[1], q[0], q[1], c, 2); }
-      const a = Sp(J.head, 0, -R * .8, R * .85), b = Sp(J.head, 0, R * .8, R * .85); px.line(g, a[0], a[1], b[0], b[1], c, 2);
-    }
-    void H;
+    const h = this.o.hat, st = h.style || 'cap', c = h.color || '#d83a2a', draw = HUMANOID_HATS[st];
+    if (draw) draw({ g, Sp, J, r, R: this.o.headR, c, dk: shade(c, -.3), H, rig: this, at: (f, rr, z) => Sp(J.head, f, rr, z) });   // (E.Humanoid.hats: at(forward, right, up) a point round the head)
   }
+  // what a weapon's draw(w) gets: w.style ('hd' | 'classic'), g, the rig and its o, C, J, Q (the joints on screen: [x, y,
+  // depth]), Sp(joint, f, r, z) (a point near a joint, projected), u (screen pixels a unit), at(t, dx, dy, dz) (the point
+  // t units along it from the hand, nudged), hand (Q.handR), push(depth, fn) (drawn in depth order with the body), cap
+  // (the HD style's capsule), and the raw hd (J.handR), bd (its direction), ops
+  _weaponDraw(style, g, Q, Sp, u, ops, cap) {
+    const J = this.J, hd = J.handR, bd = J.bladeDir;
+    return { style, g, rig: this, o: this.o, C: this.C, J, Q, Sp, u, ops, cap, hd, bd, hand: Q.handR, at: (t, dx = 0, dy = 0, dz = 0) => Sp(hd, bd[0] * t + dx, bd[1] * t + dy, bd[2] * t + dz), push: (d, f) => ops.push({ d, f }) };
+  }
+  // o.draw: { under(g, Q, rig), over(g, Q, rig) }: the game's own drawing before and after the body (Q: the joints on screen)
+  _drawHooks(g, Q, ops) { const D = this.o.draw; if (D.under) ops.push({ d: -1e9, f: () => D.under(g, Q, this) }); if (D.over) ops.push({ d: 1e9, f: () => D.over(g, Q, this) }); }
   /** motion smear for the current swing, queued in front of the rig */
   drawSmear(r, colors = ['#ffffff', '#dff8ff', '#8fe0f2', '#4bb1d4']) {
     const T = this.trail;
     if (T.length >= 2) {   // ribbon along the real blade path: correct in side, top-down and every other view
       r.queue(this.x, this.y, this.z + 1, g => {
-        const lv = this._lastView, cv = lv && lv.id === r.view.id ? lv : this.o.charView !== false ? charView(r.view) : r.view;   // the angle the rig was drawn from
+        const lv = this.lastView, cv = lv && lv.id === r.view.id ? lv : this.o.charView !== false ? charView(r.view) : r.view;   // the angle the rig was drawn from
         const W = cv === r.view ? (p, w) => r.w(w[0], w[1], w[2]) : (p, w) => { const s = r.w(p.o[0], p.o[1], p.o[2]), q = cv.p(w[0] - p.o[0], w[1] - p.o[1], w[2] - p.o[2]); return [s[0] + q[0], s[1] + q[1]]; };
         px.glow(g, .85);
         const n = T.length - 1, taper = (p, u) => V3.lerp(p.t, p.b, .25 + .75 * u);   // older samples are narrower
@@ -3798,6 +5493,101 @@ class Humanoid {
   }
 }
 E.Humanoid = Humanoid;
+/* the Humanoid's registries (a game's own weapons, hats and held poses beside the built-ins, which are on them too) */
+/** the weapons a Humanoid holds (o.weapon), by id: E.Humanoid.weapon(id, { length, rest, blade, draw(w) }) adds one */
+const HUMANOID_WEAPONS = {};
+/** the hats a Humanoid wears (o.hat: an id, or { style: id, color }), by id: E.Humanoid.hat(id, draw(h)) adds one */
+const HUMANOID_HATS = {};
+/** held poses of a game's own (state.pose: an id), by id: E.Humanoid.pose(id, (J, w, rig) => ...) adds one */
+const HUMANOID_POSES = {};
+HUMANOID_WEAPONS.sword = { length: rig => rig.o.bladeLen, rest: [.55, .35, -.75], blade: true, draw(w) {
+  const { g, C, J, Q, Sp, ops, cap, o } = w, u = w.u, sc = w.u;
+  if (w.style === 'hd') {
+    const hd = J.handR, bd = J.bladeDir, Lb = o.bladeLen, Hn = Q.handR, sl = Math.hypot(bd[0], bd[1]) || 1, gx = -bd[1] / sl * 1.8, gy = bd[0] / sl * 1.8;
+    const tip = Sp(hd, bd[0] * Lb, bd[1] * Lb, bd[2] * Lb), b0 = Sp(hd, bd[0] * 1.5, bd[1] * 1.5, bd[2] * 1.5), pom = Sp(hd, -bd[0] * 1.5, -bd[1] * 1.5, -bd[2] * 1.5);
+    const g0 = Sp(hd, bd[0] * 1.5 + gx, bd[1] * 1.5 + gy, bd[2] * 1.5), g1 = Sp(hd, bd[0] * 1.5 - gx, bd[1] * 1.5 - gy, bd[2] * 1.5), m = tones(C.metal), h = tones(C.hilt);
+    ops.push({ d: (Hn[2] + tip[2]) / 2, f: () => {
+      const vx = tip[0] - b0[0], vy = tip[1] - b0[1], l = Math.hypot(vx, vy) || 1, nx = -vy / l * Math.max(.7, .65 * u), ny = vx / l * Math.max(.7, .65 * u);
+      px.poly(g, [[b0[0] + nx, b0[1] + ny], [tip[0], tip[1]], [b0[0] - nx, b0[1] - ny]], m.sh);
+      px.line(g, b0[0] - nx * .4, b0[1] - ny * .4, tip[0], tip[1], m.hi); px.line(g, b0[0] + nx * .5, b0[1] + ny * .5, tip[0], tip[1], m.base);
+      px.line(g, pom[0], pom[1], Hn[0], Hn[1], '#5a3620', Math.max(1, Math.round(u * .7)));
+      cap(g0, g1, .55 * u, .55 * u, h.sh); px.line(g, g0[0] - .5, g0[1] - .5, g1[0] - .5, g1[1] - .5, h.lt);
+      px.disc(g, pom[0], pom[1], Math.max(.5, .6 * u - .35), h.base); px.dot(g, tip[0], tip[1], '#ffffff');
+    } });
+  } else {
+    const hd = J.handR, bd = J.bladeDir, L = o.bladeLen, Hn = Q.handR, sl = Math.hypot(bd[0], bd[1]) || 1, sx = -bd[1] / sl * 1.6, sy = bd[0] / sl * 1.6;
+    const tip = Sp(hd, bd[0] * L, bd[1] * L, bd[2] * L), b0 = Sp(hd, bd[0] * 1.4, bd[1] * 1.4, bd[2] * 1.4), pom = Sp(hd, -bd[0] * 1.2, -bd[1] * 1.2, -bd[2] * 1.2);
+    const g0 = Sp(hd, bd[0] * 1.4 + sx, bd[1] * 1.4 + sy, bd[2] * 1.4), g1 = Sp(hd, bd[0] * 1.4 - sx, bd[1] * 1.4 - sy, bd[2] * 1.4);
+    ops.push({
+      d: (Hn[2] + tip[2]) / 2, f: () => {
+        px.line(g, pom[0], pom[1], Hn[0], Hn[1], '#5a3620'); px.line(g, g0[0], g0[1], g1[0], g1[1], C.hilt);
+        px.line(g, b0[0] + 1, b0[1], tip[0], tip[1], C.metalDk); px.line(g, b0[0], b0[1], tip[0], tip[1], C.metal); px.dot(g, tip[0], tip[1], '#ffffff');
+      }
+    });
+  }
+} };
+HUMANOID_WEAPONS.gun = { length: 5, rest: [.8, 0, -.6], blade: false, draw(w) {
+  const { g, C, J, Q, Sp, ops, cap, o } = w, u = w.u, sc = w.u;
+  if (w.style === 'hd') {
+    const hd = J.handR, bd = J.bladeDir, Hn = Q.handR, mz = Sp(hd, bd[0] * 5.5, bd[1] * 5.5, bd[2] * 5.5), gp = Sp(hd, -bd[0] * .6, -bd[1] * .6, -bd[2] * .6 - 1.4), m = tones(C.metal);
+    ops.push({ d: Hn[2] + .03, f: () => { cap(Hn, gp, .8 * u, .7 * u, m.deep); cap(Hn, mz, .95 * u, .75 * u, m.sh); cap(Hn, mz, Math.max(.4, .95 * u - .8), Math.max(.4, .75 * u - .8), m.base, -.5, -.5); px.dot(g, mz[0], mz[1], '#ffffff'); } });
+  } else {
+    const hd = J.handR, bd = J.bladeDir, Hn = Q.handR, mz = Sp(hd, bd[0] * 5, bd[1] * 5, bd[2] * 5), gp = Sp(hd, -bd[0] * .6, -bd[1] * .6, -bd[2] * .6 - 1.2);
+    ops.push({ d: Hn[2] + .03, f: () => { px.line(g, Hn[0], Hn[1], gp[0], gp[1], C.metalDk, 2); px.line(g, gp[0], gp[1], mz[0], mz[1], C.metalDk, 2); px.line(g, Hn[0], Hn[1] - 1, mz[0], mz[1] - 1, C.metal); px.dot(g, mz[0], mz[1], '#ffffff'); } });
+  }
+} };
+HUMANOID_WEAPONS.staff = { length: 10, rest: [.3, .15, 1], blade: false, draw(w) {
+  const { g, C, J, Q, Sp, ops, cap, o } = w, u = w.u, sc = w.u;
+  if (w.style === 'hd') {
+    const hd = J.handR, bd = J.bladeDir, Hn = Q.handR, top = Sp(hd, bd[0] * 10, bd[1] * 10, bd[2] * 10), bot = Sp(hd, -bd[0] * 7, -bd[1] * 7, -bd[2] * 7), wt = tones(C.staff || '#8a5a32'), ot = tones(C.orb || '#7fe3ff');
+    ops.push({ d: (Hn[2] + top[2]) / 2, f: () => { cap(bot, top, .6 * u, .6 * u, wt.sh); px.line(g, bot[0] - .5, bot[1] - .5, top[0] - .5, top[1] - .5, wt.lt); px.glow(g, 1); px.disc(g, top[0], top[1], Math.max(1, u * 1.5), ot.sh); px.disc(g, top[0] - .6, top[1] - .6, Math.max(.6, u * 1.5 - 1), ot.base); px.dot(g, top[0] - 1, top[1] - 1, '#ffffff'); } });
+  } else {
+    const hd = J.handR, bd = J.bladeDir, Hn = Q.handR, top = Sp(hd, bd[0] * 10, bd[1] * 10, bd[2] * 10), bot = Sp(hd, -bd[0] * 7, -bd[1] * 7, -bd[2] * 7);
+    ops.push({ d: (Hn[2] + top[2]) / 2, f: () => { px.line(g, bot[0], bot[1], top[0], top[1], C.staff || '#8a5a32', Math.max(1, Math.round(sc * .9))); px.glow(g, 1); px.disc(g, top[0], top[1], Math.max(1, sc * 1.4), C.orb || '#7fe3ff'); px.dot(g, top[0] - 1, top[1] - 1, '#ffffff'); } });
+  }
+} };
+HUMANOID_HATS.cap = h => {
+  const { g, Sp, J, r, R, c, dk } = h;
+  const t = Sp(J.head, -.4, 0, R * .55), b = Sp(J.head, R * 1.05, 0, R * .25), b2 = Sp(J.head, R * 1.7, 0, R * .1);
+  px.disc(g, t[0], t[1], r * .92, c); px.line(g, b[0], b[1], b2[0], b2[1], dk, 2);
+};
+HUMANOID_HATS.band = h => {
+  const { g, Sp, J, r, R, c, dk } = h;
+  const a = Sp(J.head, R * .6, -R * .9, R * .55), b = Sp(J.head, R * .6, R * .9, R * .55), f = Sp(J.head, R * .95, 0, R * .5), k = Sp(J.head, -R * .95, 0, R * .5), t2 = Sp(J.head, -R * 2.2, -.6, -.4), t3 = Sp(J.head, -R * 2, .6, -1.2);
+  px.line(g, a[0], a[1], b[0], b[1], c, 2); px.line(g, f[0], f[1], k[0], k[1], c, 2); px.line(g, k[0], k[1], t2[0], t2[1], c); px.line(g, k[0], k[1], t3[0], t3[1], c);
+};
+HUMANOID_HATS.crown = h => {
+  const { g, Sp, J, r, R, c, dk } = h;
+  for (const k of [-1, 0, 1]) { const p = Sp(J.head, 0, k * R * .6, R * .9), q = Sp(J.head, 0, k * R * .6, R * 1.6); px.line(g, p[0], p[1], q[0], q[1], c, 2); }
+  const a = Sp(J.head, 0, -R * .8, R * .85), b = Sp(J.head, 0, R * .8, R * .85); px.line(g, a[0], a[1], b[0], b[1], c, 2);
+};
+HUMANOID_HATS.helmet = h => {
+  const { g, Sp, J, r, R, c, dk } = h;
+  const t = Sp(J.head, -.8, 0, .6), cr = Sp(J.head, 0, 0, R * 1.05);
+  px.disc(g, t[0], t[1], r * 1.02, c); px.disc(g, cr[0], cr[1], Math.max(1, r * .28), shade(c, .35));
+  const f = Sp(J.head, R * .75, 0, -.2); px.disc(g, f[0], f[1], r * .55, h.rig.C.skin);
+};
+HUMANOID_HATS.pointed = h => {
+  const { g, Sp, J, r, R, c, dk } = h;
+  const a = Sp(J.head, R * .2, -R * .95, R * .45), b = Sp(J.head, R * .2, R * .95, R * .45), f = Sp(J.head, R * .75, 0, R * .5), k = Sp(J.head, -R * .9, 0, R * .25), tip = Sp(J.head, -R * 2.3, 0, R * 1.6);
+  px.poly(g, [f, k, tip], c); px.poly(g, [a, b, tip], c); px.line(g, a[0], a[1], b[0], b[1], dk); px.line(g, f[0], f[1], k[0], k[1], dk);
+};
+/** the weapons a Humanoid may hold, by id: the built-ins (sword, gun, staff) and a game's own */
+Humanoid.weapons = HUMANOID_WEAPONS;
+/** the hats a Humanoid may wear, by id: the built-ins (cap, band, crown, helmet, pointed) and a game's own */
+Humanoid.hats = HUMANOID_HATS;
+/** the held poses of a game's own, by id (the built-in poses are the rig's own solve: state.pose names either) */
+Humanoid.poses = HUMANOID_POSES;
+/** a weapon of the game's own (or a built-in replaced): { length: the tip's distance from the hand (a number, or rig =>
+ *  one; tip() and the swing's trail), rest: [forward, right, up] the way it points held at rest, blade: true (a swing
+ *  smears along it), draw(w): its drawing in both styles (w.style, w.at(t), w.push(depth, fn), w.u: rig._weaponDraw) } */
+Humanoid.weapon = (id, spec) => { HUMANOID_WEAPONS[id] = Object.assign({ length: 10, rest: [.55, .35, -.75], blade: true }, spec); return HUMANOID_WEAPONS[id]; };
+/** a hat of the game's own: draw(h) with h.at(forward, right, up) a point round the head on screen, h.r its radius
+ *  there, h.c its color (o.hat.color), h.dk a darker one, h.g, h.rig */
+Humanoid.hat = (id, draw) => { HUMANOID_HATS[id] = draw; return draw; };
+/** a held pose of the game's own: fn(J, w, rig) moves the joints (the rig's frame: forward, right, up) toward the pose by
+ *  w, 0..1, which eases in and out as state.pose names it or not (blended over the rig's solve) */
+Humanoid.pose = (id, fn) => { HUMANOID_POSES[id] = fn; return fn; };
 
 /**
  * Attack: the wind-up / active / recover timer every melee game needs (swords, punches, kicks, claws).
@@ -4122,6 +5912,13 @@ function facade(f, t) {
 }
 /** a direction as a unit ground vector: an angle (radians) or [dx, dy] */
 const groundDir = d => { if (typeof d === 'number') return [Math.cos(d), Math.sin(d)]; const l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; };
+/** the screen around a baked floor f ({ x0, y0, w, h }): up to four rectangles, rect(x, y, w, h) in buffer pixels */
+function outsideRects(r, f, rect) {
+  const x0 = Math.round(f.x0 - r.ix), y0 = Math.round(f.y0 - r.iy), x1 = x0 + f.w, y1 = y0 + f.h, W = r.bw, H = r.bh;
+  if (y0 > 0) rect(0, 0, W, Math.min(H, y0)); if (y1 < H) rect(0, Math.max(0, y1), W, H - Math.max(0, y1));
+  const a = Math.max(0, y0), b = Math.min(H, y1); if (b > a) { if (x0 > 0) rect(0, a, Math.min(W, x0), b - a); if (x1 < W) rect(Math.max(0, x1), a, W - Math.max(0, x1), b - a); }
+}
+const FLOOR_CHUNK = 128, FLOOR_CHUNKED = 128 * 128;   // a floor chunk's side in screen pixels; maps of more cells bake in chunks
 class TileMap {
   /**
    * Walls standing on a floor (top-down, isometric, brawler). Either
@@ -4136,6 +5933,7 @@ class TileMap {
    * - floorTex: floorTex(x, y, floorTag, view) -> [r, g, b] or [r, g, b, glow]
    * - floorMat, floorMats: a material for the floor, floorMats: { tag: material } for tagged cells (in place of floorTex)
    * - block: ['water', 'lava'] floor tags nobody can walk on (or put block: true in a legend entry)
+   * - chunks: bake the floor in squares near the camera (true, false; by default a map of more than 128 x 128 cells)
    */
   constructor(o = {}) {
     /** T: the tile size in world units (16) */
@@ -4161,6 +5959,8 @@ class TileMap {
      *  camera and the floor drop low (types with cut: true; false turns it off); floors: the baked floor images by
      *  view (floors = {} re-bakes them after floorTex changes) */
     this.floorTex = o.floorTex || (() => [60, 56, 72]); this.cutaway = o.cutaway !== false; this.floors = {};
+    /** floorBudget: the bytes the floor's bakes may hold (64 MB): past it the least recently used go (floorBytes()) */
+    this.floorBudget = 64 << 20;
     /** floorMat: a material (E.MATERIALS id or '#hex pattern') for every floor cell; floorMats: { tag: material } for
      *  the cells with that floor tag, over floorMat (untagged cells have the tag null). Either stands in for floorTex */
     this.floorMat = o.floorMat || null; this.floorMats = o.floorMats || null;
@@ -4168,9 +5968,16 @@ class TileMap {
     this.ao = o.ao === undefined ? 5 : o.ao;
     /** animated sparkle on floor cells tagged 'water' or 'lava' */
     this.shimmer = o.shimmer !== false;
-    /** light: the direction light comes from, for shading wall faces; version: counts every change to cells and
-     *  blocked cells (set, block), so caches and flow fields know to rebuild */
-    this.light = V3.norm([-.6, -.8, 0]); this.version = 0;
+    /** light: null shades wall faces with the shapes' light (from the viewer's upper left: a face toward it lit, the
+     *  other face of a corner a shade darker, in every view), or a direction [x, y, 0] the light comes from; version:
+     *  counts every change to cells and blocked cells (set, block), so caches and flow fields know to rebuild;
+     *  outside: the ground beyond the map (ground views): undefined continues the map's floor past its edge, darkening
+     *  into one color that fills the rest of the screen, a color ('#2a2630') fades into that, false leaves it empty */
+    this.light = o.light || null; this.version = 0; this.outside = o.outside;
+    /** chunks: the floor baked in squares of 128 screen pixels as the camera comes to them (its colors and the GPU
+     *  lighting's canvas both), the far ones let go, so a 256 x 256-cell map costs what the screen shows; a change to
+     *  cells re-bakes only the squares over them. True, false, or by default when the map has more than 128 x 128 cells */
+    this.chunks = o.chunks === undefined ? this.w * this.h > FLOOR_CHUNKED : !!o.chunks;
   }
   /** first spawn with this tag ({ x, y, z, cx, cy }), or null */
   find(tag) { return this.spawns.find(s => s.tag === tag) || null; }
@@ -4179,7 +5986,7 @@ class TileMap {
   /** the wall type id at a cell (0 = floor, -1 outside the map) */
   cell(cx, cy) { return cx < 0 || cy < 0 || cx >= this.w || cy >= this.h ? -1 : this.cells[cy * this.w + cx]; }
   /** put wall type v at a cell (0 opens it: a door, a broken wall); bumps version, so caches and flow fields rebuild */
-  set(cx, cy, v) { if (cx >= 0 && cy >= 0 && cx < this.w && cy < this.h) { if (v > 0 && !this.types[v]) this.types[v] = DEFAULT_WALL; this.cells[cy * this.w + cx] = v; this.floors = {}; this.version++; } }
+  set(cx, cy, v) { if (cx >= 0 && cy >= 0 && cx < this.w && cy < this.h) { if (v > 0 && !this.types[v]) this.types[v] = DEFAULT_WALL; this.cells[cy * this.w + cx] = v; this._changed(cx, cy, cx, cy); this.version++; } }
   /** world point -> [cx, cy] cell (center(cx, cy) goes back) */
   toCell(x, y) { return [Math.floor(x / this.T), Math.floor(y / this.T)]; }
   /** the world point at a cell's center */
@@ -4192,14 +5999,27 @@ class TileMap {
   fill(cx, cy, w, h, id) {
     if (id > 0 && !this.types[id]) this.types[id] = DEFAULT_WALL;
     for (let y = Math.max(0, cy); y < Math.min(this.h, cy + h); y++) for (let x = Math.max(0, cx); x < Math.min(this.w, cx + w); x++) this.cells[y * this.w + x] = id;
-    this.floors = {}; this.version++;
+    this._changed(cx, cy, cx + w - 1, cy + h - 1); this.version++;
   }
   /** give a cell a floor tag ('water', 'grass', what floorTex and floorAt read), and block it (deep water, lava) or not */
   setFloor(cx, cy, tag, block) {
     if (cx < 0 || cy < 0 || cx >= this.w || cy >= this.h) return;
     if (!this.floorTags) this.floorTags = new Array(this.w * this.h).fill(null);
     const i = cy * this.w + cx; this.floorTags[i] = tag; if (block !== undefined) this.blocked[i] = block ? 1 : 0;
-    this.floors = {}; this.version++;
+    this._changed(cx, cy, cx, cy); this.version++;
+  }
+  /* cells x0..x1, y0..y1 changed: the floor bakes again (a chunked one: only the squares over them and a cell around,
+     where the contact shadow reaches) */
+  _changed(x0, y0, x1, y1) {
+    if (!this.chunks) { this.floors = {}; return; }
+    const T = this.T;
+    for (const k in this.floors) {
+      const f = this.floors[k], v = f.view; if (!f.chunks) { delete this.floors[k]; continue; }
+      let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+      for (const [x, y] of [[x0 - 1, y0 - 1], [x1 + 2, y0 - 1], [x0 - 1, y1 + 2], [x1 + 2, y1 + 2]]) { const q = v.p(x * T, y * T, 0); a = Math.min(a, q[0]); c = Math.max(c, q[0]); b = Math.min(b, q[1]); d = Math.max(d, q[1]); }
+      a -= f.x0 + 1; c -= f.x0 - 1; b -= f.y0 + 1; d -= f.y0 - 1;
+      for (const [key, ch] of f.chunks) if (ch.x < c && ch.x + ch.w > a && ch.y < d && ch.y + ch.h > b) f.chunks.delete(key);
+    }
   }
   /** mark a cell blocked or free at runtime (a bridge appears, lava cools) */
   block(cx, cy, on = true) { const i = cy * this.w + cx, v = on ? 1 : 0; if (cx >= 0 && cy >= 0 && cx < this.w && cy < this.h && this.blocked[i] !== v) { this.blocked[i] = v; this.version++; } }
@@ -4342,6 +6162,26 @@ class TileMap {
     return best;
   }
   /**
+   * the wall face a body touches or faces: from `from`, in direction dir (an angle or [dx, dy]), the first point within
+   * reach whose top rises more than a step above its feet. { x, y (on the face), nx, ny (the face's normal, out toward the
+   * body), top (how high it rises there), bottom (the floor at its foot), facing (the angle into it) } or null. Cells give
+   * axis faces; a map.solid box, the face back along dir. o: { reach: from.r + 4 }
+   */
+  wall(from, dir, o = {}) {
+    const r = from.r || 5, z = from.z || 0, reach = o.reach === undefined ? r + 4 : o.reach, [dx, dy] = groundDir(dir), T = this.T, hit = d => this.heightAt(from.x + dx * d, from.y + dy * d) > z + HEIGHTS.step;
+    for (let d = .5; d <= reach; d += .5) {
+      if (!hit(d)) continue;
+      let lo = d - .5, hi = d; for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (hit(m)) hi = m; else lo = m; }   // the edge
+      const ax = from.x + dx * lo, ay = from.y + dy * lo, ex = from.x + dx * hi, ey = from.y + dy * hi, c0x = Math.floor(ax / T), c0y = Math.floor(ay / T), c1x = Math.floor(ex / T), c1y = Math.floor(ey / T);
+      let nx = 0, ny = 0, fx = ex, fy = ey;
+      if (c0x !== c1x && c0y === c1y) { nx = Math.sign(ax - ex); fx = (nx > 0 ? c1x + 1 : c1x) * T; }   // a cell's side: its boundary
+      else if (c0y !== c1y && c0x === c1x) { ny = Math.sign(ay - ey); fy = (ny > 0 ? c1y + 1 : c1y) * T; }
+      else if (Math.abs(dx) >= Math.abs(dy)) nx = -Math.sign(dx); else ny = -Math.sign(dy);
+      return { x: fx, y: fy, nx, ny, top: this.heightAt(ex, ey), bottom: this.groundAt(fx + nx * (r + 1), fy + ny * (r + 1), r, z + HEIGHTS.step), facing: Math.atan2(-ny, -nx) };
+    }
+    return null;
+  }
+  /**
    * where a jump from `from` in direction dir lands across a gap: past the first drop ahead (a top more than step below its
    * feet), the nearest spot min..max away that rises at most rise and falls at most drop from its feet, stands above the
    * gap's bottom, has room to stand, and that a jump arc peaking apex above the higher end clears (arcClear).
@@ -4382,6 +6222,39 @@ class TileMap {
       if (this._walk(a.x + nx * s, a.y + ny * s, b.x + nx * s, b.y + ny * s, (cx, cy, t0, t1) => this.height(cx, cy) > Math.min(zAt(t0), zAt(t1)) + 1e-6)) return false;
     return true;
   }
+  /**
+   * the cell under a screen point on a map with heights (tactics, strategy, board games): the first top or wall face the
+   * line of sight meets, front to back, in any view, turn and zoom. sx, sy: the HUD's pixels (input.clicked(),
+   * input.pointer()); at: the game whose view and camera drew it (E.current by default) or { view, ix, iy }. Returns
+   * { cx, cy, x, y, z, face: 'top' | 'side' } (the world point it meets) or null off the map. Cells only, as height()
+   * has them (not props, actors, or walls cut away)
+   */
+  pick(sx, sy, at = E.current) {
+    const v = at.view, c = at.screen || at, px = sx + (c.ix || 0), py = sy + (c.iy || 0), T = this.T;
+    // the line of sight: the world points that project to (px, py); N (the projection's rows crossed) runs along it toward
+    // the camera, P is the point on it nearest the origin
+    const N = [v.ay * v.bz, -v.ax * v.bz, v.ax * v.by - v.ay * v.bx], aa = v.ax * v.ax + v.ay * v.ay, ab = v.ax * v.bx + v.ay * v.by, bb = v.bx * v.bx + v.by * v.by + v.bz * v.bz, det = aa * bb - ab * ab;
+    const u = (bb * px - ab * py) / det, w = (aa * py - ab * px) / det, P = [v.ax * u + v.bx * w, v.ay * u + v.by * w, v.bz * w];
+    let top = 0; for (const k in this.types) top = Math.max(top, this.types[k].h || 0);
+    // clip it to the map's box, from the camera's side (t grows away from the camera: Q(t) = P - N t)
+    let t0 = -Infinity, t1 = Infinity;
+    for (const [i, lo, hi] of [[0, 0, this.w * T], [1, 0, this.h * T], [2, 0, top + 1]]) {
+      const d = -N[i];
+      if (Math.abs(d) < 1e-12) { if (P[i] < lo || P[i] > hi) return null; continue; }
+      const a = (lo - P[i]) / d, b = (hi - P[i]) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+    }
+    if (!(t0 < t1)) return null;
+    const Q = t => [P[0] - N[0] * t, P[1] - N[1] * t, P[2] - N[2] * t], A = Q(t0), B = Q(t1), dz = B[2] - A[2], e = 1e-6;
+    // the cells under it in order; in each, the stretch's heights: a top as high as where it comes in is a face it meets, a
+    // top between where it comes in and goes out is the top it comes down onto
+    return this._walk(A[0], A[1], B[0], B[1], (cx, cy, s0, s1) => {
+      if (cx < 0 || cy < 0 || cx >= this.w || cy >= this.h) return null;
+      const h = this.height(cx, cy), za = A[2] + dz * s0, zb = A[2] + dz * s1;
+      if (h < zb - e) return null;
+      const side = h >= za - e, s = side ? s0 : s0 + (za - h) / (za - zb) * (s1 - s0);
+      return { cx, cy, x: A[0] + (B[0] - A[0]) * s, y: A[1] + (B[1] - A[1]) * s, z: side ? za : h, face: side ? 'side' : 'top' };
+    });
+  }
   /** every cell the segment (x0, y0) -> (x1, y1) crosses, in order, as fn(cx, cy, t0, t1) (its stretch in that cell, 0..1); stops
    *  at the first truthy fn and returns that. Through a corner exactly, both cells beside it count */
   _walk(x0, y0, x1, y1, fn) {
@@ -4404,23 +6277,49 @@ class TileMap {
     for (const [x, y, z] of [[0, 0, 0], [W, 0, 0], [0, H, 0], [W, H, 0], [0, 0, 48], [W, 0, 48], [0, H, 48], [W, H, 48]]) { const s = view.p(x, y, z); x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }
     return { x0: x0 - 8, y0: y0 - 8, x1: x1 + 8, y1: y1 + 8 };
   }
+  /** the floor's color at a ground point (its material or floorTex, without its tag), or null */
+  _ground(gx, gy, view) { return this.floorMat ? this._floorColor(this.floorMat, gx, gy, null, view) : this.floorTex(gx, gy, null, view); }
+  /** the ground beyond the map, [r, g, b]: map.outside, or the floor's average darkened */
+  _outsideCol(view) {
+    if (typeof this.outside === 'string') return hex(this.outside);
+    if (this._oc) return this._oc;
+    const T = this.T, a = [0, 0, 0]; let n = 0;
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const c = this._ground((i + .5) / 7 * this.w * T, (j + .5) / 7 * this.h * T, view); if (c) { a[0] += c[0]; a[1] += c[1]; a[2] += c[2]; n++; } }
+    return (this._oc = n ? a.map(v => v / n * .38) : [12, 10, 18]);
+  }
   _floor(view) {
     const key = view.id + ':' + view.yawDeg + ':' + view.pitchDeg + ':' + view.scale;
-    if (this.floors[key]) return this.floors[key];
-    if (Object.keys(this.floors).length > 6) this.floors = {};
-    const T = this.T, W = this.w * T, H = this.h * T;
+    const had = this.floors[key]; if (had) { delete this.floors[key]; return (this.floors[key] = had); }   // (the latest used goes last)
+    const T = this.T, W = this.w * T, H = this.h * T, M = view.inv && this.outside !== false ? 96 : 0;   // (M: the ground baked past the edge, in pixels)
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const [x, y] of [[0, 0], [W, 0], [0, H], [W, H]]) { const s = view.p(x, y, 0); x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }
-    x0 = Math.floor(x0); y0 = Math.floor(y0);
-    let cw = Math.ceil(x1) - x0 + 1, ch = Math.ceil(y1) - y0 + 1;
+    x0 = Math.floor(x0) - M; y0 = Math.floor(y0) - M;
+    let cw = Math.ceil(x1) + M - x0 + 1, ch = Math.ceil(y1) + M - y0 + 1;
     if (!view.inv) ch = 24;
-    const cv = mkCanvas(cw, ch), g = cv.getContext('2d'), img = g.createImageData(cw, ch), d = img.data;
-    const icv = view.inv ? mkCanvas(cw, ch) : null, ig = icv && icv.getContext('2d'), iimg = ig && ig.createImageData(cw, ch), id = iimg && iimg.data;
-    for (let py = 0; py < ch; py++) for (let pxx = 0; pxx < cw; pxx++) {
+    const f = { x0, y0, w: cw, h: ch, view };   // (x0, y0: its top left on the screen; w, h: its size)
+    if (this.chunks && view.inv) f.chunks = new Map(); else Object.assign(f, this._bake(view, f, 0, 0, cw, ch, !!view.inv));
+    this.floors[key] = f;
+    for (const k of Object.keys(this.floors)) { if (k === key || this.floorBytes() <= this.floorBudget) break; delete this.floors[k]; }   // (within floorBudget: the least recently used go first, never this one)
+    return f;
+  }
+  /* the floor f's pixels bx..bx + bw, by..by + bh baked: { cv, info } (info: the GPU lighting's canvas, when asked for) */
+  _bake(view, f, bx, by, bw, bh, info) {
+    const T = this.T, W = this.w * T, H = this.h * T, out = !!view.inv && this.outside !== false, oc = out && this._outsideCol(view), x0 = f.x0 + bx, y0 = f.y0 + by;
+    const cv = mkCanvas(bw, bh), g = cv.getContext('2d'), img = g.createImageData(bw, bh), d = img.data;
+    const icv = info ? mkCanvas(bw, bh) : null, ig = icv && icv.getContext('2d'), iimg = ig && ig.createImageData(bw, bh), id = iimg && iimg.data;
+    for (let py = 0; py < bh; py++) for (let pxx = 0; pxx < bw; pxx++) {
       let gx, gy;
       if (view.inv) { const q = view.toGround(pxx + x0 + .5, py + y0 + .5); gx = q[0]; gy = q[1]; }
-      else { gx = (pxx + x0 + .5) / view.ax; gy = H * .5 + py * 2; }
-      if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue;
+      else { gx = (pxx + x0 + .5) / view.ax; gy = H * .5 + (py + by) * 2; }
+      if (gx < 0 || gy < 0 || gx >= W || gy >= H) {
+        if (!out) continue;
+        // past the edge: the floor mirrored back over it, darkening over 48 units into the outside color
+        const mx = clamp(gx < 0 ? -gx : gx >= W ? 2 * W - gx : gx, 0, W - .01), my = clamp(gy < 0 ? -gy : gy >= H ? 2 * H - gy : gy, 0, H - .01);
+        const fk = Math.min(1, Math.hypot(Math.max(0, -gx, gx - W), Math.max(0, -gy, gy - H)) / 48), s = this._ground(mx, my, view) || oc, k = (py * bw + pxx) * 4;
+        for (let i = 0; i < 3; i++) d[k + i] = lerp(s[i] * .7, oc[i], fk); d[k + 3] = 255;
+        if (id) { id[k] = 0; id[k + 1] = 40; id[k + 2] = 0; id[k + 3] = 255; }
+        continue;
+      }
       if (view.inv && this.cell(Math.floor(gx / T), Math.floor(gy / T)) !== 0) continue;
       const tag = this.floorTags ? this.floorTags[Math.floor(gy / T) * this.w + Math.floor(gx / T)] : null, fmat = (this.floorMats && tag !== null && this.floorMats[tag]) || this.floorMat;
       let c = fmat ? this._floorColor(fmat, gx, gy, tag, view) : this.floorTex(gx, gy, tag, view); if (!c) continue;
@@ -4434,20 +6333,81 @@ class TileMap {
         if (wall(-1, 1)) ao = Math.max(ao, 1 - Math.hypot(lx, T - ly) / R); if (wall(1, 1)) ao = Math.max(ao, 1 - Math.hypot(T - lx, T - ly) / R);
         if (ao > 0) { const k = 1 - .4 * Math.round(ao * 5) / 5; c = [c[0] * k, c[1] * k * .98, c[2] * k * 1.02, c[3]]; }
       }
-      if (!view.inv) c = c.map(v => v * (py < 2 ? 1.1 : .55 - py * .01));
-      const k = (py * cw + pxx) * 4; d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
+      if (!view.inv) { const row = py + by; c = c.map(v => v * (row < 2 ? 1.1 : .55 - row * .01)); }
+      const k = (py * bw + pxx) * 4; d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
       if (id) { id[k] = 0; id[k + 1] = 40; id[k + 2] = Math.round(clamp(c[3] || 0, 0, 1) * 255); id[k + 3] = 255; }
     }
     g.putImageData(img, 0, 0);
     if (ig) ig.putImageData(iimg, 0, 0);
-    return (this.floors[key] = { cv, info: icv, x0, y0 });
+    return { cv, info: icv };
+  }
+  /* a chunked floor drawn: the squares over the screen (baked as they first show), one more of the ring around them
+     baked each frame ahead of the camera, and the least recently drawn let go past twice what the screen needs */
+  _drawChunks(r, f) {
+    const C = FLOOR_CHUNK, nx = Math.ceil(f.w / C), ny = Math.ceil(f.h / C), gpu = !!r.gpu, t = f.t = (f.t || 0) + 1;
+    const i0 = Math.max(0, Math.floor((r.ix - f.x0) / C)), i1 = Math.min(nx - 1, Math.floor((r.ix + r.bw - 1 - f.x0) / C));
+    const j0 = Math.max(0, Math.floor((r.iy - f.y0) / C)), j1 = Math.min(ny - 1, Math.floor((r.iy + r.bh - 1 - f.y0) / C));
+    const get = (i, j) => {
+      const k = j * nx + i; let ch = f.chunks.get(k);
+      if (!ch || (gpu && !ch.info)) {   // (lighting turned on since it was baked: its canvas too)
+        const bw = Math.min(C, f.w - i * C), bh = Math.min(C, f.h - j * C);
+        f.chunks.set(k, ch = Object.assign(this._bake(f.view, f, i * C, j * C, bw, bh, gpu), { x: i * C, y: j * C, w: bw, h: bh }));
+      }
+      ch.t = t; return ch;
+    };
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const ch = get(i, j), X = f.x0 + ch.x - r.ix, Y = f.y0 + ch.y - r.iy;
+      r.ctx.drawImage(ch.cv, X, Y); if (gpu && ch.info) r._iG.drawImage(ch.info, X, Y);
+    }
+    ring: for (let j = Math.max(0, j0 - 1); j <= Math.min(ny - 1, j1 + 1); j++) for (let i = Math.max(0, i0 - 1); i <= Math.min(nx - 1, i1 + 1); i++) if (!f.chunks.has(j * nx + i)) { get(i, j); break ring; }
+    const keep = 2 * Math.max(1, i1 - i0 + 3) * Math.max(1, j1 - j0 + 3);   // (never below 2: a low pitch can see no rows, j1 < j0)
+    if (f.chunks.size > keep) { const old = [...f.chunks].sort((a, b) => a[1].t - b[1].t); for (let n = f.chunks.size - keep, k = 0; k < n; k++) f.chunks.delete(old[k][0]); }
+  }
+  // the zoom moving (a camera that zooms smoothly): the latest bake of the view's angle drawn scaled to the zoom now, if
+  // within 1.25 times either way (no bake a frame); false when there is none
+  _floorScaled(r) {
+    const v = r.view, ks = Object.keys(this.floors);
+    for (let i = ks.length - 1; i >= 0; i--) {
+      const f = this.floors[ks[i]], w = f.view, k = v.scale / w.scale;
+      if (w.id !== v.id || w.yawDeg !== v.yawDeg || w.pitchDeg !== v.pitchDeg || k > 1.25 || k < .8) continue;
+      const sc = { x0: f.x0 * k, y0: f.y0 * k, w: f.w * k, h: f.h * k };
+      if (v.inv && this.outside !== false) { const c = this._outsideCol(v); r.ctx.fillStyle = 'rgb(' + c.map(Math.round).join(',') + ')'; r.ctx._c = null; outsideRects(r, sc, (x, y, ww, hh) => r.ctx.fillRect(x, y, ww, hh)); }
+      const put = (cv, info, x, y, ww, hh) => { const X = (f.x0 + x) * k - r.ix, Y = (f.y0 + y) * k - r.iy; r.ctx.drawImage(cv, X, Y, ww * k, hh * k); if (r.gpu && info) r._iG.drawImage(info, X, Y, ww * k, hh * k); };
+      if (f.chunks) for (const ch of f.chunks.values()) put(ch.cv, ch.info, ch.x, ch.y, ch.w, ch.h); else put(f.cv, f.info, 0, 0, f.cv.width, f.cv.height);
+      return true;
+    }
+    return false;
+  }
+  /** the bytes the baked floors hold now (each view's, chunks and the lighting's canvases counted): what a big map's
+   *  floor costs in memory */
+  floorBytes() {
+    let n = 0; const add = c => { if (c) n += c.width * c.height * 4; };
+    for (const k in this.floors) { const f = this.floors[k]; if (f.chunks) for (const ch of f.chunks.values()) { add(ch.cv); add(ch.info); } else { add(f.cv); add(f.info); } }
+    return n;
+  }
+  /* the cells whose middles land within the screen widened by pad pixels (down more: walls stand up into it), as
+     [cx0, cy0, cx1, cy1]; every cell in a side view */
+  _seen(r, pad, down) {
+    const v = r.view; if (!v.inv) return [0, 0, this.w - 1, this.h - 1];
+    const W = Math.max(r.W, r.bw), H = Math.max(r.H, r.bh); let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    for (const [sx, sy] of [[-pad, -pad], [W + pad, -pad], [-pad, H + down], [W + pad, H + down]]) { const q = v.toGround(sx + r.ix, sy + r.iy); a = Math.min(a, q[0]); c = Math.max(c, q[0]); b = Math.min(b, q[1]); d = Math.max(d, q[1]); }
+    const T = this.T; return [Math.max(0, Math.floor(a / T) - 1), Math.max(0, Math.floor(b / T) - 1), Math.min(this.w - 1, Math.floor(c / T) + 1), Math.min(this.h - 1, Math.floor(d / T) + 1)];
   }
   /** draw the baked floor (first thing in draw, after r.sky); walls come from queueWalls(r) */
   drawFloor(r) {
-    r._map = this; const f = this._floor(r.view); r.ctx.drawImage(f.cv, f.x0 - r.ix, f.y0 - r.iy); if (r.gpu && f.info) r._iG.drawImage(f.info, f.x0 - r.ix, f.y0 - r.iy);
+    r._map = this; const v = r.view, key = v.id + ':' + v.yawDeg + ':' + v.pitchDeg + ':' + v.scale, now = r.game.real;
+    if (!this._fk || this._fk.key !== key) this._fk = { key, at: now };   // (when the view last changed: a zoom moving changes it each frame)
+    if (!this.floors[key] && now - this._fk.at < .25 && this._floorScaled(r)) return;   // the zoom moving: the last bake of this angle, scaled; crisp once it holds
+    const f = this._floor(v);
+    if (r.view.inv && this.outside !== false) {   // the ground the bake doesn't reach: the outside color out to the screen's edges, around the bake
+      const c = this._outsideCol(r.view), fill = (g, col) => { g.fillStyle = col; g._c = null; outsideRects(r, f, (x, y, w, h) => g.fillRect(x, y, w, h)); };
+      fill(r.ctx, 'rgb(' + c.map(Math.round).join(',') + ')'); if (r.gpu) fill(r._iG, 'rgb(0,40,0)');   // (inside it, what a game drew first shows through the map's holes: a chasm's abyss)
+    }
+    if (f.chunks) this._drawChunks(r, f);
+    else { r.ctx.drawImage(f.cv, f.x0 - r.ix, f.y0 - r.iy); if (r.gpu && f.info) r._iG.drawImage(f.info, f.x0 - r.ix, f.y0 - r.iy); }
     if (this.shimmer && this.floorTags && r.view.inv) {
-      const T = this.T, t = r.game.real, g = r.ctx;
-      for (let cy = 0; cy < this.h; cy++) for (let cx = 0; cx < this.w; cx++) {
+      const T = this.T, t = r.game.real, g = r.ctx, [a, b, c, d] = this._seen(r, 40, 90);
+      for (let cy = b; cy <= d; cy++) for (let cx = a; cx <= c; cx++) {
         const tag = this.floorTags[cy * this.w + cx]; if (tag !== 'water' && tag !== 'lava') continue;
         for (let k = 0; k < 2; k++) {
           const ph = hash2(cx * 7 + k, cy * 13), u = ((t * (tag === 'lava' ? .12 : .25) + ph) % 1), wx = cx * T + u * T, wy = cy * T + ((ph * 7.3 + k * .5) % 1) * T, [sx, sy] = r.w(wx, wy, 0);
@@ -4458,10 +6418,9 @@ class TileMap {
       }
     }
   }
-  _isFront(cx, cy, view) {
-    // GTM-PATCH(1): a game's own cut-away rule comes first: map.cutAt(cx, cy, view) -> true lowers the wall cell to its
-    // cutH, false keeps it whole, null or undefined leaves it to the rule below (a player-relative cut-away, for one)
-    if (this.cutAt) { const v = this.cutAt(cx, cy, view); if (v !== undefined && v !== null) return !!v; }
+  /** is wall cell (cx, cy) in front of what the camera looks at, so cutaway cuts it down to its type's cutH (6 by
+   *  default) in this view? A game may replace it on its map (map.isFront = (cx, cy, view) => ...) */
+  isFront(cx, cy, view) {
     if (!this.cutaway || view.isTop || view.pitchDeg > 75) return false;
     const t = this.types[this.cell(cx, cy)]; if (!t || !t.cut) return false;
     const bx = -Math.round(view.fx), by = -Math.round(view.fy);
@@ -4470,30 +6429,17 @@ class TileMap {
   }
   /** queue every visible wall box. Call once per frame after drawFloor. */
   queueWalls(r) {
-    const view = r.view, T = this.T; r._map = this;
-    // GTM-PATCH(1): scan only the cells under the screen (its corners taken to the ground, with room below for the
-    // tallest wall to rise into view), not all w * h, and keep a wall whose top reaches the screen even when its foot
-    // is far below it (tall walls popped in at the bottom edge)
+    // GTM-PATCH(1): the cells under the screen reach down as far as the tallest wall can rise into view, and a wall
+    // whose top reaches the screen is kept even when its foot is far below it (tall walls popped in at the bottom edge)
     let mh = 0; for (const k in this.types) mh = Math.max(mh, +this.types[k].h || 0);
-    const drop = Math.max(90, 20 - view.bz * mh), win = this._window(r, drop);
-    for (let cy = win[1]; cy <= win[3]; cy++) for (let cx = win[0]; cx <= win[2]; cx++) {
+    const view = r.view, T = this.T, [a, b, c, d] = this._seen(r, 40, Math.max(90, 20 - view.bz * mh)); r._map = this;
+    for (let cy = b; cy <= d; cy++) for (let cx = a; cx <= c; cx++) {
       const id = this.cell(cx, cy); if (id <= 0) continue;
-      const t = this.types[id], h = this._isFront(cx, cy, view) ? (t.cutH || 6) : t.h;
+      const t = this.types[id], h = this.isFront(cx, cy, view) ? (t.cutH || 6) : t.h;
       const [sx, sy] = r.w(cx * T + T / 2, cy * T + T / 2, 0);
-      if (sx < -40 || sx > r.W + 40 || sy < -20 || sy > r.H + Math.max(90, 20 - view.bz * h)) continue;
-      r.queue(cx * T + T / 2, cy * T + T / 2, 0, g => this._boxCached(g, r, cx, cy, t, h), { occluder: true });
+      if (sx < -40 || sx > r.W + 40 || sy < -20 || sy > r.H + Math.max(90, 20 - view.bz * h)) continue;   // GTM-PATCH(1)
+      r.queue(cx * T + T / 2, cy * T + T / 2, 0, g => this._boxCached(g, r, cx, cy, t, h), { occluder: true, top: h });
     }
-  }
-  /** GTM-PATCH(1): the cells [c0, r0, c1, r1] under the buffer, its edges pushed out 40 pixels (and `drop` at the
-   *  bottom, m more all round), from its corners taken to the ground; the whole map in a view with no inverse (side
-   *  views) */
-  _window(r, drop, m = 0) {
-    const view = r.view, T = this.T, all = [0, 0, this.w - 1, this.h - 1]; if (!view.inv) return all;
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const [bx, by] of [[-40 - m, -20 - m], [r.bw + 40 + m, -20 - m], [-40 - m, r.bh + drop + m], [r.bw + 40 + m, r.bh + drop + m]]) {
-      const q = view.toGround(bx + r.ix, by + r.iy); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
-    }
-    return [Math.max(0, Math.floor(x0 / T) - 1), Math.max(0, Math.floor(y0 / T) - 1), Math.min(this.w - 1, Math.floor(x1 / T) + 1), Math.min(this.h - 1, Math.floor(y1 / T) + 1)];
   }
   /** each wall block is baked once per view into a small image (pixel-identical: camera offsets are whole pixels), kept
    *  in one cache for every view, bounded by pixels (GTM-PATCH(2)) */
@@ -4501,13 +6447,13 @@ class TileMap {
     // GTM-PATCH(2): one cache for every view, bounded by pixels (map.wallCacheMax, 16M by default), the blocks used
     // longest ago dropped first; a long drive no longer keeps every block it passed, and a zoom or turn and back keeps
     // what fits instead of four whole views
-    const view = r.view, key = view.id + ':' + view.yawDeg + ':' + view.pitchDeg + ':' + view.scale, wc = this._wcs || (this._wcs = new Map());
+    const view = r.view, key = view.id + ':' + view.yawDeg + ':' + view.pitchDeg + ':' + view.scale + ':' + (this.light || ''), wc = this._wcs || (this._wcs = new Map());
     let c = wc.get(key); if (!c) wc.set(key, c = { m: new Map() }); this._wcPx = this._wcPx || 0;
     // (a block cut down by the cut-away keeps its own entry beside its whole one: a cut that comes and goes bakes once)
     const idx = cy * this.w + cx, id = this.cells[idx], slot = idx * 2 + (h < t.h ? 1 : 0); let e = c.m.get(slot);
     // GTM-PATCH(1): a block is baked from its type, its height and its neighbours' drawn heights (a cut-away can lower
     // them as the player moves), so it checks those instead of the map's version
-    const nh = (x, y) => { const n = this.cell(x, y); return n > 0 ? (this._isFront(x, y, view) ? (this.types[n].cutH || 6) : this.types[n].h) : 0; };
+    const nh = (x, y) => { const n = this.cell(x, y); return n > 0 ? (this.isFront(x, y, view) ? (this.types[n].cutH || 6) : this.types[n].h) : 0; };
     const n0 = nh(cx, cy - 1), n1 = nh(cx, cy + 1), n2 = nh(cx - 1, cy), n3 = nh(cx + 1, cy), rN = this.height(cx, cy - 1), rW = this.height(cx - 1, cy);
     if (!e || e.h !== h || e.id !== id || e.n0 !== n0 || e.n1 !== n1 || e.n2 !== n2 || e.n3 !== n3 || e.rN !== rN || e.rW !== rW) {
       if (e) this._wcPx -= ((e.cv ? 1 : 0) + (e.info ? 1 : 0)) * e.w * e.hh;
@@ -4560,12 +6506,12 @@ class TileMap {
     }
     const rr = Object.create(r, { view: { value: view }, ix: { value: ix, writable: true }, iy: { value: iy, writable: true },
       w: { value(x, y, z = 0) { return [view.ax * x + view.ay * y - this.ix, view.bx * x + view.by * y + view.bz * z - this.iy]; } } });
-    const key = view.id + ':' + view.yawDeg + ':' + view.pitchDeg + ':' + view.scale, c = this._wcs && this._wcs.get(key);
+    const key = view.id + ':' + view.yawDeg + ':' + view.pitchDeg + ':' + view.scale + ':' + (this.light || ''), c = this._wcs && this._wcs.get(key);
     let mh = 0; for (const k in this.types) mh = Math.max(mh, +this.types[k].h || 0);
-    const win = this._window(rr, Math.max(90, 20 - view.bz * mh), m), todo = [];
+    const win = this._seen(rr, 40 + m, Math.max(90, 20 - view.bz * mh) + m), todo = [];
     for (let cy = win[1]; cy <= win[3]; cy++) for (let cx = win[0]; cx <= win[2]; cx++) {
       const id = this.cell(cx, cy); if (id <= 0) continue;
-      const t = this.types[id], h = this._isFront(cx, cy, view) ? (t.cutH || 6) : t.h, e = c && c.m.get((cy * this.w + cx) * 2 + (h < t.h ? 1 : 0));
+      const t = this.types[id], h = this.isFront(cx, cy, view) ? (t.cutH || 6) : t.h, e = c && c.m.get((cy * this.w + cx) * 2 + (h < t.h ? 1 : 0));
       if (e && e.cv && e.h === h && e.id === id) continue;
       const [sx, sy] = rr.w(cx * T + T / 2, cy * T + T / 2, 0);
       if (sx < -40 - m || sx > rr.W + 40 + m || sy < -20 - m || sy > rr.H + Math.max(90, 20 - view.bz * h) + m) continue;
@@ -4597,19 +6543,21 @@ class TileMap {
   }
   _box(g, r, cx, cy, t, h) {
     const view = r.view, T = this.T, x0 = cx * T, y0 = cy * T, x1 = x0 + T, y1 = y0 + T, P = (x, y, z) => r.w(x, y, z);
+    const Lv = this.light ? null : shapeLight(view), drawn = [];   // (drawn: the faces drawn, for the corner and top edges)
     if (!view.isTop) {
       const faces = [[0, -1, [x1, y0], [x0, y0]], [0, 1, [x0, y1], [x1, y1]], [-1, 0, [x0, y0], [x0, y1]], [1, 0, [x1, y1], [x1, y0]]];
       for (const [nx, ny, A, B] of faces) {
         if (nx * view.fx + ny * view.fy <= .02) continue;
-        const nh = this.cell(cx + nx, cy + ny) > 0 ? (this._isFront(cx + nx, cy + ny, view) ? (this.types[this.cell(cx + nx, cy + ny)].cutH || 6) : this.height(cx + nx, cy + ny)) : 0;
+        const nh = this.cell(cx + nx, cy + ny) > 0 ? (this.isFront(cx + nx, cy + ny, view) ? (this.types[this.cell(cx + nx, cy + ny)].cutH || 6) : this.height(cx + nx, cy + ny)) : 0;
         if (nh >= h) continue;
         if (g._info) { g._mat = r._faceMat(g, A, B, nh, h, faceClass(nx, ny)); g._c = null; }
-        const lit = -(nx * this.light[0] + ny * this.light[1]);
-        const col = lit > .2 ? t.sideLt || shade(t.side, .12) : lit < -.2 ? t.sideDk || shade(t.side, -.25) : t.side;
-        const face = [P(A[0], A[1], nh), P(B[0], B[1], nh), P(B[0], B[1], h), P(A[0], A[1], h)];
+        // the face's light: the shapes' bands (SHAPE_BANDS) for the view's light, or the map's own direction
+        const lit = Lv ? nx * Lv[0] + ny * Lv[1] : -(nx * this.light[0] + ny * this.light[1]), hi = Lv ? SHAPE_BANDS[1] : .2, lo = Lv ? SHAPE_BANDS[0] : -.2;
+        const col = lit > hi ? t.sideLt || shade(t.side, .12) : lit < lo ? t.sideDk || shade(t.side, -.25) : t.side;
+        const face = [P(A[0], A[1], nh), P(B[0], B[1], nh), P(B[0], B[1], h), P(A[0], A[1], h)]; drawn.push([A, B, nh, col]);
         px.poly(g, face, col);
         const pat = t.texture === false ? 'none' : t.face || 'brick', fm = pat === 'brick' || pat === 'none' ? null : MATERIALS[pat] || (material(pat, null, 'wall face') && pat);
-        if (!g._info && fm) this._paintFace(g, r, face, fm, t, col, cx, cy, nx * 3 + ny, nh, h, A, B, lit > .2 ? 3 : lit < -.2 ? 1 : 2);
+        if (!g._info && fm) this._paintFace(g, r, face, fm, t, col, cx, cy, nx * 3 + ny, nh, h, A, B, lit > hi ? 3 : lit < lo ? 1 : 2);
         if (!g._info && (t.decorate || t.windows || t.door || t.shutters || t.balcony || t.arch)) this._dressFace(g, r, t, cx, cy, nx, ny, A, B, nh, h, col);
         if (!g._info && pat === 'brick') {   // per-brick color variation, speckle and lit brick tops, anchored to the wall
           const PA = face[0], ex = face[1][0] - PA[0], ey = face[1][1] - PA[1], bz = view.bz, ct = tones(col), course0 = t.course || 8, fi = nx * 3 + ny;
@@ -4644,6 +6592,15 @@ class TileMap {
     for (const [ax, ay, bx, by, nx, ny] of [[x0, y0, x1, y0, 0, -1], [x0, y1, x0, y0, -1, 0]]) {
       const nb = this.cell(cx + nx, cy + ny); if (nb > 0 && this.height(cx + nx, cy + ny) >= h) continue;
       const a = P(ax, ay, h), b = P(bx, by, h); px.line(g, a[0], a[1], b[0], b[1], edge);
+    }
+    if (g._info) return;
+    // depth: a lit edge where the top meets each face drawn below it, and a crease down a corner where two faces meet, so
+    // a pillar in front of a wall (or the two faces of a block) never read as one flat plane
+    for (const [A, B] of drawn) { const a = P(A[0], A[1], h), b = P(B[0], B[1], h); px.line(g, a[0], a[1], b[0], b[1], edge); }
+    for (let i = 0; i < drawn.length; i++) for (let j = i + 1; j < drawn.length; j++) {
+      const [A1, B1, n1, c1] = drawn[i], [A2, B2, n2, c2] = drawn[j], q = B1[0] === A2[0] && B1[1] === A2[1] ? B1 : B2[0] === A1[0] && B2[1] === A1[1] ? A1 : null; if (!q) continue;
+      const a = P(q[0], q[1], Math.max(n1, n2) + .6), b = P(q[0], q[1], h - .6); const sum = c => { const v = hex(c); return v[0] + v[1] + v[2]; };
+      px.line(g, a[0], a[1], b[0], b[1], shade(sum(c1) < sum(c2) ? c1 : c2, -.3));
     }
   }
 }
@@ -4955,16 +6912,27 @@ class FlowField {
   _cost(i, j, k) { return k > 1 ? k : this.jump ? 1 + Math.max(0, Math.ceil((this._tops[j] - this._tops[i] - this.step) / this.map.T)) : 1; }
   /** can an agent step from cell i to the cell j next to it? */
   _link(i, j) { const dz = this._tops[j] - this._tops[i]; return dz >= 0 ? dz <= Math.max(this.step, this.climb) : -dz <= Math.max(this.step, this.drop); }   // (NaN: false)
-  /** aim the field at a world point; it rebuilds only when the target's cell or the map (map.version) changes */
+  /** aim the field at a world point, or at several (update([[x, y], ...]): each cell leads to the nearest, the heroes a
+   *  horde chases); it rebuilds only when a target's cell or the map (map.version) changes. A map.solid shape standing on
+   *  the floor raises the cells under it to its top (a crate is walked round, a low step climbed) */
   update(x, y) {
-    const m = this.map, T = m.T, W = m.w, H = m.h, tx = Math.floor(x / T), ty = Math.floor(y / T);
-    if (tx === this.tx && ty === this.ty && m.version === this.version) return;
-    this.tx = tx; this.ty = ty; this.version = m.version;
+    const m = this.map, T = m.T, W = m.w, H = m.h, pts = Array.isArray(x) ? x : [[x, y]], cells = pts.map(p => [Math.floor(p[0] / T), Math.floor(p[1] / T)]), key = cells.join(';');
+    const [tx, ty] = cells[0] || [-1, -1];
+    if (key === this._key && m.version === this.version) return;
+    this._key = key; this.tx = tx; this.ty = ty; this.version = m.version;
     const d = this.d, q = this._q, top = this._tops; d.fill(1e9);
     for (let cy = 0, i = 0; cy < H; cy++) for (let cx = 0; cx < W; cx++, i++) { top[i] = this._top(cx, cy); if (this.jump) this._hts[i] = m.height ? m.height(cx, cy) : 0; }
-    if (tx < 0 || ty < 0 || tx >= W || ty >= H || Number.isNaN(top[ty * W + tx])) return;
-    if (this.jump) return this._withJumps(ty * W + tx);
-    let h = 0, t = 0; d[ty * W + tx] = 0; q[t++] = ty * W + tx;
+    for (const sol of m.solids || []) {   // (the cells whose middle a solid's footprint covers, where it stands on their floor)
+      const R = Math.abs(sol.hx * sol.c) + Math.abs(sol.hy * sol.s), Q = Math.abs(sol.hx * sol.s) + Math.abs(sol.hy * sol.c);
+      for (let cy = Math.max(0, Math.floor((sol.y - Q) / T)); cy <= Math.min(H - 1, Math.floor((sol.y + Q) / T)); cy++) for (let cx = Math.max(0, Math.floor((sol.x - R) / T)); cx <= Math.min(W - 1, Math.floor((sol.x + R) / T)); cx++) {
+        const px = (cx + .5) * T - sol.x, py = (cy + .5) * T - sol.y, lx = px * sol.c + py * sol.s, ly = -px * sol.s + py * sol.c, i = cy * W + cx;
+        if (Math.abs(lx) <= sol.hx && Math.abs(ly) <= sol.hy && sol.z <= top[i] + this.step) { top[i] = Math.max(top[i], sol.top); if (this.jump) this._hts[i] = Math.max(this._hts[i], sol.top); }
+      }
+    }
+    const seeds = cells.filter(([cx, cy]) => cx >= 0 && cy >= 0 && cx < W && cy < H && !Number.isNaN(top[cy * W + cx])).map(([cx, cy]) => cy * W + cx);
+    if (!seeds.length) return;
+    if (this.jump) return this._withJumps(seeds);
+    let h = 0, t = 0; for (const i of seeds) if (d[i]) { d[i] = 0; q[t++] = i; }
     while (h < t) {
       const i = q[h++], cx = i % W, cy = (i / W) | 0;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -4974,8 +6942,8 @@ class FlowField {
     }
   }
   /** the field with jump links (a jump of k cells costs k, a climb more, see _cost): Dial's buckets, smallest distance first */
-  _withJumps(ti) {
-    const m = this.map, W = m.w, H = m.h, d = this.d, K = Math.max(2, Math.floor(this.jump / m.T) + 1), B = [[ti]]; d[ti] = 0;
+  _withJumps(seeds) {
+    const m = this.map, W = m.w, H = m.h, d = this.d, K = Math.max(2, Math.floor(this.jump / m.T) + 1), B = [seeds.slice()]; for (const i of seeds) d[i] = 0;
     for (let dist = 0; dist < B.length; dist++) {
       const list = B[dist]; if (!list) continue;
       for (const i of list) {
@@ -5098,13 +7066,16 @@ MATERIALS.grass.floor = (x, y) => E.tex.grass(x, y); MATERIALS.plain.floor = (x,
  *             | 'slope' (dir: 1 rises to the right, -1 to the left; or from/to heights 0..1 for gentle slopes)
  *             | 'hazard' (spikes, lava: not solid, test with level.touching(body, 'hazard'))
  *             | 'deco' (drawn in the play plane, not solid) | 'back' (background wall, not solid)
+ *             | 'water', 'rope', 'bars' (with the Platformer's further moves: section 16c)
+ *      grip:  friction (ice: .15), carry (a conveyor's speed), bounce (a spring's jump speed), crumble (seconds a block
+ *             holds once stood on; respawn: seconds until it is back): the Platformer reads them underfoot (16c)
  *      style: 'stone' | 'brick' | 'block' | 'ground' | 'wood' | 'metal' | 'plank' | 'spikes' | 'ladder' | 'pipe' | 'bonus' | 'liquid' | 'plain'
  *      mat:   a material (E.MATERIALS id or '#hex pattern') for a solid square tile's face in place of its style's look
  *             (plank, spikes, ladder, liquid and slopes keep their own)
  *      extra: moss: '#4a7a3a' (stone), flower: '#ffe070' (ground), glyph (bonus)
  * ============================================================================= */
 const PT_DEFAULT = { kind: 'solid', style: 'block', side: '#8a7a9a' };
-const PT_STYLE_FOR_KIND = { oneway: 'plank', ladder: 'ladder', hazard: 'spikes', slope: 'ground' };
+const PT_STYLE_FOR_KIND = { oneway: 'plank', ladder: 'ladder', hazard: 'spikes', slope: 'ground', water: 'liquid', rope: 'rope', bars: 'bars' };
 class PlatformMap {
   /** { rows: [...ASCII, top row first...], legend: { '#': 1, '@': 'hero' }, types: { 1: {...} }, tile: 16, depth: 16 }.
    *  Tile kinds: 'solid' (default) | 'oneway' | 'ladder' | 'slope' | 'hazard' | 'deco' | 'back' */
@@ -5281,6 +7252,37 @@ class PlatformMap {
     for (const x of [0, W]) for (const y of [-d, d]) for (const z of [0, H]) { const s = view.p(x, y, z); x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }
     return { x0, y0: y0 - 4, x1, y1: y1 + 4 };
   }
+  /** start a crumbling block at a cell going, once (it falls away after holds seconds and comes back after respawn more;
+   *  0: never; update(dt) runs them, each step); returns its record */
+  crumble(cx, cz, holds = .5, respawn = 3) {
+    /** crumbling: the blocks going ({ cx, cz, id, t: seconds before it falls, back }) */
+    const C = this.crumbling || (this.crumbling = []), id = this.cell(cx, cz); let k = C.find(q => q.cx === cx && q.cz === cz);
+    if (!k && id > 0) C.push(k = { cx, cz, id, t: holds, back: respawn, gone: false });
+    return k || null;
+  }
+  /** run the crumbling blocks one step: a block falls away when its time is up, and comes back after its respawn */
+  update(dt) {
+    const C = this.crumbling; if (!C || !C.length) return;
+    for (const k of C) {
+      k.t -= dt;
+      if (!k.gone && k.t <= 0) { this.set(k.cx, k.cz, 0); k.gone = true; k.t = k.back || 1e9; }
+      else if (k.gone && k.t <= 0) { this.set(k.cx, k.cz, k.id); k.done = true; }
+    }
+    prune(C, k => k.done);
+  }
+  /** draw the water tiles see-through over what is in them (call it after the actors are queued: an overlay) */
+  drawWater(r, alpha = .45) {
+    const T = this.T, cells = []; for (let cz = 0; cz < this.h; cz++) for (let cx = 0; cx < this.w; cx++) { const id = this.cell(cx, cz); if (id > 0 && this.types[id].kind === 'water') cells.push([cx, cz, this.types[id]]); }
+    if (!cells.length) return;
+    r.overlay(g => {
+      for (const [cx, cz, t] of cells) {
+        const [x0, y0] = r.w(cx * T, 0, (cz + 1) * T), [x1, y1] = r.w((cx + 1) * T, 0, cz * T), X = Math.round(x0), Y = Math.round(y0), W = Math.round(x1) - X, H = Math.round(y1) - Y; if (X > r.W || X + W < 0) continue;
+        const col = t.side || '#3a7ad8', top = this.cell(cx, cz + 1), open = !(top > 0 && this.types[top].kind === 'water');
+        px.blend(g, alpha, 'normal', () => px.rect(g, X, Y, W, H, col));
+        if (open) { px.rect(g, X, Y, W, 1, shade(col, .55)); for (let x = X; x < X + W; x++) if (((x + cz * 3) & 7) === 0) px.dot(g, x, Y + 1, shade(col, .4)); }
+      }
+    });
+  }
   /** draw the level as the background layer: call right after r.sky() and before anything else */
   draw(r) {
     const view = r.view, g = r.ctx;
@@ -5305,7 +7307,7 @@ class PlatformMap {
       if (ax) { const wa = cx0 / ax, wb = (cx0 + CW) / ax; a = Math.max(0, Math.floor(Math.min(wa, wb) / T) - 2); bnd = Math.min(this.w - 1, Math.ceil(Math.max(wa, wb) / T) + 2); }
       for (const pass of [0, 1]) for (let cz = 0; cz < this.h; cz++) for (let cx = a; cx <= bnd; cx++) {
         const id = this.cell(cx, cz); if (id <= 0) continue; const t = this.types[id];
-        if ((t.kind === 'back') !== (pass === 0)) continue;
+        if ((t.kind === 'back') !== (pass === 0) || t.kind === 'water') continue;   // (water: level.drawWater(r), in front of what swims in it)
         this._tile(g, r, view, cx, cz, t);
       }
     } finally { r.ix = sx; r.iy = sy; }
@@ -5313,7 +7315,7 @@ class PlatformMap {
   }
   _tile(g, r, view, cx, cz, t) {
     const T = this.T, d = this.depth / 2, x0 = cx * T, x1 = x0 + T, z0 = cz * T, z1 = z0 + T, st = t.style, side = t.side;
-    const back = t.kind === 'back', flat = back || t.kind === 'ladder' || t.kind === 'deco' || st === 'spikes';
+    const back = t.kind === 'back', flat = back || t.kind === 'ladder' || t.kind === 'rope' || t.kind === 'bars' || t.kind === 'deco' || st === 'spikes';
     const yf = back ? -d : flat ? 0 : d, P = (x, y, z) => r.w(x, y, z);
     const above = this.cell(cx, cz + 1), aboveT = above > 0 ? this.types[above] : null, openTop = !aboveT || (aboveT.kind !== 'solid' && aboveT.kind !== 'back' && aboveT.kind !== 'slope');
     const col = back ? shade(side, -.38) : side, hi = shade(col, .28), lo = shade(col, -.32), line = t.line || shade(col, -.3);
@@ -5345,6 +7347,15 @@ class PlatformMap {
       case 'ladder': {
         const rw = Math.max(1, Math.round(W * .1)); px.rect(g, X0 + Math.round(W * .15), Y0, rw, H, col); px.rect(g, X1 - Math.round(W * .15) - rw, Y0, rw, H, col);
         for (let k = 0; k < 4; k++) px.rect(g, X0 + Math.round(W * .15), Y0 + Math.round((k + .5) * H / 4), W - 2 * Math.round(W * .15), 1, hi);
+        return;
+      }
+      case 'rope': {   // a rope or a vine hanging down the cell's middle (t.side: its color)
+        const m = Math.round(X0 + W / 2); px.rect(g, m - 1, Y0, 2, H, col); for (let y = Y0 + ((cz * 3) & 3); y < Y1; y += 4) px.dot(g, m - 1, y, hi);
+        if (t.leaves) for (let y = Y0 + 2; y < Y1; y += 6) px.rect(g, m + (y & 4 ? 1 : -4), y, 3, 2, t.leaves);
+        return;
+      }
+      case 'bars': {   // monkey bars: a rail along the cell's bottom on posts
+        px.rect(g, X0, Y1 - 3, W, 2, col); px.rect(g, X0, Y1 - 3, W, 1, hi); if (!(cx & 1)) px.rect(g, X0 + 1, Y0, 1, H - 3, lo);
         return;
       }
       case 'liquid': {
@@ -5467,6 +7478,10 @@ for (const k of ['brick', 'stone', 'wood', 'metal', 'ground', 'pipe', 'block', '
 Object.assign(MATERIALS.wood, { color: '#8a5a36', pattern: 'planks', dir: 'v' }); Object.assign(MATERIALS.metal, { color: '#6a6e7a', pattern: 'metal' }); Object.assign(MATERIALS.ground, { color: '#7a5838', pattern: 'speck' });
 Object.assign(MATERIALS.pipe, { color: '#3a9a4a', pattern: 'metal' }); Object.assign(MATERIALS.block, { color: '#8a7a9a', pattern: 'noise' }); Object.assign(MATERIALS.bonus, { color: '#d8a838', pattern: 'noise' });
 
+/* =============================================================================
+ * 16b. PLATFORMER  the side views' character body, as E.Mover is the ground views': run, jump (coyote time, a jump
+ *    buffer, a variable height), double jump, wall jump, dash, ladders and knockback, in a PlatformMap.
+ * ============================================================================= */
 /**
  * Platformer: a side-scroller character body with modern, forgiving controls (coyote time,
  * jump buffering, variable jump height, optional double jump, wall jump, dash, ladders, knockback).
@@ -5499,8 +7514,26 @@ class Platformer {
   }
   /** push the body (getting hit): dir = -1 / 1 */
   knock(dir, speed = 130, up = 170, stun = .3) { this.vx = dir * speed; this.vz = up; this.stun = stun; this.climbing = false; this.dashing = 0; }
+  /** hang from a point (a grapple's hook, a whip's ring): a pendulum from (x, z) to its hands, len long (the distance
+   *  now by default); left and right pump it, jump lets go with its speed (release() does too) */
+  swingFrom(x, z, len) {
+    const hx = this.x, hz = this.z + this.h, L = len || Math.max(8, Math.hypot(hx - x, hz - z)), a = Math.atan2(hx - x, z - hz);
+    /** swinging: the point it swings from ({ x, z, L: the length, a: the angle, w: the angular speed }), or null */
+    this.swinging = { x, z, L, a, w: (this.vx * Math.cos(a) + this.vz * Math.sin(a)) / L };
+    /** hanging: the ledge it hangs from ({ dir, top, cx }), or null; onBars: the bars it hangs from ({ z }), or null;
+     *  onRope: true while on a rope (section 16c sets them) */
+    this.hanging = this.onBars = this.onRope = null; this.climbing = false; this.dashing = 0;
+    return this;
+  }
+  /** let go of a swing, keeping its speed (up: an extra upward speed) */
+  release(up = 0) {
+    const S = this.swinging; if (!S) return this;
+    this.vx = S.L * S.w * Math.cos(S.a); this.vz = S.L * S.w * Math.sin(S.a) + up; this.swinging = null; this._fling = true;   // (its speed kept until it lands)
+    if (Math.abs(this.vx) > 1) this.facing = this.vx > 0 ? 1 : -1;
+    return this;
+  }
   /** state for Humanoid.update: rig.update(dt, hero.rigState({ attack })) */
-  rigState(extra) { return Object.assign({ x: this.x, y: this.y, z: this.z, vx: this.vx, vy: 0, vz: this.vz, facing: this.facing > 0 ? 0 : Math.PI, air: this.air && !this.climbing, climb: !!this.climbing, hurt: this.stun > 0, dash: this.dashing > 0 }, extra); }
+  rigState(extra) { return Object.assign({ x: this.x, y: this.y, z: this.z, vx: this.vx, vy: 0, vz: this.vz, facing: this.facing > 0 ? 0 : Math.PI, air: this.air && !this.climbing, climb: !!this.climbing, hurt: this.stun > 0, dash: this.dashing > 0 }, this._travRig && this._travRig(), extra); }   // (the further moves' poses: section 16c)
   /** move it one step: ctl is game.input or an intent { x: -1..1, jump, jumpPressed, up, down, dash } (enemies,
    *  bots); solids: moving platforms [{ x, z, w, h, vx, vz }] to stand on */
   update(dt, level, ctl = {}, solids) {
@@ -5513,6 +7546,8 @@ class Platformer {
     const wasGround = this.onGround; this.jumped = false; this.landed = false;
     this.stun -= dt; this.drop -= dt; this._dashCD -= dt;
     const ok = this.stun <= 0;
+    // the further moves (section 16c: crouch, ledges, clinging, water, ropes, bars, swinging, momentum) may take the step
+    if (this._trav && this._trav(dt, level, { ix, jumpHeld, jumpPressed, up, down, dashPressed, consume }, solids, ok)) { if (this.onGround && !wasGround) this.landed = true; this.air = !this.onGround && !this.climbing; return this; }
     // ladders: grab with up (or down at the top of one), leave with jump or by climbing off the end
     const feet = { x: this.x, z: this.z - 3, w: 2, h: 3 }, body = { x: this.x, z: this.z, w: 2, h: this.h * .8 };
     const ladHere = level.touching(body, 'ladder'), ladBelow = level.touching(feet, 'ladder');
@@ -5529,9 +7564,9 @@ class Platformer {
       // dash (Mega Man X style)
       if (dashPressed && ok && this._dashCD <= 0) { consume('dash'); this.dashing = this.dashTime; this._dashCD = this.dashTime + .15; this.vz = Math.max(0, this.vz); }
       if (this.dashing > 0) { this.dashing -= dt; this.vx = this.facing * this.dash; if (!this.onGround) this.vz = Math.max(this.vz, 0); }
-      else {
-        const target = ok ? ix * this.run : this.vx, turning = ix && this.vx && Math.sign(ix) !== Math.sign(this.vx);
-        const a = this.onGround ? (ix ? (turning ? this.decel * 1.3 : this.accel) : this.decel) : this.airAccel;
+      else if (!this._hx) {   // (_hx: momentum moved it, _spd: a crouch's crawl, _fr: the ground's grip: section 16c)
+        const target = ok ? ix * this.run * (this._spd || 1) : this.vx, turning = ix && this.vx && Math.sign(ix) !== Math.sign(this.vx);
+        const a = (this.onGround ? (ix ? (turning ? this.decel * 1.3 : this.accel) : this.decel) : this.airAccel) * (this._fr || 1);
         this.vx = ok ? approach(this.vx, target, a * dt) : approach(this.vx, 0, 300 * dt);
       }
       if (ix && ok && this.dashing <= 0) this.facing = ix > 0 ? 1 : -1;
@@ -5546,16 +7581,246 @@ class Platformer {
         else if (wall) { consume('jump'); this.vz = this.jump * .95; this.vx = -this.hitWall * this.run * 1.1; this.facing = -this.hitWall; this.stun = .12; this.jumped = true; this._cut = false; }
         else if (this._airJ > 0) { consume('jump'); this._airJ--; this.vz = this.jump * .9; this.jumped = true; this._cut = false; }
       }
-      const pushing = this.hitWall;
-      level.move(this, dt, solids);
+      const pushing = this.hitWall, cv = this._carry || 0; if (cv) this.vx += cv;   // (a conveyor's carry: section 16c)
+      level.move(this, dt, solids); if (cv && this.vx) this.vx -= cv;
       if (!this.hitWall && pushing && ix === pushing && !this.onGround) this.hitWall = pushing;   // keep wall contact while holding toward it
     }
+    if (this._travAfter) this._travAfter(dt, level);   // (springs and crumbling blocks underfoot: section 16c)
     if (this.onGround && !wasGround) this.landed = true;
     this.air = !this.onGround && !this.climbing;
     return this;
   }
 }
 E.Platformer = Platformer;
+
+/* =============================================================================
+ * 16c. TRAVERSAL  the Platformer's further moves, each opt-in (today's defaults are unchanged), and the rig's poses for
+ *    them. Options: crouch (down crouches into a box half as tall: crawl under a gap), ledge (catch a ledge falling past
+ *    it: hang, climb up with up or jump, drop with down), wallCling (hold onto a wall pressed in the air; jump leaps off),
+ *    momentum (slopes speed it up downhill and slow it uphill, past its run speed up to top; down while running rolls;
+ *    down while still and jump charges a dash, let go of down to go). Tiles: 'water' (it swims: less gravity, drag, a
+ *    stroke on each jump, a leap out at the surface), 'rope' (up grabs it: climb hand over hand, jump off sideways),
+ *    'bars' (rising into them it hangs and travels under them; down or jump lets go), and on any tile type friction (ice:
+ *    .15), carry (a conveyor's speed), bounce (a spring's jump speed), crumble (seconds it holds once stood on, then falls
+ *    away until respawn seconds pass: level.update(dt) each step). swingFrom(x, z) hangs it from a point (a grapple, a
+ *    whip): a pendulum it pumps with left and right, let go of with jump at its speed. State for the rig and the game:
+ *    crouching, hanging, climbUp, clinging, swimming, onRope, onBars, swinging, rolling, charge, sprung, splash.
+ * ============================================================================= */
+// the tile underfoot ({ cx, cz, t }: its type), or null
+function _underfoot(b, level) {
+  const T = level.T, cz = Math.floor((b.z - .5) / T);
+  for (const x of [b.x, b.x - b.w / 2 + 1, b.x + b.w / 2 - 1]) { const cx = Math.floor(x / T), id = level.cell(cx, cz); if (id > 0) return { cx, cz, t: level.types[id] }; }
+  return null;
+}
+// is any cell a box overlaps solid (the level's edges count)?
+function _solidIn(level, b) {
+  const T = level.T;
+  for (let cz = Math.floor((b.z + .01) / T); cz <= Math.floor((b.z + b.h - .01) / T); cz++) for (let cx = Math.floor((b.x - b.w / 2 + .01) / T); cx <= Math.floor((b.x + b.w / 2 - .01) / T); cx++) if (level.kind(cx, cz) === 'solid') return true;
+  return false;
+}
+// the ground's slope under the body's center: rise over run (+ rises to the right), 0 when flat
+function _slopeUnder(level, b) {
+  const T = level.T, sc = Math.floor(b.x / T);
+  for (const cz of [Math.floor((b.z - .5) / T), Math.floor((b.z + .5) / T)]) if (level.kind(sc, cz) === 'slope') {
+    const t = level.types[level.cell(sc, cz)] || {}, a = t.from !== undefined ? t.from : (t.dir < 0 ? 1 : 0), c = t.to !== undefined ? t.to : (t.dir < 0 ? 0 : 1);
+    return c - a;
+  }
+  return 0;
+}
+Object.assign(Platformer.prototype, {
+  // the step's further moves: true when one of them took the whole step (c: the read input)
+  _trav(dt, level, c, solids, ok) {
+    this._spd = 1; this._fr = 1; this._carry = 0; this._hx = false; this.sprung = false; this.splash = 0;
+    if (!level.cell || !level.types) return false;   // (a level that is not a PlatformMap)
+    const T = level.T, h0 = this._h0 === undefined ? (this._h0 = this.h) : this._h0, consume = c.consume;
+    this._ledgeCD = (this._ledgeCD || 0) - dt; this._clingCD = (this._clingCD || 0) - dt; this._holdCD = (this._holdCD || 0) - dt;
+    const step = () => { level.move(this, dt, solids); return true; };
+    // a swing: the pendulum's angle and speed, pumped by left and right
+    if (this.swinging) {
+      const S = this.swinging;
+      S.w += (-this.gravity / S.L * Math.sin(S.a) + c.ix * (this.pump || 4) * Math.cos(S.a) * 32 / S.L) * dt; S.w *= 1 - .2 * dt; S.a = clamp(S.a + S.w * dt, -2.4, 2.4);
+      const tx = S.x + S.L * Math.sin(S.a), tz = S.z - S.L * Math.cos(S.a) - this.h;
+      this.vx = (tx - this.x) / dt; this.vz = (tz - this.z) / dt; step();
+      if (this.hitWall || this.hitCeiling || this.onGround) S.w *= -.3;
+      if (c.ix) this.facing = c.ix > 0 ? 1 : -1;
+      if (c.jumpPressed) { consume('jump'); this.release(140); this.jumped = true; this._cut = false; }
+      else { this.vx = S.L * S.w * Math.cos(S.a); this.vz = S.L * S.w * Math.sin(S.a); }
+      return true;
+    }
+    // climbing up onto a ledge: hands pull the body up, then a step onto the top
+    if (this.climbUp) {
+      const C = this.climbUp, u = clamp((C.t += dt) / C.dur, 0, 1), k = clamp(u / .6, 0, 1);
+      this.z = lerp(C.z0, C.z1, k * k * (3 - 2 * k)); this.x = lerp(C.x0, C.x1, clamp((u - .6) / .4, 0, 1)); this.vx = this.vz = 0;
+      if (u >= 1) { this.climbUp = null; this.onGround = true; this.z = C.z1; }
+      return true;
+    }
+    // hanging from a ledge
+    if (this.hanging) {
+      const H = this.hanging; this.vx = this.vz = 0; this.facing = H.dir;
+      if (c.jumpPressed && c.ix === -H.dir) { consume('jump'); this.hanging = null; this._ledgeCD = .3; this.vz = this.jump * .85; this.vx = -H.dir * this.run; this.facing = -H.dir; this.jumped = true; this._cut = false; return step(); }
+      if (c.up || c.jumpPressed) { if (c.jumpPressed) consume('jump'); this.hanging = null; this.climbUp = { t: 0, dur: .4, x0: this.x, z0: this.z, x1: H.dir > 0 ? H.cx * T + this.w / 2 + 2 : (H.cx + 1) * T - this.w / 2 - 2, z1: H.top }; return true; }
+      if (c.down) { this.hanging = null; this._ledgeCD = .35; this.vz = -40; }
+      return true;
+    }
+    // water: it swims while its middle is in a water tile
+    if (level.kindAt(this.x, this.z + this.h * (this.swimming ? .3 : .5)) === 'water') {
+      if (!this.swimming) { this.splash = Math.min(1, Math.abs(this.vz) / 300 + .3); this.vz *= .3; this.vx *= .6; }
+      this.swimming = true; this.climbing = false; this.dashing = 0; this.crouching = false; this.h = h0; this.onRope = this.onBars = null;
+      const sw = this.swimSpeed || this.run * .7, head = level.kindAt(this.x, this.z + this.h + 1) === 'water';
+      this.vx = approach(this.vx, c.ix * sw, 420 * dt);
+      const surf = level.kindAt(this.x, this.z + this.h * .62) !== 'water';   // (its head and shoulders out: floating)
+      this.vz = approach(this.vz, c.down ? -sw * .8 : surf ? (c.up ? 0 : -6) : c.up ? sw * .8 : -18, 320 * dt);   // it sinks slowly; at the surface it floats
+      if (c.jumpPressed) { consume('jump'); if (surf || !head) { this.vz = this.jump * .9; this.jumped = true; this._cut = false; this.splash = .6; } else { this.vz = Math.max(this.vz, 110); this.stroke = .45; } }
+      this.stroke = Math.max(0, (this.stroke || 0) - dt);
+      if (c.ix) this.facing = c.ix > 0 ? 1 : -1;
+      return step();
+    }
+    if (this.swimming) { this.swimming = false; this.splash = .5; }
+    // a rope: up grabs it; climb hand over hand; jump leaves it sideways
+    const ropeBox = { x: this.x, z: this.z, w: 2, h: this.h }, onRope = level.touching(ropeBox, 'rope');
+    if (!onRope) this.onRope = false;
+    if (!this.onRope && onRope && c.up && ok && this._holdCD <= 0) { const rc = level.cellsTouching(ropeBox, 'rope')[0]; this.onRope = true; this.x = (rc.cx + .5) * T; this.dashing = 0; }
+    if (this.onRope) {
+      const top = level.kindAt(this.x, this.z + this.h * .9 + 1) === 'rope';
+      this.vz = (c.up && top ? 1 : c.down ? -1 : 0) * this.climb * .85; this.vx = 0; this.climbing = true;
+      if (c.ix) this.facing = c.ix > 0 ? 1 : -1;
+      if (c.jumpPressed) { consume('jump'); this.onRope = false; this.climbing = false; this._holdCD = .25; this.vz = this.jump * .7; this.vx = (c.ix || this.facing) * this.run; this.jumped = true; this._cut = false; return step(); }
+      step(); if (this.onGround && c.down) { this.onRope = false; this.climbing = false; }
+      return true;
+    }
+    // monkey bars: rising (or falling) into them, the hands catch them; it travels under them
+    const handZ = this.z + this.h + 2;
+    if (!this.onBars && !this.onGround && this._holdCD <= 0 && ok && level.kindAt(this.x, handZ) === 'bars') this.onBars = { z: Math.floor(handZ / T) * T };
+    if (this.onBars) {
+      const bz = this.onBars.z; this.z = bz - this.h; this.vz = 0; this.vx = c.ix * this.run * .55; this.dashing = 0;
+      if (c.ix) this.facing = c.ix > 0 ? 1 : -1;
+      step(); this.z = bz - this.h; this.vz = 0; this.onGround = false;
+      if (c.down || c.jumpPressed || level.kindAt(this.x, bz + 1) !== 'bars') { if (c.jumpPressed) consume('jump'); this.onBars = null; this._holdCD = .3; this.vz = -20; }
+      return true;
+    }
+    // a wall it is pressed against in the air: it clings (no sliding) until it jumps off, lets go or presses down
+    if (this.wallCling && !this.onGround && this.hitWall && c.ix === this.hitWall && this._clingCD <= 0 && ok && this.vz <= 60) this.clinging = this.hitWall;
+    if (this.clinging) {
+      const d = this.clinging; this.vx = this.vz = 0; this.facing = -d;
+      if (c.jumpPressed) { consume('jump'); this.clinging = 0; this._clingCD = .2; this.vz = this.jump * .95; this.vx = -d * this.run * 1.1; this.jumped = true; this._cut = false; this.stun = .12; return step(); }
+      if (c.down || c.ix === -d || !_solidIn(level, { x: this.x + d * (this.w / 2 + 1.5), z: this.z + 2, w: 1, h: this.h - 4 })) { this.clinging = 0; this._clingCD = .25; return false; }
+      step(); this.hitWall = d; return true;
+    }
+    // a ledge falling past it: the hands catch its top
+    if (this.ledge && !this.onGround && this.vz <= 0 && this._ledgeCD <= 0 && ok && !this.climbing) {
+      const d = c.ix || this.facing, cx = Math.floor((this.x + d * (this.w / 2 + 2)) / T), hz = this.z + this.h, cz = Math.floor((hz - 1) / T), top = (cz + 1) * T;
+      if (level.kind(cx, cz) === 'solid' && level.kind(cx, cz + 1) !== 'solid' && level.kind(cx, cz + 2) !== 'solid' && hz >= top - 7 && hz <= top + 3 && !_solidIn(level, { x: this.x, z: top, w: this.w - 1, h: 4 })) {
+        this.hanging = { dir: d, top, cx }; this.x = d > 0 ? cx * T - this.w / 2 - .01 : (cx + 1) * T + this.w / 2 + .01; this.z = top - this.h; this.vx = this.vz = 0; this.facing = d; this.dashing = 0;
+        return true;
+      }
+    }
+    // crouching (and a charged dash with momentum): down on the ground; standing again needs the room
+    const ducks = this.crouch || this.momentum;
+    if (ducks && this.onGround && !this.climbing && ok && !this.rolling && c.down && !this.crouching && !(this.momentum && Math.abs(this.vx) > this.run * .5)) { this.crouching = true; this.h = h0 * .5; }
+    if (this.crouching && (!c.down || !this.onGround) && !_solidIn(level, { x: this.x, z: this.z + h0 * .5, w: this.w - 1, h: h0 * .5 })) {
+      this.crouching = false; this.h = h0;
+      if (this.charge > 0) { this.rolling = true; this.h = h0 * .5; this.vx = this.facing * (this.run * 1.4 + this.charge * this.run * 1.6); this.charge = 0; this.dashed = true; }
+    }
+    if (this.crouching) {
+      if (this.momentum && c.jumpPressed && !(c.down && this.onOneWay)) { consume('jump'); this.charge = Math.min(1, (this.charge || 0) + .3); }
+      else if (c.jumpPressed && this.onOneWay) { consume('jump'); this.drop = .25; this.onGround = false; this.crouching = false; this.h = h0; }
+      if (this.charge > 0) this.charge = Math.max(0, this.charge - dt * .4);
+      this.vx = this.momentum && this.charge > 0 ? 0 : approach(this.vx, c.ix * this.run * (this.crawlSpeed || .45), this.accel * dt);
+      if (c.ix) this.facing = c.ix > 0 ? 1 : -1;
+      this.vz = Math.max(-this.maxFall, this.vz - this.fallGravity * dt);
+      return step();
+    }
+    // the ground's grip underfoot (ice, conveyors)
+    const u = this.onGround ? _underfoot(this, level) : null;
+    if (u) { this._fr = u.t.friction || 1; this._carry = u.t.carry || 0; }
+    // momentum: slopes push it, it keeps speed past its run, a roll keeps going
+    if (this.momentum && ok && !this.climbing) {
+      const top = this.top || this.run * 2.2;
+      if (this.onGround) {
+        const s = _slopeUnder(level, this);
+        let vx = this.vx - s / Math.sqrt(1 + s * s) * this.gravity * (this.rolling ? .9 : .5) * dt;
+        if (this.rolling) vx = approach(vx, 0, 50 * dt);
+        else if (c.ix) vx = vx && Math.sign(c.ix) !== Math.sign(vx) ? approach(vx, 0, this.decel * 1.3 * this._fr * dt) : Math.abs(vx) < this.run ? approach(vx, c.ix * this.run, this.accel * this._fr * dt) : vx;
+        else vx = approach(vx, 0, this.decel * .45 * this._fr * dt);
+        this.vx = clamp(vx, -top, top); this._hx = true;
+        if (c.down && Math.abs(this.vx) > this.run * .5 && !this.rolling) { this.rolling = true; this.h = h0 * .5; }
+        if (this.rolling && Math.abs(this.vx) < 20 && !_solidIn(level, { x: this.x, z: this.z + h0 * .5, w: this.w - 1, h: h0 * .5 })) { this.rolling = false; this.h = h0; }
+        if (this.rolling && Math.abs(this.vx) > 1) this.facing = this.vx > 0 ? 1 : -1;
+      } else if (Math.abs(this.vx) > this.run && Math.sign(c.ix) === Math.sign(this.vx)) this._hx = true;   // its speed carries through the air
+    }
+    if (this._fling) { if (this.onGround || (c.ix && Math.sign(c.ix) !== Math.sign(this.vx))) this._fling = false; else this._hx = true; }   // a swing let go of flies on
+    if (this.rolling) this._rollT = (this._rollT || 0) + dt * Math.abs(this.vx) / 40;
+    return false;
+  },
+  // after the step: a spring underfoot throws it up; a crumbling block starts to go
+  _travAfter(dt, level) {
+    if (!level.cell || !level.types || !this.onGround) return;
+    const u = _underfoot(this, level); if (!u) return;
+    if (u.t.bounce && this.vz <= 0) { this.vz = u.t.bounce; this.onGround = false; this.jumped = true; this.sprung = true; this._cut = true; }
+    if (u.t.crumble) level.crumble(u.cx, u.cz, u.t.crumble, u.t.respawn);
+  },
+  // the rig's state for the moves (merged into rigState)
+  _travRig() {
+    if (this.swinging) return { swing: this.swinging.a * this.facing, air: false, climb: false };
+    if (this.hanging) return { hang: true, hangZ: this.hanging.top - this.z, air: false };
+    if (this.climbUp) { const C = this.climbUp; return C.t / C.dur < .6 ? { hang: true, hangZ: C.z1 - this.z, air: false } : { pose: 'crouch', air: false }; }
+    if (this.clinging) return { climb: true, vz: 0, vx: 0, air: false, facing: this.clinging > 0 ? 0 : Math.PI };
+    if (this.onBars) return { swing: 0, swingMove: Math.abs(this.vx) > 1, air: false };
+    if (this.swimming) return { swim: true, stroke: this.stroke || 0, air: false };
+    if (this.crouching) return Math.abs(this.vx) > 4 ? { crawl: true, air: false } : { pose: 'crouch' };
+    if (this.rolling) return { flip: (this._rollT || 0) % 1, air: false };
+    return null;
+  }
+});
+// the rig's poses for the moves (Humanoid.update calls it after the pose is solved): crawl (prone, elbows and knees
+// working), swim (level in the water, arms stroking, legs fluttering), swing (hands up on the rope or bar, the body
+// hanging along it at angle swing: radians, + toward its front; swingMove: hand over hand along bars)
+HOOKS.pose = function (dt, s) {
+  const crawl = !!s.crawl, swim = !!s.swim, swing = s.swing !== undefined && s.swing !== null;
+  this._crawlW = approach(this._crawlW || 0, crawl ? 1 : 0, dt * 8); this._swimW = approach(this._swimW || 0, swim ? 1 : 0, dt * 6); this._swingW = approach(this._swingW || 0, swing ? 1 : 0, dt * 14);
+  const cw = this._crawlW, sw = this._swimW, gw = this._swingW; if (!(cw > 0 || sw > 0 || gw > 0)) return;
+  const o = this.o, J = this.J, armL = o.armUpper + o.armLower, legL = o.legUpper + o.legLower, sp = Math.min(1, Math.hypot(s.vx || 0, s.vy || 0) / (o.speedRef || 50));
+  this._travPh = (this._travPh || 0) + dt * (swim ? 3.2 + (s.stroke || 0) * 6 : crawl ? 2 + sp * 5 : 4);
+  const ph = this._travPh, mix = (k, p, w) => { J[k] = V3.lerp(J[k], p, w); }, turns = [];   // (turns: what moved the joints, done to the hair and cape too)
+  const turn = (a, pz, up = 0) => { const c = Math.cos(a), sn = Math.sin(a); turns.push(q => { const z = q[2] - pz; return [q[0] * c - z * sn, q[1], q[0] * sn + z * c + pz + up]; }); for (const k in J) { const q = J[k]; if (q && k !== 'bladeDir') J[k] = turns[turns.length - 1](q); } };
+  // prone (crawl) and level (swim): limbs set in the standing frame, then the body turned forward about the hips
+  for (const [w, tilt, lift, kind] of [[cw, 1.48, .5, 'crawl'], [sw, 1.32, 0, 'swim']]) {
+    if (!(w > 0)) continue;
+    const hz = J.hipC ? J.hipC[2] : o.hipZ, top = J.shC ? J.shC[2] : hz + o.torso;
+    for (const side of [-1, 1]) {
+      const S = side > 0 ? 'R' : 'L', p = ph + (side > 0 ? Math.PI : 0), sh = J['sh' + S] || [0, side * o.shoulderHalf, top];
+      const reach = kind === 'swim' ? [Math.sin(p) * armL * .35, side * (o.shoulderHalf + .6), top + Math.cos(p) * armL * .85] : [Math.sin(p) * armL * .25 - armL * .1, side * (o.shoulderHalf + 1), top + armL * (.55 + .3 * Math.cos(p))];
+      mix('hand' + S, reach, w); mix('elbow' + S, V3.lerp(sh, reach, .5).map((v, i) => i === 1 ? v + side * 1.2 : i === 0 ? v - 1 : v), w);
+      const hip = J['hip' + S] || [0, side * o.hipHalf, hz], kick = kind === 'swim' ? Math.sin(p * 1.6) * 2 : Math.max(0, Math.sin(p)) * legL * .35;
+      const foot = [kind === 'swim' ? kick : kick * .4, side * (o.hipHalf + .4), hz - legL * (kind === 'swim' ? .95 : .9) + (kind === 'swim' ? 0 : kick)];
+      mix('foot' + S, foot, w); mix('knee' + S, V3.lerp(hip, foot, .5).map((v, i) => i === 0 ? v + (kind === 'swim' ? 1 : 2.5 + kick * .5) : v), w);
+    }
+    // turn every joint forward about the hips by tilt (weighted), then lift a prone body onto its knees and elbows
+    const a = -tilt * w, c = Math.cos(a), sn = Math.sin(a), pz = hz;
+    let low = 1e9; for (const k in J) { const q = J[k]; if (q && k !== 'bladeDir') low = Math.min(low, q[0] * sn + (q[2] - pz) * c + pz); }
+    turn(a, pz, kind === 'crawl' ? (lift - low) * w : (o.hipZ * .35 - (pz - low) * .15) * w);
+  }
+  // a swing: hands up together over the head, the body hanging below them, turned about them by the swing's angle
+  if (gw > 0) {
+    const top = (J.head ? J.head[2] : o.hipZ + o.torso) + o.headR + armL * .55, move = !!s.swingMove;
+    for (const side of [-1, 1]) {
+      const S = side > 0 ? 'R' : 'L', hand = [move ? Math.sin(ph + (side > 0 ? 0 : Math.PI)) * 2.5 : 0, side * 1.4, top];
+      mix('hand' + S, hand, gw); mix('elbow' + S, [hand[0] * .5, side * (o.shoulderHalf + .8), top - armL * .45], gw);
+      const f = J['foot' + S]; if (f) mix('foot' + S, [f[0] * .3 + (move ? Math.sin(ph) * 1.5 : 0), side * (o.hipHalf + .2), Math.max(f[2], .5)], gw);
+    }
+    turn((s.swing || 0) * gw, top);
+  }
+  // the hair and cape for this step's drawing (the next update puts them back before they simulate, as a roll does)
+  if (turns.length) {
+    const an = this.facing + this.spin + this._cheat, ca = Math.cos(an), sa = Math.sin(an), k = (1 - this.sq * .4) * o.size, kz = (1 + this.sq) * o.size, keep = this._unroll = [];
+    for (const ch of [this.capeL, this.capeR, this._hairPts]) if (ch) for (const n of ch) {
+      keep.push(n, n.x, n.y, n.z);
+      const dx = n.x - this.x, dy = n.y - this.y; let q = [(dx * ca + dy * sa) / k, (-dx * sa + dy * ca) / k, (n.z - this.z) / kz];
+      for (const f of turns) q = f(q);
+      n.x = this.x + (q[0] * ca - q[1] * sa) * k; n.y = this.y + (q[0] * sa + q[1] * ca) * k; n.z = this.z + q[2] * kz;
+    }
+  }
+};
 
 /* =============================================================================
  * 17. BODY  ground-plane physics for top-down, isometric and brawler games:
@@ -5616,12 +7881,13 @@ E.Body = Body;
  *    act.canCancel says the action may be cut short now (a marked beat), act.invulnerable that hits should miss (a roll's
  *    middle, a get-up). { reverse: true } plays it backwards (climb down). Timings are seeded from classic games
  *    (Prince of Persia's 14 frames to hang and 17 to climb up, KOF's 39-frame dodge) and quickened for modern pacing.
- *    Your own: E.ACTIONS.myMove = { beats: [['name', seconds], ...], cancel: ['name'], setup(A) {...}, at(A, beat, u) {...} },
- *    where at() returns { x, y, z, state: {...rig state...}, other: { x, y, z, state } }
+ *    Your own: E.ACTIONS.myMove = { beats: [['name', seconds], ...], cancel: ['name'], hold, setup(A) {...}, at(A, beat, u) {...} },
+ *    where at() returns { x, y, z, state: {...rig state...}, other: { x, y, z, state } }; hold: true ends it where it holds
+ *    on (a wall) instead of standing
  * ============================================================================= */
 const _dir = d => typeof d === 'number' ? d : Math.atan2(d[1], d[0]);
 const _p = (a, b, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z || 0, b.z || 0, u) });
-/** the actions E.Action plays: climbUp, vault, hopDown, roll, getUp, takedown. Add your own: E.ACTIONS.name = { beats, setup, at };
+/** the actions E.Action plays: climbUp, climbJump, vault, hopDown, roll, getUp, takedown. Add your own: E.ACTIONS.name = { beats, setup, at };
  *  setup(A) and at(A, beat, u) get the action: its options A.o, A.start (where the body began), A.body; setup may change
  *  A.beats. Play one: mover.play('takedown', { other }) */
 const ACTIONS = {
@@ -5646,6 +7912,12 @@ const ACTIONS = {
       }
       return Object.assign(_p(A.lip, A.end, ease.outQuad(u)), { state: Object.assign(st, { crouch: u < .55 }) });
     }
+  },
+  /** up a wall face while climbing it (mover.climbAny): a leap from the hands, o.rise high (24), ending still on the wall */
+  climbJump: {
+    beats: [['leap', .34]], hold: true,
+    setup(A) { A.facing = A.body.facing || 0; A.from = A.start; A.end = { x: A.start.x, y: A.start.y, z: A.start.z + (A.o.rise === undefined ? 24 : A.o.rise) }; },
+    at(A, b, u) { return Object.assign(_p(A.from, A.end, ease.outQuad(u)), { state: { facing: A.facing, climb: u > .7, hang: u <= .7, hangZ: 30 - 12 * u } }); }
   },
   /** over a low wall at a run: a hand on its top, the body swings over, land beyond. o.to: the spot beyond; o.top: the wall's top */
   vault: {
@@ -5768,7 +8040,7 @@ class Action {
     this._apply(dt);
     if (this.t >= this.duration) {
       this.done = true; const b = this.body;
-      if (b.onGround !== undefined) { b.onGround = true; b.vz = 0; b.groundZ = b.z; }
+      if (b.onGround !== undefined && !this.spec.hold) { b.onGround = true; b.vz = 0; b.groundZ = b.z; }   // (spec.hold: it ends where it holds on, a wall)
       if (this.other && this.other.onGround !== undefined) this.other.onGround = true;
     }
     return !this.done;
@@ -5799,7 +8071,17 @@ E.Action = Action;
  *    read: onGround, action (the E.Action playing: climbing, vaulting, rolling; null when free), crouch, sprinting,
  *    fell (how far it fell, on the step it lands), hurt (that fall was over hurtAt), inHazard (it landed in deep water
  *    or a pit: call respawn()), lastSafe
+ *    CLIMBING ANY WALL (climbAny: true): a jump press at a wall too tall for a ledge, on the ground or in the air, latches
+ *    on (mover.wall: the face, map.wall's); the stick moves it up, down and along the face as the screen shows it (up the
+ *    screen is up the wall; an AI's intent: move [along, -up]); it turns outer and inner corners, a jump press leaps up
+ *    (climbJump) or, pulling away, pushes off; at the top it pulls up (climbUp), at the floor it stands, crouch lets go.
+ *    GLIDING (glide: true): a jump press in the air, glideMin over the ground, opens it: it sinks at glideSink, steers at
+ *    glideSpeed, takes no fall damage, rises over an updraft (lift: a speed, or a function of the mover), and closes on a
+ *    press, on landing, or at a wall (where a climber takes hold). STAMINA (staminaMax > 0): climbing, climb jumps, gliding
+ *    and sprinting draw on it (tire: per second, a climb jump each), standing refills it (staminaRegen); at 0 it lets go of
+ *    the wall, closes the glide and can't sprint (exhausted) until a third is back.
  * ============================================================================= */
+const MOVER_TIRE = { climb: 9, climbJump: 14, glide: 6, sprint: 7 };   // stamina a Mover spends: a second climbing, gliding, sprinting; a climb jump
 class Mover extends Body {
   /**
    * new E.Mover({ x, y, z, r: 5, ... }): any of its fields, below, as options. An E.Body: it has body.jump, push and the
@@ -5813,10 +8095,17 @@ class Mover extends Body {
      *  aims for the far side; hopMax: drops up to this deep are hopped down; rollAt, hurtAt: fall heights that roll and that
      *  hurt; turn: how fast it turns, radians a second; facing: the angle it faces; crouch: sneaking (a toggle); sprinting:
      *  sprinting now; action: the E.Action playing, or null; fell, hurt, inHazard: what happened this step; lastSafe: the
-     *  last spot it stood safely, for respawn() */
+     *  last spot it stood safely, for respawn(); climbAny: climbs any wall face (see the section's header); climbSpeed:
+     *  its climbing speed; wall: the face it holds on to (map.wall's), or null; glide: opens a glide in the air (see the
+     *  header); glideMin, glideSink, glideSpeed: how high over the ground it opens, how fast it sinks and flies; lift: an
+     *  updraft's rising speed (a number, or a function of the mover); gliding: gliding now; staminaMax: its stamina (0: none);
+     *  stamina: what is left; staminaRegen: refilled a second standing; tire: { climb, climbJump, glide, sprint } it costs;
+     *  exhausted: out of stamina until a third is back */
     Object.assign(this, { walk: 50, run: 85, sprintSpeed: 125, sneak: 32, accel: 700, airAccel: 260, jumpSpeed: 220, coyote: .1, buffer: .12, climb: true, climbMax: 82,
       vault: 14, gapAssist: true, hopMax: 48, rollAt: 26, hurtAt: 72, turn: 14, facing: 0, crouch: false, sprinting: false, action: null, fell: 0, hurt: false,
-      inHazard: false, lastSafe: null }, o);
+      inHazard: false, lastSafe: null, climbAny: false, climbSpeed: 34, wall: null, glide: false, glideMin: 24, glideSink: 26, glideSpeed: 72, lift: 0, gliding: false,
+      staminaMax: 0, staminaRegen: 35, tire: Object.assign({}, MOVER_TIRE), exhausted: false }, o);
+    if (this.stamina === undefined) this.stamina = this.staminaMax;   // stamina: what is left (full to start)
     this._coy = 0; this._jb = 0; this._peak = this.z; this._land = 0; this._leap = false;
   }
   /** start an action now (E.ACTIONS name, its options): it moves the body until it ends */
@@ -5824,17 +8113,24 @@ class Mover extends Body {
   /** a dodge roll toward dir (an angle or [dx, dy]; default its facing) when it stands free. Returns the action, or null */
   dodge(dir, dist = 34) { if (this.action || !this.onGround) return null; return this.play('roll', { dir: dir === undefined ? this.facing : dir, dist }); }
   /** back to the last safe spot (after water, a pit, a fall it shouldn't survive) */
-  respawn() { if (this.lastSafe) Object.assign(this, this.lastSafe); Object.assign(this, { vx: 0, vy: 0, vz: 0, onGround: true, action: null, inHazard: false }); this._peak = this.z; return this; }
+  respawn() { if (this.lastSafe) Object.assign(this, this.lastSafe); Object.assign(this, { vx: 0, vy: 0, vz: 0, onGround: true, action: null, inHazard: false, wall: null, gliding: false }); this._peak = this.z; return this; }
+  /** spend stamina (kind: a key of tire; k: seconds, or 1 for a climb jump): false when there was none to spend */
+  _tire(kind, k) {
+    if (!this.staminaMax) return true;
+    this.stamina = Math.max(0, this.stamina - (this.tire[kind] || 0) * k); if (this.stamina <= 0) this.exhausted = true;
+    return this.stamina > 0;
+  }
   /** one step. ctl: game.input (needs the actions move, jump, and sprint / crouch if it has them; screen directions turn into
    *  ground ones through view, the game's by default) or an intent { move: [dx, dy], sprint, crouch, jumpPressed } */
   update(dt, map, ctl = {}, view) {
     this.fell = 0; this.hurt = false; this._land = 0;
-    let mx = 0, my = 0, sprint = false, jumpPressed = false;
+    let mx = 0, my = 0, sprint = false, jumpPressed = false, crouchPressed = false, raw = [0, 0];
+    const v = view || (E.current && E.current.view);
     if (ctl && typeof ctl.move === 'function') {
-      const v = view || (E.current && E.current.view), m = ctl.move(), g = v ? v.screenDirToGround(m[0], m[1]) : m, has = a => !!ctl.map[a];
-      mx = g[0]; my = g[1]; sprint = has('sprint') && ctl.down('sprint'); jumpPressed = has('jump') && ctl.pressed('jump');
-      if (has('crouch') && ctl.pressed('crouch')) this.crouch = !this.crouch;
-    } else if (ctl) { const m = ctl.move || [0, 0]; mx = m[0]; my = m[1]; sprint = !!ctl.sprint; jumpPressed = !!ctl.jumpPressed; if (ctl.crouch !== undefined) this.crouch = !!ctl.crouch; }
+      const m = ctl.move(), g = v ? v.screenDirToGround(m[0], m[1]) : m, has = a => !!ctl.map[a];
+      mx = g[0]; my = g[1]; raw = m; sprint = has('sprint') && ctl.down('sprint'); jumpPressed = has('jump') && ctl.pressed('jump');
+      crouchPressed = has('crouch') && ctl.pressed('crouch'); if (crouchPressed && !this.wall) this.crouch = !this.crouch;
+    } else if (ctl) { const m = ctl.move || [0, 0]; mx = m[0]; my = m[1]; raw = [m[0], m[1], true]; sprint = !!ctl.sprint; jumpPressed = !!ctl.jumpPressed; crouchPressed = !!ctl.crouch; if (ctl.crouch !== undefined && !this.wall) this.crouch = !!ctl.crouch; }
     this._jb = jumpPressed ? this.buffer : Math.max(0, this._jb - dt);
     if (this.action) {
       if (this.action.canCancel && this.action.name === 'climbUp' && this.crouch) { this.action.cancel(); this.crouch = false; this.onGround = false; }   // let go of the ledge
@@ -5842,25 +8138,36 @@ class Mover extends Body {
       this.action = null; this._peak = this.z;
       if (!this.onGround) return this;
     }
+    if (this.wall) { this._climbStep(dt, map, raw, v, jumpPressed, crouchPressed); return this; }
+    if (this._jb > 0 && !this.onGround && this._coy <= 0 && this.climbAny && map && this._latch(map)) { this._jb = 0; this.gliding = false; return this; }   // a jump press in the air at a wall
+    if (this.gliding && (this.onGround || this._jb > 0 || !this._tire('glide', dt))) { this.gliding = false; if (!this.onGround) this._jb = 0; }   // a press closes it
+    else if (this.glide && !this.gliding && this._jb > 0 && !this.onGround && this._coy <= 0 && map && this.z - map.groundAt(this.x, this.y, this.r, this.z) >= this.glideMin && !this.exhausted) { this.gliding = true; this._jb = 0; }
+    if (this.gliding && this.climbAny && map && this._latch(map, (this.r || 5) + 2)) { this.gliding = false; return this; }   // flown into a wall: take hold
     const len = Math.min(1, Math.hypot(mx, my)), moving = len > .08;
     if (moving) this.facing = approachAng(this.facing, Math.atan2(my, mx), this.turn * dt);
-    this.sprinting = sprint && moving && !this.crouch;
+    this.sprinting = sprint && moving && !this.crouch && !this.exhausted && this.onGround;
+    if (this.sprinting) this._tire('sprint', dt);
+    else if (this.staminaMax && this.onGround) { this.stamina = Math.min(this.staminaMax, this.stamina + this.staminaRegen * dt); if (this.stamina >= this.staminaMax / 3) this.exhausted = false; }
     // coyote time and a buffered jump: parkour first (a ledge, a wall to vault, a gap), else an ordinary jump
     this._coy = this.onGround ? this.coyote : Math.max(0, this._coy - dt);
     if (this._jb > 0 && (this.onGround || this._coy > 0) && map) {
       this._jb = 0; this._coy = 0;   // (one jump a press: a leap or a climb ends coyote time too)
-      if (this._parkour(map, moving)) return this;
+      if (this._parkour(map, moving) || (this.climbAny && this._latch(map))) return this;
       this.vz = this.jumpSpeed; this.onGround = false; this._peak = this.z;
     }
     if (!this._leap) {
-      const top = !moving ? 0 : this.crouch ? this.sneak : this.sprinting ? this.sprintSpeed : len < .55 ? this.walk : this.run, a = (this.onGround ? this.accel : this.airAccel) * dt;
+      const top = !moving ? 0 : this.gliding ? this.glideSpeed * len : this.crouch ? this.sneak : this.sprinting ? this.sprintSpeed : len < .55 ? this.walk : this.run, a = (this.onGround ? this.accel : this.airAccel) * dt;
       const tx = moving ? mx / Math.hypot(mx, my) * top : 0, ty = moving ? my / Math.hypot(mx, my) * top : 0, dx = tx - this.vx, dy = ty - this.vy, dl = Math.hypot(dx, dy);
       if (dl <= a) { this.vx = tx; this.vy = ty; } else { this.vx += dx / dl * a; this.vy += dy / dl * a; }
     }
     // deep water or a pit under a body coming down onto it
     const wasOver = map && this.z > HEIGHTS.step && map.blocked && (() => { const cx = Math.floor(this.x / map.T), cy = Math.floor(this.y / map.T); return map.cell(cx, cy) === 0 && map.blocked[cy * map.w + cx]; })();
-    const before = this.onGround;
-    super.update(dt, map);
+    const before = this.onGround, g0 = this.gravity;
+    if (this.gliding) {   // no gravity: it sinks at glideSink, or rises at an updraft's lift
+      const L = typeof this.lift === 'function' ? this.lift(this) : this.lift; this.gravity = 0;
+      this.vz = approach(this.vz, L > 0 ? L : -this.glideSink, 900 * dt); this._peak = this.z;   // (the sail bites at once)
+    }
+    super.update(dt, map); this.gravity = g0;
     if (wasOver && this.z <= HEIGHTS.step) this.inHazard = true;
     if (!this.onGround) this._peak = Math.max(this._peak, this.z);
     else if (!before || this.landed) {
@@ -5899,6 +8206,52 @@ class Mover extends Body {
     }
     return false;
   }
+  /** take hold of the wall face ahead (climbAny): true when it latched on */
+  _latch(map, reach = (this.r || 5) + 8) {
+    const W = map.wall(this, this.facing, { reach }); if (!W || W.top - this.z <= this.vault || this.exhausted) return false;   // (not a kerb; not when out of stamina)
+    this._hold(W); this.vx = this.vy = this.vz = 0; this.onGround = false; this._peak = this.z; return true;
+  }
+  /** hold on to face W: facing into it, the body's radius off it */
+  _hold(W) { this.wall = W; this.facing = W.facing; const k = (this.r || 5) + 1; if (W.nx) this.x = W.x + W.nx * k; if (W.ny) this.y = W.y + W.ny * k; }
+  /** one step on a wall: raw is the stick as the screen shows it ([along, down] for an AI's intent) */
+  _climbStep(dt, map, raw, view, jumpPressed, crouchPressed) {
+    const W = this.wall, r = this.r || 5, sp = this.climbSpeed, up = -clamp(raw[1] || 0, -1, 1), side = clamp(raw[0] || 0, -1, 1);
+    // along the face: the tangent that goes right on the screen (an intent: right of facing into the wall)
+    let tx = W.ny, ty = -W.nx;
+    if (!raw[2] && view) { const a = view.p(this.x, this.y, this.z), b = view.p(this.x + tx, this.y + ty, this.z); if (b[0] < a[0]) { tx = -tx; ty = -ty; } }
+    if (crouchPressed || !this._tire('climb', dt * (up || side ? 1 : .25))) { this.wall = null; this.crouch = false; this.vz = 0; return; }   // let go (or out of stamina): it falls
+    if (jumpPressed) {
+      if (up < -.5) { this.wall = null; this.vz = this.jumpSpeed * .7; this.vx = W.nx * 80; this.vy = W.ny * 80; this.facing = Math.atan2(W.ny, W.nx); this._peak = this.z; return; }   // push off
+      const room = W.top - this.z, L = room <= 30 && this._top(map);
+      if (L) { this.wall = null; this.play('climbUp', { to: L, map }); return; }
+      if (room > 10 && this._tire('climbJump', 1)) this.play('climbJump', { rise: Math.min(24, room - 8), map }); return;
+    }
+    const al = side * sp * .8, nz = Math.min(this.z + up * sp * dt, W.top - 6);   // (the hands stay below the top)
+    let nx = this.x + tx * al * dt, ny = this.y + ty * al * dt;
+    this.vx = tx * al; this.vy = ty * al; this.vz = up * sp;
+    // an inner corner ahead: turn onto the wall across the way
+    if (al) { const I = map.wall({ x: this.x, y: this.y, z: this.z, r }, [tx * Math.sign(al), ty * Math.sign(al)], { reach: r + 1.5 }); if (I) { this._hold(I); return; } }
+    // the top: pull up onto it
+    if (W.top - nz <= 22 && up > 0) { const L = this._top(map); if (L) { this.wall = null; this.play('climbUp', { to: L, map }); return; } }
+    // the floor: stand on it
+    const floor = map.groundAt(nx, ny, r, nz + HEIGHTS.step);
+    if (nz <= floor + .5 && up < 0) { this.wall = null; this.z = floor; this.onGround = true; this.vz = 0; this._peak = floor; return; }
+    const at = { x: nx, y: ny, z: Math.max(nz, floor), r }, H = map.wall(at, W.facing, { reach: r + 4 });
+    if (H) { this.z = at.z; this.x = nx; this.y = ny; this._hold(H); return; }
+    // an outer corner: round it onto the side face
+    if (al) {
+      const d = Math.sign(al), cx = nx - W.nx * (r + 3) + tx * d * (r + 1), cy = ny - W.ny * (r + 3) + ty * d * (r + 1), O = map.wall({ x: cx, y: cy, z: at.z, r }, [-tx * d, -ty * d], { reach: r + 4 });
+      if (O) { this.z = at.z; this.x = cx; this.y = cy; this._hold(O); return; }
+      this.vx = this.vy = 0; return;   // (the face ends: hold where it is)
+    }
+    this.wall = null; this.vz = 0;   // nothing to hold on to: it falls
+  }
+  /** where it stands after pulling up over the top of the wall it holds (a ledge, as map.ledge gives one), or null */
+  _top(map) {
+    const W = this.wall, r = this.r || 5;
+    for (const k of [r + 1, map.T / 2]) { const x = W.x - W.nx * k, y = W.y - W.ny * k, h = map.heightAt(x, y); if (Math.abs(h - W.top) <= HEIGHTS.step && map.standable(x, y, h, r)) return { x, y, z: h, rise: h - this.z, facing: W.facing, edge: [W.x, W.y] }; }
+    return null;
+  }
   /** past a low wall: floor at its own level beyond it, room to stand */
   _beyond(map, L) {
     const c = Math.cos(L.facing), s = Math.sin(L.facing);
@@ -5914,6 +8267,8 @@ class Mover extends Body {
    *  action's pose; extra is merged over it */
   rigState(extra) {
     if (this.action) return this.action.rigState(extra);
+    if (this.wall) return Object.assign({ x: this.x, y: this.y, z: this.z, vx: this.vx, vy: this.vy, vz: this.vz, facing: this.facing, climb: true }, extra);
+    if (this.gliding) return Object.assign({ x: this.x, y: this.y, z: this.z, vx: this.vx, vy: this.vy, vz: 0, facing: this.facing, hang: true, hangZ: 36 }, extra);   // under the sail
     return Object.assign({ x: this.x, y: this.y, z: this.z, vx: this.vx, vy: this.vy, vz: this.vz, facing: this.facing, air: !this.onGround, crouch: this.crouch, sprint: this.sprinting, land: this._land }, extra);
   }
 }
@@ -6156,13 +8511,17 @@ class ChipAudio {
    *  rule); until then, and where there is no Web Audio, every call is silently skipped */
   constructor(game, signal) {
     /** game: the game it plays for; ctx: the Web Audio context, made at the first sound (null before, or where there
-     *  is none); volume: master volume 0..1; sfxVolume, musicVolume: 0..1 for effects and music; muted: true while
-     *  mute() is on */
-    this._game = game; this._signal = signal; this.ctx = null; this.volume = .7; this.sfxVolume = 1; this.musicVolume = .5; this.muted = false;
+     *  is none); volume: master volume 0..1; sfxVolume, musicVolume, voiceVolume: 0..1 for effects, music and the voice
+     *  bus (bus('voice')); muted: true while mute() is on */
+    this._game = game; this._signal = signal; this.ctx = null; this.volume = .7; this.sfxVolume = 1; this.musicVolume = .5; this.voiceVolume = 1; this.muted = false;
     /** presets: the named sound effects, sfx(name) plays one and define(name, voice) adds one; song: the music
      *  playing (null for none); failed: why there is no sound (a message), or null; ducked: true while duck(true)
      *  holds the music down */
     this.presets = Object.assign({}, SFX); this._last = {}; this.song = null; this.failed = null; this._ducked = false; this.ducked = false; this._waves = {};
+    /** offset: seconds the music sounds early, for speakers and headphones that lag (settings.audioOffset); drift: what
+     *  is heard against the game's clock at the last frame (seconds: the sound follows the clock, so it stays near 0);
+     *  anchors: how many times the sound was moved to meet the clock */
+    this.offset = 0; this.drift = 0; this.anchors = 0; this._ats = []; this._beats = []; this._fading = []; this._stings = []; this._fr = null; this._timer = null;
     // sound draws its own random numbers (noise, pitch variation): whether sound is on, muted or not yet unlocked by a tap
     // never shifts the game's Math.random, so the same seed and inputs play the same game with or without it
     this._rnd = rng(0x51A7E);
@@ -6175,7 +8534,9 @@ class ChipAudio {
       this._master = c.createGain(); this._master.connect(c.destination);
       this._sfxBus = c.createGain(); this._sfxBus.connect(this._master);
       this._musBus = c.createGain(); this._musBus.connect(this._master);
-      this._levels();
+      this._voiceBus = c.createGain(); this._voiceBus.connect(this._master);   // (bus('voice'): a game's babble or speech)
+      this.applyVolume(); const hub = window.AIHubSettings;
+      if (hub && hub.addEventListener) hub.addEventListener('change', () => this.applyVolume(), { signal: this._signal });   // (inside 52in1: its Music and Sound effects, as the player changes them)
       const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = this._rnd() * 2 - 1;
       this._noise = nb;
       const resume = () => { if (c.state !== 'running') c.resume().catch(() => {}); };
@@ -6186,33 +8547,46 @@ class ChipAudio {
   }
   /** true once the browser lets the game make sound */
   get ready() { return !!this.ctx && this.ctx.state === 'running'; }
-  // GTM-PATCH(5): a game's own voices (a sequencer, continuous sounds) play through the engine's buses, so the master
-  // volume, the effects and music levels, mute and the ducking all hold for them
-  /** the gain node a bus plays through: 'sfx' (the effects), 'music' or 'master'; made with the context (the first
-   *  sound); null where there is no Web Audio */
-  bus(name) { if (!this._init()) return null; return name === 'music' ? this._musBus : name === 'sfx' ? this._sfxBus : name === 'master' ? this._master : null; }
-  _levels() { if (!this.ctx) return; this._master.gain.value = this.muted ? 0 : this.volume; this._sfxBus.gain.value = this.sfxVolume; this._musBus.gain.value = this.musicVolume * (this._ducked || this.ducked ? .35 : 1); }
+  /** apply volume, musicVolume, sfxVolume and mute after setting them directly (setVolume and mute call it). Inside 52in1
+   *  (window.AIHubSettings) the music is also times its Music volume and every other sound its Sound effects volume, again
+   *  on its change event; the hub applies its master volume itself */
+  applyVolume() {
+    if (!this.ctx) return; const hub = typeof window !== 'undefined' && window.AIHubSettings, of = k => hub && Number.isFinite(hub[k]) ? clamp(hub[k], 0, 1) : 1, fx = of('effects');   // (52in1's Music and Sound effects, times the game's own: CONTROLS.md)
+    this._master.gain.value = this.muted ? 0 : this.volume; this._sfxBus.gain.value = this.sfxVolume * fx; this._musBus.gain.value = this.musicVolume * of('music') * (this._ducked || this.ducked ? .35 : 1); this._voiceBus.gain.value = this.voiceVolume * fx;
+  }
+  /** a bus for a sound of the game's own (Web Audio nodes it makes on audio.ctx: a babble voice, a loop, an instrument)
+   *  to connect to, so it follows the volume, the mute and the player's settings: 'sfx', 'music', 'voice' (its level is
+   *  voiceVolume) or 'master'. Returns a GainNode, or null where there is no sound (headless, no Web Audio) */
+  bus(name = 'sfx') {
+    if (!['sfx', 'music', 'voice', 'master'].includes(name)) warn('bus:' + name, 'audio.bus("' + name + '"): no such bus (sfx, music, voice, master): the sfx bus');
+    if (this._game.headless || !this._init()) return null;
+    return name === 'master' ? this._master : name === 'music' ? this._musBus : name === 'voice' ? this._voiceBus : this._sfxBus;
+  }
   /** set the master volume, 0..1 */
-  setVolume(v) { this.volume = clamp(v, 0, 1); this._levels(); }
+  setVolume(v) { this.volume = clamp(v, 0, 1); this.applyVolume(); }
   /** toggle (or set) mute; returns the new state */
-  mute(on = !this.muted) { this.muted = on; this._levels(); return on; }
+  mute(on = !this.muted) { this.muted = on; this.applyVolume(); return on; }
   /** the page is hidden (sleep true) or back: the sound sleeps with it unless the player keeps it on (settings.background) */
   _background(sleep) { const c = this.ctx; if (!c) return; try { if (sleep && c.state === 'running') { this._slept = true; c.suspend().catch(() => {}); } else if (!sleep && this._slept) { this._slept = false; c.resume().catch(() => {}); } } catch (e) { /* closed */ } }
   /** quiet the music (to 35%) while on: under a game's own pause, map or dialog screen. The engine also ducks it while game.paused */
-  duck(on = true) { on = !!on; if (this.ducked === on) return; this.ducked = on; this._levels(); }
-  _duck(on) { if (this._ducked === on) return; this._ducked = on; this._levels(); }   // (the engine's own: game.paused)
+  duck(on = true) { on = !!on; if (this.ducked === on) return; this.ducked = on; this.applyVolume(); }
+  _duck(on) { if (this._ducked === on) return; this._ducked = on; this.applyVolume(); }   // (the engine's own: game.paused)
   _pulse(duty) {
     if (this._waves[duty]) return this._waves[duty];
     const N = 40, re = new Float32Array(N), im = new Float32Array(N);
     for (let n = 1; n < N; n++) { const a = 2 / (n * Math.PI) * Math.sin(n * Math.PI * duty); re[n] = a * Math.cos(n * Math.PI * duty); im[n] = a * Math.sin(n * Math.PI * duty); }
     return (this._waves[duty] = this.ctx.createPeriodicWave(re, im));
   }
-  _voice(p, bus, t0, mul = 1) {
+  // one voice at t0 into bus: its sources (a looped one sounds on, at its volume, until they are stopped)
+  _voice(p, bus, t0, mul = 1, loop = false) {
     const c = this.ctx, wave = p.wave || 'square', dur = Math.max(.012, p.dur || .15), vol = p.vol === undefined ? .3 : p.vol, att = p.attack === undefined ? .004 : p.attack;
     const t = t0 + (p.delay || 0), end = t + dur, f0 = Math.max(20, noteFreq(p.freq || 440) * mul), to = p.to ? Math.max(20, noteFreq(p.to) * mul) : 0;
+    const ins = this._ins && this._ins[wave]; if (ins) { ins(c, bus, t, f0, dur, vol); return []; }   // (an instrument of the game's own)
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att);
-    if (p.hold) { g.gain.setValueAtTime(vol, Math.max(t + att, end - .03)); g.gain.linearRampToValueAtTime(0, end); }
+    if (loop) g.gain.setValueAtTime(vol, t + att);   // (held at its volume until stopped)
+    else if (p.hold) { g.gain.setValueAtTime(vol, Math.max(t + att, end - .03)); g.gain.linearRampToValueAtTime(0, end); }
     else g.gain.exponentialRampToValueAtTime(.0005, end);
+    let lfo = null;
     let src;
     if (wave === 'noise') {
       src = c.createBufferSource(); src.buffer = this._noise; src.loop = true;
@@ -6225,26 +8599,44 @@ class ChipAudio {
       src.frequency.setValueAtTime(f0, t);
       if (to) src.frequency.exponentialRampToValueAtTime(to, end);
       if (p.arp) { const st = p.step || .06; for (let k = 0, tt = t; tt < end; tt += st, k++) src.frequency.setValueAtTime(f0 * Math.pow(2, p.arp[p.loop ? k % p.arp.length : Math.min(k, p.arp.length - 1)] / 12), tt); }
-      if (p.vib) { const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = p.vib[0]; lg.gain.value = f0 * p.vib[1]; lfo.connect(lg); lg.connect(src.frequency); lfo.start(t); lfo.stop(end + .05); }
+      if (p.vib) { lfo = c.createOscillator(); const lg = c.createGain(); lfo.frequency.value = p.vib[0]; lg.gain.value = f0 * p.vib[1]; lfo.connect(lg); lg.connect(src.frequency); lfo.start(t); if (!loop) lfo.stop(end + .05); }
       src.connect(g); src.start(t);
     }
-    g.connect(bus); src.stop(end + .05);
+    g.connect(bus); if (!loop) src.stop(end + .05);
+    return lfo ? [src, lfo] : [src];
   }
   /**
    * Play a sound effect: a preset name ('jump', 'coin', 'hit', 'explode', ...), a voice object, or a list of voices.
-   * opts: { vol: 0..1, pitch: multiplier, vary: random pitch spread (default 0.03) }
+   * opts: { vol: 0..1, pitch: multiplier, vary: random pitch spread (default 0.03), step: a step of the music playing (it
+   * sounds on that step of the music clock, scheduled with the music: a rhythm game's calls and claps), pan: -1 (left)
+   * .. 1 (right), loop: true (it sounds on until stopped: an engine, rain; through the effects' bus, so it follows the
+   * volume and the mute), bus: an AudioNode on audio.ctx to play it into instead of the effects' bus (a speaker of the
+   * game's own: the dualsense module's controller speaker) }. Returns its handle: { stop(fade .03), set({ pan, vol }), playing, pan }: a handle that does
+   * nothing when nothing plays (headless, before the first key, an unknown name)
    */
   sfx(what, o = {}) {
-    if (!this._init() || this.muted) return;
+    const H = { playing: false, pan: clamp(o.pan || 0, -1, 1), stop() {}, set() { return H; } };
+    if (!this._init() || (this.muted && !o.loop)) return H;
     const p = typeof what === 'string' ? this.presets[what] : what;
-    if (!p) { warn('sfx:' + what, 'unknown sound "' + what + '". Presets: ' + Object.keys(this.presets).join(', ') + ' (or audio.define(name, voice))'); return; }
-    if (this.ctx.state !== 'running') return;
-    const now = this.ctx.currentTime;
-    if (typeof what === 'string') { if (now - (this._last[what] === undefined ? -1 : this._last[what]) < .035) return; this._last[what] = now; }
+    if (!p) { warn('sfx:' + what, 'unknown sound "' + what + '". Presets: ' + Object.keys(this.presets).join(', ') + ' (or audio.define(name, voice))'); return H; }
+    if (this.ctx.state !== 'running') return H;
+    const c = this.ctx, now = c.currentTime;
+    if (typeof what === 'string' && !o.loop) { if (now - (this._last[what] === undefined ? -1 : this._last[what]) < .035) return H; this._last[what] = now; }
     const mul = (o.pitch || 1) * (1 + (o.vary === undefined ? .03 : o.vary) * (this._rnd() * 2 - 1));
-    try { for (const v of Array.isArray(p) ? p : [p]) this._voice(o.vol === undefined ? v : Object.assign({}, v, { vol: (v.vol === undefined ? .3 : v.vol) * o.vol }), this._sfxBus, now + .005, mul); }
-    catch (e) { warn('sfx-fail:' + what, 'could not play sound "' + what + '": ' + e.message); }
+    const C = this.song, at = o.step !== undefined && C && C.anchor ? Math.max(now + .005, C.anchor.ctx + (this._timeOf(C, o.step) - C.anchor.clk) - this.offset) : now + .005;
+    const live = o.loop || o.pan !== undefined, out = live ? c.createGain() : null, pan = out && c.createStereoPanner ? c.createStereoPanner() : null, srcs = [];   // (a looped or panned one: its own gain and pan before the bus)
+    const into = o.bus && typeof o.bus.connect === 'function' ? o.bus : this._sfxBus;   // (o.bus: a node of the game's own: the controller's speaker, the dualsense module's)
+    if (out) { if (pan) { pan.pan.value = H.pan; out.connect(pan); pan.connect(into); } else out.connect(into); }
+    try { for (const v of Array.isArray(p) ? p : [p]) srcs.push(...this._voice(o.vol === undefined ? v : Object.assign({}, v, { vol: (v.vol === undefined ? .3 : v.vol) * o.vol }), out || into, at, mul, !!o.loop)); }
+    catch (e) { warn('sfx-fail:' + what, 'could not play sound "' + what + '": ' + e.message); return H; }
+    H.playing = true;
+    H.stop = (fade = .03) => { if (!H.playing) return; H.playing = false; const t = c.currentTime; if (out) out.gain.setTargetAtTime(0, t, Math.max(.001, fade / 3)); for (const s of srcs) try { s.stop(t + (out ? fade + .05 : 0)); } catch (e) { /* stopped already */ } };
+    H.set = q => { const t = c.currentTime; if (q.pan !== undefined && pan) { H.pan = clamp(q.pan, -1, 1); pan.pan.setTargetAtTime(H.pan, t, .02); } if (q.vol !== undefined && out) out.gain.setTargetAtTime(Math.max(0, q.vol), t, .02); return H; };
+    return H;
   }
+  /** an instrument of the game's own: fn(ctx, bus, time, freq, dur, vol) makes a note's sound (Web Audio, into bus, from
+   *  time); its name is a wave a music track (wave: 'pluck') or a voice takes */
+  instrument(name, fn) { (this._ins || (this._ins = {}))[name] = fn; return fn; }
   /** add or replace a named sound: audio.define('zap', { wave: 'saw', freq: 1200, to: 200, dur: .2 }) */
   define(name, voice) { this.presets[name] = voice; }
   /**
@@ -6253,37 +8645,161 @@ class ChipAudio {
    *   { wave: 'triangle', notes: 'C3 . C3 . G2 . G2 .' },
    *   { wave: 'drums', notes: 'k . h . s . h . k k h . s . h .' } ] }
    * tokens: C4 F#3 Bb2 = note, '-' holds the previous note, '.' = rest, '|' is ignored (bar lines).
-   * steps = steps per beat (4 = sixteenth notes). Each track loops on its own length.
+   * steps = steps per beat (4 = sixteenth notes). Each track loops on its own length within the song's (len: steps, else
+   * its longest track's); a track may have a name, and on: false starts it silent (a layer that audio.layer brings in).
+   * THE MUSIC CLOCK: a song starts at the game's time and where it is is game time (audio.pos, headless too: the same
+   * steps hear the same beats); the sound follows that clock. o: { loop, sync: true (it pauses with the game, on
+   * game.time; else it plays on through a pause, on game.real), fade: seconds (a crossfade from the song playing),
+   * restart: true (again from its start, though it is the one playing) }.
    * E.songs has ready-made loops: title, adventure, dungeon, boss, victory.
    */
   music(song, o = {}) {
     if (typeof song === 'string') { const s = E.songs[song]; if (!s) { warn('song:' + song, 'unknown song "' + song + '". Built in: ' + Object.keys(E.songs).join(', ')); return; } song = s; }
-    if (!song) { this.stopMusic(); return; }
-    if (!this._init()) return;
-    if (this.song && this.song.src === song) return;
-    this.stopMusic();
-    const tracks = (song.tracks || []).map(t => Object.assign({}, t, { tokens: String(t.notes || '').replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean) })).filter(t => t.tokens.length);
-    if (!tracks.length) { warn('music:empty', 'music(song) needs song.tracks with notes'); return; }
-    const bus = this.ctx.createGain(); bus.connect(this._musBus);
-    this.song = { src: song, tracks, spb: 60 / (song.bpm || 120) / (song.steps || 4), step: 0, next: 0, len: Math.max(...tracks.map(t => t.tokens.length)), loop: o.loop !== undefined ? o.loop : song.loop !== false, bus };
-    this._timer = setInterval(() => { try { this._schedule(); } catch (e) { warn('music-fail', 'music stopped: ' + e.message); this.stopMusic(); } }, 25);
+    if (!song) { this.stopMusic(o.fade); return; }
+    const old = this.song; if (old && old.src === song && !old.ended && !o.restart) return;
+    const C = this._clock(song, !!(o.sync !== undefined ? o.sync : song.sync), o.loop !== undefined ? o.loop : song.loop !== false, this._now(!!(o.sync !== undefined ? o.sync : song.sync)));
+    if (!C) { warn('music:empty', 'music(song) needs song.tracks with notes'); return; }
+    this.song = C; this._ats = [];
+    this._stopSound(old, o.fade); this._sound(C, o.fade);
   }
-  /** stop the music (it fades out over 60 ms) */
-  stopMusic() {
-    if (this._timer) clearInterval(this._timer); this._timer = null;
-    const S = this.song; this.song = null;
-    if (S && this.ctx) { const t = this.ctx.currentTime; S.bus.gain.setValueAtTime(S.bus.gain.value, t); S.bus.gain.linearRampToValueAtTime(0, t + .06); setTimeout(() => { try { S.bus.disconnect(); } catch (e) { /* gone */ } }, 300); }
+  /** stop the music (it fades out over fade seconds, .06 by default) */
+  stopMusic(fade) { const S = this.song; this.song = null; this._ats = []; this._stopSound(S, fade); }
+  // a song's clock: its tracks' tokens, its steps' length, where it started (t0, at step s0: a tempo change moves them)
+  _clock(song, sync, loop, t) {
+    const tracks = (song.tracks || []).map((tr, k) => Object.assign({}, tr, { k, tokens: String(tr.notes || '').replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean) })).filter(tr => tr.tokens.length);
+    if (!tracks.length) return null;
+    tracks.forEach((tr, i) => { tr.i = i; });
+    const steps = song.steps || 4, bpm = song.bpm || 120;
+    return { src: song, tracks, steps, bpm, spb: 60 / bpm / steps, len: song.len || Math.max(...tracks.map(tr => tr.tokens.length)), loop, sync, start: t, t0: t, s0: 0, done: -1, next: 0, ended: false, vols: tracks.map(tr => tr.on === false ? 0 : 1), bus: null, anchor: null, drift: 0, big: false };
+  }
+  // the clock a song runs on: game.time when synced (it pauses with the game), else game.real
+  _now(sync) { const g = this._game; return g ? (sync ? g.time : g.real) : 0; }
+  _stepAt(C, t) { return C.s0 + (t - C.t0) / C.spb; }
+  _timeOf(C, k) { return C.t0 + (k - C.s0) * C.spb; }
+  // the clock now between the game's steps: what it read at the last frame and the real time since (to schedule the
+  // sound and to place a tap's event time)
+  _clockNow(C, perf) {
+    const g = this._game, base = this._now(C.sync), F = this._fr;
+    if (!F || !g || typeof performance === 'undefined') return base;
+    const rate = C.sync && (g.paused || g.hitstop > 0) ? 0 : g.timeScale;
+    return base + (F.acc + Math.min(.1, ((perf === undefined ? performance.now() : perf) - F.perf) / 1000)) * rate;
+  }
+  /** where the music is, on the game's clock (headless too): { t: seconds since it started, step (from 0, counting on
+   *  as it loops), beat, bar (four beats), at (the step in its loop), loop (times round), bpm, layers (each track's
+   *  volume), playing } */
+  get pos() {
+    const C = this.song; if (!C) return { t: 0, step: 0, beat: 0, bar: 0, at: 0, loop: 0, bpm: 0, layers: [], playing: false };
+    const now = this._now(C.sync), s0 = Math.max(0, this._stepAt(C, now)), s = !C.loop ? Math.min(s0, C.len) : s0;
+    return { t: now - C.start, step: s, beat: s / C.steps, bar: s / C.steps / 4, at: s % C.len, loop: Math.floor(s / C.len), bpm: C.bpm, layers: C.vols.slice(), playing: !C.ended && (C.loop || s0 < C.len) };
+  }
+  /** call fn(step) on the update step the music reaches step (counted from its start, on as it loops); the song's
+   *  change cancels it. Returns { cancel() } */
+  at(step, fn) { const a = { step: Math.round(step), fn, dead: false }; this._ats.push(a); return { cancel() { a.dead = true; } }; }
+  /** call fn(beat, pos) on the update step of each beat of whatever music plays (a dancer's step, a light's pulse).
+   *  Returns { cancel() } */
+  onBeat(fn) { const b = { fn }; this._beats.push(b); return { cancel: () => { this._beats = this._beats.filter(x => x !== b); } }; }
+  /** change the music's tempo as it plays (hurry up!): where it is stays, the steps after come at the new bpm */
+  tempo(bpm) { const C = this.song; if (!C || !(bpm > 0)) return; const now = this._now(C.sync); C.s0 = this._stepAt(C, now); C.t0 = now; C.bpm = bpm; C.spb = 60 / bpm / C.steps; }
+  /** a track's volume as the song plays, 0..1, faded over fade seconds: layers of one song (the chase's drums in when
+   *  the guards see you, out when they lose you). track: its index in song.tracks, or its name */
+  layer(track, vol = 1, fade = .5) {
+    const C = this.song; if (!C) return this;
+    const t = C.tracks.find(x => x.k === track || (x.name !== undefined && x.name === track)); if (!t) { warn('layer:' + track, 'audio.layer: the song playing has no track "' + track + '" (an index in its tracks, or a track\'s name)'); return this; }
+    C.vols[t.i] = clamp(+vol || 0, 0, 1);
+    if (t.gain && this.ctx) { const g = t.gain.gain, n = this.ctx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(C.vols[t.i], n + Math.max(.01, fade)); }
+    return this;
+  }
+  /** play a short song once over the music (a goal's jingle): o.at 'now', 'beat' or 'bar' (on the music's next beat or
+   *  bar), o.duck (the music's volume under it, .4) */
+  sting(song, o = {}) {
+    if (typeof song === 'string') song = E.songs[song];
+    const C = this.song, sync = C ? C.sync : false, now = this._now(sync); let t = now;
+    if (C && o.at && o.at !== 'now') { const per = o.at === 'bar' ? C.steps * 4 : C.steps; t = this._timeOf(C, Math.ceil(this._stepAt(C, now) / per - 1e-9) * per); }
+    const S = song && this._clock(song, sync, false, t); if (!S) return;
+    S.anchor = C && C.anchor; S.end = t + S.len * S.spb; this._stings.push(S); this._sound(S);
+    if (C && C.bus && this.ctx && C.anchor) { const g = C.bus.gain, a = Math.max(this.ctx.currentTime, C.anchor.ctx + (t - C.anchor.clk)), b = a + S.len * S.spb; g.setValueAtTime(g.value, a); g.linearRampToValueAtTime(o.duck === undefined ? .4 : o.duck, a + .05); g.setValueAtTime(o.duck === undefined ? .4 : o.duck, b); g.linearRampToValueAtTime(1, b + .2); }
+  }
+  /** the audio offset's calibration: a click on each beat (100 bpm, the first of a bar higher) as the music; tap(time)
+   *  on each one heard (an event's timeStamp, or nothing: this update step). After 8 taps, result is the offset to set
+   *  (ms: settings.audioOffset) and done is true; taps go on refining it. stop() puts the music back */
+  calibrate() {
+    const prev = this.song && this.song.src, A = this, devs = [];
+    this.music({ bpm: 100, steps: 1, tracks: [{ wave: 'square', vol: .24, notes: 'C6 G5 G5 G5' }] }, { restart: true });
+    const C = this.song, K = { taps: 0, result: null, done: false, devs,
+      tap(perf) {
+        if (!C) return; const t = perf === undefined ? A._now(C.sync) : A._clockNow(C, perf), k = Math.round(A._stepAt(C, t)); if (k < 1) return;
+        devs.push((t - A._timeOf(C, k)) * 1000); K.taps = devs.length;
+        if (devs.length >= 8) { const d = devs.slice(-8).sort((a, b) => a - b); K.result = Math.round(A.offset * 1000 + (d[3] + d[4]) / 2); K.done = true; }
+      },
+      stop() { if (A.song === C) A.music(prev || null); } };
+    return K;
+  }
+  // the music clock's step (the game calls it each update): the events between the last step and this one
+  _tick(sync) {
+    const C = this.song; if (!C || C.sync !== sync || C.ended) return;
+    const k1 = Math.floor(this._stepAt(C, this._now(sync)) + 1e-9);
+    for (let k = C.done + 1; k <= k1; k++) {
+      if (!C.loop && k >= C.len) { C.ended = true; break; }
+      C.done = k;
+      for (const a of this._ats) if (a.step === k && !a.dead) { a.dead = true; a.fn(k); }
+      if (k % C.steps === 0) for (const b of this._beats.slice()) b.fn(k / C.steps, this.pos);
+      if (this.song !== C) return;   // (an event changed the song)
+    }
+    if (this._ats.length) this._ats = this._ats.filter(a => !a.dead);
+  }
+  // the sound of a song: a bus with a gain for each track (its layer); its notes scheduled ahead on the music clock
+  _sound(C, fade) {
+    if (!C || !this._init()) return;
+    const c = this.ctx, bus = c.createGain(); bus.connect(this._musBus); C.bus = bus;
+    if (fade > 0) { bus.gain.setValueAtTime(0, c.currentTime); bus.gain.linearRampToValueAtTime(1, c.currentTime + fade); }
+    for (const t of C.tracks) { t.gain = c.createGain(); t.gain.gain.value = C.vols[t.i]; t.gain.connect(bus); }
+    if (!this._timer) this._timer = setInterval(() => { try { this._schedule(); } catch (e) { warn('music-fail', 'music stopped: ' + e.message); this.stopMusic(); } }, 25);
+    this._schedule();
+  }
+  _stopSound(S, fade) {
+    if (!S || !S.bus || !this.ctx) return;
+    const c = this.ctx, n = c.currentTime, f = Math.max(.02, fade || .06), bus = S.bus, g = bus.gain;
+    g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(0, n + f);
+    if (fade > .06) this._fading.push(S);   // (a crossfade: it plays on as it fades)
+    setTimeout(() => { try { bus.disconnect(); } catch (e) { /* gone */ } this._fading = this._fading.filter(x => x !== S); }, f * 1000 + 300);
   }
   _schedule() {
-    const S = this.song, c = this.ctx; if (!S || !c) return;
-    if (c.state !== 'running') { S.next = 0; return; }
-    if (!S.next || S.next < c.currentTime - .2) S.next = c.currentTime + .05;
-    while (S.next < c.currentTime + .12) {
-      if (S.step >= S.len && !S.loop) { const end = S.next; setTimeout(() => { if (this.song === S) this.stopMusic(); }, Math.max(0, (end - c.currentTime) * 1000 + 400)); S.next = 1e9; return; }
-      const pos = S.step % S.len;
-      for (const t of S.tracks) this._note(t, pos % t.tokens.length, S.next, S.spb, S.bus);
-      S.step++; S.next += S.spb;
+    const c = this.ctx; if (!c || c.state !== 'running') return;
+    for (const C of [this.song, ...this._fading, ...this._stings]) if (C && C.bus) this._ahead(C);
+    if (this._stings.length) this._stings = this._stings.filter(S => { const live = this._clockNow(S) < S.end + .5; if (!live) try { S.bus.disconnect(); } catch (e) { /* gone */ } return live; });
+    if (!this.song && !this._fading.length && !this._stings.length) { clearInterval(this._timer); this._timer = null; }
+  }
+  // a song's notes for the next 150 ms of its clock, the offset's more and the device's lag more (each is sounded the offset
+  // early, so a 250 ms offset needs its notes 400 ms ahead, or they would fall in the past and be skipped; and _frame maps
+  // the clock to what is heard, the sound's time less the device's lag, so a headset 400 ms behind needs them 400 ms ahead
+  // too), each at the sound's time its anchor maps it to (less the offset)
+  _ahead(C) {
+    const c = this.ctx, now = this._clockNow(C);
+    if (!C.anchor) { C.anchor = { ctx: c.currentTime + .05, clk: now }; C.next = Math.max(C.next, Math.floor(this._stepAt(C, now) + .5)); }
+    for (let n = 0; n < 64; n++) {
+      const k = C.next, t = this._timeOf(C, k); if (t > now + .15 + Math.max(0, this.offset) + (this._outLag || 0) || (!C.loop && k >= C.len)) break;
+      const at = C.anchor.ctx + (t - C.anchor.clk) - this.offset, p = k % C.len;
+      if (at > c.currentTime - .03) for (const tr of C.tracks) this._note(tr, p % tr.tokens.length, Math.max(at, c.currentTime), C.spb, tr.gain);
+      C.next++;
     }
+  }
+  // each frame (the game's loop calls it): the clock read for the time between steps, and the sound held to it: what
+  // is heard now, against the game's clock now (drift); past 4 ms (smoothed) the sound's notes move to meet it, and past
+  // 10 ms two frames running (a slip of the sound device, a long frame whose time past 50 ms the game's clock gave up, a
+  // pause) at once; one frame alone past 10 ms is held, not met (the device's timestamp can misread for a frame)
+  _frame(perf) {
+    const g = this._game; this._fr = { perf, acc: g._acc };
+    const C = this.song, c = this.ctx; if (!C || !C.anchor || !c || c.state !== 'running' || (C.sync && (g.paused || g.hitstop > 0))) return;
+    const ts = c.getOutputTimestamp && c.getOutputTimestamp(), ok = ts && ts.performanceTime > 0 && ts.contextTime > 0;
+    const heard = ok ? ts.contextTime : c.currentTime - (c.outputLatency || c.baseLatency || 0), p = ok ? ts.performanceTime : performance.now();
+    this._outLag = Math.min(2, Math.max(0, c.currentTime - heard));   // (the device's lag: how far ahead _ahead must schedule, so notes mapped to what is heard aren't already past)
+    const err = heard - (C.anchor.ctx + (this._clockNow(C, p) - C.anchor.clk));
+    this.drift = err;
+    const big = Math.abs(err) > .01;
+    if (big && C.big) { C.anchor.ctx += err; C.drift = 0; C.big = false; this.anchors++; return; }   // (anchored again)
+    if ((C.big = big)) return;
+    C.drift += (err - C.drift) * .2;
+    if (Math.abs(C.drift) > .004) { C.anchor.ctx += C.drift; C.drift = 0; this.anchors++; }
   }
   _note(t, i, time, spb, bus) {
     const tok = t.tokens[i]; if (tok === '.' || tok === '-' || tok === '_') return;
@@ -7028,9 +9544,9 @@ function shapeShadow(S, view, o, k, G) {
 /**
  * Queue a shape standing at (x, y, z), feet on the point, depth sorted like an actor: r.shape(id | entry, x, y, z, o).
  * o: { facing (radians, where its front points; default PI/2, south, as written), scale, mats: { slot: material },
- * flip (mirror it x to -x before facing), params (a generator's: { h: 30 }), bias, hides (default true: x-ray
- * silhouettes show through it), footprint, light (add its lights to game.lights), shadow (default true), charView (default
- * true: steep views draw it from the characters' lower angle), flash, alpha, xray }
+ * flip (mirror it x to -x before facing), params (a generator's: { h: 30 }), bias, hides (x-ray silhouettes show through
+ * it: by default when it stands at least E.HEIGHTS.chest, 22, high), footprint, light (add its lights to game.lights), shadow (default true), charView (default
+ * true: steep views draw it from the characters' lower angle), flash, alpha, xray, pick (r.pick finds it) }
  */
 Renderer.prototype.shape = function (id, x, y, z = 0, o = {}) {
   const S = shapeOf(id); if (!S) return;
@@ -7046,15 +9562,16 @@ Renderer.prototype.shape = function (id, x, y, z = 0, o = {}) {
     if (sw.cv) { if (z > .5) this.queue(x, y, z - .01, g => { if (!g._info) sh(g); }, { bias: -.001, noInfo: true }); else this.decal(g => { if (!g._info) sh(g); }); }
   }
   const fp = o.footprint || (z > .5 ? (() => { const c = [[G.foot[0], G.foot[1]], [G.foot[2], G.foot[1]], [G.foot[2], G.foot[3]], [G.foot[0], G.foot[3]]].map(place); return [Math.min(...c.map(q => q[0])), Math.min(...c.map(q => q[1])), Math.max(...c.map(q => q[0])), Math.max(...c.map(q => q[1]))]; })() : undefined);
-  const hides = o.hides !== false;
-  if (comp && r.w <= AS - 8 && r.oy <= AOY - 4 && r.h - r.oy <= AS - AOY - 4 && r.ox <= AOX - 4 && r.w - r.ox <= AS - AOX - 4) this.actor(x, y, z, (g, ox, oy) => g.drawImage(r.cv, ox - r.ox, oy - r.oy), { rim: false, hides, bias: o.bias, flash: o.flash, alpha: o.alpha, xray: o.xray, margin: r.w });
+  const hides = o.hides !== undefined ? !!o.hides : B[5] * k >= HEIGHTS.chest, top = z + B[5] * k;   // (low things hide no x-ray: a barrel, a crate)
+  if (comp && r.w <= AS - 8 && r.oy <= AOY - 4 && r.h - r.oy <= AS - AOY - 4 && r.ox <= AOX - 4 && r.w - r.ox <= AS - AOX - 4) this.actor(x, y, z, (g, ox, oy) => g.drawImage(r.cv, ox - r.ox, oy - r.oy), { rim: false, hides, top, bias: o.bias, flash: o.flash, alpha: o.alpha, xray: o.xray, margin: r.w, pick: o.pick });
   else {   // (one bigger than an actor's scratch image is drawn this way too, flash or not)
     const b = comp ? shapeRaster(id, rv, Object.assign({}, o, { outline: this.outline })) : r, at = () => { const [sx, sy] = this.w(x, y, z); return [Math.round(sx) - b.ox, Math.round(sy) - b.oy]; };
     const info = gI => {   // GPU lighting's pass: its pixels in the height gradient, as r.actor's composite gives them
       gI._mat = this._infoVert(gI, x, y, z, 10, 0); gI._c = null; px.col(gI, '#000');
       const [bx, by] = at(), R = b.runs; for (let i = 0; i < R.length; i += 3) gI.fillRect(bx + R[i], by + R[i + 1], R[i + 2], 1);
     };
-    this.queue(x, y, z, g => { const [bx, by] = at(); g.drawImage(b.cv, bx, by); }, { bias: o.bias, hides, footprint: fp, solid: true, info });
+    const pb = o.pick === undefined || o.pick === null ? undefined : (q => [q[0], q[1], q[0] + b.w, q[1] + b.h])(at());   // (r.pick: its picture's box)
+    this.queue(x, y, z, g => { const [bx, by] = at(); g.drawImage(b.cv, bx, by); }, { bias: o.bias, hides, top, footprint: fp, solid: true, info, pick: o.pick, _pb: pb });
     if (b.lit) this.queue(x, y, z, g => { const [bx, by] = at(); g.drawImage(b.lit.cv, bx, by); }, { bias: (o.bias || 0) + .0005, footprint: fp, emissive: true, info: gI => {   // its glowing parts (a crystal, a flame): unlit
       gI._mat = this._infoCol(z, 10, 1); gI._c = null; px.col(gI, '#000'); const [bx, by] = at(), R = b.lit.runs; for (let i = 0; i < R.length; i += 3) gI.fillRect(bx + R[i], by + R[i + 1], R[i + 2], 1);
     } });
@@ -7164,6 +9681,10 @@ E.addAssets = set => {
   return out;
 };
 
+/* =============================================================================
+ * 21g. SOLID SHAPES  a shape made solid in a tile map: map.solid(id, x, y, z, o), and the map's collide, groundAt and
+ *    heightAt reading the solids. In a section of its own, so a kit that draws shapes on no tile map leaves both out
+ * ============================================================================= */
 /* ---- collision: a solid shape is a box with a bottom and a top, turned with the shape ---- */
 /** make a shape solid in this map: map.solid(id | entry, x, y, z, o) with r.shape's placement (facing, scale, flip, params)
  *  -> the solid ({ x, y (the footprint's middle), z, top, hx, hy, c, s, shape, px, py (where it was placed) }; map.solids
@@ -7379,23 +9900,77 @@ E.ui = {
  *   update: if (talk.update(dt)) return;   // true while it is open, so gameplay waits
  *   draw:   talk.draw(r);                  // anywhere in draw (it goes to the overlay)
  * confirm (Enter, Space, J, Z, pad A), or a click or tap on the box, finishes the line, then turns the page.
+ * Markup in the text: {c=#ffd36a}gold{/c} a color, {w=.5} a pause of half a second, {s=12}slowly{/s} letters a
+ * second, {shake}..{/shake} and {wave}..{/wave} letters that tremble or bob, {$name} a value from say's vars or the
+ * box's (talk.vars = { name: 'ROWAN' }). Text without markup types and draws as it always has. {key:action} is the
+ * player's key or button for it; a line may be a function (() => E.t('elder.1')), called again when the player picks up
+ * another device, so the key in it follows (a {key:} in the text itself does). By touch the choices are a thumb's size.
  */
+const MARKUP = /\{(\/?)(c|s|w|shake|wave)(?:=([^}]*))?\}/g;
+/* a thumb's size in screen pixels (44 CSS px) while the screen is laid out for touch on a real screen, else 0: E.Menu's rows
+   and E.Dialog's choices grow to it, so a pad, keys and a mouse see them as they always were (CONTROLS.md rule 7). The
+   layout's device (input.layoutDevice) holds while a press is down: a tap reads the rows the finger pressed on */
+const thumbPx = (game, I = game.input) => { const S = game.screen; return I && I.layoutDevice === 'touch' && S && S.canvas ? Math.ceil(44 * S.dpr / S.S) : 0; };
+/* the markup in a dialog's text read: { text (the letters alone), fx: each letter's look ({ c, s, shake, wave }, shared
+   along a run), wait: { letter's index: seconds before it } }, or null for text with none */
+function markup(s, vars) {
+  if (s.indexOf('{') < 0) return null;
+  let had = false;
+  if (vars && typeof vars === 'object') s = s.replace(/\{(\w+)\}/g, (m, k) => Object.prototype.hasOwnProperty.call(vars, k) && !/^(c|s|w|shake|wave)$/.test(k) ? (had = true, String(vars[k])) : m);   // (a line's {blanks}, as E.t fills them)
+  s = s.replace(/\{key:(\w+)\}/g, (m, a) => (had = true, E.lang.control(a)));   // (the key or button that does it)
+  s = s.replace(/\{\$([\w.]+)\}/g, (m, k) => {   // values first: their text is plain
+    had = true; let v = vars; for (const p of k.split('.')) v = v == null ? undefined : v[p];
+    if (v === undefined) { warn('dialog:' + k, 'Dialog: no value for {$' + k + '} (say\'s vars or the box\'s vars)'); return ''; }
+    return String(v);
+  });
+  let text = '', st = { c: null, s: 0, shake: 0, wave: 0 }, last = 0, m;
+  const fx = [], wait = {}, cs = [], ss = [], lit = t => { for (let i = 0; i < t.length; i++) fx.push(st); text += t; };
+  MARKUP.lastIndex = 0;
+  while ((m = MARKUP.exec(s))) {
+    lit(s.slice(last, m.index)); last = MARKUP.lastIndex; had = true;
+    const [, close, k, v] = m;
+    if (k === 'w') { if (!close) wait[text.length] = (wait[text.length] || 0) + (parseFloat(v) || 0); continue; }
+    st = Object.assign({}, st);
+    if (k === 'c') { if (close) st.c = cs.pop() || null; else { cs.push(st.c); st.c = v || null; } }
+    else if (k === 's') { if (close) st.s = ss.pop() || 0; else { ss.push(st.s); st.s = parseFloat(v) || 0; } }
+    else st[k] = Math.max(0, st[k] + (close ? -1 : 1));
+  }
+  lit(s.slice(last));
+  return had ? { text, fx, wait } : null;
+}
 class Dialog {
-  /** new E.Dialog(game, { speed, lines, place, color, nameColor, voice, bg, border }): a dialog box that types its
-   *  text; say() opens it, update(dt) and draw(r) run it */
+  /** new E.Dialog(game, { speed, lines, place, color, nameColor, voice, width, bg, border, vars }): a dialog box that types
+   *  its text; say() opens it, update(dt) and draw(r) run it */
   constructor(game, o = {}) {
     /** game: its game */
     this.game = game;
     /** speed: letters typed per second; lines: text lines per page; place: 'bottom' | 'top' | 'middle'; color: the
      *  text's color; nameColor: the speaker's name's color; voice: the sound effect each letter blips ('text'; null
-     *  for silence); bg, border: the box's colors */
-    Object.assign(this, { speed: 50, lines: 3, place: 'bottom', color: '#ffffff', nameColor: '#ffd36a', voice: 'text', bg: '#141a3a', border: '#e8e4ff' }, o);
+     *  for silence), or a function (letter, index, dialog) called once for each letter as it types (a babble voice:
+     *  Animalese; dialog.name is the speaker); width: the box's width in pixels (320 at most by default, the screen's
+     *  less 12 at most); bg, border: the box's colors; vars: the values {$name} in the text reads (say's vars first) */
+    Object.assign(this, { speed: 50, lines: 3, place: 'bottom', color: '#ffffff', nameColor: '#ffd36a', voice: 'text', width: 0, bg: '#141a3a', border: '#e8e4ff', vars: null }, o);
     /** open: true while it shows; pages: the text wrapped into pages of lines; i: the page shown; shown: letters
      *  typed so far on it; choice: the choice under the cursor */
     this.open = false; this.pages = []; this.i = 0; this.shown = 0; this.choice = 0;
   }
+  /** where choice i is on the screen while the choices show: [x, y] (its middle, for a test's tap), else null */
+  choiceAt(i) { if (!this.open || !this.choices || this.typing || this.i < this.pages.length - 1 || !this.choices[i]) return null; const d = this._drawn(), b = this._cbox(d); return [Math.round(b.x + b.w / 2), Math.round(b.y + 3 + (i + .5) * b.rh)]; }
+  // the box where it was drawn: a modal one (a tap on it or a choice answers) held while a press that can still be a tap is
+  // down and for the step that reads it (input.layoutDevice), so the touch buttons a first touch brings, or a game's
+  // touchSet, move no choice from under the finger; one play goes on under takes no tap, so it keeps clear of the touch
+  // buttons as they come back (the screen's size changed: where it is now)
+  _drawn() { const I = this.game.input, k = this._dd, W = this.game.W, H = this.game.H; return this.modal && I._press && k && k.W === W && k.H === H ? k.d : (this._dd = { d: this._dims(), W, H }).d; }
+  // the choices' box, over the box's right end: rows (rh) a thumb's size by touch, as the box was last drawn (a tap after
+  // another device's lands on what was shown; the layout's device holds while a press is down), the text in their middle (pad)
+  _cbox(d, th = this._dth !== undefined ? this._dth : thumbPx(this.game)) {
+    const rh = Math.max(d.lh, th), w = Math.max(Math.max(...this.choices.map(c => E.font.width(c))) + 20, th && th + 4), h = this.choices.length * rh + 7;
+    return { x: d.x + d.w - w - 2, y: th ? Math.max(2, d.y - h - 2) : d.y - h - 2, w, h, rh, pad: (rh - d.lh) >> 1 };
+  }
+  // the device a {key:action} shows a key for: its pages are built again when it changes
+  _devKey() { const I = this.game.input; return I.lastDevice + (I.lastDevice === 'gamepad' ? I.padStyle() : ''); }
   _dims() {
-    const W = this.game.W, H = this.game.H, lh = E.font.lineHeight(), w = Math.min(W - 12, 320), P = this.portrait ? this._pSize : 0, h = Math.max(this.lines * lh + 9, P ? P + 8 : 0), tx = P ? P + 12 : 7;
+    const W = this.game.W, H = this.game.H, lh = E.font.lineHeight(), w = Math.min(W - 12, this.width || 320), P = this.portrait ? this._pSize : 0, h = Math.max(this.lines * lh + 9, P ? P + 8 : 0), tx = P ? P + 12 : 7;
     const pl = this._place || this.place; let x = Math.round((W - w) / 2), y = this._y !== undefined ? this._y : pl === 'top' ? 12 : pl === 'middle' ? Math.round((H - h) / 2) : H - h - 6;
     const t = this._y === undefined && pl === 'bottom' && this.game.input.touchArea && this.game.input.touchArea();
     if (t && x + w > t.x0 && x < t.x1 && y + h > t.y0) {   // clear of the touch buttons: beside them where it fits, else above them
@@ -7406,22 +9981,47 @@ class Dialog {
   /**
    * open with one string or a list of strings (each starts a new page).
    * opts: { name, onDone, choices, onChoice, portrait: rig (a live close-up of that Humanoid beside the text) or a function (g, x, y, size),
-   *         portraitSize: 40, portraitOpts: { zoom, turn, bg } }
-   * choices: ['YES', 'NO'], shown on the last page; onChoice(i) gets the one picked
+   *         portraitSize: 40, portraitOpts: { zoom, turn, bg }, auto: seconds a page shows before it turns by itself,
+   *         modal: false (play goes on while it shows: radio chatter), place: 'top' | 'middle' | 'bottom', y, alpha,
+   *         vars: the values {$name} reads, voice: this call's (a sound effect, null, or a function per letter) }
+   * choices: ['YES', 'NO'], shown on the last page (picked by the keys, or a tap or click on one); onChoice(i) gets the
+   * one picked. update(dt) returns true while a modal box is open: return from your update then, and play waits
    */
   say(text, o = {}) {
     /** portrait: the portrait beside the text (a Humanoid, or a function (g, x, y, size)), or null; pSize: its size
      *  in pixels; pOpts: its options ({ zoom, turn, bg }) */
-    this.portrait = o.portrait || null; this._pSize = o.portraitSize || 40; this._pOpts = o.portraitOpts || {};
+    this.portrait = o.portrait || null; this._pSize = o.portraitSize || 40; this._pOpts = o.portraitOpts || {}; this._voice = o.voice;
     this._place = o.place; this._y = o.y; this._alpha = o.alpha;   // per line: place 'top' | 'middle' | 'bottom', or a pixel y, and a see-through box
-    const d = this._dims(), pages = [];
-    for (const t of Array.isArray(text) ? text : [text]) { const L = E.font.wrap(String(t), d.w - d.tx - 5); for (let k = 0; k < L.length; k += this.lines) pages.push(L.slice(k, k + this.lines)); }
-    this.pages = pages.length ? pages : [['']]; this.i = 0; this.shown = 0; this.open = true; this.choice = 0;
+    this._src = text; this._sv = o.vars; this._dth = undefined; this._dd = null; this._build();   // (what it was given, kept: the pages are built again for a new device)
+    this.i = 0; this.shown = 0; this.open = true; this.choice = 0; this._syl = 0; this._rest = 0; this._hold = 0; this._held = -1;
     /** name: the speaker's name shown on the box; onDone: called when the last page closes; choices: the answers
      *  offered on the last page, or null; onChoice: called with the index picked */
-    this.name = o.name || null; this.onDone = o.onDone || null; this.choices = o.choices || null; this.onChoice = o.onChoice || null; this._blip = 0;
+    this.name = o.name || null; this.onDone = o.onDone || null; this.choices = o.choices || null; this.onChoice = o.onChoice || null; this._blip = 0; this._mt = this.game.input.mouse.t;
     this.auto = o.auto || 0; this.modal = o.modal !== false; this._wait = 0;   // auto: seconds each page stays after typing; modal: false lets play go on (radio chatter)
     return this;
+  }
+  // the pages from what say() was given (a line that is a function called now), wrapped to the box: their keys ({key:}) are
+  // the device's in use, remembered (_dev) where a line has one or is a function, so update() builds them again for another
+  _build() {
+    let live = false; const d = this._dims(), pages = [], fxs = [], rates = [], lines = [], fn = v => typeof v === 'function' ? (live = true, v()) : v;
+    for (const t of [].concat(fn(this._src))) for (const s of [].concat(fn(t))) { lines.push(String(s)); if (/\{key:/.test(s)) live = true; }
+    for (const t of lines) {
+      const mk = markup(t, this._sv ? Object.assign({}, this.vars, this._sv) : this.vars), L = E.font.wrap(mk ? mk.text : t, d.w - d.tx - 5);
+      const src = E.lang.sourceLength(t), rate = src ? clamp((mk ? mk.text : t).length / src, .25, 4) : 1;   // (a translated line types over the original's time)
+      let at = 0; const pos = mk && L.map(line => Array.from(line, ch => {   // each letter's place in the text (wrapping drops the spaces it breaks at: their pauses go to the next letter)
+        let w = 0; while (at < mk.text.length && mk.text[at] !== ch) w += mk.wait[at++] || 0;
+        const q = at++; return { f: mk.fx[q], w: w + (mk.wait[q] || 0) };
+      }));
+      for (let k = 0; k < L.length; k += this.lines) {
+        pages.push(L.slice(k, k + this.lines)); rates.push(rate);
+        const ps = pos && [].concat(...pos.slice(k, k + this.lines));
+        fxs.push(ps && { fx: ps.map(e => e.f), wait: ps.map(e => e.w) });
+      }
+    }
+    this.pages = pages.length ? pages : [['']]; this._dev = live ? this._devKey() : null;
+    this._rates = rates; this._stops = this.pages.map(pg => { let at = 0; const st = new Set([0]); for (const line of pg) for (const p of E.lang.pieces(line)) st.add(at += p.length); return st; });   // (where whole letters end: typing stops only there)
+    this._plain = this.pages.map(pg => E.font.covers(pg.join(' ')));   // (the device's letters chirp by syllable)
+    this._fx = fxs.some(Boolean) ? fxs : null;   // (the markup's looks and pauses per page letter)
   }
   /** close it now (and forget pending presses, so the same press doesn't also attack) */
   close() { this.open = false; this.game.input.consumeAll(); }
@@ -7431,28 +10031,65 @@ class Dialog {
   get pageLen() { return this._page.reduce((a, l) => a + l.length, 0); }
   /** true while the page is still typing */
   get typing() { return this.shown < this.pageLen; }
+  // shown cut back to the end of the last whole letter (a whole word in Arabic script): typing reveals no part of one
+  _snap(n) { const st = this._stops && this._stops[this.i]; if (!st) return n; while (n > 0 && !st.has(n)) n--; return n; }
   /** type and turn pages (confirm finishes the line, then turns the page); returns true while open and modal, so
    *  gameplay can wait: if (talk.update(dt)) return; */
   update(dt) {
     if (!this.open) return false;
-    const inp = this.game.input, len = this.pageLen, prev = Math.floor(this.shown);
-    this.shown = Math.min(len, this.shown + this.speed * dt);
-    if (this.voice && Math.floor(this.shown) > prev && (this._blip++ % 2 === 0)) this.game.audio.sfx(this.voice);
-    const last = this.i >= this.pages.length - 1, asking = last && this.choices && !this.typing;
+    if (this._dev && this._devKey() !== this._dev) {   // the player picked up another device: the pages again, with its keys (the page kept, typed as far)
+      const i = this.i, done = !this.typing, n = this.shown; this._build(); this.i = Math.min(i, this.pages.length - 1); this.shown = done ? this.pageLen : Math.min(n, this.pageLen);
+    }
+    const inp = this.game.input, len = this.pageLen, prev = Math.floor(this.shown), mk = this._fx && this._fx[this.i];
+    const rate = (this._rates && this._rates[this.i]) || 1;
+    if (!mk) this.shown = Math.min(len, this.shown + this.speed * rate * dt);
+    else for (let t = dt; t > 1e-9 && this.shown < len;) {   // markup: each letter at its speed, its pause before it
+      const n = Math.floor(this.shown);
+      if (this._hold > 0) { const u = Math.min(t, this._hold); this._hold -= u; t -= u; continue; }
+      if (mk.wait[n] && this._held < n) { this._held = n; this._hold = mk.wait[n]; continue; }
+      const sp = ((mk.fx[n] && mk.fx[n].s) || this.speed) * rate, u = Math.min(t, (n + 1 - this.shown) / sp);
+      this.shown = Math.min(len, this.shown + u * sp); t -= u; if (n + 1 - this.shown < 1e-6) this.shown = n + 1;
+    }
+    const vo = this._voice !== undefined ? this._voice : this.voice, now = this._snap(Math.floor(this.shown)), was = this._snap(prev);   // (say's voice, for that call, else the box's; whole letters)
+    if (vo && now > was) {
+      const tx = this._page.join(''), st = this._stops && this._stops[this.i], each = f => { for (let a = was; a < now;) { let b = a + 1; while (b < now && st && !st.has(b)) b++; f(tx.slice(a, b), a); a = b; } };
+      if (typeof vo === 'function') each((p, a) => { try { vo(p, a, this); } catch (e) { this.game.fail('dialog voice', e); } });
+      else if (!this._plain || this._plain[this.i]) { if (this._blip++ % 2 === 0) this.game.audio.sfx(vo); }
+      else {   // the device's letters: a chirp a syllable (a Chinese character, a whole letter of Hindi, an Arabic word, two or three letters of an alphabet), none on spaces or punctuation, a rest after a sentence
+        each(p => { if (/\p{Sentence_Terminal}/u.test(p)) this._rest = .2; else if (!/^[\s\p{P}\p{S}]*$/u.test(p)) this._syl += LANG_CJK.test(p) ? 1 : /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u.test(p) ? .4 : 1; });
+        if (this._rest > 0) this._syl = 0; else if (this._syl >= 1) { this._syl -= 1; this.game.audio.sfx(vo); }
+      }
+    }
+    if (this._rest > 0) this._rest -= dt;
+    const last = this.i >= this.pages.length - 1, asking = last && this.choices && !this.typing, moved = inp.mouse.t !== this._mt; this._mt = inp.mouse.t;   // (moved: the mouse or the pad's cursor this step; one resting from before the question moves no choice)
+    // swiped away (a touch screen): the rest of its text skipped, the box closed; a question goes to its last page (it
+    // waits for an answer). A box play goes on under (modal: false) goes only for a swipe that began on it
+    const sw = !asking && inp.swipe && (inp.swipe() || (this.modal && inp._flick && inp._flick())), sd = sw && this._drawn();   // (a modal box: a flick on the stick's half too, where nothing steers)
+    if (sw && (this.modal || (sw.x >= sd.x && sw.x < sd.x + sd.w && sw.y >= sd.y - 14 && sw.y < sd.y + sd.h))) {
+      if (inp._flick) inp._flick(true); else inp.swipe(true);
+      if (this.choices) { this.i = this.pages.length - 1; this.shown = this.pageLen; this._hold = 0; this._held = -1; return this.modal; }
+      this.close(); if (this.onDone) this.onDone(); return false;
+    }
     if (this.auto && !this.choices && !this.typing && (this._wait += dt) >= this.auto) {   // pages turn and the box closes by itself
       this._wait = 0;
-      if (last) { this.open = false; if (this.onDone) this.onDone(); } else { this.i++; this.shown = 0; }
+      if (last) { this.open = false; if (this.onDone) this.onDone(); } else { this.i++; this.shown = 0; this._held = -1; }
       return this.modal && this.open;
     }
     if (!this.modal) return false;
+    const c = inp.clicked(), d = (c || asking) && this._drawn(), tapped = !!c && c[0] >= d.x && c[0] < d.x + d.w && c[1] >= d.y && c[1] < d.y + d.h;   // a tap on the box, as confirm
+    let chose = false;
     if (asking) {
       if (inp.repeat('up') || inp.repeat('left')) { this.choice = (this.choice + this.choices.length - 1) % this.choices.length; this.game.audio.sfx('select'); }
       if (inp.repeat('down') || inp.repeat('right')) { this.choice = (this.choice + 1) % this.choices.length; this.game.audio.sfx('select'); }
+      // a tap or click on a choice picks it; the mouse moved over one moves the cursor there
+      const b = this._cbox(d), row = q => q && q[0] >= b.x && q[0] < b.x + b.w && q[1] >= b.y && q[1] < b.y + b.h ? clamp(Math.floor((q[1] - b.y - 3) / b.rh), 0, this.choices.length - 1) : -1;
+      const hv = moved ? row(inp.pointer()) : -1;   // (the mouse moved over a choice, or the pad's cursor: the cursor goes there)
+      if (hv >= 0 && hv !== this.choice) { this.choice = hv; this.game.audio.sfx('select'); }
+      const tc = row(c); if (tc >= 0) { this.choice = tc; chose = true; }
     }
-    const c = inp.clicked(), d = c && this._dims(), tapped = !!d && c[0] >= d.x && c[0] < d.x + d.w && c[1] >= d.y && c[1] < d.y + d.h;   // a tap on the box, as confirm
-    if (inp.pressed('confirm') || tapped) {
-      if (this.typing) this.shown = len;
-      else if (!last) { this.i++; this.shown = 0; }
+    if (inp.pressed('confirm') || tapped || chose) {
+      if (this.typing) { this.shown = len; this._hold = 0; }
+      else if (!last) { this.i++; this.shown = 0; this._held = -1; }
       else { this.close(); this.game.audio.sfx('confirm'); if (this.choices && this.onChoice) this.onChoice(this.choice, this.choices[this.choice]); if (this.onDone) this.onDone(); }
     } else if (asking && inp.pressed('cancel')) { this.choice = this.choices.length - 1; }
     return true;
@@ -7461,7 +10098,7 @@ class Dialog {
   draw(r) {
     if (!this.open) return;
     r.overlay(g => {
-      const d = this._dims(), ui = E.ui;
+      const d = this._drawn(), ui = E.ui;
       ui.box(g, d.x, d.y, d.w, d.h, { bg: this.bg, border: this.border, alpha: this._alpha });
       if (this.portrait) {
         const px0 = d.x + 5, py0 = d.y + Math.round((d.h - d.P) / 2);
@@ -7469,14 +10106,31 @@ class Dialog {
         else { this.portrait._talk = this.typing; this.portrait.drawPortrait(g, px0, py0, d.P, Object.assign({ bg: shade(Array.isArray(this.bg) ? this.bg[0] : this.bg, .12), border: this.border, shadow: false }, this._pOpts)); this.portrait._talk = false; }   // the mouth moves while the text types
       }
       if (this.name) { const nw = E.font.width(this.name) + 12, nx = d.x + (this.portrait ? d.tx - 6 : 4); ui.box(g, nx, d.y - 12, nw, 14, { bg: this.bg, border: this.border }); E.font.text(g, this.name, nx + 6, d.y - 9, this.nameColor, { outline: false, shadow: '#05040a' }); }
-      let left = Math.floor(this.shown);
-      this._page.forEach((line, k) => { const s = line.slice(0, Math.max(0, left)); left -= line.length; if (s) E.font.text(g, s, d.x + d.tx, d.y + 5 + k * d.lh, this.color, { outline: false, shadow: '#05040a' }); });
+      let left = this._snap(Math.floor(this.shown));
+      const mk = this._fx && this._fx[this.i], o = { outline: false, shadow: '#05040a' };
+      const at = (line, s, y, c) => LANG_DEV.RTL.test(line) ? E.font.text(g, s, d.x + d.w - 7, y, c, Object.assign({ align: 'right' }, o)) : E.font.text(g, s, d.x + d.tx, y, c, o);   // (right to left: from the box's right edge)
+      if (!mk) this._page.forEach((line, k) => { const s = line.slice(0, Math.max(0, left)); left -= line.length; if (s) at(line, s, d.y + 5 + k * d.lh, this.color); });
+      else {   // markup: runs of one look drawn together, trembling and bobbing letters one by one
+        let n0 = 0; const t = this.game.real;
+        this._page.forEach((line, k) => {
+          const shown = Math.min(line.length, Math.max(0, left)), y = d.y + 5 + k * d.lh; left -= line.length;
+          if (LANG_DEV.RTL.test(line)) { if (shown) at(line, line.slice(0, shown), y, this.color); n0 += line.length; return; }   // (right to left: the line whole, so its letters join)
+          for (let j = 0; j < shown;) {
+            const f = mk.fx[n0 + j] || {}, one = f.shake || f.wave; let e = j + 1;
+            if (!one) while (e < shown && mk.fx[n0 + e] === f) e++;
+            const n = n0 + j, x = d.x + d.tx + (j ? E.font.width(line.slice(0, j)) + 1 : 0);
+            const ox = f.shake ? Math.round(hash2(n, Math.floor(t * 24)) * 2 - 1) : 0, oy = (f.shake ? Math.round(hash2(n + 50, Math.floor(t * 24)) * 2 - 1) : 0) + (f.wave ? Math.round(Math.sin(t * 8 - n * .7) * 1.5) : 0);
+            E.font.text(g, line.slice(j, e), x + ox, y + oy, f.c || this.color, o); j = e;
+          }
+          n0 += line.length;
+        });
+      }
       const blink = Math.floor(this.game.real * 3) % 2 === 0, last = this.i >= this.pages.length - 1;
       if (!this.typing && !(last && this.choices) && blink) px.poly(g, [[d.x + d.w - 10, d.y + d.h - 6], [d.x + d.w - 5, d.y + d.h - 6], [d.x + d.w - 7.5, d.y + d.h - 3]], this.color);
       if (last && this.choices && !this.typing) {
-        const cw = Math.max(...this.choices.map(c => E.font.width(c))) + 20, ch = this.choices.length * d.lh + 7, cx = d.x + d.w - cw - 2, cy = d.y - ch - 2;
+        const { x: cx, y: cy, w: cw, h: ch, rh, pad } = this._cbox(d, this._dth = thumbPx(this.game));   // (the rows as drawn: a tap is read against them)
         ui.box(g, cx, cy, cw, ch, { bg: this.bg, border: this.border });
-        this.choices.forEach((c, k) => { E.font.text(g, c, cx + 13, cy + 4 + k * d.lh, k === this.choice ? this.nameColor : this.color, { outline: false, shadow: '#05040a' }); if (k === this.choice && blink) E.font.text(g, '▸', cx + 5, cy + 4 + k * d.lh, this.nameColor, false); });
+        this.choices.forEach((c, k) => { const y = cy + 4 + k * rh + pad; E.font.text(g, c, cx + 13, y, k === this.choice ? this.nameColor : this.color, { outline: false, shadow: '#05040a' }); if (k === this.choice && blink) E.font.text(g, '▸', cx + 5, y, this.nameColor, false); });
       }
     });
   }
@@ -7488,6 +10142,8 @@ E.Dialog = Dialog;
  *   const menu = new E.Menu(game, ['START', 'OPTIONS', { label: 'CONTINUE', disabled: !save }], { onPick(i, item) {...}, onCancel() {...} });
  *   update: menu.update(dt)      draw: menu.draw(r)
  * opts: { x: 'center' | px, y: 'center' | px, title, box: true, color, pick: '#ffd36a', columns: 1 }
+ * By touch its rows are a thumb's size (44 CSS px each way) and it stays on the screen, a list too long for it scrolling
+ * under a finger.
  */
 class Menu {
   constructor(game, items, o = {}) {
@@ -7497,8 +10153,11 @@ class Menu {
     /** x, y: where it sits, 'center' or pixels; title: a heading, or null; box: draw a window round it; color: the
      *  entries' color; pick: the color of the one under the cursor; dim: disabled entries' color; bg, border: the
      *  window's colors; onPick: called (i, item) on confirm; onCancel: called on cancel; onMove: called (i, item)
-     *  when the cursor moves; sound: false silences it */
-    Object.assign(this, { x: 'center', y: 'center', title: null, box: true, color: '#ffffff', pick: '#ffd36a', dim: '#6a6488', bg: '#141a3a', border: '#e8e4ff', onPick: null, onCancel: null, onMove: null, sound: true }, o);
+     *  when the cursor moves; sound: false silences it; input: the one input it reads (default: every player's, so
+     *  any player moves and picks; the mouse and taps are player 1's); scale: its text and rows that many times (2, 3:
+     *  across a room on a TV); rows: at most that many entries shown, the list scrolling under its cursor (0: all);
+     *  pointer: false, the mouse and taps leave it alone (a menu read here but drawn by the game somewhere else) */
+    Object.assign(this, { x: 'center', y: 'center', title: null, box: true, color: '#ffffff', pick: '#ffd36a', dim: '#6a6488', bg: '#141a3a', border: '#e8e4ff', onPick: null, onCancel: null, onMove: null, sound: true, input: null, scale: 1, rows: 0, pointer: true }, o);
     this._skip(1);
   }
   _label(it) { return typeof it === 'string' ? it : it.label; }
@@ -7506,39 +10165,63 @@ class Menu {
   _skip(dir) { for (let k = 0; k < this.items.length && this._off(this.items[this.i]); k++) this.i = (this.i + dir + this.items.length) % this.items.length; }
   /** the entry under the cursor */
   get selected() { return this.items[this.i]; }
+  // where it sits, from its items and the screen's size (update and draw both: a click picks an entry with no draw yet).
+  // By touch (a menu that takes taps) each row is a thumb's height and width, its text in the middle; the box stays on the
+  // screen: the rows that fit below its place show (at least three: it rises for them) and the rest scroll under a finger
+  _layout() {
+    const S = this.game.screen, k = Math.max(1, Math.round(this.scale || 1)), fo = { scale: k }, labels = this.items.map(it => this._label(it)), n = labels.length;
+    const th = this.pointer !== false ? thumbPx(this.game, this.input || this.game.input) : 0, rh = E.font.lineHeight(fo) + 2 * k, rowH = Math.max(rh, th), pad = (rowH - rh) >> 1, head = this.title ? rh + 3 * k : 0;
+    let w = Math.max(Math.max(E.font.width(this.title || '', fo), ...labels.map(l => E.font.width(l, fo))) + 22 * k, th && th + 6 * k), vis = this.rows > 0 ? Math.min(n, this.rows) : n;
+    if (th) { const fit = y0 => Math.max(1, Math.floor((S.H - 2 - y0 - head - 8 * k) / rowH)); vis = Math.min(vis, fit(2), this.y === 'center' ? n : Math.max(Math.min(3, vis), fit(this.y))); if (vis < n) w += 8 * k; }   // (room for the scroll arrows)
+    let first = clamp(this._first || 0, 0, Math.max(0, n - vis)); if (this.i < first) first = this.i; else if (this.i >= first + vis) first = this.i - vis + 1; this._first = first;   // (the cursor's row in view)
+    const h = vis * rowH + head + 8 * k, x = this.x === 'center' ? Math.round((S.W - w) / 2) : this.x, y = this.y === 'center' ? Math.round((S.H - h) / 2) : th ? Math.min(this.y, Math.max(2, S.H - h - 2)) : this.y;
+    const top = y + 5 * k + head; this._box = { x: x + 3 * k, y: top - 2 * k, w: w - 6 * k, rowH, first, vis, th };   // (where the entries are, for a click or tap)
+    return { labels, w, h, x, y, top, rowH, pad, k, fo, first, vis };
+  }
+  /** entry i's box on the screen, [x, y, w, h] in screen pixels: where a click or tap picks it (a test's feed('down') and
+   *  feed('up') there); null while it is scrolled out of view */
+  rowAt(i) { this._layout(); const b = this._box; return i < b.first || i >= b.first + b.vis ? null : [b.x, b.y + (i - b.first) * b.rowH, b.w, b.rowH]; }
   /** move the cursor (up, down; held keys repeat; the mouse over an entry) and pick (confirm, or a click or tap on an
    *  entry) or cancel; returns true when it picked or cancelled */
   update() {
     if (!this.active || !this.items.length) return false;
-    const inp = this.game.input, n = this.items.length, old = this.i, b = this._box;
-    const row = p => { if (!b || !p || p[0] < b.x || p[0] >= b.x + b.w) return -1; const k = Math.floor((p[1] - b.y) / b.rowH); return k >= 0 && k < n && !this._off(this.items[k]) ? k : -1; };
-    if (inp.repeat('up')) { this.i = (this.i + n - 1) % n; this._skip(-1); }
-    if (inp.repeat('down')) { this.i = (this.i + 1) % n; this._skip(1); }
-    if (inp.mouse.t !== this._mt) { this._mt = inp.mouse.t; const k = row(inp.pointer()); if (k >= 0) this.i = k; }   // the mouse moved over an entry
-    const tap = row(inp.clicked());   // a click or tap on an entry picks it
+    this._layout();
+    const P = this.input ? [this.input] : this.game._players || [this.game.input], inp = P[0], any = f => P.some(f), n = this.items.length, old = this.i, sn = this._seen;
+    const b = sn && sn.th !== this._box.th ? sn : this._box;   // (the rows as drawn when the device changed since: a click lands on what it was aimed at)
+    const row = p => { if (!b || !p || p[0] < b.x || p[0] >= b.x + b.w) return -1; const r = Math.floor((p[1] - b.y) / b.rowH), k = b.first + r; return r >= 0 && r < b.vis && k < n && !this._off(this.items[k]) ? k : -1; };
+    const fg = this.pointer !== false && b.th && b.vis < n && (inp.pan() || inp._drag);   // a finger dragging a list too long for the screen scrolls it, the cursor kept in view (no steer: _flick)
+    if (fg) {
+      this._dy = (this._dy || 0) + fg[1]; const s = Math.trunc(this._dy / b.rowH);
+      if (s) { const f = clamp(b.first - s, 0, n - b.vis), was = this.i; this._dy = f === b.first - s ? this._dy - s * b.rowH : 0; this._first = b.first = f; this.i = clamp(this.i, f, f + b.vis - 1); if (this.i !== was) this._skip(this.i > was ? 1 : -1); }
+    } else {
+      if (any(I => I.repeat('up'))) { this.i = (this.i + n - 1) % n; this._skip(-1); }
+      if (any(I => I.repeat('down'))) { this.i = (this.i + 1) % n; this._skip(1); }
+    }
+    if (this.pointer !== false && inp.mouse.t !== this._mt) { this._mt = inp.mouse.t; const k = row(inp.pointer()); if (k >= 0) this.i = k; }   // the mouse moved over an entry
+    const tap = this.pointer === false ? -1 : row(inp.clicked());   // a click or tap on an entry picks it (pointer: false, a menu the game draws elsewhere: neither)
     if (tap >= 0) this.i = tap;
     if (this.i !== old) { if (this.sound) this.game.audio.sfx('select'); if (this.onMove) this.onMove(this.i, this.items[this.i]); }
-    if ((inp.pressed('confirm') || tap >= 0) && !this._off(this.items[this.i])) { if (this.sound) this.game.audio.sfx('confirm'); inp.consumeAll(); if (this.onPick) this.onPick(this.i, this.items[this.i]); return true; }
-    if (inp.pressed('cancel') && this.onCancel) { if (this.sound) this.game.audio.sfx('cancel'); inp.consumeAll(); this.onCancel(); return true; }
+    if ((any(I => I.pressed('confirm')) || tap >= 0) && !this._off(this.items[this.i])) { if (this.sound) this.game.audio.sfx('confirm'); P.forEach(I => I.consumeAll()); if (this.onPick) this.onPick(this.i, this.items[this.i]); return true; }
+    const sw = this.onCancel && inp.swipe && (inp._flick ? inp._flick() : inp.swipe()), away = sw && (sw.dir === 'left' || sw.dir === 'right');   // (a sideways swipe on a touch screen goes back, as the Shell's screens do; on the stick's half too where nothing steers)
+    if ((any(I => I.pressed('cancel')) || away) && this.onCancel) { if (this.sound) this.game.audio.sfx('cancel'); P.forEach(I => I.consumeAll()); this.onCancel(); return true; }
     return false;
   }
   /** draw it to the overlay */
   draw(r) {
     r.overlay(g => {
-      const labels = this.items.map(it => this._label(it)), w = Math.max(E.font.width(this.title || ''), ...labels.map(l => E.font.width(l))) + 22, rowH = E.font.lineHeight() + 2;
-      const h = labels.length * rowH + (this.title ? rowH + 3 : 0) + 8;
-      const x = this.x === 'center' ? Math.round((r.W - w) / 2) : this.x, y = this.y === 'center' ? Math.round((r.H - h) / 2) : this.y;
+      const { labels, w, h, x, y, top: yy, rowH, pad, k: K, first, vis } = this._layout(), T = { outline: false, shadow: '#05040a', scale: K };
+      this._seen = this._box;   // (the rows the player sees: a click is read against them)
       if (this.box) E.ui.box(g, x, y, w, h, { bg: this.bg, border: this.border });
-      let yy = y + 5;
-      if (this.title) { E.font.text(g, this.title, x + w / 2, yy, this.pick, { align: 'center', outline: false, shadow: '#05040a' }); yy += rowH + 3; }
-      this._box = { x: x + 3, y: yy - 2, w: w - 6, rowH };   // where the entries are, for a click or tap
+      if (this.title) E.font.text(g, this.title, x + w / 2, y + 5 * K, this.pick, { align: 'center', outline: false, shadow: '#05040a', scale: K });
       const blink = Math.floor(this.game.real * 3) % 2 === 0;
-      labels.forEach((l, k) => {
-        const sel = k === this.i && this.active, off = this._off(this.items[k]);
-        if (sel) px.rect(g, x + 3, yy + k * rowH - 2, w - 6, rowH, shade(Array.isArray(this.bg) ? this.bg[0] : this.bg, .22));
-        E.font.text(g, l, x + 14, yy + k * rowH, off ? this.dim : sel ? this.pick : this.color, { outline: false, shadow: '#05040a' });
-        if (sel && blink) E.font.text(g, '▸', x + 6, yy + k * rowH, this.pick, false);
+      labels.slice(first, first + vis).forEach((l, r) => {
+        const k = first + r, sel = k === this.i && this.active, off = this._off(this.items[k]), ty = yy + r * rowH + pad;
+        if (sel) px.rect(g, x + 3 * K, yy + r * rowH - 2 * K, w - 6 * K, rowH, shade(Array.isArray(this.bg) ? this.bg[0] : this.bg, .22));
+        E.font.text(g, l, x + 14 * K, ty, off ? this.dim : sel ? this.pick : this.color, T);
+        if (sel && blink) E.font.text(g, '▸', x + 6 * K, ty, this.pick, { scale: K, outline: false });
       });
+      if (first > 0) E.font.text(g, '▲', x + w - 9 * K, yy + pad, this.dim, T);   // (more above and below)
+      if (first + vis < labels.length) E.font.text(g, '▼', x + w - 9 * K, yy + (vis - 1) * rowH + pad, this.dim, T);
     });
   }
 }
@@ -7559,7 +10242,10 @@ E.Menu = Menu;
  *      ui.toast('Checkpoint', 'The ledger is yours'); ui.show('results', { title: 'The names are safe', stats, medals })
  *    With a pause screen, it opens while game.paused and Resume unpauses. Keys, d-pad, stick and touch move the focus
  *    (up / down / left / right turn a slider or a choice, confirm presses, cancel goes back, pause or Start closes the
- *    menu); while a screen is open the game's input is held back. It honors reduced motion and the safe-area insets, CSS
+ *    menu); while a screen is open the game's input is held back. While touch buttons are on the screen, its pieces at
+ *    the bottom (a narrow screen's toast, the prompt, the tip, the card, the minimap, the keys) stand above them, or beside
+ *    them where a short screen on its side has no room above, one above another where they meet, the minimap no taller
+ *    than the room under the top right's column. It honors reduced motion and the safe-area insets, CSS
  *    variables theme it (ink, paper, accent, muted, danger, line, font, titleFont), and a headless game keeps its screens'
  *    names and draws nothing.
  *    THE STANDARD MENU: every game gets one (new E.Game makes this shell for itself, and a game's own E.Shell takes over
@@ -7571,7 +10257,7 @@ E.Menu = Menu;
  *    false }, quit: 'title' } }) adjusts it; menu: false, or new E.Shell(game, { standard: false }), leaves it out.
  * ============================================================================= */
 const SHELL_CSS = `.esh{position:fixed;inset:0;pointer-events:none;z-index:20;font:14px/1.45 var(--font);color:var(--ink);--sat:env(safe-area-inset-top,0px);
---pt:calc(14px + env(safe-area-inset-top,0px));--pr:calc(14px + env(safe-area-inset-right,0px));--pb:calc(14px + env(safe-area-inset-bottom,0px));--pl:calc(14px + env(safe-area-inset-left,0px))}
+--pt:calc(14px + env(safe-area-inset-top,0px));--pr:calc(14px + env(safe-area-inset-right,0px));--pb:calc(14px + env(safe-area-inset-bottom,0px));--pl:calc(14px + env(safe-area-inset-left,0px));--fl:0px;--fr:0px;--fw:calc(100% - max(var(--pl),var(--fl)) - max(var(--pr),var(--fr)))}
 .esh *{box-sizing:border-box}.esh [hidden]{display:none!important}.esh p{margin:4px 0 0;white-space:pre-line}
 .esh h1,.esh h2{font-family:var(--title);font-weight:600;margin:2px 0 0;line-height:1.05}.esh h2{font-size:26px}
 .esh-pan{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 13px;box-shadow:0 8px 28px #0009}
@@ -7584,16 +10270,20 @@ const SHELL_CSS = `.esh{position:fixed;inset:0;pointer-events:none;z-index:20;fo
 .esh-bar{height:4px;background:#ffffff1c;border-radius:2px;overflow:hidden;margin-top:6px}.esh-bar i{display:block;height:100%;background:var(--c,var(--accent));transition:width .2s}
 .esh-cnt{margin-top:6px;font-size:12px;color:var(--muted)}.esh-cnt b{color:var(--ink);margin-left:5px}
 .esh-toast{position:absolute;left:50%;top:var(--pt);transform:translate(-50%,calc(-100% - 30px));transition:transform .35s;max-width:min(420px,80vw);text-align:center}.esh-toast.on{transform:translate(-50%,0)}
-.esh-tut{position:absolute;left:var(--pl);bottom:var(--pb);max-width:min(330px,62vw);pointer-events:auto;padding-right:30px}
+.esh-tut{position:absolute;left:max(var(--pl),var(--fl));bottom:var(--y,var(--pb));max-width:min(330px,62vw,var(--fw));pointer-events:auto;padding-right:30px}
 .esh-x{position:absolute;right:6px;top:4px;background:none!important;border:0!important;color:var(--muted)!important;padding:2px 6px!important;font-size:16px!important}
-.esh-pr{position:absolute;left:50%;bottom:calc(var(--pb) + 44px);transform:translateX(-50%);display:flex;gap:10px;align-items:center;min-width:200px}
+.esh-pr{position:absolute;left:calc(50% + (var(--fl) - var(--fr)) / 2);bottom:var(--y,calc(var(--pb) + 44px));transform:translateX(-50%);max-width:var(--fw);display:flex;gap:10px;align-items:center;min-width:200px}
 .esh kbd{font:700 12px var(--font);border:1px solid var(--accent);border-bottom-width:2px;border-radius:4px;padding:2px 7px;color:var(--accent)}
-.esh-tip{position:absolute;left:50%;bottom:calc(var(--pb) + 100px);transform:translateX(-50%);text-align:center;border-color:var(--danger)}
+.esh-tip{position:absolute;left:calc(50% + (var(--fl) - var(--fr)) / 2);bottom:var(--y,calc(var(--pb) + 100px));transform:translateX(-50%);max-width:var(--fw);text-align:center;border-color:var(--danger)}.esh-tip.esh-sunk{visibility:hidden}
+.esh-pr.esh-sunk{visibility:hidden}
+.esh-tight{padding:6px 10px}.esh-tight b{font-size:13px;line-height:1.15}.esh-tight .esh-m{font-size:11px;line-height:1.2}.esh-tight p{margin-top:2px}
+.esh-toast.esh-cap{max-height:var(--th);overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
 .esh-col{position:absolute;right:var(--pr);top:var(--pt);display:flex;flex-direction:column;align-items:flex-end;gap:8px}.esh-place{text-align:right;font:italic 13px var(--title);color:var(--muted)}
-.esh-mini{position:absolute;right:var(--pr);bottom:var(--pb);width:min(176px,28vw);border-radius:6px;border:1px solid var(--line);pointer-events:auto;cursor:pointer}
-.esh-keys{position:absolute;left:50%;bottom:var(--pb);transform:translateX(-50%);display:flex;gap:14px;font-size:12px;color:var(--muted);white-space:nowrap}.esh-keys kbd{margin-right:4px}
-@media (pointer:coarse){.esh-keys{display:none}}@media (max-width:640px){.esh-obj{max-width:calc(100vw - 214px)}.esh-toast{left:var(--pl);right:var(--pr);top:auto;bottom:calc(var(--pb) + 124px);max-width:none;transform:translateY(calc(100% + 160px))}.esh-toast.on{transform:none}
-.esh-pr{bottom:calc(var(--pb) + 196px)}.esh-tip{bottom:calc(var(--pb) + 262px)}}
+.esh-mini{position:absolute;right:max(var(--pr),var(--fr));bottom:var(--y,var(--pb));width:min(176px,28vw,var(--mw,176px));border-radius:6px;border:1px solid var(--line);pointer-events:auto;cursor:pointer}.esh-mini.esh-under{opacity:.55}
+.esh-keys{position:absolute;left:calc(50% + (var(--fl) - var(--fr)) / 2);bottom:var(--y,var(--pb));transform:translateX(-50%);display:flex;gap:14px;font-size:12px;color:var(--muted);white-space:nowrap;background:rgba(8,6,14,.62);padding:5px 12px;border-radius:8px}.esh-keys kbd{margin-right:4px}
+@media (pointer:coarse){.esh-keys{display:none}}@media (max-width:640px){.esh-obj{max-width:calc(100vw - 214px)}.esh-toast{left:max(var(--pl),var(--fl),var(--tl,0px));right:max(var(--pr),var(--fr),var(--tr,0px));top:auto;bottom:var(--y,calc(var(--pb) + 124px));max-width:none;transform:translateY(calc(100% + var(--y,calc(var(--pb) + 124px)) + 22px))}.esh-toast.on{transform:none}
+.esh-pr{bottom:var(--y,calc(var(--pb) + 196px))}.esh-tip{bottom:var(--y,calc(var(--pb) + 262px))}}
+.esh-fit{position:absolute;left:var(--pl);right:var(--pr);top:var(--pt);bottom:var(--pb);visibility:hidden}.esh-tut.esh-yield{z-index:-1}@media (min-width:641px){.esh-band .esh-tut{max-width:min(330px,62vw,var(--fw),calc(var(--fw) / 2 - 108px))}}
 .esh-sh{position:absolute;inset:0;display:grid;place-items:center;background:#04060acc;pointer-events:auto;padding:calc(var(--pt) + 46px) var(--pr) var(--pb) var(--pl);animation:esh-in .25s;touch-action:pan-y}.esh-ttl{padding-top:var(--pt)}
 .esh-sh *{touch-action:pan-y}.esh-sh input{touch-action:auto}
 .esh .esh-nav{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));z-index:2;width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border-radius:10px;background:rgba(8,8,18,.6);border-color:rgba(255,255,255,.3);pointer-events:auto}
@@ -7616,17 +10306,34 @@ const SHELL_CSS = `.esh{position:fixed;inset:0;pointer-events:none;z-index:20;fo
 .esh-sel{min-width:136px;text-align:center!important}.esh input[type=range]{height:30px}.esh-status{min-height:20px;margin-top:8px;color:var(--accent);font-size:12px}
 .esh-bind{display:grid;grid-template-columns:1fr minmax(92px,auto) minmax(92px,auto);gap:6px 10px;align-items:center;margin-top:8px}.esh-bind small{color:var(--muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
 .esh-bind button{text-align:center;text-transform:none;letter-spacing:.02em;font-size:12px;padding:8px 10px}.esh-bind button.cap{outline:2px dashed var(--accent);outline-offset:2px}
+.esh-bind.one{grid-template-columns:1fr minmax(120px,auto)}.esh-bind.one>span{font-size:14px}
+.esh-list{display:grid;grid-template-columns:1fr;column-gap:28px;align-items:start}.esh-list>:not(.esh-row){grid-column:1/-1}
+@media (min-width:720px){.esh-list{grid-template-columns:1fr 1fr}.esh-bind.one{grid-template-columns:1fr minmax(110px,auto) 1fr minmax(110px,auto);column-gap:16px}}
+.esh-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px;align-items:center}.esh-tabs button{min-height:40px!important;padding:8px 12px;text-align:center;font-size:12px;background:transparent;border-color:var(--line)}
+.esh-tabs button.on{background:var(--accent);border-color:var(--accent);color:#16130e}.esh-tabs kbd{font-size:10px;padding:1px 5px;opacity:.75}
+.esh-desc{min-height:2.9em;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.4}
+.esh-row{min-height:52px}.esh-row>span{font-size:14px}
+.esh kbd.esh-pb{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:0 .45em;border-radius:1em;border:1px solid #ffffff55;border-bottom-width:1px;background:#12161f;color:#f1f1f1;font:700 12px var(--font);line-height:1}
+.esh kbd.esh-face{width:1.9em;padding:0;color:var(--c);border-color:var(--c);font-size:14px}.esh kbd.esh-ms{border-radius:10px}
+.esh-toast.on,.esh-tut{touch-action:none;cursor:default}.esh-fingers .esh-toast.on{pointer-events:auto}
+.esh.esh-fingers .esh-tabs button{min-height:44px!important}.esh.esh-fingers input[type=range]{height:44px}
 @keyframes esh-in{from{opacity:0}}`;
 const SHELL_THEME = { ink: '#f1e8d6', paper: 'rgba(14,18,22,.86)', accent: '#d9b77c', muted: '#a49d8c', danger: '#e8836a', line: 'rgba(217,183,124,.3)', font: 'system-ui, sans-serif', titleFont: 'Georgia, serif' };
 /** the settings screen's groups, in order (the standard ones; a game's own are 'Game' unless they name another) */
 const SHELL_GROUPS = ['Display', 'Sound', 'Comfort'];
+/** an action's name on the controls screen and the touch buttons: the game's (input.names), its line action.<name>, else
+ *  made from the action ('menuUp' -> 'Menu up') */
+const actionWords = (I, a) => typeof (I.names || {})[a] === 'string' ? I.names[a] : E.lang.has('action.' + idPart(a)) ? E.t('action.' + idPart(a)) : E.lang.has('engine.action.' + idPart(a)) ? E.t('engine.action.' + idPart(a)) : actionName(a);
 /** 'menuUp' -> 'Menu up': an action's name on the controls screen when the game gives none */
 const actionName = a => { const t = String(a).replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 class Shell {
   /**
    * new E.Shell(game, { theme, screens: { name: spec }, settings: { items, onChange(settings, key) }, store: 'shell-settings',
    * meters: .125, standard: true }): an HTML interface over the game (see the section's header)
-   * - theme: CSS variables (ink, paper, accent, muted, danger, line, font, titleFont)
+   * - theme: CSS variables (ink, paper, accent, muted, danger, line, font: a family, titleFont), and scale: the whole
+   *   interface that many times (a number, or a function of the window). By default it grows with the window for a TV
+   *   across a room (14 px text up to 875 px wide, 30 at 1,875: the 10-foot standard); tv: true starts at 18 px, tv:
+   *   false keeps it at 14
    * - screens: specs ui.show(name) starts from (the pause screen follows game.paused; screens: { pause: false } leaves it out)
    * - settings: settings.items: the game's own settings, { key, label, type: 'toggle' | 'slider' | 'select', min, max,
    *   step, options, value } (kept in game.settings, beside the standard ones)
@@ -7648,19 +10355,42 @@ class Shell {
     if (game.headless || typeof document === 'undefined') return;
     // rebinding: the next key or mouse button goes to the action being bound (before the game's own listeners see it)
     const signal = game._abort ? game._abort.signal : undefined;
-    addEventListener('keydown', e => { const c = this._cap; if (!c) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Escape') this._capEnd('Not changed.'); else if (c.device === 'keys' && !e.repeat) this._capBind(e.code); }, { capture: true, signal });
+    addEventListener('keydown', e => { const c = this._cap; if (!c) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Escape') this._capEnd(ENG('controls.not_changed')); else if (c.device === 'keys' && !e.repeat) this._capBind(e.code); }, { capture: true, signal });
     addEventListener('pointerdown', e => { const c = this._cap; if (!c || c.device !== 'keys' || e.pointerType !== 'mouse') return; e.preventDefault(); e.stopImmediatePropagation(); this._capBind('Mouse' + e.button); }, { capture: true, signal });
+    addEventListener('wheel', e => { const c = this._cap; if (!c || c.device !== 'keys' || !e.deltaY) return; e.preventDefault(); e.stopImmediatePropagation(); this._capBind(e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); }, { capture: true, signal, passive: false });
+    addEventListener('keydown', e => { if (this._cap || !this._tabGo || !this._stack.length || e.repeat || (e.code !== 'KeyQ' && e.code !== 'KeyE')) return; e.preventDefault(); this._tabGo(e.code === 'KeyE' ? 1 : -1); }, { signal });   // (Q and E turn a screen's tabs, as L1 and R1 do)
     if (!document.getElementById('esh-css')) { const st = document.createElement('style'); st.id = 'esh-css'; st.textContent = SHELL_CSS; document.head.appendChild(st); }
     const r = this.root = this._el('div', 'esh' + (game._corner ? ' esh-cornered' : '')), th = Object.assign({}, SHELL_THEME, o.theme);   // (the top-right column starts below the corner's buttons)
     for (const k in th) r.style.setProperty('--' + (k === 'titleFont' ? 'title' : k), th[k]);
-    const host = document.body; host.appendChild(r);
+    if (th.font && /\d|\b(bold|italic|normal|oblique)\b/.test(th.font)) warn('shell:font', 'E.Shell theme.font is a family ("Georgia, serif"), not a CSS shorthand ("' + th.font + '"): the size comes from theme.scale');
+    const K = th.scale !== undefined ? th.scale : o.tv === false ? 1 : o.tv === true ? () => clamp(innerWidth * .016, 18, 30) / 14 : () => clamp(Math.min(innerWidth, innerHeight * 16 / 9) * .016, 14, 64) / 14;   // (for ten feet, by default: the whole interface larger in a larger window, a TV's 1,920 px about twice a laptop's; a phone's as it is)
+    if (K !== 1) { const fit = () => { const k = this._k = Math.max(.25, +(typeof K === 'function' ? K(window) : K) || 1); Object.assign(r.style, { transform: 'scale(' + k + ')', transformOrigin: '0 0', inset: 'auto', left: '0', top: '0', width: 100 / k + 'vw', height: 100 / k + 'vh' }); }; fit(); addEventListener('resize', fit, { signal }); }
+    const host = document.body; host.appendChild(r); this._narrow = window.matchMedia ? matchMedia('(max-width:640px)') : null;   // (the CSS's narrow screen: the toast at the bottom)
     const E2 = (cls, parent = r, tag = 'div') => { const e = this._el(tag, cls); e.hidden = true; parent.appendChild(e); return e; };
-    const col = this._el('div', 'esh-col'); r.appendChild(col);
+    const col = this._col = this._el('div', 'esh-col'); r.appendChild(col); r.appendChild(this._fit = this._el('i', 'esh-fit'));   // (the fit: the safe area's edges, measured)
     /** the HUD's elements, by piece (hb, obj, vit, toast, tut, pr, tip, place, mini, keys) and the screen layer (scr) */
     this._els = { hb: E2('esh-hb', col), obj: E2('esh-obj esh-pan'), vit: E2('esh-vit esh-pan', col), place: E2('esh-place', col), tip: E2('esh-tip esh-pan'), pr: E2('esh-pr esh-pan'), keys: E2('esh-keys'),
       tut: E2('esh-tut esh-pan'), mini: E2('esh-mini', r, 'canvas'), toast: E2('esh-toast esh-pan'), scr: this._el('div', '') };
     r.appendChild(this._els.scr); this._els.toast.hidden = false;
-    const mini = this._els.mini; mini.width = 176; mini.height = 158; mini.onclick = () => { const m = this._miniLast; if (m && m.onClick) m.onClick(); };
+    // what is temporary goes at a touch (the touch standard): the toast at a tap or a swipe, the tutorial card at a swipe
+    // (its × takes a tap)
+    const away = (el, fn) => { let at = null; el.addEventListener('pointerdown', e => { at = [e.clientX, e.clientY]; e.stopPropagation(); }); el.addEventListener('pointercancel', () => { at = null; });
+      el.addEventListener('pointerup', e => { if (!at) return; const d = Math.hypot(e.clientX - at[0], e.clientY - at[1]); at = null; fn(d); }); };
+    away(this._els.toast, () => { const T = this._els.toast; this._eat = T.getBoundingClientRect(); T.classList.remove('on'); this._toastEnd = 0; });
+    // the tap that takes the toast away takes nothing else: its click (which, the toast gone from under the finger, would
+    // land on what lay under it: the card's ×, the minimap) is eaten; the next press forgets it
+    addEventListener('pointerdown', () => { this._eat = null; }, { capture: true, signal });
+    addEventListener('click', e => { const q = this._eat; this._eat = null; if (q && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true, signal });
+    away(this._els.tut, d => { if (d > 40) this.tutorial(null); });
+    const mini = this._els.mini; mini.width = 176; mini.height = 158;
+    r.addEventListener('pointerdown', () => { this._ptr = true; }, true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { this._ptr = false; }, true);   // (a press on a screen: not redrawn under it before its click)
+    mini.onclick = e => this._miniClick(e.clientX, e.clientY);   // (the world point clicked: a strategy game's camera goes there)
+  }
+  // the minimap clicked at browser client coords: its onClick gets the world point. True when it took the click
+  _miniClick(cx, cy) {
+    const m = this._miniLast, mini = this._els && this._els.mini, X = mini && mini._xf; if (!m || !m.onClick || mini.hidden) return false;
+    const rc = mini.getBoundingClientRect(); if (cx < rc.left || cy < rc.top || cx > rc.right || cy > rc.bottom) return false;
+    const u = (cx - rc.left) * mini.width / (rc.width || 1), v = (cy - rc.top) * mini.height / (rc.height || 1); m.onClick(X ? (u - X.ox) / X.k : 0, X ? (v - X.oy) / X.k : 0); return true;
   }
   /** the name of the open screen ('pause', 'settings', 'controls', ...), or null while the game plays */
   get screen() { const t = this._stack[this._stack.length - 1]; return t ? t.name : null; }
@@ -7672,22 +10402,25 @@ class Shell {
   _menu() { return this._std; }
   /** open a screen: 'title' | 'pause' | 'settings' | 'help' | 'results' | 'map' or a name of your own, from spec over
    *  o.screens[name]. A spec: { kicker, title, text (strings or functions), actions: [[label, fn] or { label, fn, act,
-   *  primary, disabled }], back (fn for cancel) }. From another screen it stacks (back() returns); shown again, it updates
-   *  (the new spec over the old). 'settings' takes its items
+   *  primary, disabled }], back (fn for cancel; shell.back() in it closes the screen), rows: ['glyphs', 'invertY',
+   *  '#A heading'] (settings' rows, changed as on the settings screen) }. From another screen it stacks (back() returns);
+   *  shown again, it updates in place (the new spec over the old; the focus stays). 'settings' takes its items
    *  - 'title': { name, subtitle, meta: [...], footer }
    *  - 'help': { keys: [[key, what]], sections: [[heading, text]] }
    *  - 'results': { emblem, stats: [[value, label]], medals: [[label, earned]] }
    *  - 'map': { map, at, markers (a list or a function), labels: [[text, x, y]], onPick(x, y) } */
   show(name, spec = {}) {
     const top = this._stack[this._stack.length - 1], again = top && top.name === name, s = Object.assign({}, this._o.screens && this._o.screens[name], again ? top.s : null, spec);
-    if (again) this._stack.pop();   // the same screen again: updated in place
-    else { if (top) top.focus = this._focusAt(); this._status = ''; }   // (the focus comes back here when the new screen closes)
-    this._stack.push({ name, s, focus: again ? top.focus : undefined }); this._capEnd(); this._render(); return this;
+    if (again) top.s = s;   // the same screen again: updated in place, the same entry (_render keeps its focus)
+    else { if (top) top.focus = this._focusAt(); this._status = ''; this._stack.push({ name, s }); if (this._game.input) this._game.input._relayout(); }   // (the focus comes back here when the new screen closes; a new screen: laid out for the device in use)
+    this._capEnd(); this._render(); return this;
   }
-  /** what cancel does: the screen's own back(), or close it (back to the screen under it; closing the pause screen resumes) */
+  /** what cancel does: the screen's own back(), or close it (back to the screen under it; closing the pause screen
+   *  resumes). Called from inside the screen's own back(), it closes the screen: back: () => { tidy(); shell.back(); } */
   back() {
     const top = this._stack[this._stack.length - 1]; if (!top) return this;
-    if (top.s.back) { top.s.back(); return this; }
+    // the screen's own back() takes cancel; one called from inside it (top.own) closes the screen (it had called it again forever)
+    if (top.s.back && !top.own) { top.own = 1; try { top.s.back(); } finally { top.own = 0; } return this; }
     this._stack.pop(); this._capEnd(); if (top.name === 'pause') this._game.resume();
     this._closed(); this._render(); return this;
   }
@@ -7720,18 +10453,20 @@ class Shell {
     });
     for (const t of ['pointerup', 'pointercancel']) sh.addEventListener(t, end);
   }
-  /** a message that slides in at the top for a few seconds */
+  /** a message that slides in at the top for a few seconds (on a screen 640 px wide or less, up from the bottom: above the
+   *  touch buttons, the card and the minimap, or beside them, as every piece at the bottom stands) */
   toast(title, text = '', seconds = 4) {
     if (!this.root) return this;
-    const e = this._els.toast; e.replaceChildren(this._el('b', '', title)); if (text) e.appendChild(this._el('p', 'esh-m', text));
+    const e = this._els.toast, tk = title + '\n' + text; if (tk !== this._tk) { this._tk = tk; this._thc = null; }   // (a new one's heights measured afresh: _toastH)
+    e.replaceChildren(this._el('b', '', title)); if (text) e.appendChild(this._el('p', 'esh-m', text));
     e.classList.add('on'); this._toastEnd = this._game.real + seconds; return this;
   }
   /** a tutorial card (bottom left, dismissable) for some seconds; tutorial(null) takes it away */
   tutorial(title, text = '', seconds = 15) {
     if (!this.root) return this;
     const e = this._els.tut; e.hidden = !title; this._tutEnd = title ? this._game.real + seconds : 0; if (!title) return this;
-    const x = this._el('button', 'esh-x', '×'); x.setAttribute('aria-label', 'Dismiss'); x.onclick = () => this.tutorial(null);
-    e.replaceChildren(this._el('div', 'esh-k', 'Tutorial'), this._el('b', '', title), this._el('p', 'esh-m', text), x); return this;
+    const x = this._el('button', 'esh-x', '×'); x.setAttribute('aria-label', ENG('shell.dismiss')); x.onclick = () => this.tutorial(null);
+    e.replaceChildren(this._el('div', 'esh-k', ENG('shell.tutorial')), this._el('b', '', title), this._el('p', 'esh-m', text), x); return this;
   }
   /**
    * the HUD, from this step's state (call it every step; a piece left out is hidden, and only what changed is redrawn)
@@ -7740,9 +10475,11 @@ class Shell {
    * - bars, counts: bars: [{ label, value, max, kind: 'bar' | 'pips', color }] (health, stamina, a meter); counts: [[label,
    *   value]]
    * - prompt: { key: 'E' (or act: 'interact': its key on the player's device), label, hint, progress: 0..1 }
-   * - keys, buttons: keys: [['WASD', 'Move'], ...] (hidden on touch screens); buttons: [[label, fn or action]] (top right:
+   * - keys, buttons: keys: [['WASD', 'Move'], [{ act: 'jump' }, 'Jump'], ...] (an act: its key or button on the device in
+   *   use, as a chip; hidden on touch screens); buttons: [[label, fn or action]] (top right:
    *   pause and map where there is no Escape key)
-   * - minimap: { map, at (with facing), markers: [{ x, y, kind: 'dot' | 'diamond' | 'ring' | 'cross', color }], onClick }
+   * - minimap: { map, at (with facing), markers: [{ x, y, kind: 'dot' | 'diamond' | 'ring' | 'cross', color }], onClick(x, y)
+   *   (the world point clicked), fog (an E.Fog: unseen cells black, seen ones dim), camera: true (the ground the screen shows) }
    */
   hud(st = {}) {
     if (!this.root) return this;
@@ -7750,7 +10487,7 @@ class Shell {
     this._piece('obj', play && s.objective, o => {
       const d = o.at && o.from ? Math.round(Math.hypot(o.at.x - o.from.x, o.at.y - o.from.y) * (this._o.meters || .125)) : null, dz = o.at && o.from ? (o.at.z || 0) - (o.from.z || 0) : 0;
       return [o.step && this._el('div', 'esh-k', o.step), this._el('b', '', o.title), o.text && this._el('p', 'esh-m', o.text),
-        d !== null && this._el('div', 'esh-dist', d + ' m' + (dz > 12 ? '  ·  ABOVE YOU' : dz < -12 ? '  ·  BELOW YOU' : ''))];
+        d !== null && this._el('div', 'esh-dist', ENG(dz > 12 ? 'shell.distance_above' : dz < -12 ? 'shell.distance_below' : 'shell.distance', { m: d }))];
     });
     this._piece('vit', play && (s.status || s.bars || s.counts) && [s.status, s.bars, s.counts], ([sta, bars, cnt]) => {
       const out = [];
@@ -7765,18 +10502,19 @@ class Shell {
       for (const [k, v] of cnt || []) { const e = this._el('div', 'esh-cnt', k); e.appendChild(this._el('b', '', v)); out.push(e); }
       return out;
     });
-    const pr = s.prompt && Object.assign({}, s.prompt, { key: s.prompt.key || (s.prompt.act ? this._game.input.label(s.prompt.act) : 'E') });   // (the key follows the device in use)
+    const pr = s.prompt && Object.assign({}, s.prompt, { key: s.prompt.key || this._game.input.label(s.prompt.act || (this._game.input.map.interact ? 'interact' : 'confirm')), pad: !s.prompt.key && this._game.input.lastDevice === 'gamepad' });   // (the key follows the device in use: a controller's button drawn as one)
     this._piece('pr', play && pr, p => {
       const box = this._el('div'), bar = this._el('div', 'esh-bar'), f = this._el('i'); f.style.width = clamp(p.progress || 0, 0, 1) * 100 + '%'; bar.appendChild(f);
-      box.append(this._el('div', 'esh-k', p.hint || (p.progress !== undefined ? 'Hold to interact' : 'Interact')), this._el('b', '', p.label || ''));
+      box.append(this._el('div', 'esh-k', p.hint || ENG(p.progress !== undefined ? 'shell.hold_to_interact' : 'shell.interact')), this._el('b', '', p.label || ''));
       if (p.progress !== undefined) box.appendChild(bar);
-      return [this._el('kbd', '', p.key), box];
+      return [this._chip(p.key, p.pad), box];
     });
     this._btns = s.buttons || [];   // (clicks call this step's: the functions may be new every step)
     this._piece('hb', play && s.buttons && s.buttons.map(b => b[0]), labels => labels.map((l, i) => { const b = this._el('button', '', l); b.onclick = () => { const f = this._btns[i] && this._btns[i][1]; if (typeof f === 'function') f(); else if (f) { this._game.input.tap(f); this._held.add(f); } }; return b; }));
     this._piece('tip', play && s.tip, t => typeof t === 'string' ? [this._el('b', '', t)] : [this._el('b', '', t.title), t.text && this._el('p', 'esh-m', t.text)]);
     this._piece('place', play && s.place, p => [p]);
-    this._piece('keys', play && s.keys, ks => ks.map(([k, w]) => { const e = this._el('span'); e.append(this._el('kbd', '', k), w); return e; }));
+    const keyOf = k => k && typeof k === 'object' && k.act ? [this._game.input.label(k.act), this._game.input.lastDevice === 'gamepad'] : [k, false];   // ({ act: 'jump' }: the player's own key or button for it)
+    this._piece('keys', play && s.keys && s.keys.map(([k, w]) => [...keyOf(k), w]), ks => ks.map(([k, pad, w]) => { const e = this._el('span'); e.append(this._chip(k, pad), ' ' + w); return e; }));
     const m = play && s.minimap; E3.mini.hidden = !m; if (m) this._miniLast = m;
     if (m && (this._game.real - (this._miniT || -1) > .1)) { this._miniT = this._game.real; this._map(E3.mini, m, false); }
     return this;
@@ -7795,93 +10533,142 @@ class Shell {
   }
   /** a settings value changed: game.settings checks, saves and applies it, and tells the game */
   _set(key, v) { return this._game.settings.set(key, v); }
-  /** one settings row: its label (and help), and a control for its type: a switch, a slider with its value, a choice
-   *  that turns with left and right, full screen (with why not, where it can't) */
+  /** one settings row: its label, and a control for its type: a switch, a slider with its value, a choice that turns
+   *  with left and right, full screen (with why not, where it can't). Its help shows below the list while it has the
+   *  focus (a screen of short rows, not a page of small print); why it can't be changed shows on the row itself: full
+   *  screen where the browser has none, a setting locked by its spec's locked(game) (a reason, or null: a permission the
+   *  player has not given the game, such as the microphone's in 52in1's Settings) */
   _row(key) {
     const S = this._game.settings, sp = S.spec(key); if (!sp) return null;
-    const row = this._el('div', 'esh-row'), lab = this._el('span', '', sp.label || actionName(key)), fs = this._game.fullscreen;
+    const lbl = settingWords(key, sp, 'label', sp.label || actionName(key)), row = this._el('div', 'esh-row'), lab = this._el('span', '', lbl), fs = this._game.fullscreen;
     row.appendChild(lab);
-    const help = t => { if (t) lab.appendChild(this._el('small', '', t)); };
+    const note = t => { if (t) lab.appendChild(this._el('small', '', t)); };
+    row._help = E.lang.keys(settingWords(key, sp, 'help', sp.help) || '');   // (a {key:action} in it names the player's own key or button)
+    let lock = null; try { lock = typeof sp.locked === 'function' ? sp.locked(this._game) : null; } catch (e) { lock = null; }
+    note(lock);
     if (sp.type === 'fullscreen') {
-      const can = fs.supported && !fs.standalone, b = this._el('button', '', !can ? (fs.standalone ? 'App' : 'Not here') : fs.on ? 'On' : 'Off');
+      const can = fs.supported && !fs.standalone, b = this._el('button', '', ENG(!can ? (fs.standalone ? 'shell.app' : 'shell.not_here') : fs.on ? 'shell.on' : 'shell.off'));
       b.disabled = !can; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(fs.on)); b.onclick = () => { fs.toggle(); };
-      help(fs.standalone ? 'Opened from the home screen: no browser bars.' : !fs.supported ? (/iP(hone|od)/.test(navigator.userAgent) ? 'On an iPhone: Share, then Add to Home Screen, plays without the browser\'s bars.' : 'This browser or page doesn\'t allow it.') : '');
+      note(fs.standalone ? ENG('shell.fullscreen_app') : !fs.supported ? ENG(/iP(hone|od)/.test(navigator.userAgent) ? 'shell.fullscreen_iphone' : 'shell.fullscreen_blocked') : '');
       row.appendChild(b); return row;
     }
-    help(sp.help);
     if (sp.type === 'slider') {
       const box = this._el('span', 'esh-ctl'), r = this._el('input'), out = this._el('output'), lo = sp.min === undefined ? 0 : sp.min, hi = sp.max === undefined ? 1 : sp.max;
-      const fmt = v => hi <= 1 && lo >= 0 ? Math.round(v * 100) + '%' : Math.round(v * 100) / 100 + (sp.unit || '');
-      Object.assign(r, { type: 'range', min: lo, max: hi, step: sp.step || (hi - lo) / 20, value: S[key] }); r.setAttribute('aria-label', sp.label || key); out.textContent = fmt(S[key]);
+      const fmt = v => hi <= 1 && lo >= 0 ? E.lang.num(v, { style: 'percent' }) : E.lang.num(Math.round(v * 100) / 100) + (sp.unit || '');   // (in the player's language: 70 %, 1,5)
+      Object.assign(r, { type: 'range', min: lo, max: hi, step: sp.step || (hi - lo) / 20, value: S[key], disabled: !!lock }); r.setAttribute('aria-label', lbl); out.textContent = fmt(S[key]);
       r.oninput = () => { out.textContent = fmt(this._set(key, +r.value)); };
-      box.append(r, out); row.appendChild(box); return row;
+      box.append(r, out);
+      if (sp.calibrate) { const b = this._el('button', 'esh-sel', ENG('shell.calibrate')); b.onclick = () => this._calibrate(key); box.appendChild(b); }
+      row.appendChild(box); return row;
     }
     if (sp.type === 'select') {
-      const opts = (sp.options || []).map(o => Array.isArray(o) ? o : [o, String(o)]), b = this._el('button', 'esh-sel');
-      const show = () => { const o = opts.find(o => o[0] === S[key]) || opts[0]; b.textContent = '‹ ' + (o ? o[1] : '') + ' ›'; b.setAttribute('aria-label', (sp.label || key) + ': ' + (o ? o[1] : '')); };
+      const opts = (sp.options || []).map(o => Array.isArray(o) ? o : [o, String(o)]).map(o => [o[0], settingWords(key, sp, o[0], o[1])]), b = this._el('button', 'esh-sel');
+      const show = () => { const o = opts.find(o => o[0] === S[key]) || opts[0]; b.textContent = '‹ ' + (o ? o[1] : '') + ' ›'; b.setAttribute('aria-label', lbl + ': ' + (o ? o[1] : '')); };
       b._cycle = d => { const i = opts.findIndex(o => o[0] === S[key]); this._set(key, opts[((i < 0 ? 0 : i) + d + opts.length) % opts.length][0]); show(); };
-      b.onclick = () => b._cycle(1); show(); row.appendChild(b); return row;
+      b.disabled = !!lock; b.onclick = () => b._cycle(1); show(); row.appendChild(b); return row;
     }
     if (sp.type !== 'toggle') return null;
-    const b = this._el('button', '', S[key] ? 'On' : 'Off'); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!S[key]));
-    b.onclick = () => { const v = this._set(key, !S[key]); b.textContent = v ? 'On' : 'Off'; b.setAttribute('aria-checked', String(!!v)); };
+    const b = this._el('button', '', ENG(S[key] ? 'shell.on' : 'shell.off')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!S[key])); b.disabled = !!lock;
+    b.onclick = () => { const v = this._set(key, !S[key]); b.textContent = ENG(v ? 'shell.on' : 'shell.off'); b.setAttribute('aria-checked', String(!!v)); };
     row.appendChild(b); return row;
   }
-  /** the settings screen's rows: Display, Sound and Comfort, then the game's own (standard: false, the game's items only) */
-  _settingsRows(add) {
+  /** a row of tabs over a screen's list (the settings' groups, the controls' devices): L1 and R1, Q and E, a click or a
+   *  tap change it. tabs: [[id, words]]; on: the one shown; go(id) shows another */
+  _tabs(tabs, on, go) {
+    const box = this._el('div', 'esh-tabs'), I = this._game.input, pad = I.lastDevice === 'gamepad', chips = tabs.length > 1 && I.lastDevice !== 'touch';   // (a finger taps a tab: no keys shown for it)
+    box.setAttribute('role', 'tablist'); this._tabGo = d => { const i = tabs.findIndex(t => t[0] === on); go(tabs[(i + d + tabs.length) % tabs.length][0]); };
+    if (chips) box.appendChild(this._chip(I.codeLabel(pad ? 'Pad4' : 'KeyQ'), pad));   // (Q and E where they are: A and E on an AZERTY)
+    for (const [id, words] of tabs) { const b = this._el('button', id === on ? 'on' : '', words); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(id === on)); b.onclick = () => go(id); box.appendChild(b); }
+    if (chips) box.appendChild(this._chip(I.codeLabel(pad ? 'Pad5' : 'KeyE'), pad));
+    if (tabs.length < 2) this._tabGo = null;
+    return box;
+  }
+  /** a key or button as the player sees it on their device: a keycap ('E', 'Space'), or a controller's button (pad:
+   *  true), its PlayStation or Xbox face button in its own colour */
+  _chip(t, pad) {
+    const e = this._el('kbd', pad ? 'esh-pb' : /click|wheel/i.test(t) ? 'esh-ms' : '', t);
+    const c = pad && (PS_INK[t] || (this._game.input.padStyle() === 'xbox' && XB_INK[t])); if (c) { e.classList.add('esh-face'); e.style.setProperty('--c', c); }
+    return e;
+  }
+  /** the settings screen: a tab for each group (Display, Sound, Comfort, then the game's own), the rows of the one shown
+   *  (show('settings', { tab: 'Sound' }) opens on another), and the focused row's help below them; standard: false, the
+   *  game's items only */
+  _settingsRows(add, top) {
     const S = this._game.settings, own = this._items().map(i => i.key);
     if (!this._std) { for (const k of own) add(this._row(k)); return; }
-    const groups = SHELL_GROUPS.concat([...new Set(S.keys().map(k => S.spec(k).group))].filter(g => !SHELL_GROUPS.includes(g) && !['Controls', 'Controller', 'Touch'].includes(g)));
-    for (const g of groups) {
-      const keys = S.keys(g).filter(k => (k !== 'scale' || this._game.screen._fixedRes()) && (k !== 'fullscreen' || this._game.o.fullscreen !== false) && (k !== 'zoom' || !this._game._zoomStd() || this._game._zooms()) && S.spec(k).type !== 'value');
-      if (!keys.length) continue;
-      add(this._el('div', 'esh-k esh-sec', g)); for (const k of keys) add(this._row(k));
-    }
+    const keysOf = g => S.keys(g).filter(k => (!S.spec(k).show || S.spec(k).show(this._game)) && (k !== 'scale' || this._game.screen._fixedRes()) && (k !== 'fullscreen' || this._game.o.fullscreen !== false) && (k !== 'zoom' || !this._game._zoomStd() || this._game._zooms()) && S.spec(k).type !== 'value');
+    const groups = SHELL_GROUPS.concat([...new Set(S.keys().map(k => S.spec(k).group))].filter(g => !SHELL_GROUPS.includes(g) && !['Controls', 'Controller', 'Touch'].includes(g))).filter(g => keysOf(g).length);
+    if (!groups.length) return;
+    const tab = groups.includes(top.s.tab) ? top.s.tab : groups[0];
+    add(this._tabs(groups.map(g => [g, groupWords(g)]), tab, g => this.show('settings', { tab: g, tabFocus: true })));
+    if (tab === 'Display' && E.lang.offer()) { const row = this._el('div', 'esh-row'), b = this._el('button', 'esh-sel', '‹ ' + E.lang.name(E.lang.code) + ' ›'); b.onclick = () => this._languages(); row.append(this._el('span', '', ENG('shell.language')), b); add(row); }   // (the Language menu: E.lang.offer())
+    for (const k of keysOf(tab)) add(this._row(k));
   }
   /** the controls screen: each action's keys and buttons (press a new one to rebind), the controller's and the touch
    *  buttons' settings */
-  _controls(add) {
-    const I = this._game.input, names = I.names || {}, st = this._el('div', 'esh-status', this._status || ''); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
-    add(this._el('p', 'esh-m', 'Choose a key or button, then press the new one. The arrow keys, the d-pad, Enter and Escape always work in menus.'), st);
-    const S = this._game.settings, coarse = window.matchMedia && matchMedia('(any-pointer: coarse)').matches, touch = I._touchArgs && (coarse || I._touched || S.touch === 'on');
-    const touchRows = () => { add(this._el('div', 'esh-k esh-sec', 'Touch')); for (const k of S.keys('Touch')) add(this._row(k)); }, first = touch && I.lastDevice === 'touch';
-    if (first) touchRows();   // (a phone in hand: its buttons first)
-    const grid = this._el('div', 'esh-bind'); grid.append(this._el('span'), this._el('small', '', 'Keyboard'), this._el('small', '', 'Controller'));
-    for (const a of Object.keys(I.map).filter(a => I.rebindable(a))) {
-      const name = typeof names[a] === 'string' ? names[a] : actionName(a); grid.appendChild(this._el('span', '', name));
-      for (const d of ['keys', 'pad']) {
-        const codes = I.map[a].filter(c => !c.startsWith('Act:') && !c.startsWith('PadAxis') && padCode(c) === (d === 'pad')), cap = this._cap && this._cap.a === a && this._cap.device === d;
-        const b = this._el('button', cap ? 'cap' : '', cap ? 'Press…' : codes.map(c => I.codeLabel(c)).join(' / ') || '—');
-        b.setAttribute('aria-label', name + ', ' + (d === 'pad' ? 'controller' : 'keyboard') + ': ' + (codes.map(c => I.codeLabel(c)).join(', ') || 'none'));
-        b.onclick = () => this._capStart(a, d, name); grid.appendChild(b);
-      }
+  /** the input the Controls screen edits: player 1's, or another player's page (several players: game.players) */
+  _ctlI() { const P = this._game._players; return (P && P[this._pl || 0]) || this._game.input; }
+  _controls(add, top) {
+    const I = this._ctlI(), st = this._el('div', 'esh-status', this._status || ''); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
+    const P = this._game._players; if (P && P.length > 1) {   // a page per player
+      const row = this._el('div', 'esh-btns');
+      P.forEach((q, k) => { const b = this._el('button', k === (this._pl || 0) ? 'pri' : '', ENG(q.device === 'gamepad' ? 'controls.player_pad' : q.half === 'left' ? 'controls.player_left' : q.half === 'right' ? 'controls.player_right' : 'controls.player', { player: k + 1 })); b.onclick = () => { this._pl = k; this._capEnd(''); this._render(); }; row.appendChild(b); });
+      add(row);
+    }
+    const S = this._game.settings, coarse = window.matchMedia && matchMedia('(any-pointer: coarse)').matches, touch = S.keys('Touch').length > 0 && (coarse || I._touched || S.touch === 'on');   // (a touch screen's tab, with or without buttons on the screen now: a title's)
+    // a tab for each way to play: the keyboard and mouse, the controller, and the touch buttons where there are some; it
+    // opens on the one the player used last (show('controls', { tab: 'pad' }) on another)
+    const devs = [['keys', ENG('controls.keyboard')], ['pad', ENG('controls.controller')]].concat(touch ? [['touch', groupWords('Touch')]] : []);
+    const tab = devs.some(d => d[0] === top.s.tab) ? top.s.tab : top.tab0 && devs.some(d => d[0] === top.tab0) ? top.tab0 : I.lastDevice === 'gamepad' ? 'pad' : I.lastDevice === 'touch' && touch ? 'touch' : 'keys'; top.tab0 = top.tab0 || tab;   // (tab0: the tab it opened on, kept when it is redrawn for another device)
+    add(this._tabs(devs, tab, d => { this._capEnd(''); this.show('controls', { tab: d, tabFocus: true }); }));
+    if (tab === 'touch') { for (const k of S.keys('Touch')) add(this._row(k)); return; }
+    const pad = tab === 'pad', grid = this._el('div', 'esh-bind one');
+    add(this._el('p', 'esh-m', ENG(pad ? 'controls.how_pad' : 'controls.how')), st);
+    for (const a of Object.keys(I.map).filter(a => I.rebindable(a) && !(pad && STICK_CODES[a]))) {   // (on a controller the d-pad and the stick always move: no rows for them)
+      const name = actionWords(I, a), codes = I.map[a].filter(c => !c.startsWith('Act:') && !c.startsWith('PadAxis') && padCode(c) === pad), cap = this._cap && this._cap.a === a && this._cap.device === tab;
+      const b = this._el('button', cap ? 'cap' : ''); grid.appendChild(this._el('span', '', name));
+      if (cap) b.textContent = ENG('controls.press');
+      else if (!codes.length) b.textContent = '—';
+      else codes.forEach((c, i) => { if (i) b.append(' / '); b.appendChild(this._chip(I.codeLabel(c), pad)); });   // (each key or button as the player's device shows it)
+      b.setAttribute('aria-label', ENG(pad ? 'controls.bind_pad' : 'controls.bind_keys', { action: name, keys: codes.map(c => I.codeLabel(c)).join(', ') || ENG('controls.none') }));   // (what a screen reader says)
+      b.onclick = () => this._capStart(a, tab, name); grid.appendChild(b);
     }
     add(grid);
-    const pad = I.padId ? 'Controller: ' + I.padId.replace(/\s*\(.*$/, '') : 'No controller found: press a button on one to connect it.';
-    add(this._el('div', 'esh-k esh-sec', 'Controller'), this._el('p', 'esh-m', pad));
-    for (const k of S.keys('Controller')) add(this._row(k));
-    if (touch && !first) touchRows();
+    if (!pad) return;
+    add(this._el('p', 'esh-m', I.padId ? ENG('controls.pad_found', { name: I.padId.replace(/\s*\(.*$/, '') }) : ENG('controls.pad_none')));
+    for (const k of S.keys('Controller').filter(k => !S.spec(k).show || S.spec(k).show(this._game))) add(this._row(k));
   }
   _capStart(a, device, name) {
-    this._cap = { a, device, name, prev: this._game.input.padPrev.slice() };
-    this._status = device === 'pad' ? 'Press a controller button for ' + name + ' (Start cancels).' : 'Press a key or mouse button for ' + name + ' (Escape cancels).';
+    const CI = this._ctlI(); this._cap = { a, device, name, prev: CI.padPrev.slice(), prevR: RSTICK.filter(k => CI.held.has(k)), cr: CI._cr || null, crOld: CI._cr || null };
+    this._status = ENG(device === 'pad' ? 'controls.press_pad' : 'controls.press_key', { action: name });
     this._render();
   }
   _capBind(code) {
     const c = this._cap; if (!c) return;
-    const I = this._game.input, r = I.rebind(c.a, c.device, code), names = I.names || {}, nm = a => typeof names[a] === 'string' ? names[a] : actionName(a);
-    if (r === 'reserved') { this._status = I.codeLabel(code) + ' is kept for the menus. Choose another, or press Escape.'; this._render(); return; }
-    if (r) { this._status = I.codeLabel(code) + ' is already ' + nm(r) + '. Rebind ' + nm(r) + ' first, or choose another.'; this._render(); return; }
-    this._capEnd(nm(c.a) + ': ' + I.codeLabel(code) + '. Saved.');
+    const I = this._ctlI(), r = I.rebind(c.a, c.device, code), nm = a => actionWords(I, a);
+    if (r === 'reserved') { this._status = ENG('controls.reserved', { key: I.codeLabel(code) }); this._render(); return; }
+    if (r) { this._status = ENG('controls.taken', { key: I.codeLabel(code), action: nm(r) }); this._render(); return; }
+    this._capEnd(ENG('controls.saved', { action: nm(c.a), key: I.codeLabel(code) }));
   }
   /** stop listening for a new binding (msg: what the status line says) */
-  _capEnd(msg) { if (!this._cap) { if (msg !== undefined) this._status = msg; return; } this._cap = null; this._status = msg || ''; this._game.input.clear(); this._render(); }
+  _capEnd(msg) { if (!this._cap) { if (msg !== undefined) this._status = msg; return; } this._cap = null; this._status = msg || ''; this._ctlI().clear(); this._render(); }
   /** a button: [label, fn] or { label, fn, act, primary, disabled } */
   _btn(a, i, pri = true) {
     const b = Array.isArray(a) ? { label: a[0], fn: a[1] } : a, e = this._el('button', b.primary || (b.primary === undefined && i === 0 && pri) ? 'pri' : '', b.label);
     e.disabled = !!b.disabled;
-    e.onclick = () => { if (b.fn) b.fn(); else if (b.act) { this._game.input.tap(b.act); this._held.add(b.act); } };
+    if (b.down) {   // (a press, timed: the event's own time, not the click's after the finger lifts)
+      e.onpointerdown = ev => { ev.preventDefault(); b.down(ev.timeStamp); };
+      e.onkeydown = ev => { if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { ev.preventDefault(); b.down(ev.timeStamp); } };
+    } else e.onclick = () => { if (b.fn) b.fn(); else if (b.act) { this._game.input.tap(b.act); this._held.add(b.act); } };
     return e;
+  }
+  /** the audio offset's calibration screen: clicks on the beat, a Tap button (or Space) on each one heard; after eight
+   *  the offset found, kept with Keep it */
+  _calibrate(key) {
+    const K = this._game.audio.calibrate(), close = () => { K.stop(); this.back(); };
+    this.show('calibrate', { kicker: groupWords('Sound'), title: ENG('setting.audio_offset'), back: close,
+      text: () => K.done ? ENG('calibrate.done', { ms: K.result }) : ENG('calibrate.how', { taps: K.taps }),
+      actions: () => [{ label: ENG('calibrate.tap'), primary: true, down: t => { K.tap(t); this.show('calibrate', {}); } }, { label: ENG('shell.keep_it'), disabled: !K.done, fn: () => { this._game.settings.set(key, K.result); close(); } }, [ENG('shell.cancel'), close]] });
   }
   /** build the open screen */
   _render() {
@@ -7889,17 +10676,22 @@ class Shell {
     const scr = this._els.scr, top = this._stack[this._stack.length - 1];
     if (!top) { scr.replaceChildren(); return; }
     for (const k of ['hb', 'obj', 'vit', 'place', 'tip', 'pr', 'keys', 'mini']) { this._els[k].hidden = true; this._last[k] = null; }   // the HUD hides under a screen (a paused game calls no hud())
-    const { name, s } = top, v = x => typeof x === 'function' ? x() : x, title = name === 'title';
-    const sh = this._el('div', 'esh-sh' + (title ? ' esh-ttl' : '')), box = this._el('div', title ? '' : 'esh-pan esh-mod' + (name === 'map' ? ' esh-wide' : ''));
+    const { name, s } = top, v = x => typeof x === 'function' ? x() : x, title = name === 'title'; this._tabGo = null;
+    const lists = name === 'settings' || name === 'controls', sh = this._el('div', 'esh-sh' + (title ? ' esh-ttl' : '')), box = this._el('div', title ? '' : 'esh-pan esh-mod' + (name === 'map' || lists ? ' esh-wide' : ''));
     sh.appendChild(box); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', v(s.title || s.name) || name);
     const add = (...c) => box.append(...c.filter(Boolean));
     add(s.emblem && this._el('div', 'esh-emb', s.emblem), s.kicker && this._el('div', 'esh-k', v(s.kicker)));
     if (title) add(this._el('h1', '', v(s.name || s.title)), s.subtitle && this._el('div', 'esh-sub', v(s.subtitle)));
-    else add(this._el('h2', '', v(s.title) || { pause: 'Paused', settings: 'Settings', controls: 'Controls', help: 'Help', map: 'Map' }[name] || ''));
+    else add(this._el('h2', '', v(s.title) || { pause: this._game._players && this._game._players.length > 1 && this._game.pausedBy ? ENG('shell.paused_by', { player: this._game.pausedBy }) : ENG('shell.paused'), settings: ENG('shell.settings'), controls: ENG('shell.controls'), help: ENG('shell.help'), map: ENG('shell.map') }[name] || ''));   // (several players: who paused)
     add(v(s.text) && this._el('p', title ? '' : 'esh-m', v(s.text)));
-    if (name === 'settings') this._settingsRows(add);
-    if (name === 'controls') this._controls(add);
-    if (s.keys) { const g = this._el('div', 'esh-grid'); for (const [k, w] of v(s.keys)) g.append(this._el('kbd', '', k), this._el('span', '', w)); add(g); }
+    for (const key of v(s.rows) || []) add(key[0] === '#' ? this._el('div', 'esh-k esh-sec', key.slice(1)) : this._row(key));   // (setting rows on a screen of the game's own: '#' a heading)
+    const list = lists && this._el('div', 'esh-list'), addL = (...c) => list.append(...c.filter(Boolean));   // (the rows two a line on a wide screen: a TV's page without scrolling)
+    if (name === 'settings') this._settingsRows(addL, top);
+    if (name === 'controls') this._controls(addL, top);
+    add(list);
+    const desc = (name === 'settings' || name === 'controls' || (v(s.rows) || []).length) && this._el('p', 'esh-desc');   // (the focused row's help, under the list)
+    add(desc);
+    if (s.keys) { const g = this._el('div', 'esh-grid'), I = this._game.input; for (const [k, w] of v(s.keys)) { const act = k && typeof k === 'object' && k.act; g.append(this._chip(act ? I.label(act) : k, !!act && I.lastDevice === 'gamepad'), this._el('span', '', w)); } add(g); }   // ({ act }: the player's own key or button)
     for (const [h, t] of v(s.sections) || []) add(this._el('div', 'esh-k esh-sec', h), this._el('p', 'esh-m', t));
     if (s.stats) { const g = this._el('div', 'esh-stats'); for (const [val, lab] of v(s.stats)) { const c = this._el('div'); c.append(this._el('b', '', val), this._el('small', '', lab)); g.appendChild(c); } add(g); }
     if (s.medals) { const g = this._el('div'); for (const [lab, got] of v(s.medals)) g.appendChild(this._el('span', 'esh-med' + (got ? '' : ' off'), (got ? '✓ ' : '') + lab)); add(g); }
@@ -7907,39 +10699,62 @@ class Shell {
       const cv = this._el('canvas', 'esh-map'); cv.width = 720; cv.height = Math.round(720 * s.map.h / s.map.w); this._map(cv, s, true); add(cv);
       if (s.onPick) cv.onclick = e => { const b = cv.getBoundingClientRect(), t = cv._xf, x = ((e.clientX - b.left) * cv.width / b.width - t.ox) / t.k, y = ((e.clientY - b.top) * cv.height / b.height - t.oy) / t.k; s.onPick(x, y); this._map(cv, s, true); };
     }
-    const acts = (name === 'pause' ? [['Resume', () => this.hide()]] : []).concat(v(s.actions) || [], name === 'pause' && this._std && v(this._game.o.menu && this._game.o.menu.items) || []).filter(Boolean);
+    const acts = (name === 'pause' ? [[ENG('shell.resume'), () => this.hide()]] : []).concat(v(s.actions) || [], name === 'pause' && this._std && v(this._game.o.menu && this._game.o.menu.items) || []).filter(Boolean);
     if (name === 'pause') this._pauseActs(acts);
-    if (name === 'settings' && this._std) acts.push(['Controls', () => this.show('controls')], ['Restore defaults', () => { for (const g of SHELL_GROUPS.concat('Game')) this._game.settings.reset(g); this.show('settings'); }]);
-    if (name === 'controls') acts.push(['Restore defaults', () => { this._game.input.resetBindings(); this._game.settings.reset('Controller'); this._game.settings.reset('Touch'); this._status = 'Every control is back to its default.'; this.show('controls'); }]);
-    if (!acts.length && !title || name === 'settings' || name === 'controls') acts.push(['Back', () => this.back()]);
-    const btns = this._el('div', 'esh-btns'), lists = name === 'settings' || name === 'controls'; acts.forEach((a, i) => btns.appendChild(this._btn(a, i, !lists))); add(btns);
+    if (title && E.lang.offer()) acts.push([ENG('shell.language') + ': ' + E.lang.name(E.lang.code), () => this._languages()]);
+    if (name === 'settings' && this._std) acts.push([ENG('shell.controls'), () => this.show('controls')], [ENG('shell.restore'), () => { for (const g of SHELL_GROUPS.concat('Game')) this._game.settings.reset(g); this.show('settings'); }]);
+    if (name === 'controls') acts.push([ENG('shell.restore'), () => { this._ctlI().resetBindings(); this._game.settings.reset('Controller'); this._game.settings.reset('Touch'); this._status = ENG('controls.restored'); this.show('controls'); }]);
+    if (!acts.length && !title || name === 'settings' || name === 'controls') acts.push([ENG('shell.back'), () => this.back()]);
+    const btns = this._el('div', 'esh-btns'); acts.forEach((a, i) => btns.appendChild(this._btn(a, i, !lists))); add(btns);
     if (s.meta) { const g = this._el('div', 'esh-tags'); for (const t of v(s.meta)) g.appendChild(this._el('span', '', t)); add(g); }
     add(s.footer && this._el('div', 'esh-m', v(s.footer)));
+    add(this._hints(title));
     const keep = top.focus !== undefined ? top.focus : this._shown === top ? this._focusAt() : -1; this._shown = top;   // (redrawn in place: the focus stays where it was)
     // the way out, always in sight: close at the top right (where the menu button was), back at the top left over another
     // screen, and a sideways swipe goes back (a phone's edge swipe would leave the page)
     const nav = [];
-    if (!title) nav.push(this._navBtn('x', 'Close', 'M6 6l12 12M18 6L6 18', () => this._close()));
-    if (this._stack.length > 1) nav.push(this._navBtn('bk', 'Back', 'M15 5l-7 7 7 7', () => this.back()));
+    if (!title) nav.push(this._navBtn('x', ENG('shell.close'), 'M6 6l12 12M18 6L6 18', () => this._close()));
+    if (this._stack.length > 1) nav.push(this._navBtn('bk', ENG('shell.back'), 'M15 5l-7 7 7 7', () => this.back()));
     this._swipe(sh, box, title);
+    // the mouse moved over a button or slider gives it the focus (the keys and the pad go on from there), and the focused
+    // row's help shows below the list
+    sh.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return; const t = e.target.closest && e.target.closest('button:not(:disabled), input:not(:disabled)');
+      if (t && box.contains(t) && document.activeElement !== t) t.focus({ preventScroll: true });
+    });
+    if (desc) { const say = e => { const r = e.target.closest && e.target.closest('.esh-row'); desc.textContent = (r && r._help) || ''; }; box.addEventListener('focusin', say); box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') say(e); }); }   // (a tap: Safari on a phone focuses no button)
     this._els.scr.replaceChildren(sh, ...nav);
-    const all = this._focusables(), f = all[keep] || (name === 'settings' || name === 'controls' ? null : sh.querySelector('button.pri:not(:disabled)')) || all[0];
-    top.focus = undefined; if (f) { f.focus({ preventScroll: true }); if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); }
+    const all = this._focusables(), tabbed = s.tabFocus && sh.querySelector('.esh-tabs button.on'), f = tabbed || all[keep] || (name === 'settings' || name === 'controls' ? null : sh.querySelector('button.pri:not(:disabled)')) || all[0];
+    top.focus = undefined; delete s.tabFocus; if (f) { f.focus({ preventScroll: true }); if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); }
   }
+  /** a line of the buttons that work the open screen, on the device the player used last (✕ Select ○ Back, or Enter and
+   *  Esc; L1 R1 for its tabs): none on a touch screen, whose buttons are under the finger */
+  _hints(title) {
+    const I = this._game.input, dev = I.lastDevice, pad = dev === 'gamepad'; if (dev === 'touch') return null;
+    const box = this._el('div', 'esh-tags esh-hints'), one = (code, words) => { if (!code) return; const e = this._el('span'); e.append(this._chip(code, pad), ' ' + words); box.appendChild(e); };
+    const lab = a => I.map[a] && I.label(a, pad ? 'gamepad' : 'keyboard');
+    one(lab('confirm'), ENG('shell.select')); if (!title) one(lab('cancel'), ENG('shell.back'));
+    if (this._tabGo) one(I.codeLabel(pad ? 'Pad4' : 'KeyQ') + ' ' + I.codeLabel(pad ? 'Pad5' : 'KeyE'), ENG('shell.tabs'));
+    return box.childNodes.length ? box : null;
+  }
+  /** the Language menu: the page's languages, each in its own language (E.lang.name); a choice starts the game again in it
+   *  (E.lang.choose). The settings' Display group and a title screen offer it while E.lang.offer() */
+  _languages() { this.show('language', { title: ENG('shell.language'), actions: E.lang.available.map(c => ({ label: E.lang.name(c), primary: c === E.lang.code, fn: () => E.lang.choose(c) })).concat([[ENG('shell.back'), () => this.back()]]) }); }
   /** the standard pause screen's buttons after Resume and the game's own: Settings, Controls, Full screen, Help, Save
    *  session (while the page is recorded: E.session), Quit */
   _pauseActs(acts) {
     const g = this._game, fs = g.fullscreen, M = g.o.menu || {}, quit = M.quit === false ? null : M.quit || 'title', help = this._o.screens && this._o.screens.help;
-    if (this._std || this._items().length) acts.push(['Settings', () => this.show('settings')]);
-    if (!this._std) { if (help) acts.push(['Help', () => this.show('help')]); return; }
-    acts.push(['Controls', () => this.show('controls')]);
-    if (g.o.fullscreen !== false && fs.supported && !fs.standalone) acts.push([fs.on ? 'Leave full screen' : 'Full screen', () => { fs.toggle(); }]);
-    if (help) acts.push(['Help', () => this.show('help')]);
+    if (this._std && HOOKS.pause) HOOKS.pause(this, acts);
+    if (this._std || this._items().length) acts.push([ENG('shell.settings'), () => this.show('settings')]);
+    if (!this._std) { if (help) acts.push([ENG('shell.help'), () => this.show('help')]); return; }
+    acts.push([ENG('shell.controls'), () => this.show('controls')]);
+    if (g.o.fullscreen !== false && fs.supported && !fs.standalone) acts.push([ENG(fs.on ? 'shell.fullscreen_leave' : 'shell.fullscreen'), () => { fs.toggle(); }]);
+    if (help) acts.push([ENG('shell.help'), () => this.show('help')]);
     // a recorded page (?record=1) saves its session from the menu: a phone has no console (the share sheet, or a download).
     // Its replay has the button too (doing nothing): the recorded tap on it lands on it, not on the next one (Quit)
-    if (E.session && (E.session.recording || E.session.replaying)) acts.push(['Save session', () => { if (E.session.recording) E.session.share(); }]);
-    if (quit && g.scenes && g.scenes[quit] && g.sceneName !== quit) acts.push(['Quit to ' + (quit === 'title' ? 'title' : actionName(quit).toLowerCase()), () => this.show('confirm', { kicker: 'Quit', title: 'Leave this game?', text: 'Progress since the last save is lost.',
-      actions: [{ label: 'Keep playing', fn: () => this.back() }, { label: 'Quit', fn: () => { this.hide(); g.go(quit); } }] })]);
+    if (E.session && (E.session.recording || E.session.replaying)) acts.push([ENG('shell.save_session'), () => { if (E.session.recording) E.session.share(); }]);
+    if (quit && g.scenes && g.scenes[quit] && g.sceneName !== quit) acts.push([quit === 'title' ? ENG('shell.quit_to_title') : ENG('shell.quit_to', { scene: actionName(quit).toLowerCase() }), () => this.show('confirm', { kicker: ENG('shell.quit'), title: ENG('shell.quit_title'), text: ENG('shell.quit_text'),
+      actions: [{ label: ENG('shell.keep_playing'), fn: () => this.back() }, { label: ENG('shell.quit'), fn: () => { this.hide(); g.go(quit); } }] })]);
   }
   /** draw a TileMap from above: floor, roofs by height, water and grass, then markers and the body at (an arrow) */
   _map(cv, s, large) {
@@ -7967,12 +10782,117 @@ class Shell {
       else { g.arc(x, y, r * .7, 0, TAU); g.fill(); }
       if (large && q.label) { g.fillStyle = '#ebd3a0'; g.fillText(q.label, x, y + r + 13); }
     }
+    const F = s.fog;   // fog of war: what was never seen is black, what isn't in sight now dimmed
+    if (F) for (let cy = 0; cy < m.h; cy++) for (let cx = 0; cx < m.w; cx++) { const c = [cx, cy]; if (F.visible(c)) continue; g.fillStyle = F.seen(c) ? 'rgba(6,8,10,.5)' : '#06080a'; g.fillRect(Math.floor(ox + cx * T * k), Math.floor(oy + cy * T * k), Math.ceil(T * k), Math.ceil(T * k)); }
+    if (s.camera) {   // the screen's corners on the ground: what the camera shows
+      const G = this._game, v = G.view, c = G.cam, S = G.screen, q = [[0, 0], [S.W, 0], [S.W, S.H], [0, S.H]].map(([a, b]) => v.toGround(c.x + a, c.y + b));
+      if (q.every(Boolean)) { g.strokeStyle = '#f8efd0'; g.lineWidth = 1; g.beginPath(); q.forEach(([a, b], i) => i ? g.lineTo(...P(a, b)) : g.moveTo(...P(a, b))); g.closePath(); g.stroke(); }
+    }
     if (s.at) {
       const [x, y] = P(s.at.x, s.at.y), a = s.at.facing || 0, r = large ? 9 : 5; g.fillStyle = '#f8efd0'; g.strokeStyle = '#10181a'; g.lineWidth = 1.5; g.beginPath();
       g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a + 2.45) * r * .8, y + Math.sin(a + 2.45) * r * .8); g.lineTo(x + Math.cos(a - 2.45) * r * .8, y + Math.sin(a - 2.45) * r * .8); g.closePath(); g.fill(); g.stroke();
     }
     g.fillStyle = '#b6c5b5'; g.textAlign = 'right'; g.fillText('N', W - (large ? 12 : 5), large ? 18 : 10);
   }
+  // while touch buttons are on the screen (_step; without them the CSS stands every piece where it always stood, a desk's
+  // and a TV's as they were), the pieces at the bottom one above another: each stands above what lies under it where they
+  // meet across (the touch buttons' line fb, the card, the minimap, the key strip, a narrow screen's toast, the prompt), a
+  // gap between, and never lower than its place without them (--y, each piece's bottom). The narrow toast's place and the
+  // prompt's are kept while they're away, and the way they stand is chosen with a line's toast, up or away, so nothing a
+  // finger takes moves as they come and go: a toast of more lines stands in that way at its own height, the card, the
+  // minimap and the keys where they were, and only what stands over it (the prompt, the tip) gives way (it stands over the
+  // tip, or not, instead only where that alone keeps it, then the prompt, on the screen and off the top's buttons; the
+  // card lies under it, in its place, only where that alone keeps the toast, then the prompt, from leaving the screen or
+  // standing on the corner's buttons: a phone 320 wide upright, one 640 wide on its side with the minimap up). The
+  // narrow toast stands beside the minimap, the card or the top HUD where that keeps it lower or clear of the HUD, 140 px
+  // wide or more (--tl, --tr). The minimap is no taller than the room under the top HUD over it (the column, the
+  // objective, the corner's buttons), down to 64 px wide (--mw). Where the stack won't fit under the top HUD, the ways to
+  // stand it are tried in turn: a narrow screen's prompt and tip as a wide one stands them and the toast over the tip
+  // (the tip hidden under it while it's up), then the card lying under the others (esh-yield: only where nothing else
+  // leaves the toast and the prompt on the screen, 3D SHOOTER's ten buttons upright, a phone 320 high on its side with
+  // every piece up), never one that leaves them off the screen or on the top's buttons where another keeps them off (the
+  // toast, which takes a tap, first); a stack that still won't fit reaches up over the objective and the status (they
+  // take no taps). A tall toast that still leaves the screen, or a prompt over it, gives way in turn (D121): the prompt
+  // sinks under the toast while it's up, the toast standing in its place too (esh-sunk); then the toast is set tight
+  // (esh-tight), then stands no taller than its room, its last lines faded (esh-cap: 64 px or more), never off the screen
+  // or on a button. The tap that takes the toast away takes nothing else (_eat: its click falls on what lay under it). The
+  // toast's height for each stretch is a hidden copy's (_toastH), so where it stood never sways where it stands next. (In
+  // the shell's own pixels, from its bottom)
+  _bands(fb, fl, fr) {
+    if (!this._band) { this._band = true; this.root.classList.add('esh-band'); }   // (first: the card's width while they stand, which the measures below see)
+    const r = this.root, E3 = this._els, I = this._game.input, k = this._k || 1, R = r.getBoundingClientRect(), F = this._fit.getBoundingClientRect(), W = R.width / k, H = R.height / k, G = 8;
+    const pl = (F.left - R.left) / k, pt = (F.top - R.top) / k, pr = (R.right - F.right) / k, pb = (R.bottom - F.bottom) / k, narrow = !!(this._narrow && this._narrow.matches);
+    const line = Math.max(pb, fb), x0 = Math.max(pl, fl), x1 = W - Math.max(pr, fr), mid = (x0 + x1) / 2, on = e => !e.hidden && e.offsetHeight > 0;
+    const box = e => { const q = e.getBoundingClientRect(); return [(q.left - R.left) / k, (q.right - R.left) / k, (q.bottom - R.top) / k, q.height]; };
+    const seen = es => es.filter(e => e && e.isConnected).map(box).filter(q => q[3] > 0), corner = seen([this._game._corner, I._startEl, E3.hb]), hud = seen([E3.obj, this._col]).concat(corner);
+    const roof = (a, b, all, top = pt) => (all ? hud : corner).reduce((m, [c, d, y]) => a < d && c < b ? Math.max(m, y) : m, top);   // (how far down the top HUD reaches over a stretch; or its buttons alone, the corner's and the HUD's; from the shell's margin, or from top)
+    const T = E3.toast, tOn = T.classList.contains('on'), w0 = Math.min(176, innerWidth * .28); let th = () => 64;   // (the toast's height on a stretch so wide: first a line's, the place it takes away)
+    const [C, K, Q, Z] = [E3.tut, E3.keys, E3.pr, E3.tip].map(e => on(e) && box(e).slice(0, 2).concat(e.offsetHeight));   // (the card, the keys, the prompt, the tip: their stretch and height)
+    const pw = Q ? Q.slice(0, 2) : [mid - 100, mid + 100], ph = Q ? Q[2] : 48, iw = Z ? Z.slice(0, 2) : [mid - 61, mid + 61], ih = Z ? Z[2] : 64;   // (the prompt's place, kept while it's away)
+    const way = (under, compact, keep, sink = false) => {   // one way to stand them: the card under the others or not, a narrow toast over the tip or not (keep: the way a line's toast took, whose minimap and keys stand where they stood; the card's place is the same either way; sink: the toast over the prompt too, in the prompt's place, the prompt and the tip under it while it's up)
+      const at = [], need = (a, b, floor, skip) => at.reduce((y, p) => p !== skip && a < p.b && p.a < b ? Math.max(y, p.t + G) : y, Math.max(floor, line));
+      const put = (a, b, h, floor, skip, off) => { const y = need(a, b, floor, skip), p = { a, b, y, t: y + h }; if (!off) at.push(p); return p; };
+      const L = { under, compact, card: C && put(C[0], C[1], C[2], pb, null, under), mw: 0, mini: null, tw: [x0, x1], toast: null };
+      if (keep) { L.mw = keep.mw; L.mini = keep.mini; L.keys = keep.keys; for (const p of [L.mini, L.keys]) if (p) at.push(p); }
+      else { if (on(E3.mini)) { const w = Math.max(64, Math.min(w0, (H - roof(x1 - w0, x1, true) - G - need(x1 - w0, x1, pb)) * 176 / 158)); L.mw = w < w0 - .5 ? w : 0; L.mini = put(x1 - w, x1, w * 158 / 176, pb); } L.keys = K && put(K[0], K[1], K[2], pb); }
+      // the narrow toast's stretch: clear of the top HUD where it can be, then as low as it can stand (beside the card, the
+      // minimap or the top HUD), then as wide; none narrower than 140 px (over the tip: none narrower than the tip)
+      const lefts = [x0, L.card && !under && L.card.b + G].concat(hud.filter(h => h[0] + h[1] < 2 * mid).map(h => h[1] + G)).filter(a => a >= x0 && a < x1), rights = [x1, L.mini && L.mini.a - G].concat(hud.filter(h => h[0] + h[1] >= 2 * mid).map(h => h[0] - G)).filter(b => b <= x1 && b > x0);   // (inside the room the buttons leave)
+      const lay = (floor, skip, over) => { let w = null; for (const a of lefts) for (const b of rights) if (a && b && b - a >= 140 && (!over || a <= over.a && b >= over.b)) { const y = need(a, b, floor, skip), ok = H - y - th(b - a) >= roof(a, b, true) - .5; if (!w || ok > w.ok || ok === w.ok && (y < w.y - .5 || y < w.y + .5 && b - a > w.b - w.a)) w = { a, b, y, ok }; } return w || { a: x0, b: x1 }; };
+      if (!narrow || compact) { L.pq = put(...pw, ph, pb + 44, null, sink); L.tip = put(...iw, ih, pb + 100, null, sink); }
+      if (narrow && !compact) { const w = lay(pb + 124); L.tw = [w.a, w.b]; L.toast = put(w.a, w.b, th(w.b - w.a), pb + 124); L.pq = put(...pw, ph, pb + 196); L.tip = put(...iw, ih, pb + 262); }
+      if (narrow && compact) {
+        const f = sink ? L.pq.y : Math.max(L.tip.y, pb + 100), v = lay(f, sink ? null : L.tip, sink ? (Q && L.pq) || (Z && L.tip) : Z && L.tip); L.tw = [v.a, v.b]; L.toast = put(v.a, v.b, th(v.b - v.a), f, sink ? null : L.tip);
+        for (const p of sink ? [L.tip, L.pq] : [L.tip]) { p.t += L.toast.y - p.y; p.y = L.toast.y; }   // (under the toast, in its place)
+      }
+      L.sink = sink;
+      const fit = (all, ps) => ps.every(p => !p || H - p.t >= roof(p.a, p.b, all) - .5);   // (on the screen and off the top's buttons first, the toast (it takes a tap) before the prompt (the tip may reach past the top, as on a phone 320 high it always did), then the card among the others, then all clear of the top HUD)
+      L.score = (fit(false, [L.toast]) ? 8 : 0) + (fit(false, [Q && !sink && L.pq]) ? 4 : 0) + (under ? 0 : 2) + (fit(true, [L.toast, Q && !sink && L.pq, Z && L.tip]) ? 1 : 0); return L;
+    };
+    let L = null, tight = false, cap = 0, sunk = false; for (const [u, c] of [[0, 0], [0, 1], [1, 0], [1, 1]]) if ((!u || C) && (!c || narrow)) { const v = way(!!u, !!c); if (!L || v.score > L.score) L = v; if (L.score === 15) break; }
+    if (tOn && narrow) {   // a narrow screen's toast up at its own height, in the way a line's takes: the card, the minimap and the keys stay where they are, and only what stands over it gives way
+      th = w => this._toastH(w); const L0 = L; let M = null;
+      for (const c of [L0.compact, !L0.compact]) { const v = way(L0.under, c, L0); if (!M || v.score >> 2 > M.score >> 2) M = v; if (M.score >> 2 === 3) break; }   // (it stands over the tip, or not, instead only where that alone keeps it, then the prompt, on the screen and off the top's buttons)
+      const lost = v => [v.toast, Q && v.pq].reduce((n, p, i) => p && H - p.t < roof(p.a, p.b, false, pt - 14) - .5 ? n + 2 - i : n, 0);   // (the toast (2), the prompt (1) past the screen's top, the safe area's (--pt less its 14 px margin), or under the corner's buttons)
+      if (C && !L0.under && lost(M)) for (const c of [L0.compact, !L0.compact]) { const v = way(true, c, L0); if (lost(v) < lost(M)) M = v; if (!lost(M)) break; }   // (and the card lies under it, in its place, only where that alone keeps the toast, then the prompt, from leaving the screen)
+      L = M;
+      // where that still leaves the toast past the top (no card to lie under, or it already does), what stands under it
+      // and takes no taps gives way, then the toast's own size: it stands over the prompt too, in the prompt's place (the
+      // prompt and the tip under it while it's up); then it is set tight (less padding, smaller lines), laid again so; and
+      // where even that won't fit, it stands no taller than its room, its last lines faded under its title. A prompt
+      // still past the top sinks under the toast the same way (it takes no taps, as the tip)
+      const off = p => !!p && H - p.t < roof(p.a, p.b, false, pt - 14) - .5;
+      if (off(L.toast)) { const v = way(L.under, true, L0, true); if (v.toast.y < L.toast.y - .5) L = v; }
+      if (off(L.toast)) { tight = true; th = w => this._toastH(w, true); L = way(L.under, L.compact, L0, L.sink); }
+      if (off(L.toast)) cap = Math.max(64, H - Math.max(pt - 14, roof(L.toast.a, L.toast.b, false, pt - 14)) - L.toast.y);
+      sunk = !!(Q && (L.sink || off(L.pq)));
+    }
+    const set = this._sv;
+    for (const [e, p] of [[E3.tut, L.card], [E3.mini, L.mini], [E3.keys, L.keys], [E3.pr, sunk ? L.toast : L.pq], [E3.tip, L.tip], [T, L.toast]]) set(e, '--y', p ? p.y : e === T ? null : line);   // (a piece away waits on the line; a sunk prompt under the toast)
+    set(E3.mini, '--mw', L.mw || null); set(T, '--tl', L.toast && L.tw[0] > x0 ? L.tw[0] : null); set(T, '--tr', L.toast && L.tw[1] < x1 ? W - L.tw[1] : null); set(T, '--th', cap || null);
+    E3.tip.classList.toggle('esh-sunk', !!(L.compact && Z && tOn)); E3.tut.classList.toggle('esh-yield', !!(L.under && C));
+    E3.pr.classList.toggle('esh-sunk', sunk); T.classList.toggle('esh-tight', tight); T.classList.toggle('esh-cap', !!cap);
+  }
+  // the toast's height on a stretch w wide (the shell's px), measured once for each width on a hidden copy of it: its
+  // lines change with its width, and the copy's don't with where the toast stands (a line's toast: 64); tight: set as
+  // a toast too tall for its room is (esh-tight)
+  _toastH(w, tight = false) {
+    const c = this._thc || (this._thc = {}), key = Math.max(1, Math.round(w)) + (tight ? 't' : '');
+    if (c[key] === undefined) {
+      const m = this._tm || (this._tm = this.root.appendChild(this._el('div', 'esh-pan')));
+      m.setAttribute('aria-hidden', 'true'); m.className = 'esh-pan' + (tight ? ' esh-tight' : ''); m.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;text-align:center;width:' + Math.max(1, Math.round(w)) + 'px';
+      m.replaceChildren(...[...this._els.toast.childNodes].map(n => n.cloneNode(true))); c[key] = m.offsetHeight;
+    }
+    return Math.max(64, c[key]);
+  }
+  // the touch buttons gone (a controller or the keys took over): every piece back where the CSS stands it, as on a desk
+  _unband() {
+    const E3 = this._els; this._band = false; this.root.classList.remove('esh-band'); E3.tip.classList.remove('esh-sunk'); E3.tut.classList.remove('esh-yield');
+    E3.pr.classList.remove('esh-sunk'); E3.toast.classList.remove('esh-tight', 'esh-cap');
+    for (const e of [E3.tut, E3.mini, E3.keys, E3.pr, E3.tip, E3.toast]) for (const n of ['--y', '--mw', '--tl', '--tr', '--th']) this._sv(e, n, null);
+  }
+  // a piece's CSS variable, in px (null: none), written only when it changed
+  _sv(e, n, v) { const s = v === null ? '' : Math.round(v * 100) / 100 + 'px'; if ((e['_esh' + n] || '') !== s) { e['_esh' + n] = s; if (s) e.style.setProperty(n, s); else e.style.removeProperty(n); } }
   /** each step (the game calls it after reading input): follow game.paused, time out the toast and the card, and while a
    *  screen is open, move the focus with the game's input and hold the rest of it back from the game */
   _step() {
@@ -7983,14 +10903,41 @@ class Shell {
     if (this.root) {
       if (this._toastEnd && now > this._toastEnd) { this._els.toast.classList.remove('on'); this._toastEnd = 0; }
       if (this._tutEnd && now > this._tutEnd) this.tutorial(null);
-      this.root.classList.toggle('esh-still', !!g.reduceMotion);
+      this.root.classList.toggle('esh-still', !!g.reduceMotion); if (!this._ptr) this.root.classList.toggle('esh-fingers', I.layoutDevice === 'touch');   // (a toast takes a tap or a swipe on a touch screen, a mouse clicks through it; tabs and sliders a thumb's height, never changed under a press)
+      // the bands at the bottom (the toast on a narrow screen, the prompt, the tip, the card, the minimap, the keys) keep off
+      // the touch buttons, all of them (a grid's that come and go too): above them (fb: their top over the shell's bottom,
+      // and a gap) while their stack (the toast, the prompt and the tip over it) still fits there under the corner's row,
+      // else beside them (--fl or --fr: their width from that side, and a gap) where that leaves room: a short screen on its
+      // side (--fw, the width left beside them, is the card's, the prompt's and the tip's widest); _bands stands them there.
+      // Which of the two is the screen's and the buttons' alone: the stack is measured with a line's toast, up or away, so
+      // no toast tips it as it comes and goes (one of more lines stands in the layout it finds: _bands)
+      const te = I._touchEl, tq = te && te.isConnected && te.getBoundingClientRect(), R = tq && tq.height && this.root.getBoundingClientRect(), k = this._k || 1;
+      let fb = 0, fl = 0, fr = 0;
+      if (R) {
+        const right = tq.left + tq.right > R.left + R.right, free = (right ? tq.left - R.left : R.right - tq.right) / k - 26; fb = Math.ceil((R.bottom - tq.top) / k) + 12;
+        const narrow = this._narrow && this._narrow.matches;   // (the stack: a line's toast (64), the prompt and the tip, and 60 to spare; on a wide screen the prompt and the tip, under a line's toast at the top)
+        if (R.height / k - fb - (narrow ? 202 : 130) < (narrow ? 60 : 86) && free >= 200) { const w = Math.ceil((right ? R.right - tq.left : tq.right - R.left) / k) + 12; if (right) fr = w; else fl = w; fb = 0; }
+      }
+      const fk = fl + ' ' + fr; if (fk !== this._fk) { this._fk = fk; for (const [n, v] of [['--fl', fl], ['--fr', fr]]) this.root.style.setProperty(n, v + 'px'); }
+      if (R) this._bands(fb, fl, fr); else if (this._band) this._unband();   // (no touch buttons on the screen: no layout read, and each piece where it always stood)
+    }
+    const pb = I.padPrev || [], l1 = !!pb[4] && !this._l1, r1 = !!pb[5] && !this._r1; this._l1 = !!pb[4]; this._r1 = !!pb[5];   // (L1 and R1 this step: a screen's tabs)
+    const mini = this._els && this._els.mini; if (mini && !this._stack.length) {   // the pad's cursor (drawn on the canvas, under the HTML) shows through the minimap, and ✕ on it is a click there
+      const pc = I.padCursor && I.lastDevice === 'gamepad' && !mini.hidden && I._padPt, S = g.screen, rc = pc && S.canvas && S.canvas.getBoundingClientRect();
+      const cl = rc ? [rc.left + (I._padPt[0] * S.S + S.OX) / S.dpr, rc.top + (I._padPt[1] * S.S + S.OY) / S.dpr] : null, mr = cl && mini.getBoundingClientRect();
+      mini.classList.toggle('esh-under', !!(mr && cl[0] >= mr.left && cl[0] <= mr.right && cl[1] >= mr.top && cl[1] <= mr.bottom));
+      if (cl && I._clickAt && this._miniClick(cl[0], cl[1])) I._clickAt = null;   // (the game doesn't also read it as a click on the ground beneath)
     }
     if (!this._stack.length) return;
+    const dev = I.lastDevice === 'gamepad' || I.lastDevice === 'touch' ? I.lastDevice : 'keys';   // (the keyboard and the mouse draw the same hints)
+    if (this.root && !this._cap && !this._ptr && this._drawnFor && dev !== this._drawnFor) this._render();   // the player picked up another device: the screen's hints and tab chips redrawn for it, the focus and the tab kept
+    if (!this._ptr) this._drawnFor = dev;
     const keep = this._held; this._held = new Set();
-    const has = a => !!I.map[a], confirm = has('confirm') && I.pressed('confirm'), cancel = has('cancel') && I.pressed('cancel'), closeAll = has('pause') && I.pressed('pause'), mv = I.move();
+    const has = a => !!I.map[a], confirm = has('confirm') && I.pressed('confirm'), cancel = has('cancel') && I.pressed('cancel'), closeAll = has('pause') && I.pressed('pause'), mv = I._mv();
     const hit = ['up', 'down', 'left', 'right'].find(a => has(a) && I.pressed(a)), dir = Math.abs(mv[1]) > .5 ? (mv[1] < 0 ? 'up' : 'down') : Math.abs(mv[0]) > .5 ? (mv[0] < 0 ? 'left' : 'right') : null;
     for (const a in I.map) if (!keep.has(a)) I.suppress(a);   // the game doesn't see what the menu used
     if (this._cap) { this._capPad(); return; }   // binding: the next button is the answer, not a move in the menu
+    if (this._tabGo && this.root && (l1 || r1)) { this._tabGo(r1 ? 1 : -1); return; }   // L1 and R1 turn a screen's tabs
     if (!this.root) { if (cancel) this.back(); else if (closeAll) this.hide(); return; }
     if (hit) { this._dir = hit; this._dirT = now + .35; this._nav(hit); }   // a press (however short), then the held direction repeats
     else if (dir !== this._dir) { this._dir = dir; this._dirT = now + .35; if (dir) this._nav(dir); }
@@ -8002,9 +10949,11 @@ class Shell {
   }
   /** binding a controller button: the first one pressed since binding began (Start cancels) */
   _capPad() {
-    const c = this._cap, I = this._game.input; if (!c || c.device !== 'pad') return;
-    const i = I.padPrev.findIndex((on, k) => on && !c.prev[k]); c.prev = I.padPrev.slice();
-    if (i === 9) this._capEnd('Not changed.'); else if (i >= 0) this._capBind('Pad' + i);
+    const c = this._cap, I = this._ctlI(); if (!c || c.device !== 'pad') return;
+    const t = c.cr, crNew = !!t && t !== c.crOld && !t.chord && !t.out && I._cr !== t; c.cr = I._cr || null;   // (Create comes a quarter of a second late, for the hub's chord: a tap binds as it is let go, a hold when it comes out, the chord never)
+    const i = crNew ? 8 : I.padPrev.findIndex((on, k) => on && !c.prev[k]); c.prev = I.padPrev.slice();
+    const ra = RSTICK.find(k => I.held.has(k) && !c.prevR.includes(k)); c.prevR = RSTICK.filter(k => I.held.has(k));   // (the right stick pushed: its direction)
+    if (i === 9) this._capEnd(ENG('controls.not_changed')); else if (i >= 0) this._capBind('Pad' + i); else if (ra) this._capBind(ra);
   }
   /** move the focus (or turn a focused slider or choice), keeping it in view */
   _nav(dir) {
@@ -8191,13 +11140,14 @@ class GPULighting {
   /** game.enableGPU({ map, bands, ambient, ... }) makes it: per-pixel WebGPU lighting with shadows and glow, falling back to
    *  the canvas lighting where there is no WebGPU */
   constructor(game, o = {}) {
-    /** enabled: false switches it off for now (the canvas lighting takes over); ready: true once the GPU is set up;
+    /** enabled: false switches it off for now (and the canvas lighting with it, unless game.lights.enabled); fallback:
+     *  false keeps a frame it can't draw unlit (by default the canvas lighting stands in, game.lights.on); ready: true once the GPU is set up;
      *  failed: why it couldn't start, or null; bands: how many light bands (fewer is more retro); wrap: how far
      *  light wraps round wall corners, 0..1; ambient: the unlit color, [r, g, b] 0..1; spill: how far light spills
      *  past its radius; glow: the strength of px.glow surfaces; shadows: casters block light; map: the TileMap it
      *  measures walls on; onStatus: called (gpu) when its status changes; offscreen: render into a texture instead
      *  of the page (automated tests; read it with snapshot()) */
-    Object.assign(this, { enabled: true, ready: false, failed: null, bands: 6, wrap: .45, ambient: [.07, .07, .12], spill: 1.1, glow: .22, shadows: true, map: null, onStatus: null, offscreen: false }, o);
+    Object.assign(this, { enabled: true, ready: false, failed: null, bands: 6, wrap: .45, ambient: [.07, .07, .12], spill: 1.1, glow: .22, shadows: true, map: null, onStatus: null, offscreen: false, fallback: true }, o);
     /** game: its game */
     this._game = game; this._u = new Float32Array(352); this._colors = {};
     /** cv: the canvas it draws on, laid over the game's */
@@ -8283,7 +11233,7 @@ class GPULighting {
       this._hmStatic = new Uint8Array(W * H);
       if (m) for (let cy = 0; cy < m.h; cy++) for (let cx = 0; cx < m.w; cx++) {
         const id = m.cell(cx, cy); if (id <= 0) continue;
-        const t = m.types[id], h = m._isFront(cx, cy, view) ? (t.cutH || 6) : t.h, v = Math.min(255, Math.round(h * 3));
+        const t = m.types[id], h = m.isFront(cx, cy, view) ? (t.cutH || 6) : t.h, v = Math.min(255, Math.round(h * 3));
         for (let y = cy * m.T; y < (cy + 1) * m.T; y++) this._hmStatic.fill(v, y * W + cx * m.T, y * W + (cx + 1) * m.T);
       }
       this._hmKey = key;
@@ -8361,7 +11311,8 @@ class GPULighting {
  *    E.session.record(true) (or ?record=1 for one load) records from the next page load on, starting before the game's
  *    code, so it sees all the game sees: a seed for Math.random, every display frame's time (performance.now and
  *    Date.now read that time during the frame), every input event and the frame it arrived before (keys, pointer,
- *    wheel, clicks and form edits, focus, visibility, resize, full screen), gamepad readings, the media queries the game
+ *    wheel, clicks and form edits, focus, visibility, resize, full screen), gamepad readings (and what a module reads from
+ *    elsewhere, through E.session.stream: a DualSense's motion), the media queries the game
  *    asked, the safe-area insets, the screen's size and the save (localStorage) at the start, plus a checksum every 60
  *    frames. E.session.save() returns it as JSON; E.session.share() hands it to the phone's share sheet (or downloads
  *    it). node tools/replay.mjs session.json plays it back headless, frame by frame, and stops at the first checksum
@@ -8571,6 +11522,10 @@ const SESSION = (() => {
   S.record = on => { try { if (on) localStorage.setItem('my3d2dge:record', '1'); else localStorage.removeItem('my3d2dge:record'); } catch (e) { /* no storage */ } return !!on; };
   /** true when recording is on for page loads (record(true)) */
   S.wanted = () => { try { return localStorage.getItem('my3d2dge:record') === '1'; } catch (e) { return false; } };
+  /** a value the game reads from outside the page's events (a DualSense's motion, over WebHID or from 52in1): stream(name,
+   *  value) returns value; while recording it is kept when it changes, and in a replay the recorded one comes back, read
+   *  by read, as the gamepads' readings do. Call it once a step, recording or not, so the reads line up */
+  S.stream = (name, v) => v;
   if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') return S;
   const R = window.__my3d2dgeReplay || null;
   if (!R && !(S.wanted() || /[?&]record=1\b/.test(location.search))) return S;
@@ -8595,10 +11550,20 @@ const SESSION = (() => {
   };
   const rec = R || { format: 'my3d2dge-session', v: 1, version: E.version, build: E.build, href: location.pathname + location.search + location.hash,
     started: new Date(realDate()).toISOString(), ua: navigator.userAgent, seed: (crypto.getRandomValues(new Uint32Array(1))[0] >>> 0) || 1, clock0: realNow(), epoch0: realDate() - realNow(),
-    env: { innerWidth, innerHeight, devicePixelRatio: window.devicePixelRatio || 1, safe: null, media: {}, fullscreenEnabled: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) },
+    env: { innerWidth, innerHeight, devicePixelRatio: window.devicePixelRatio || 1, safe: null, media: {}, fullscreenEnabled: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), languages: Array.from(navigator.languages || []) },   // (languages: a replay chooses the game's language as this browser did)
     storage: [], frames: [], events: [], pads: [], checks: [], schema: SCHEMA };
-  if (!R) try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); rec.storage.push([k, localStorage.getItem(k)]); } } catch (e) { /* no storage */ }
-  else try { localStorage.clear(); for (const [k, v] of R.storage) localStorage.setItem(k, v); } catch (e) { /* no storage */ }
+  // GTM-PATCH(9): a session keeps the page's own storage only: the keys under the prefixes the page names in
+  // globalThis.MY3D2DGE_SESSION_KEYS before the engine loads (by default the engine's 'my3d2dge:' and 'lang:'), never the
+  // hub's 'ai-hub:'; a replay removes just those before it restores them. In 52in1 every game shares one storage, and
+  // clear() would wipe the other games' saves (AI Hub Catalogue v1, In the hub)
+  const keep = (P => k => typeof k === 'string' && !k.startsWith('ai-hub:') && P.some(p => k.startsWith(p)))(Array.isArray(globalThis.MY3D2DGE_SESSION_KEYS) ? globalThis.MY3D2DGE_SESSION_KEYS : ['my3d2dge:', 'lang:']);
+  if (!R) try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (keep(k)) rec.storage.push([k, localStorage.getItem(k)]); } } catch (e) { /* no storage */ }   // GTM-PATCH(9)
+  else try {   // (what the recorded page kept under its own name goes under this one's: a replay runs on another copy of the page)
+    const was = R.href ? pageKey(R.href) : null, now = pageKey(), mine = /^(my3d2dge:settings:|my3d2dge:save:|lang:)([\s\S]*)$/;
+    const moved = k => { const m = mine.exec(k); return m && was !== null && was !== now && (m[2] === was || m[2].startsWith(was + ':')) ? m[1] + now + m[2].slice(was.length) : k; };
+    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (keep(k)) localStorage.removeItem(k); }   // GTM-PATCH(9): not clear()
+    for (const [k, v] of R.storage) if (keep(moved(k))) localStorage.setItem(moved(k), v);
+  } catch (e) { /* no storage */ }
   S.data = rec;
   // the same math everywhere: + - * / and sqrt are exact in every JavaScript engine, but sin, cos, pow and the rest may
   // differ in their last bit between browsers (an iPhone's Safari and Chromium use different libraries), and a game
@@ -8624,6 +11589,16 @@ const SESSION = (() => {
   let gpCalls = 0, gpLast = '', gpAt = 0, gpCur = [];
   const padSnap = pads => Array.from(pads || []).filter(Boolean).map(p => [p.index, p.id, p.connected !== false ? 1 : 0, Array.from(p.axes), p.buttons.map(b => [b.pressed ? 1 : 0, b.value])]);
   const padObj = s => ({ index: s[0], id: s[1], connected: !!s[2], mapping: 'standard', timestamp: 0, axes: s[3].slice(), buttons: s[4].map(b => ({ pressed: !!b[0], touched: !!b[0], value: b[1] })) });
+  // a module's own readings (S.stream): kept when they change, given back read by read
+  if (!rec.streams) rec.streams = {};
+  const stCalls = {}, stLast = {}, stAt = {}, stCur = {};
+  S.stream = (name, v) => {
+    const n = stCalls[name] || 0; stCalls[name] = n + 1;
+    if (!R) { const k = JSON.stringify(v); if (k !== stLast[name]) { (rec.streams[name] || (rec.streams[name] = [])).push([n, JSON.parse(k)]); stLast[name] = k; } return v; }
+    const L = rec.streams[name] || []; let at = stAt[name] || 0;
+    while (at < L.length && L[at][0] <= n) stCur[name] = L[at++][1];
+    stAt[name] = at; return name in stCur ? stCur[name] : v;
+  };
   if (realGP) fixed(navigator, 'getGamepads', () => {
     if (!R) { const pads = realGP(), snap = padSnap(pads), k = JSON.stringify(snap); if (k !== gpLast) { rec.pads.push([gpCalls, snap]); gpLast = k; } gpCalls++; return pads; }
     while (gpAt < R.pads.length && R.pads[gpAt][0] <= gpCalls) gpCur = R.pads[gpAt++][1].map(padObj);

@@ -2399,3 +2399,35 @@ and where it landed.
 - **Proved** by `tools/vendor-check.mjs` (a byte added to a vendored hub file fails it; the file restored passes) and
   the vendored checker run from its new place on today's build: the same 10 ✗ and 3 ! as `PLAN-52IN1.md` 1.3.
 - **Answered:** the plan's call. **Landed in:** U0.
+
+## D54 · 2026-11-28 · U1: the engine at v0.108.11; five patches carried, two retired for upstream's own, one new
+- **Asked:** `PLAN-52IN1.md` U1: vendor the newest my-3D2dge (v0.108.11 at `d033d37`, D53), re-apply or retire the
+  patches, move MOTOR over, and prove every merged mission and activity again.
+- **Decided:**
+  - **How the patches came across:** a three-way merge (`git merge-file --diff3`: the pristine v0.46.1, the patched
+    v0.46.1, v0.108.11): 12 of the 19 hunks applied clean; the 15 conflicts were settled by hand, each keeping
+    upstream's code and adding the patch's lines to it (upstream's shared keyboard, claimed pads and its Create +
+    Options rule all kept beside patch 4's raw state). The walls' region was rewritten on upstream's own code, since
+    upstream had grown its own visible-window scan (`_seen`) there.
+  - **Retired:** patch 5 (`audio.bus`: upstream's own since v0.86.0, with a voice bus and 52in1's volumes) and patch 8
+    (the weapon hook: upstream's `E.Humanoid.weapon(id, { draw })` since v0.89.0; MOTOR registers `gtm-gun` and
+    `gtm-sword` with the built-in kinds' poses in `src/motor/actors/ped-rig.js`). Patch 1's `map.cutAt` hook too:
+    upstream's `map.isFront` is a map's to replace (v0.52.0), and MOTOR's `cutFirst(map)` asks `cutAt` first.
+  - **New:** patch 9: the session recorder keeps the page's own storage only (the prefixes the page names in
+    `MY3D2DGE_SESSION_KEYS`, which the build writes into the page's first script: the game's
+    `my3d2dge:GrandTheftMoto-5S:` keys, the record flag, this page's language choice), never `ai-hub:`, and a replay
+    removes just those keys where it called `localStorage.clear()` (CAT-6).
+  - **The engine's modules:** genre systems moved out of the core; the arcade cabinet's shooter kit names
+    `@modules arcade`, so `engine/modules/arcade.js` is vendored and loaded after the engine in the page and in every
+    headless loader (`MODULES` in `tools/build.mjs`). `engine/modules/dualsense.js` is vendored for U3.
+  - **The look kept first:** the city's maps keep the wall light the game was drawn with
+    (`light: E.V3.norm([-.6, -.8, 0])`; v0.57.0 made the default view-relative); a Humanoid rig gets a seed from its
+    PedRig's phase, so its blinks never draw from `Math.random` (v0.89.0's own stream).
+  - **Pad timing:** MOTOR reads the pads through patch 4's raw state, so v0.107.0's quarter-second hold on Create and
+    v0.87.0's Options-under-Create rule don't reach its controls; U2 puts the hub's chord rule into MOTOR's bindings.
+- **Proved** by `tests/unit/engine-patches.test.mjs` (16 tests, moved to the public names: `isFront`,
+  `lights.refresh()`, the light in the wall cache's key), `tests/unit/engine-upstream.test.mjs` (the retired patches'
+  replacements, through MOTOR's own code) and `tests/review/determinism/storage-session.test.mjs` (patch 9 in the built
+  page); on the first run of the unit and sim suites three of 475 tests failed, all for moved names (the arcade's module,
+  `isFront`, the cache's key), none for the simulation.
+- **Answered:** the plan's calls. **Landed in:** U1.
