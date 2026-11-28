@@ -2382,3 +2382,20 @@ and where it landed.
     "Merged" line, its container note (Chromium 158), and PROGRESS's opening paragraph. D32 stays as written.
 - **Answered:** the owner asked for the plan and the goal; the calls above are this entry's. **Landed in:** docs only,
   before U0 (`claude/bold-lamport-9qcz4q`).
+
+## D53 · 2026-11-28 · U0: the hub's files vendored, and the versions this phase builds to
+- **Asked:** `PLAN-52IN1.md` U0: the hub's files vendored and checked; the hub's versions and the engine release to
+  take, recorded here.
+- **Decided:**
+  - **The hub, as of michaelcrosato/52in1 `37e2d82`** (2026-11-28): AI Hub Session Protocol v1 with client **1.4.0**,
+    AI Hub Catalogue v1, AI Hub Languages v1. `tools/hub-sync.mjs` copies `lib/hub/`'s `session.js`, `harness.html`,
+    `bridge.js`, `round.js`, `catalogue-check.mjs`, the three pages and the LICENSE (MIT) into `vendor/52in1-hub/`, with
+    each file's sha256 in its `VERSION.json`; `tools/vendor-check.mjs` holds each to its hash (none is ever patched:
+    the hub replaces only an unmodified client in a page). The pages are re-read at each milestone; a newer one is
+    synced in with `tools/hub-sync.mjs --expect <sha>` and logged here.
+  - **The engine release: my-3D2dge v0.108.11 at `d033d37c4378b04a646356f2cbfd095ebd7c0994`** (2026-11-20), the newest
+    on its `main` when U0 closed (checked again then; no newer release). U1 vendors it; a newer one is taken mid-phase
+    only for a fix this phase needs (`PLAN-52IN1.md` 3.1).
+- **Proved** by `tools/vendor-check.mjs` (a byte added to a vendored hub file fails it; the file restored passes) and
+  the vendored checker run from its new place on today's build: the same 10 ✗ and 3 ! as `PLAN-52IN1.md` 1.3.
+- **Answered:** the plan's call. **Landed in:** U0.

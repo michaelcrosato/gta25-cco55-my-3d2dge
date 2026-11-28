@@ -139,7 +139,7 @@ phase's contract alongside PLAN.md; its scope in D52). Work it in this order. A 
 passes and `npm run test:full` passes alone on its last commit (U0 and U8 aside), with its evidence in `PROGRESS.md`;
 then tick its box here.
 
-- [ ] **U0 · Start:** the branch and its draft PR; the hub's files vendored (`vendor/52in1-hub/`) and checked; the
+- [x] **U0 · Start** (done, D53): the branch and its draft PR; the hub's files vendored (`vendor/52in1-hub/`) and checked; the
   hub's versions and the engine release to take, recorded.
 - [ ] **U1 · The engine at its latest release:** patches 1-4 and 7 re-applied, 5 and 8 retired where upstream's do the
   same, a new 9 for the recorder's storage; MOTOR moved over; every merged mission and activity re-run.
