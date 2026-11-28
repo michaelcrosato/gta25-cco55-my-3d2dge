@@ -90,6 +90,12 @@ const esc = s => s.replace(/<\/script/gi, '<\\/script');
 /** the storage the engine's session recorder may keep for this page (GTM-PATCH 9): the game's own keys, the engine's
  *  record flag and this page's language choice, never another game's in 52in1's shared storage (U1, D54) */
 const sessionKeys = id => `globalThis.MY3D2DGE_SESSION_KEYS = ['my3d2dge:${id}:', 'my3d2dge:record', 'lang:' + (location.pathname || '')];\n`;
+/** the page's card on 52in1's wall and its hub tags (AI Hub Catalogue v1: src/about.js HUB), attribute values escaped */
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const meta = (name, content) => '<meta name="' + name + '" content="' + attr(content) + '">';
+export const card = h => ['<title>' + attr(h.name + ' — ' + h.tagline) + '</title>', meta('description', h.description), meta('theme-color', h.themeColor)].join('\n') + '\n';
+export const hubTags = h => [['hub:catalogue', '1'], ['hub:type', h.type], ['hub:genre', h.genre], ['hub:tags', h.tags.join(', ')], ['hub:controls', h.controls], ['hub:harness', h.harness],
+  ['hub:source', h.source], ['hub:series', h.series], ['hub:dualsense', h.dualsense.join(', ')]].map(([n, v]) => meta(n, v)).join('\n') + '\n';
 const block = (rows, indent = '  ') => rows.map(r => indent + (Array.isArray(r) ? `* ${r[0]}: ${r[1]}` : '- ' + r)).join('\n').replace(/--/g, '- -');
 
 export async function page() {
@@ -99,6 +105,9 @@ export async function page() {
   const parts = {
     '{{VERSION}}': version, '{{BUILD}}': 'dev-build',
     '{{SOURCE_INFO}}': block(about.SOURCE_INFO), '{{ENGINE_SUMMARY}}': block(about.ENGINE_SUMMARY),
+    '<!-- @session -->\n': '',   // (U4: the hub's session client, first after the charset)
+    '<!-- @card -->\n': card(about.HUB), '<!-- @hub -->\n': hubTags(about.HUB),
+    '<!-- @lines -->\n': '',   // (U6: the game-lines block)
     '<!-- @boot -->': bootSplash(about.GAME.title),
     '<!-- @engine -->': ['<script>\n' + sessionKeys(about.GAME.id) + esc(prelude()) + '\n</script>', ...[ENGINE, ...MODULES, ...MOCAP].map(f => '<script>\n' + esc(readFileSync(f, 'utf8')) + '\n</script>')].join('\n'),
     '<!-- @bundle -->': '<script>\n' + esc(await bundle()) + '\n</script>',

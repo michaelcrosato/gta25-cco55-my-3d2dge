@@ -7,6 +7,27 @@ or a new one. The engine's maintainers decide each point's status; the game's ow
 written at the slice's end (M13, F7.1-F7.16) and brought up to date with the work after it, HANDOFF's L1-L7 (the
 header, F7.17-F7.22). Nothing here has been sent: offering it upstream is the owner's call (HANDOFF L8).
 
+### F8 · 2026-11-28 · Grand Theft Moto, upgraded from v0.46.1 to v0.108.11 for 52in1
+
+- **Builder:** Claude Code (the session's chat report names the model), in a Claude Code cloud session with Node 22.23.5
+  and headless Chromium 158; the 52in1 phase's U1 (`PLAN-52IN1.md`, DECISIONS D54).
+- **Handed:** the game as it stood (F7), and v0.108.11 to move it onto, 123 releases on.
+- **F8.1** · Upgrading a patched vendor copy · *new theme: upgrades* · The pristine base (`git show <old>:engine/...`)
+  made it a three-way merge: 12 of 19 hunks clean, 15 conflicts, every one small. The public `isFront`, `audio.bus`
+  and the weapon registry each retired a patch: the doctrine's "extend first" paying off across releases.
+- **F8.2** · The session recorder and shared storage · *storage* · A recording reads every key of the origin's
+  storage and a replay calls `localStorage.clear()` before restoring them. On a site whose pages share storage (52in1's
+  games do) that wipes and copies other games' saves; 52in1's checker flags it. GTM-PATCH 9 keeps the page's own keys
+  (prefixes named before the engine loads). Suggest the same upstream.
+- **F8.3** · Modules a vendored game must now load · *docs* · `E.Arcade` moved from the core to
+  `engine/modules/arcade.js`; a game that vendored the core alone met `E.Arcade is not a constructor` only when its
+  cabinet ran. A kit's `@modules` line says what it needs; a warning from the core when a kit's named module is
+  missing would have said it at once.
+- **F8.4** · Defaults that move the look · *rendering* · `map.light` defaulting to view-relative (v0.57.0) and the
+  floor running past the map's edge change a game's pixels on upgrade with no change of its own; the changelog says
+  so, and setting the old values brings the old look back. A line in the changelog's version card listing "defaults
+  that move pixels" would make an upgrade's look pass shorter.
+
 ### F7 · 2026-10-28 · Grand Theft Moto (Grand Theft Auto 2 with Grand Theft Auto V's systems)
 
 - **Builder:** Claude Code (an Anthropic model; the run's chat report names it), in Claude Code cloud sessions with a

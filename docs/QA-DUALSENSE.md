@@ -93,6 +93,20 @@ grants the controller at once. By USB first; then once by Bluetooth.
 - [ ] The Steam Deck: the Deck's own controls play it (Steam Input, as an Xbox pad); a DualSense plugged in plays it with
       its triggers.
 
+## 7b. Inside 52in1 (5 min; PLAN-52IN1.md U3)
+
+On 52in1.com, with the DualSense connected in 52in1's own Settings (the hub holds the pad; the game's frame has no
+WebHID, so it never asks the browser for it).
+- [ ] The triggers push back as in section 6 (R2's gun break, L2's brake) with 52in1's Settings, Trigger effects on;
+      turned off there, both are free at once, mid-game, with no reload.
+- [ ] The light bar is the character's colour, red and blue under stars; turned off in 52in1's Settings, it goes back to
+      the hub's own glow (the game's theme colour); on the pause and the map the triggers are free.
+- [ ] The rumble follows 52in1's Vibration setting (half there, half here); off there, none.
+- [ ] 52in1's Music and Sound effects move the radio and the score, and the rest (shots, engines, voices), apart;
+      the game's own volume settings still multiply them.
+- [ ] Holding PS opens 52in1's bar, and so does holding Create + Options for a second: the game neither opens photo
+      mode nor pauses. A tap of Create alone still opens photo mode (when it is let go), Options alone pauses.
+
 ## 8. Not tested, not available (out of scope)
 
 - **HD haptics and the speaker:** the DualSense plays its haptics through audio channels the browser doesn't open, so

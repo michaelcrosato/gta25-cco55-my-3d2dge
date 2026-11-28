@@ -1,4 +1,22 @@
 <!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grand Theft Moto — If it has a motor, it's yours.</title>
+<meta name="description" content="An open-city crime game in isometric pixel art, after Grand Theft Auto 2: steal any car, take jobs from payphones and rise with seven gangs across three districts.">
+<meta name="theme-color" content="#ff7a2a">
+<!-- the tab's icon: MOTO's M in the title's colours, inline (no file; a server is asked for nothing) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2305030c'/%3E%3Cpath fill='%232a0a2a' d='M3 4h3v1h-3zM12 4h3v1h-3zM3 5h4v1h-4zM11 5h4v1h-4zM3 6h5v1h-5zM10 6h5v1h-5zM3 7h2v1h-2zM6 7h6v1h-6zM13 7h2v1h-2zM3 8h2v1h-2zM7 8h4v1h-4zM13 8h2v1h-2zM3 9h2v1h-2zM8 9h2v1h-2zM13 9h2v1h-2zM3 10h2v1h-2zM13 10h2v1h-2zM3 11h2v1h-2zM13 11h2v1h-2zM3 12h2v1h-2zM13 12h2v1h-2zM3 13h2v1h-2zM13 13h2v1h-2z'/%3E%3Cpath fill='%23ffe066' d='M2 3h3v1h-3zM11 3h3v1h-3zM2 4h4v1h-4zM10 4h4v1h-4zM2 5h5v1h-5zM9 5h5v1h-5z'/%3E%3Cpath fill='%23ff7a2a' d='M2 6h2v1h-2zM5 6h6v1h-6zM12 6h2v1h-2zM2 7h2v1h-2zM6 7h4v1h-4zM12 7h2v1h-2zM2 8h2v1h-2zM7 8h2v1h-2zM12 8h2v1h-2z'/%3E%3Cpath fill='%23d0306a' d='M2 9h2v1h-2zM12 9h2v1h-2zM2 10h2v1h-2zM12 10h2v1h-2zM2 11h2v1h-2zM12 11h2v1h-2zM2 12h2v1h-2zM12 12h2v1h-2z'/%3E%3C/svg%3E">
+<meta name="hub:catalogue" content="1">
+<meta name="hub:type" content="Game">
+<meta name="hub:genre" content="Action">
+<meta name="hub:tags" content="isometric, pixel art, open world, crime, gamepad">
+<meta name="hub:controls" content="WASD or left stick to move and drive; mouse or right stick to aim; click or R2 to fire; E or Triangle to get in or out; Esc or Options to pause">
+<meta name="hub:harness" content="Claude Code">
+<meta name="hub:source" content="Grand Theft Auto 2">
+<meta name="hub:series" content="Grand Theft Auto">
+<meta name="hub:dualsense" content="light bar, adaptive triggers, haptics">
 <!--
   GRAND THEFT MOTO (GrandTheftMoto-5S) v0.1.0 (dev-build)
   An original spiritual successor to Grand Theft Auto 2, built on my-3D2dge and MOTOR. One self-contained file:
@@ -16,14 +34,6 @@
   - Not used: the agent edition, the 3D engine, the platformer kit, the whole-map floor bake, E.Shell and the HTML menus (not readable at 10 feet), the orthographic top-down view, circle bodies for cars, music() for the radio, GPU lighting. Six patches, each recorded with its upstream issue text: five of the original seven carried onto v0.108.11, two retired for upstream's own (its audio buses and weapon registry), one new for 52in1's shared storage.
   - One change: make the world scale - a streamed TileMap with bounded caches. Upstream has since baked floors per chunk on demand and found walls within the view; the wall cache bounded by pixels, the solids indexed by place and cells with space under bridges are still this game's patches, there only because the map is a city.
 -->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="GRAND THEFT MOTO: a GTA2-style crime sandbox in pixel art, for the couch.">
-<title>GRAND THEFT MOTO</title>
-<!-- the tab's icon: MOTO's M in the title's colours, inline (no file; a server is asked for nothing) -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2305030c'/%3E%3Cpath fill='%232a0a2a' d='M3 4h3v1h-3zM12 4h3v1h-3zM3 5h4v1h-4zM11 5h4v1h-4zM3 6h5v1h-5zM10 6h5v1h-5zM3 7h2v1h-2zM6 7h6v1h-6zM13 7h2v1h-2zM3 8h2v1h-2zM7 8h4v1h-4zM13 8h2v1h-2zM3 9h2v1h-2zM8 9h2v1h-2zM13 9h2v1h-2zM3 10h2v1h-2zM13 10h2v1h-2zM3 11h2v1h-2zM13 11h2v1h-2zM3 12h2v1h-2zM13 12h2v1h-2zM3 13h2v1h-2zM13 13h2v1h-2z'/%3E%3Cpath fill='%23ffe066' d='M2 3h3v1h-3zM11 3h3v1h-3zM2 4h4v1h-4zM10 4h4v1h-4zM2 5h5v1h-5zM9 5h5v1h-5z'/%3E%3Cpath fill='%23ff7a2a' d='M2 6h2v1h-2zM5 6h6v1h-6zM12 6h2v1h-2zM2 7h2v1h-2zM6 7h4v1h-4zM12 7h2v1h-2zM2 8h2v1h-2zM7 8h2v1h-2zM12 8h2v1h-2z'/%3E%3Cpath fill='%23d0306a' d='M2 9h2v1h-2zM12 9h2v1h-2zM2 10h2v1h-2zM12 10h2v1h-2zM2 11h2v1h-2zM12 11h2v1h-2zM2 12h2v1h-2zM12 12h2v1h-2z'/%3E%3C/svg%3E">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #stage{position:relative;width:100%;height:100%;overflow:hidden;background:#000;touch-action:none}
@@ -12567,10 +12577,10 @@ const SESSION = (() => {
     env: { innerWidth, innerHeight, devicePixelRatio: window.devicePixelRatio || 1, safe: null, media: {}, fullscreenEnabled: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), languages: Array.from(navigator.languages || []) },   // (languages: a replay chooses the game's language as this browser did)
     storage: [], frames: [], events: [], pads: [], checks: [], schema: SCHEMA };
   // GTM-PATCH(9): a session keeps the page's own storage only: the keys under the prefixes the page names in
-  // globalThis.MY3D2DGE_SESSION_KEYS before the engine loads (by default the engine's 'my3d2dge:' and 'lang:'), never the
-  // hub's 'ai-hub:'; a replay removes just those before it restores them. In 52in1 every game shares one storage, and
-  // clear() would wipe the other games' saves (AI Hub Catalogue v1, In the hub)
-  const keep = (P => k => typeof k === 'string' && !k.startsWith('ai-hub:') && P.some(p => k.startsWith(p)))(Array.isArray(globalThis.MY3D2DGE_SESSION_KEYS) ? globalThis.MY3D2DGE_SESSION_KEYS : ['my3d2dge:', 'lang:']);
+  // globalThis.MY3D2DGE_SESSION_KEYS before the engine loads (by default the engine's 'my3d2dge:' and 'lang:'), so never
+  // another page's or the hub's own; a replay removes just those before it restores them. In 52in1 every game shares one
+  // storage, and clear() would wipe the other games' saves (AI Hub Catalogue v1, In the hub)
+  const keep = (P => k => typeof k === 'string' && P.some(p => k.startsWith(p)))(Array.isArray(globalThis.MY3D2DGE_SESSION_KEYS) ? globalThis.MY3D2DGE_SESSION_KEYS : ['my3d2dge:', 'lang:']);
   if (!R) try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (keep(k)) rec.storage.push([k, localStorage.getItem(k)]); } } catch (e) { /* no storage */ }   // GTM-PATCH(9)
   else try {   // (what the recorded page kept under its own name goes under this one's: a replay runs on another copy of the page)
     const was = R.href ? pageKey(R.href) : null, now = pageKey(), mine = /^(my3d2dge:settings:|my3d2dge:save:|lang:)([\s\S]*)$/;
@@ -21456,6 +21466,38 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const I = this.input, R9 = I.raw;
       return I.held.has(c) || !!R9 && (R9.keys.has(c) || !!R9.pressed && R9.pressed.has(c));
     }
+    // 52in1's controller chord (AI Hub Catalogue v1, CAT-8), on the pads' raw state as the engine keeps it for its own
+    // presses (my-3D2dge v0.87.0, v0.107.0): Create + Options held together opens the hub's bar, so the game sees neither.
+    // Create is held back a quarter second (Options pressed meanwhile makes it the chord): let go sooner it is a tap (down
+    // for the step it is let go), held it is a press; Options pressed while Create is held is no press until it is let go.
+    // PS (Pad16) is never bound (LOCKED). The same on the game's own page, as a console's chord would be
+    _hubChord() {
+      const D = this._down, c8 = this.codeDown("Pad8"), c9 = this.codeDown("Pad9");
+      let c = this._cr;
+      if (this._optOff) {
+        if (c9) D.delete("Pad9");
+        else this._optOff = false;
+      }
+      if (!c8) {
+        if (c && !c.chord && !c.out) D.add("Pad8");
+        this._cr = null;
+        return;
+      }
+      if (!c) c = this._cr = { t: this.t, chord: c9, out: false };
+      if (c.chord || !c.out && c9) {
+        c.chord = true;
+        this._optOff = true;
+        D.delete("Pad8");
+        D.delete("Pad9");
+        return;
+      }
+      if (!c.out && this.t - c.t >= 0.25 - 1e-9) c.out = true;
+      if (!c.out) D.delete("Pad8");
+      else if (c9 && !this._prev.has("Pad9")) {
+        this._optOff = true;
+        D.delete("Pad9");
+      }
+    }
     /** which context's actions are live: 'onFoot' | 'vehicle' | 'menu' | 'wheel' | 'phone' | 'photo' (held buttons carry over) */
     setContext(c) {
       if (!this.map[c]) throw new Error("MOTOR: unknown input context " + c);
@@ -21471,6 +21513,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this._taps.clear();
       const D = this._derive();
       for (const [c, kind] of D.kinds) if (kind === 0 ? this._keyDown(c) : this.codeDown(c)) this._down.add(c);
+      this._hubChord();
       for (const c of this._spent) {
         if (this._down.has(c)) this._down.delete(c);
         else this._spent.delete(c);
@@ -24582,8 +24625,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       colors: { skin: pick(P25.skin, SKIN), hair: pick(P25.hair, HAIR), cloth, coat: pick(P25.coat, [shade(cloth)]), pants: pick(P25.pants, ["#2a3048", "#3a3a3a", "#5a4a3a", "#2a2a30"]), boot: pick(P25.boot, BOOT), belt: pick(P25.belt, ["#2a2a30", "#5a3a22"]) }
     };
   }
-  function shade(hex) {
-    const n = parseInt(hex.slice(1), 16), f = (c) => Math.max(0, Math.round(c * 0.7));
+  function shade(hex2) {
+    const n = parseInt(hex2.slice(1), 16), f = (c) => Math.max(0, Math.round(c * 0.7));
     return "#" + [n >> 16 & 255, n >> 8 & 255, n & 255].map(f).map((c) => c.toString(16).padStart(2, "0")).join("");
   }
   var traitsOf = (spec) => ({ ...TRAITS, ...spec && spec.traits });
@@ -29921,7 +29964,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const key = surf + JSON.stringify(pal);
       let p = this.tiles.get(key);
       if (p) return p;
-      const cv = E.mkCanvas(TILE3, TILE3), cg = E.ctx2d(cv), img = cg.createImageData(TILE3, TILE3), d = img.data, hex = E.hex;
+      const cv = E.mkCanvas(TILE3, TILE3), cg = E.ctx2d(cv), img = cg.createImageData(TILE3, TILE3), d = img.data, hex2 = E.hex;
       const put3 = (x, y, c) => {
         const k = (y * TILE3 + x) * 4;
         d[k] = c[0];
@@ -29932,19 +29975,19 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (let y = 0; y < TILE3; y++) for (let x = 0; x < TILE3; x++) {
         let c;
         if (surf === "walk" || surf === "plaza") {
-          const p2 = { stones: pal.stones.map(hex), mortar: hex(pal.mortar), hi: hex(pal.hi), lo: hex(pal.lo), speck: hex(pal.speck) };
+          const p2 = { stones: pal.stones.map(hex2), mortar: hex2(pal.mortar), hi: hex2(pal.hi), lo: hex2(pal.lo), speck: hex2(pal.speck) };
           c = E.tex.flagstone(x, y, p2, surf === "plaza" ? 8 : 16);
         } else if (surf === "grass" || surf === "park") c = E.tex.grass(x, y, pal);
         else if (surf === "dirt" || surf === "sand" || surf === "lot" || surf === "yard" || surf === "quay" || surf === "concrete" || surf === "ice") c = E.tex.dirt(x, y, pal);
         else if (surf === "marble") {
-          const p2 = { stones: pal.stones.map(hex), mortar: hex(pal.mortar), hi: hex(pal.hi), lo: hex(pal.lo), speck: hex(pal.speck) };
+          const p2 = { stones: pal.stones.map(hex2), mortar: hex2(pal.mortar), hi: hex2(pal.hi), lo: hex2(pal.lo), speck: hex2(pal.speck) };
           c = E.tex.flagstone(x, y, p2, 32);
         } else if (surf === "carpet") {
-          const b = hex((x >> 3) + (y >> 3) & 1 ? pal.base : pal.dark), n = E.hash2(x, y) < 0.2 ? 6 : 0;
+          const b = hex2((x >> 3) + (y >> 3) & 1 ? pal.base : pal.dark), n = E.hash2(x, y) < 0.2 ? 6 : 0;
           c = [b[0] + n, b[1] + n, b[2] + n];
         } else if (surf === "steel") {
           const edge2 = (x & 31) === 0 || (y & 31) === 0, rivet = ((x & 31) === 4 || (x & 31) === 28) && ((y & 31) === 4 || (y & 31) === 28);
-          c = hex(rivet ? pal.rivet : edge2 ? pal.line : pal.base);
+          c = hex2(rivet ? pal.rivet : edge2 ? pal.line : pal.base);
           if (!edge2 && !rivet) {
             const n = (E.noise2(x * 0.2, y * 0.9) + 1) * 3;
             c = [c[0] + n, c[1] + n, c[2] + n];
@@ -29952,7 +29995,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         } else if (surf === "sewer") c = E.tex.water(x, y, pal);
         else if (surf === "dance") {
           const tx = x >> 4, ty = y >> 4, edge2 = (x & 15) === 0 || (y & 15) === 0;
-          c = hex(edge2 ? pal.grout : pal.tiles[Math.floor(E.hash2(tx, ty) * pal.tiles.length) % pal.tiles.length]);
+          c = hex2(edge2 ? pal.grout : pal.tiles[Math.floor(E.hash2(tx, ty) * pal.tiles.length) % pal.tiles.length]);
           if (!edge2) {
             const k = (x & 15) + (y & 15) < 6 ? 18 : 0;
             c = [c[0] + k, c[1] + k, c[2] + k];
@@ -29960,7 +30003,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         } else if (surf === "water" || surf === "deep") c = E.tex.water(x, y, pal);
         else if (surf === "pier") c = E.tex.planks(x, y, { base: pal.base, dark: E.shade(pal.base, -0.15), line: pal.line });
         else {
-          const b = hex(pal.base || "#2e2e36"), n = (E.noise2(x * 0.27, y * 0.27) + 1) * (pal.var || 6) * 0.5 + (E.hash2(x, y) < 0.07 ? -6 : E.hash2(x + 5, y) > 0.96 ? 7 : 0);
+          const b = hex2(pal.base || "#2e2e36"), n = (E.noise2(x * 0.27, y * 0.27) + 1) * (pal.var || 6) * 0.5 + (E.hash2(x, y) < 0.07 ? -6 : E.hash2(x + 5, y) > 0.96 ? 7 : 0);
           c = [b[0] + n, b[1] + n, b[2] + n + 2];
         }
         put3(x, y, c);
@@ -42469,7 +42512,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.played.push([+k.toFixed(2), +secs.toFixed(2)]);
       if (this.played.length > 16) this.played.shift();
       const H24 = G2.haptics;
-      if (H24 && H24.connected) {
+      if (H24 && H24.connected && H24.hasMotors !== false) {
         const q = Math.min(1, k) * Math.max(0, Math.min(1, G2.input.rumbleScale ?? 0.6));
         return q > 0 && H24.motors(q, Math.min(1, q * 1.25), secs);
       }
@@ -44145,6 +44188,106 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return sync;
   }
 
+  // src/motor/input/hub-dualsense.js
+  var hex = (r7, g, b) => "#" + [r7, g, b].map((v) => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("");
+  function hubTrigger(e) {
+    const k = e ? Math.max(0, Math.min(8, e.k | 0)) : 0;
+    if (!e || e.mode === "off" || !k) return null;
+    const at = (z) => Math.max(0, Math.min(1, (z | 0) / 9)), strength = k / 8;
+    if (e.mode === "feedback") return { kind: "resist", from: at(e.from), strength };
+    if (e.mode === "weapon") return { kind: "weapon", from: at(e.from), to: at(e.to), strength };
+    if (e.mode === "vibration" && e.hz > 0) return { kind: "vibrate", from: at(e.from), strength, frequency: Math.max(1, Math.min(255, e.hz | 0)) };
+    return null;
+  }
+  var HubDualSense = class {
+    /** settings: window.AIHubSettings (its dualsense: { connected, lightbar, triggers, light(color), trigger(which, effect) }) */
+    constructor(settings) {
+      this.settings = settings;
+      this.want = false;
+      this.s = { left: OFF, right: OFF, light: null };
+      this._sent = {};
+    }
+    /** true inside 52in1: the page was given the hub's settings (from its first script on) */
+    static here(g = globalThis) {
+      const h = g.AIHubSettings;
+      return !!(h && h.dualsense);
+    }
+    get ds() {
+      return this.settings && this.settings.dualsense || null;
+    }
+    get connected() {
+      const d = this.ds;
+      return this.want && !!(d && d.connected);
+    }
+    /** no motors here: the rumble goes by the Gamepad API (rumble.js) */
+    get hasMotors() {
+      return false;
+    }
+    /** the player's setting turned on: no prompt (the hub holds the pad); true while a DualSense is there for games */
+    async connect() {
+      this.want = true;
+      return this.connected;
+    }
+    motors() {
+      return false;
+    }
+    trigger(side, e = OFF) {
+      if (side === "right" || side === "left") this.s[side] = e;
+    }
+    light(r7, g, b) {
+      this.s.light = hex(r7, g, b);
+    }
+    players() {
+    }
+    /** send what changed since the last flush, each extra only while the player allows it (else let go: the hub's) */
+    flush() {
+      const d = this.ds;
+      if (!this.want || !d || !d.connected) return false;
+      for (const side of ["left", "right"]) {
+        const t = d.triggers ? hubTrigger(this.s[side]) : null, key = JSON.stringify(t);
+        if (key !== this._sent[side]) {
+          this._sent[side] = key;
+          try {
+            d.trigger(side, t);
+          } catch (e) {
+          }
+        }
+      }
+      const L28 = d.lightbar ? this.s.light : null;
+      if (L28 !== this._sent.light) {
+        this._sent.light = L28;
+        try {
+          d.light(L28);
+        } catch (e) {
+        }
+      }
+      return true;
+    }
+    rest() {
+      this.trigger("right", OFF);
+      this.trigger("left", OFF);
+      return this.flush();
+    }
+    /** the player's setting turned off: the triggers let go and the light bar given back to the hub */
+    async close() {
+      const d = this.ds;
+      if (d && d.connected) {
+        try {
+          d.trigger("both", null);
+          d.light(null);
+        } catch (e) {
+        }
+      }
+      this.want = false;
+      this._sent = {};
+    }
+  };
+  function dualSenseFor(game2, g = globalThis) {
+    if (game2.headless) return null;
+    if (HubDualSense.here(g)) return new HubDualSense(g.AIHubSettings);
+    return DualSenseHID.supported(g.navigator) ? new DualSenseHID(g.navigator.hid) : null;
+  }
+
   // src/motor/app.js
   function createApp({ game: game2, links: links2 }) {
     const views = new ViewManager(game2), bindings = Bindings.load(game2.input), activity = new Activity(game2.input);
@@ -44152,7 +44295,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     RNG.seed(seed);
     syncMouseButtons(game2);
     const app2 = { game: game2, links: links2, views, bindings, activity, human: new HumanController(bindings, views, game2), footprint: new Footprint(), kiosk: kioskWanted(links2), seed, stage: new Stage(game2, views) };
-    game2.haptics = !game2.headless && DualSenseHID.supported() ? new DualSenseHID(navigator.hid) : null;
+    game2.haptics = dualSenseFor(game2);
     game2.bindings = bindings;
     defineSettings(game2);
     const scheme = links2.query.get("controls");
@@ -44246,6 +44389,22 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     "Every picture and sound is drawn and played by code at run time: no image or audio files."
   ];
   var GAME = { title: "GRAND THEFT MOTO", id: "GrandTheftMoto-5S", tagline: "If it has a motor, it's yours." };
+  var HUB = {
+    name: "Grand Theft Moto",
+    tagline: GAME.tagline,
+    description: "An open-city crime game in isometric pixel art, after Grand Theft Auto 2: steal any car, take jobs from payphones and rise with seven gangs across three districts.",
+    themeColor: "#ff7a2a",
+    // (the middle of MOTO's gradient on the title)
+    type: "Game",
+    genre: "Action",
+    tags: ["isometric", "pixel art", "open world", "crime", "gamepad"],
+    controls: "WASD or left stick to move and drive; mouse or right stick to aim; click or R2 to fire; E or Triangle to get in or out; Esc or Options to pause",
+    harness: "Claude Code",
+    source: "Grand Theft Auto 2",
+    series: "Grand Theft Auto",
+    dualsense: ["light bar", "adaptive triggers", "haptics"]
+    // (U3: by WebHID on its own page, through the hub's channel inside 52in1)
+  };
 
   // src/game/activities/arcade-chrome-raiders.js
   var TARGET = 1e4;
@@ -60236,7 +60395,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var GRILLE2 = "#1c1c22";
   var GLASS7 = "#33404e";
   var TYRE3 = "#18181c";
-  var HUB = "#8e929a";
+  var HUB2 = "#8e929a";
   var PLATE4 = "#d4d0c0";
   var HEAD2 = "#fff4c8";
   var TAIL2 = "#8a1a1a";
@@ -60251,7 +60410,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   for (const [x, steer, inner] of [[fx2, true, 4], [rx1, false, 6], [rx2, false, 6]]) for (const s of [-1, 1]) {
     const y0 = s < 0 ? -w5 - 0.5 : w5 - inner, y1 = s < 0 ? -w5 + inner : w5 + 0.5;
     tyres3.push(P14([x - r2, y0, 0, x + r2, y1, r2 * 1.6], TYRE3, "wheel"));
-    hubs.push(P14([x - 2.6, s < 0 ? -w5 - 0.8 : w5 + 0.5, 2, x + 2.6, s < 0 ? -w5 - 0.5 : w5 + 0.8, 6.8], HUB, "wheel", { pivot: [x, (y0 + y1) / 2] }));
+    hubs.push(P14([x - 2.6, s < 0 ? -w5 - 0.8 : w5 + 0.5, 2, x + 2.6, s < 0 ? -w5 - 0.5 : w5 + 0.8, 6.8], HUB2, "wheel", { pivot: [x, (y0 + y1) / 2] }));
     wheels5.push({ x, y: s * (w5 - inner / 2 + 0.25), r: r2, steer });
   }
   var ORANGE = "#ff8a1e";
@@ -60290,7 +60449,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var BIT_PARTS = [
     P14([MX0 - 1.1, -3, 30, MX0, 3, 35.5], DARK5, "trim"),
     P14([MX0 - 3.1, -2.4, 30.6, MX0 - 1.1, 2.4, 35], BOX3, "trim"),
-    P14([MX0 - 2.6, -0.5, 24.6, MX0 - 1.6, 0.5, 30.6], HUB, "trim"),
+    P14([MX0 - 2.6, -0.5, 24.6, MX0 - 1.6, 0.5, 30.6], HUB2, "trim"),
     ...[0, 1, 2, 3, 4].map((i) => P14([MX0 - 3.3, -1.7, 16.4 + i * 1.64, MX0 - 0.9, 1.7, 16.4 + (i + 1) * 1.64], i % 2 ? FLUTE : BIT, "trim")),
     P14([MX0 - 2.7, -1, 15.2, MX0 - 1.5, 1, 16.4], FLUTE, "trim")
   ];
@@ -61452,7 +61611,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   // src/main.js
   var links = readLinks();
   var parts2 = route(links.hash);
-  var game = new E.Game({ canvas: "screen", res: "ps1", expand: { maxW: 560, maxH: 320 }, view: "iso", menu: false, corner: false, id: GAME.id });
+  var game = new E.Game({ canvas: "screen", res: "ps1", expand: { maxW: 1800, maxH: 1400 }, view: "iso", menu: false, corner: false, id: GAME.id });
   var H23 = installHandle(game);
   var app = createApp({ game, links });
   expose("content", CONTENT_FILES);

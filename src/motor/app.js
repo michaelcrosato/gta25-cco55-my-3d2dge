@@ -16,7 +16,7 @@ import { UILayer } from './ui/layer.js';
 import { Screens } from './ui/screens.js';
 import { Pen } from './ui/tenfoot.js';
 import { defineSettings } from './ui/settings.js';
-import { DualSenseHID } from './input/dualsense-hid.js';
+import { dualSenseFor } from './input/hub-dualsense.js';
 
 export function createApp({ game, links }) {
   const views = new ViewManager(game), bindings = Bindings.load(game.input), activity = new Activity(game.input);
@@ -26,7 +26,7 @@ export function createApp({ game, links }) {
   // the UI layer (PLAN.md 7.7, 8.18): the HUD and the menus on a canvas of their own, at the HUD size's scale, over
   // the player's settings (the engine's store with MOTOR's own); took: a screen had the step's input (the scene's
   // controls read nothing of it)
-  game.haptics = !game.headless && DualSenseHID.supported() ? new DualSenseHID(navigator.hid) : null;   // (a DualSense's own report by WebHID, L7: the setting opens it)
+  game.haptics = dualSenseFor(game);   // (a DualSense's extras: by WebHID on its own page, L7; inside 52in1 through the hub's channel, U3. The setting opens it)
   game.bindings = bindings;   // (the Control scheme setting switches them, D49)
   defineSettings(game);
   const scheme = links.query.get('controls'); if (scheme) bindings.setScheme(scheme);   // (?controls=modern|original: this session only, unsaved)

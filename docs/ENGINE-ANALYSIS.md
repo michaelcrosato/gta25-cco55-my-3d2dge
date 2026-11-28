@@ -5,10 +5,12 @@ was written from planning research. `README.md`, the built page's header and the
 summary (`src/about.js`). It was written at the slice's end (M13) and brought up to date with the work after it
 (HANDOFF's L1-L7): the three districts, planes and boats, the desktop wrapper and the DualSense by WebHID.
 
-- **The engine:** my-3D2dge v0.46.1, commit `cfa866aa45474868350cad1a7fc015e612f9305f` (2026-10-15),
-  <https://github.com/michaelcrosato/my-3d2dge>, MIT. It is vendored whole at `vendor/my-3d2dge/` (the 742 KB
-  `engine/my-3d2dge.js`, its tools, docs and mocap), checked against its SHA by `tools/vendor-check.mjs` on every
-  `npm test`, and changed only by the seven patches in `vendor/my-3d2dge/PATCHES.md`.
+- **The engine:** my-3D2dge v0.108.11, commit `d033d37c4378b04a646356f2cbfd095ebd7c0994` (2026-11-20),
+  <https://github.com/michaelcrosato/my-3d2dge>, MIT. It is vendored whole at `vendor/my-3d2dge/` (the 1,029 KB
+  `engine/my-3d2dge.js`, the modules the game loads, its tools, docs and mocap), checked against its SHA by
+  `tools/vendor-check.mjs` on every `npm test`, and changed only by the six patches in `vendor/my-3d2dge/PATCHES.md`.
+  The game was built on v0.46.1 (`cfa866a`, 2026-10-15) and upgraded across 123 releases for 52in1 (*The upgrade*,
+  below).
 - **What sits on it:** MOTOR (`src/motor/`, about 18,700 lines), an open-city layer, and the game's content
   (`src/game/`, about 12,500 lines), which imports MOTOR's public API alone (`tools/boundary-check.mjs` enforces it).
   MOTOR reaches the engine through one global, `E`, and its game object.
@@ -115,20 +117,43 @@ These are MOTOR's, each with its tests (`docs/ARCHITECTURE.md` has the map):
 
 ## The patches
 
-Seven, each marked `// GTM-PATCH(n)` in the engine, tested in `tests/unit/engine-patches.test.mjs`, recorded in
-`PATCHES.md` and `PATCHES.json` with the issue text to offer upstream:
+Seven on v0.46.1, six on v0.108.11 (U1, D54): each marked `// GTM-PATCH(n)` in the engine, tested in
+`tests/unit/engine-patches.test.mjs` (the retired two's replacements in `tests/unit/engine-upstream.test.mjs`), recorded
+in `PATCHES.md` and `PATCHES.json` with the issue text to offer upstream:
 
 | # | What | Why |
 |---|---|---|
-| 1 | `queueWalls` scans the cells under the screen; walls culled by their own height; a `cutAt` hook | 25,600 cells scanned a frame at 160 × 160; towers popped in; a player-relative cut-away |
+| 1 | `queueWalls` reaches down by the tallest wall; walls culled by their own height; a cut block's top (the `cutAt` hook retired: upstream's `map.isFront` is replaceable, and its `_seen` scans the cells under the screen) | 25,600 cells scanned a frame at 160 × 160; towers popped in; a player-relative cut-away |
 | 2 | one wall-block cache for every view, bounded by pixels; blocks cropped to what they draw; a time-budgeted prebake | the cache grew without bound; fast cameras baked dozens of blocks in a frame |
 | 3 | `solidsNear`, a bulk `addSolids`, a bucket grid for the solid queries | hundreds of solids checked by every body, query and drawing |
 | 4 | `input.raw`: every key and pad, the active pad, an activity clock | analog triggers, a DualSense that isn't pad 0, the attract mode's idle timer, our own bindings |
-| 5 | `audio.bus(name)` | MOTOR's own voices through the engine's volume, mute and ducking |
+| 5 (retired) | `audio.bus(name)`: upstream's own since v0.86.0, with a voice bus | MOTOR's own voices through the engine's volume, mute and ducking |
 | 7 | `lights.res` and a table for the tint curve | Lowtown's night lighting cost 8.2 ms a frame |
-| 8 | `o.weaponDraw(api)` on the Humanoid | eleven weapons drawn in the rig, a gun behind the arm that holds it |
+| 8 (retired) | `o.weaponDraw(api)` on the Humanoid: upstream's `E.Humanoid.weapon(id, { draw })` since v0.89.0 | eleven weapons drawn in the rig, a gun behind the arm that holds it |
+| 9 | the session recorder keeps the page's own storage keys only, and a replay removes just those | in 52in1 every game shares one storage: `clear()` would wipe the others' saves |
 
 Patch 6 (a `floor: false` flag) was planned and never needed: the city never calls `drawFloor`.
+
+## The upgrade to v0.108.11 (the 52in1 phase, U1)
+
+**How.** `tools/vendor-sync.mjs` took v0.108.11's files; the patches came across by a three-way merge (`git merge-file
+--diff3`: the pristine v0.46.1 as the base, the patched v0.46.1 as ours, v0.108.11 as theirs), which carried 12 of
+the 19 hunks clean and left 15 small conflicts, each settled by hand. The walls' region was rewritten on upstream's
+own code rather than merged, since upstream had grown its own visible-window scan (`_seen`) there.
+
+**What upstream now does for us.** Its `audio.bus` and `E.Humanoid.weapon` retired patches 5 and 8 (MOTOR registers
+its weapons, `gtm-gun` and `gtm-sword`, with the built-in kinds' poses); its replaceable `map.isFront` retired patch
+1's `cutAt` hook (MOTOR's `cutFirst`); its chunked floor bakes (v0.70.0) and its `_seen` window took over part of
+the "one thing to change". Genre systems now live in modules loaded after the core: the arcade cabinet's shooter kit
+needs `engine/modules/arcade.js` (`E.Arcade`), which the page and every headless loader now load. For 52in1 the engine
+brings AI Hub Languages v1 (`E.t`, `E.lang`, the device-font fallback), the hub's settings and controller chords, and
+a DualSense module that speaks through the hub.
+
+**What it cost.** Three of 475 unit and sim tests failed on the first run, all for names that moved (the arcade's
+module, `isFront`, a cache key with the light in it); none for the simulation: the cross-runtime hash and every sim
+test held, and the perf gate passed in every district's every view (Lowtown's ISO at 10.29 ms against 10.4). One look
+moved and was set back to the game's (the walls' light direction, `map.light`, which v0.57.0 made view-relative by
+default).
 
 ## If I could change one thing about the engine
 
@@ -138,8 +163,10 @@ Patch 6 (a `floor: false` flag) was planned and never needed: the city never cal
 - The solids and every query on them indexed by place.
 - Layered cells, so a bridge, an elevated road or a tunnel has space under it.
 
-**Why this one.** The build bears out what planning guessed. Four of the seven patches (1, 2, 3, 7) exist only because
-the districts are cities and not levels, and they carried Ironside and Glass Heights unchanged. MOTOR's floor chunks and
+**Why this one.** The build bears out what planning guessed. Four of the seven patches (1, 2, 3, 7) existed only
+because the districts are cities and not levels, and they carried Ironside and Glass Heights unchanged. Upstream has
+since taken two of the steps (floors baked per chunk, walls found within the view: v0.70.0 and after), and the four are
+still needed on v0.108.11 for the rest. MOTOR's floor chunks and
 its decks are the rest of the same gap, written outside the engine. And the frame time, inside its budgets only after
 L3's work on the drawing (D35), is spent mostly on drawing a big world, not on simulating it: a step's update is about a
 millisecond, against a budget of 1.5. Every other gap a GTA-style game met could be built on top in game code: vehicles,

@@ -110,6 +110,21 @@ export class Bindings {
   codeDown(c) { const v = this.codeValue(c); return /^(LS|RS)/.test(c) ? v > STICK : c === 'Pad6' || c === 'Pad7' ? v > TRIGGER : v > 0; }
   // a key or mouse button: held now, or pressed since the step before (codeValue's last line, without its parsing)
   _keyDown(c) { const I = this.input, R = I.raw; return I.held.has(c) || (!!R && (R.keys.has(c) || (!!R.pressed && R.pressed.has(c)))); }
+  // 52in1's controller chord (AI Hub Catalogue v1, CAT-8), on the pads' raw state as the engine keeps it for its own
+  // presses (my-3D2dge v0.87.0, v0.107.0): Create + Options held together opens the hub's bar, so the game sees neither.
+  // Create is held back a quarter second (Options pressed meanwhile makes it the chord): let go sooner it is a tap (down
+  // for the step it is let go), held it is a press; Options pressed while Create is held is no press until it is let go.
+  // PS (Pad16) is never bound (LOCKED). The same on the game's own page, as a console's chord would be
+  _hubChord() {
+    const D = this._down, c8 = this.codeDown('Pad8'), c9 = this.codeDown('Pad9'); let c = this._cr;
+    if (this._optOff) { if (c9) D.delete('Pad9'); else this._optOff = false; }
+    if (!c8) { if (c && !c.chord && !c.out) D.add('Pad8'); this._cr = null; return; }
+    if (!c) c = this._cr = { t: this.t, chord: c9, out: false };
+    if (c.chord || (!c.out && c9)) { c.chord = true; this._optOff = true; D.delete('Pad8'); D.delete('Pad9'); return; }
+    if (!c.out && this.t - c.t >= .25 - 1e-9) c.out = true;
+    if (!c.out) D.delete('Pad8');
+    else if (c9 && !this._prev.has('Pad9')) { this._optOff = true; D.delete('Pad9'); }
+  }
   /** which context's actions are live: 'onFoot' | 'vehicle' | 'menu' | 'wheel' | 'phone' | 'photo' (held buttons carry over) */
   setContext(c) { if (!this.map[c]) throw new Error('MOTOR: unknown input context ' + c); this.context = c; }
   /** read the devices: call once per step, before any controller reads an action */
@@ -117,6 +132,7 @@ export class Bindings {
     this.t += dt; const prev = this._prev; this._prev = this._down; this._down = prev; this._down.clear(); this._taps.clear();
     const D = this._derive();
     for (const [c, kind] of D.kinds) if (kind === 0 ? this._keyDown(c) : this.codeDown(c)) this._down.add(c);
+    this._hubChord();
     for (const c of this._spent) { if (this._down.has(c)) this._down.delete(c); else this._spent.delete(c); }   // (spent: held on, unseen; let go, free again)
     for (const c of this._down) if (!this._prev.has(c)) this._pressAt[c] = this.t;
     // held modifiers: 'A>B' taps when B goes down while A is held (A is then spent: its release tap won't fire)

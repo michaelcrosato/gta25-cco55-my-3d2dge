@@ -8,7 +8,7 @@ import { GAME } from './about.js';
 import { CONTENT_FILES } from 'virtual:content';
 
 const links = readLinks(), parts = route(links.hash);
-const game = new E.Game({ canvas: 'screen', res: 'ps1', expand: { maxW: 560, maxH: 320 }, view: 'iso', menu: false, corner: false, id: GAME.id });
+const game = new E.Game({ canvas: 'screen', res: 'ps1', expand: { maxW: 1800, maxH: 1400 }, view: 'iso', menu: false, corner: false, id: GAME.id });
 const H = installHandle(game);
 const app = createApp({ game, links });
 expose('content', CONTENT_FILES);

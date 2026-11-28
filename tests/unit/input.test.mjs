@@ -155,3 +155,26 @@ test('rebinding: a held-modifier combo blocks its modifier, not its second butto
   assert.ok(b.rebind('onFoot', 'crouch', 'Pad2').ok, '□ is free once jump leaves it');
   assert.equal(b.rebind('onFoot', 'crouch', 'Pad6').reason, 'conflict', 'L2 is aim\'s');
 });
+
+/* ---- 52in1's controller chord (PLAN-52IN1.md CAT-8): Create + Options held together is the hub's bar ---- */
+const held = (b, I, buttons, secs) => { I.raw.pads[0] = pad(0, { pressed: buttons }); const taps = new Set(); for (let i = 0; i < Math.round(secs * 120); i++) { step(b); for (const a of ['photo', 'pause']) if (b.tap(a)) taps.add(a); } return taps; };
+test('Create tapped opens photo mode when let go, not as it goes down; held, at a quarter second', () => {
+  const I = fakeInput([pad(0)]), b = new Bindings(I); b.setContext('onFoot');
+  assert.deepEqual([...held(b, I, [8], .1)], [], 'not while it is down a tenth of a second');
+  assert.deepEqual([...held(b, I, [], .05)], ['photo'], 'a tap, when let go');
+  held(b, I, [], .5);
+  I.raw.pads[0] = pad(0, { pressed: [8] }); step(b, 29); assert.ok(!b.down('photo')); step(b, 2); assert.ok(b.down('photo'), 'held a quarter second: a press');
+});
+test('Create then Options within a quarter second is the hub\'s chord: the game sees neither, until both are let go', () => {
+  const I = fakeInput([pad(0)]), b = new Bindings(I); b.setContext('onFoot');
+  const seen = new Set([...held(b, I, [8], .1), ...held(b, I, [8, 9], 1.2), ...held(b, I, [9], .3), ...held(b, I, [], .2)]);
+  assert.deepEqual([...seen], [], 'no photo mode and no pause');
+  assert.deepEqual([...held(b, I, [9], .05)], ['pause'], 'Options alone pauses again once both were let go');
+});
+test('Options pressed while Create is held is no press; Options alone pauses at once', () => {
+  const I = fakeInput([pad(0)]), b = new Bindings(I); b.setContext('onFoot');
+  assert.deepEqual([...held(b, I, [9], 1 / 120)], ['pause'], 'at once');
+  held(b, I, [], .2); held(b, I, [8], .4);
+  assert.deepEqual([...held(b, I, [8, 9], .5)], [], 'no pause under a held Create');
+  assert.ok(b.down('photo'), 'Create, held past its quarter second, stays a press');
+});

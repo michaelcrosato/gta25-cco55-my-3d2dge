@@ -72,3 +72,18 @@ test('the engine\'s own audio.bus (v0.86.0) gives MOTOR the effects, music, voic
   A.setVolume(.4); assert.equal(master.gain.value, .4); A.mute(true); assert.equal(master.gain.value, 0, 'mute holds for whatever plays through them');
   A.mute(false); A.musicVolume = .5; A.duck(true); assert.ok(Math.abs(music.gain.value - .5 * .35) < 1e-9, 'the ducking too');
 });
+
+test('inside 52in1 (SET-1) the music bus is times its Music volume and the effects and voices are times its Sound effects, again on change', () => {
+  const nodes = [], node = kind => { const n = { kind, to: [], gain: { value: 1 }, connect(t) { n.to.push(t); return t; }, disconnect() {} }; nodes.push(n); return n; };
+  class FakeAC { constructor() { this.state = 'running'; this.sampleRate = 8000; this.currentTime = 0; this.destination = node('destination'); } createGain() { return node('gain'); } createBuffer(ch, len) { return { getChannelData: () => new Float32Array(len) }; } resume() { return Promise.resolve(); } }
+  const fns = [], hub = { music: .5, effects: .25, addEventListener: (type, fn) => { if (type === 'change') fns.push(fn); } };
+  const win = { AudioContext: FakeAC, addEventListener() {}, AIHubSettings: hub }, ctx = { console: { log() {}, warn() {}, error() {} }, navigator: { getGamepads: () => [] }, window: win, addEventListener() {} };
+  vm.createContext(ctx); vm.runInContext(readFileSync(ENGINE, 'utf8'), ctx, { filename: 'my-3d2dge.js' });
+  const Ea = ctx.My3D2dge || win.My3D2dge, game = new Ea.Game({ headless: true }).start({ update() {}, draw() {} }), A = game.audio;
+  game.headless = false; A.failed = null; A.musicVolume = .8; A.sfxVolume = 1; A.voiceVolume = 1;
+  const music = A.bus('music'), sfx = A.bus('sfx'), voice = A.bus('voice'), near = (a, b) => Math.abs(a - b) < 1e-9; A.applyVolume();
+  assert.ok(near(music.gain.value, .8 * .5) && near(sfx.gain.value, .25) && near(voice.gain.value, .25), `music ${music.gain.value}, effects ${sfx.gain.value}, voices ${voice.gain.value}`);
+  hub.music = 1; hub.effects = .5; assert.ok(fns.length >= 1, 'it listens for the player\'s changes'); for (const f of fns) f();
+  assert.ok(near(music.gain.value, .8) && near(sfx.gain.value, .5), 'again on change');
+  assert.equal(A.bus('master').gain.value, A.volume, 'the master volume is the hub\'s to apply, never the game\'s');
+});

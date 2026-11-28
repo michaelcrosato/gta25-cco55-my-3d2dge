@@ -2431,3 +2431,59 @@ and where it landed.
   page); on the first run of the unit and sim suites three of 475 tests failed, all for moved names (the arcade's module,
   `isFront`, the cache's key), none for the simulation.
 - **Answered:** the plan's calls. **Landed in:** U1.
+
+## D55 · 2026-11-28 · U2: the page's card on the wall, the whole window at every shape, the hub's controller chord
+- **Asked:** `PLAN-52IN1.md` U2: the catalogue's head (CAT-1, CAT-2), the whole window (CAT-4), the frame's rules
+  (CAT-5, CAT-6, CAT-8, CAT-10), with the hub's checker in the gate.
+- **Decided:**
+  - **The head** opens as AI Hub Catalogue v1 gives it: `<meta charset>` at byte 63 (the Source Information comment,
+    which GOAL.md wants in the HTML header, moved inside `<head>` after the tags), the card (`<title>` as
+    `NAME — TAGLINE`, the description, `theme-color` `#ff7a2a` from MOTO's gradient, the inline icon) and the hub tags,
+    from `src/about.js`'s `HUB`, one source as the Source Information is. Placeholders wait for the session client
+    (U4) and the line list (U6). The values are the plan's (3.2): the description says isometric, where the wall's
+    override says top-down.
+  - **The hub's checker in `npm test`:** `tools/catalogue-gate.mjs` runs the vendored `catalogue-check.mjs --offline` on a
+    package made from `dist/`; each problem left is owed by a named later milestone (hub:model and hub:effort, U7's
+    stamp; the covers, U7; hub:session, U4; game-lines, U6; navigator.hid, U3), and one no longer reported fails the
+    step too, so the list only shrinks. From 10 ✗ and 3 ! (1.3) it is 4 ✗ and 2 !, all owed.
+  - **The whole window:** `expand`'s caps rise from 560 x 320 to 1800 x 1400. At 16:9 nothing changes (480 x 270 at
+    1080p, the perf gate's shape); wider and taller windows show more city instead of bands, and a desktop window at a
+    device scale of 1 keeps whole-number pixels (the engine's own rule), so odd shapes draw more pixels rather than
+    blur. `tests/e2e/window.mjs` (an `npm test` step) asks the engine's screen at eleven shapes; `test:full` adds the UI
+    audit at 21:9 and upright.
+  - **The hub's chord in MOTOR's bindings** (CAT-8): MOTOR reads the pads raw (GTM-PATCH 4), where the engine's own
+    Create hold doesn't reach, so `bindings._hubChord()` does the same: Create held back a quarter second, Create +
+    Options the hub's and no one's, Options under a held Create no press. A tap of Create still opens photo mode, on
+    release. PS stays locked out of rebinding.
+  - **The rest of the frame's rules hold already:** the arcade kit's "dialog" left with the upgrade (the new kit calls
+    no `prompt`); `localStorage.clear()` left with GTM-PATCH 9; patch 9 itself no longer names the hub's prefix, which
+    the checker reads as touching it; the smoke and the window test fail on a console error; nothing opens a window
+    or navigates.
+- **Proved** by `tests/unit/hub-head.test.mjs`, the catalogue step, `tests/e2e/window.mjs` (it fails at 2100 x 900 and
+  every wider shape on the old caps: bands of 210 to 800 px), and three new input tests (failing without the chord).
+- **Answered:** the plan's calls. **Landed in:** U2.
+
+## D56 · 2026-11-28 · U3: the player's volumes and the DualSense through 52in1's channel
+- **Asked:** `PLAN-52IN1.md` U3: SET-1 to SET-4 (AI Hub Catalogue v1, *Settings and the DualSense*).
+- **Decided:**
+  - **Volumes (SET-1)** come with the engine: MOTOR's sounds all play through the engine's buses (its voices and
+    sequencer on `sfx`, the radio and the score on `music`; nothing connects to the context's destination itself), and
+    upstream's volume chain multiplies them by 52in1's Music and Sound effects (v0.108.0), again on `change`, never
+    applying a master volume. The game's own volume settings still multiply.
+  - **Rumble (SET-2)** stays the game's, scaled by the hub: inside 52in1 it goes by the Gamepad API (the hub's channel
+    has no motors), on a page of its own by WebHID's report as L7 built it.
+  - **The DualSense (SET-3):** `src/motor/input/hub-dualsense.js`'s `HubDualSense` wears `DualSenseHID`'s face, so
+    `Haptics` drives either: inside 52in1 the light bar and the adaptive triggers go through
+    `AIHubSettings.dualsense` (MOTOR's Sony-zone effects as the hub's `resist`, `weapon`, `vibrate`), each only while the
+    player allows it there, only what changed; the player lights are the hub's (the seat); turned off, the triggers let
+    go and the light bar goes back to the hub. `dualSenseFor(game)` never reads `navigator.hid` inside the hub. Upstream's
+    `engine/modules/dualsense.js` does the same, but its `attach()` puts rows in the engine's `game.settings`, which the
+    game doesn't use (D23): adapting MOTOR's own path cost less than moving the settings.
+  - **The tag (SET-4):** `hub:dualsense` names `light bar, adaptive triggers, haptics`; the game's `gamepad` tag holds.
+    The checker's warning that the page opens a controller itself stays, answered in `tools/catalogue-gate.mjs` (WebHID
+    on the game's own page only).
+  - `docs/QA-DUALSENSE.md` gets section 7b, for a person with the pad on 52in1.
+- **Proved** by `tests/unit/hub-dualsense.test.mjs` (the effects' mapping; only changes sent, each flag honoured, the light
+  bar given back; WebHID never read inside the hub; the rumble's path in and out of it) and
+  `tests/unit/engine-upstream.test.mjs` (52in1's volumes on MOTOR's buses, and again on `change`).
+- **Answered:** the plan's calls. **Landed in:** U3.

@@ -11553,10 +11553,10 @@ const SESSION = (() => {
     env: { innerWidth, innerHeight, devicePixelRatio: window.devicePixelRatio || 1, safe: null, media: {}, fullscreenEnabled: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), languages: Array.from(navigator.languages || []) },   // (languages: a replay chooses the game's language as this browser did)
     storage: [], frames: [], events: [], pads: [], checks: [], schema: SCHEMA };
   // GTM-PATCH(9): a session keeps the page's own storage only: the keys under the prefixes the page names in
-  // globalThis.MY3D2DGE_SESSION_KEYS before the engine loads (by default the engine's 'my3d2dge:' and 'lang:'), never the
-  // hub's 'ai-hub:'; a replay removes just those before it restores them. In 52in1 every game shares one storage, and
-  // clear() would wipe the other games' saves (AI Hub Catalogue v1, In the hub)
-  const keep = (P => k => typeof k === 'string' && !k.startsWith('ai-hub:') && P.some(p => k.startsWith(p)))(Array.isArray(globalThis.MY3D2DGE_SESSION_KEYS) ? globalThis.MY3D2DGE_SESSION_KEYS : ['my3d2dge:', 'lang:']);
+  // globalThis.MY3D2DGE_SESSION_KEYS before the engine loads (by default the engine's 'my3d2dge:' and 'lang:'), so never
+  // another page's or the hub's own; a replay removes just those before it restores them. In 52in1 every game shares one
+  // storage, and clear() would wipe the other games' saves (AI Hub Catalogue v1, In the hub)
+  const keep = (P => k => typeof k === 'string' && P.some(p => k.startsWith(p)))(Array.isArray(globalThis.MY3D2DGE_SESSION_KEYS) ? globalThis.MY3D2DGE_SESSION_KEYS : ['my3d2dge:', 'lang:']);
   if (!R) try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (keep(k)) rec.storage.push([k, localStorage.getItem(k)]); } } catch (e) { /* no storage */ }   // GTM-PATCH(9)
   else try {   // (what the recorded page kept under its own name goes under this one's: a replay runs on another copy of the page)
     const was = R.href ? pageKey(R.href) : null, now = pageKey(), mine = /^(my3d2dge:settings:|my3d2dge:save:|lang:)([\s\S]*)$/;

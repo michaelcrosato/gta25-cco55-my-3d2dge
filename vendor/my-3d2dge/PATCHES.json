@@ -29,12 +29,12 @@
     {
       "n": 9,
       "file": "engine/my-3d2dge.js",
-      "title": "Session recorder: the page's own storage keys only (MY3D2DGE_SESSION_KEYS), never ai-hub:, and no localStorage.clear() on a replay"
+      "title": "Session recorder: the page's own storage keys only (the prefixes it names in MY3D2DGE_SESSION_KEYS, never another page's or the hub's), and no localStorage.clear() on a replay"
     }
   ],
   "files": {
     "engine/my-3d2dge.js": {
-      "sha256": "94a469ae2e461dd508f134849ee27479b496d72380f2370b84e17acdfc07facb"
+      "sha256": "27bc8706e5340fffbf9c6f0e07a53db0c237a2c17459ae4693f196f693af3d9f"
     }
   },
   "retired": [
