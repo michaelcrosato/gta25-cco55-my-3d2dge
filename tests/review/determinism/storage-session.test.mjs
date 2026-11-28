@@ -19,15 +19,15 @@ test('a recording keeps the game\'s own keys only; a replay restores them and le
     await page.goto(PAGE + '#title');
     await page.evaluate(([ours, theirs]) => { localStorage.clear(); for (const [k, v] of Object.entries(theirs)) localStorage.setItem(k, v); localStorage.setItem(ours, '{"a":1}'); }, [OURS, THEIRS]);
     await page.goto(PAGE + '?record=1#title');
-    await page.waitForFunction(() => window.My3D2dge && My3D2dge.session && My3D2dge.session.recording && My3D2dge.session.data, null, { timeout: 30000 });
-    const rec = await page.evaluate(() => JSON.parse(JSON.stringify(My3D2dge.session.data)));
+    await page.waitForFunction(() => window.My3D2dge && window.My3D2dge.session && window.My3D2dge.session.recording && window.My3D2dge.session.data, null, { timeout: 30000 });
+    const rec = await page.evaluate(() => JSON.parse(JSON.stringify(window.My3D2dge.session.data)));
     assert.deepEqual(rec.storage.map(([k]) => k), [OURS], 'the recording carries the game\'s own key alone');
     // a replay of a recording that (by an older engine, or by hand) carries other keys too
     rec.storage = [[OURS, '{"a":2}'], ['other-game:save', 'forged'], ['ai-hub:settings', 'forged']];
     const replay = await ctx.newPage();
     await replay.addInitScript(r => { window.__my3d2dgeReplay = r; }, rec);
     await replay.goto(PAGE + '#title');
-    await replay.waitForFunction(() => window.My3D2dge && My3D2dge.session && My3D2dge.session.replaying, null, { timeout: 30000 });
+    await replay.waitForFunction(() => window.My3D2dge && window.My3D2dge.session && window.My3D2dge.session.replaying, null, { timeout: 30000 });
     const store = await replay.evaluate(() => Object.fromEntries(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).map(k => [k, localStorage.getItem(k)])));
     for (const [k, v] of Object.entries(THEIRS)) assert.equal(store[k], v, k + ' untouched by the replay');
     assert.equal(store[OURS], '{"a":2}', 'the game\'s own key restored from the recording');
