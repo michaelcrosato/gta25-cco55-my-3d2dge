@@ -25,7 +25,7 @@ test('four stars stay four after starting a MAYHEM at its skull and quitting it,
     const { game, gtm, C, w } = await wanted4('#play/safehouse'), p = gtm.crew.ped, q = gtm.city.poi('fish-market');
     p.place(q.x + 80, q.y, 0); game.advance(.25); p.place(q.x, q.y, 0); p.mover.vx = p.mover.vy = 0; game.advance(.25);
     assert.equal(C.card && C.card.id, 'activity', 'the skull\'s card');
-    assert.deepEqual([C.card.items[0].disabled, C.card.items[0].sub], [true, 'NOT WHILE WANTED'], 'START is refused while wanted');
+    assert.deepEqual([C.card.items[0].disabled, gtm.motor.str(C.card.items[0].sub)], [true, 'NOT WHILE WANTED'], 'START is refused while wanted');
     const before = w.stars; C.card.items[0].act();
     for (let i = 0; i < 40 && !C.R.timer; i++) game.advance(.25);   // (its lines, then the clock)
     const running = w.stars; C.R.quit('player'); game.advance(3);
@@ -36,7 +36,7 @@ test('four stars stay four after starting a MAYHEM at its skull and quitting it,
     const v = gtm.fleet.spawn('cruiser', p.x + 40, p.y + 40, 0); v.sit(p, 0); p.place(v.x, v.y, v.z); game.advance(.25);
     C.phone(); const row = C.card && C.card.items[0];
     assert.equal(row && row.label, 'VIGILANTE', 'the phone offers the job the car can start');
-    assert.deepEqual([row.disabled, row.sub], [true, 'NOT WHILE WANTED'], 'not while wanted');
+    assert.deepEqual([row.disabled, gtm.motor.str(row.sub)], [true, 'NOT WHILE WANTED'], 'not while wanted');
     const before = w.stars; row.act(); game.advance(2);
     const running = w.stars; C.R.quit('player'); game.advance(3);
     out.vigilante = { before, running, afterQuit: w.stars };

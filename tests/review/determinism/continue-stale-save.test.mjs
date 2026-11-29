@@ -19,7 +19,7 @@ test('CONTINUE resumes the newest save: the autosave written after a slot 1 save
   const s1 = JSON.parse(store.getItem(slotKey('1'))), sa = JSON.parse(store.getItem(slotKey('auto')));
   const stamps = `slot 1: savedAt ${s1.savedAt}, playtime ${s1.playtime.toFixed(1)} s, $${s1.crewFund}; autosave: savedAt ${sa.savedAt}, playtime ${sa.playtime.toFixed(1)} s, $${sa.crewFund}`;
   game.go('title'); game.advance(1);
-  const cont = gtm.ui.screens.top.list.items.find(i => i.label === 'CONTINUE'), offered = cont.sub;
+  const cont = gtm.ui.screens.top.list.items.find(i => gtm.motor.str(i.label) === 'CONTINUE'), offered = gtm.motor.str(cont.sub);   // (a row's words: Lines, U6)
   cont.act(); game.advance(1);
   assert.equal(snap().scene, 'play');
   assert.deepEqual({ offered, fund: gtm.crew.fund }, { offered: 'AUTOSAVE', fund: sa.crewFund }, `CONTINUE offered "${offered}" and loaded $${gtm.crew.fund} (${stamps})`);

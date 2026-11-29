@@ -50,7 +50,7 @@ test('a photo taken in photo mode completes a photo objective: a point near the 
 test('the phone\'s SNAP opens photo mode', async () => {
   const { game, gtm } = await loadGame({ hash: '#play/greasy-spoke', query: { seed: '1999', time: 'day', weather: 'clear' } });
   game.advance(1);
-  gtm.career.phone(); const it = gtm.career.card.items.find(q => q.label === 'SNAP');
+  gtm.career.phone(); const it = gtm.career.card.items.find(q => gtm.motor.str(q.label) === 'SNAP');   // (a line, shown in English)
   assert.ok(it && !it.disabled, 'SNAP on the phone'); it.act(); game.advance(.1);
   assert.equal(gtm.photo.active, true, 'photo mode');
   holdCode(game, 'Escape'); assert.equal(gtm.photo.active, false);

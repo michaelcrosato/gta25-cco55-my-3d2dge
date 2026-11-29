@@ -17,9 +17,10 @@ test('the save the prologue asks for counts the prologue done: its slot loads pa
   assert.equal(snap().career.stage, 'save');
   const door = gtm.city.poi('safehouse');   // (the chapel's door: the step's goto)
   gtm.pilot((dt, p) => { const I = gtm.motor.makeIntent(), dx = door.x - p.x, dy = door.y - p.y, d = Math.hypot(dx, dy); if (d > 4) { I.move[0] = dx / d; I.move[1] = dy / d; } return I; });
-  for (let t = 0; t < 30 && !(C.prompt && /SAVE/.test(C.prompt.text)); t += .25) game.advance(.25);
+  const says = () => (C.prompt ? gtm.motor.str(C.prompt.text) : '');   // (the prompt's line, shown in English)
+  for (let t = 0; t < 30 && !/SAVE/.test(says()); t += .25) game.advance(.25);
   gtm.pilot(null);
-  assert.ok(C.prompt && /SAVE/.test(C.prompt.text), 'the door offers SAVE');
+  assert.ok(C.prompt && /SAVE/.test(says()), 'the door offers SAVE');
   C.prompt.act(); gtm.ui.screens.top.cards.cards.find(c => c.slot === '1').act();   // (△, then SLOT 1)
   const slot1 = JSON.parse(mem.get(C.saves.key('1')));
   for (let t = 0; t < 10 && C.R.state === 'running'; t += .5) game.advance(.5);

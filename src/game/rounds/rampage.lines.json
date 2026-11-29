@@ -1,0 +1,13 @@
+{
+  "lines": {
+    "round.rampage.progress": "{label} {n}/{need}",
+    "round.rampage.seconds_left": "Seconds left"
+  },
+  "notes": {
+    "round.rampage.progress": "An online round's standing, shown by the hub (24 letters at most): {label} is what is counted (RATS, LIMOS), {n} of {need} done.",
+    "round.rampage.seconds_left": "A stat's name on the hub's results: the seconds the player's clock still had."
+  },
+  "max": {
+    "round.rampage.seconds_left": 16
+  }
+}

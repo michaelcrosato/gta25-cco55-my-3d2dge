@@ -1,0 +1,46 @@
+{
+  "lines": {
+    "attract.about": "ABOUT",
+    "attract.about.help": "The game, its engine and its sources",
+    "attract.autosave": "AUTOSAVE",
+    "attract.back": "BACK TO THE DEMO",
+    "attract.bug": "GRAND THEFT MOTO",
+    "attract.demo": "DEMO",
+    "attract.legend": "TAP A ROW  •  A CONTROLLER PLAYS",
+    "attract.menu": "MENU",
+    "attract.note": "BEST WITH A CONTROLLER",
+    "attract.press": "PRESS ANY BUTTON",
+    "attract.press_kiosk": "PRESS ANY BUTTON ON A CONTROLLER",
+    "attract.slot": "SLOT {slot}",
+    "attract.view": "VIEW",
+    "attract.view.auto": "THE SHOW'S",
+    "attract.view.help": "The show's camera, or one view throughout",
+    "attract.view.iso": "ISO",
+    "attract.view.side7": "MODE 7",
+    "attract.view.top": "TOP"
+  },
+  "notes": {
+    "attract.about": "A row in the demo's menu on a touch screen (a kiosk): the credits, and about the game.",
+    "attract.about.help": "The help under the demo menu's ABOUT row.",
+    "attract.autosave": "A name on the demo's leaderboard (LOWTOWN'S MOST WANTED) for the player's autosave, when it has no name of its own.",
+    "attract.back": "A row in the demo's menu on a touch screen: close the menu, the demo goes on.",
+    "attract.bug": "The game's name, small in the corner while the game plays itself (the demo). A name: as the title's logo.",
+    "attract.demo": "A small red badge beside the game's name while the game plays itself: this is a demonstration, not the player.",
+    "attract.legend": "The button legend of the demo's menu on a touch screen: tap a row to choose it; a game controller plays the game.",
+    "attract.menu": "The menu button in the corner of the demo on a touch screen, and the title of the menu it opens.",
+    "attract.note": "Shown when someone taps the screen during the demo on a touch screen: the game is played with a game controller.",
+    "attract.press": "Blinking while the game plays itself (the demo): any button starts playing.",
+    "attract.press_kiosk": "Blinking while the game plays itself on a touch screen: a button on a game controller starts playing.",
+    "attract.slot": "A name on the demo's leaderboard for one of the player's saves: save slot {slot} (1, 2 or 3).",
+    "attract.view": "A row in the demo's menu on a touch screen: the camera view.",
+    "attract.view.auto": "A choice for the VIEW row: the show's own camera (the demo picks the view itself). Shown as < THE SHOW'S >.",
+    "attract.view.help": "The help under the demo menu's VIEW row.",
+    "attract.view.iso": "A choice for the VIEW row: the isometric view (ISO, as in the game's settings).",
+    "attract.view.side7": "A choice for the VIEW row: MODE 7, the side-scrolling camera (as in the game's settings).",
+    "attract.view.top": "A choice for the VIEW row: the top-down view."
+  },
+  "max": {
+    "attract.demo": 5
+  },
+  "names": ["Grand Theft Moto"]
+}

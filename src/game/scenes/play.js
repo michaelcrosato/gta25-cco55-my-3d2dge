@@ -28,13 +28,15 @@
 import { E, def, get, all, expose, BUS, RNG, TUNE, knob, FloorChunks, WorldClock, Weather, Drawbridge, Transit, Crossings, Arcade, skyAt, indoorSky, InteriorRun, drawBoxModel, carModel,
   Ped, Crew, Combat, CombatFX, Wheel, WeaponWheel, wheelPointer, drawPedHud, drawAimMarks, losClear, clearIntent, makeIntent,
   Fleet, VehicleFX, drawVehicle, drawTrain, drawVehicleHud, spawnFleet, boardingFor, inReach, exitFor, standable, boxDistance, stationLabel, modelOf, SpeedZoom, CityLife, AutoPlayer, roadsOf, flyer, aloft,
-  Radar, drawWanted, hudLayout, drawSubtitle, setting, toggled, flashScale, resetActorIds, DIFFICULTY, Onboarding, Radio, AudioDirector, SfxMap, Rumble, Haptics, PhotoMode, Overlays, devScreen, WEATHERS } from '../../motor/index.js';
+  Radar, drawWanted, hudLayout, drawSubtitle, setting, toggled, flashScale, resetActorIds, DIFFICULTY, Onboarding, Radio, AudioDirector, SfxMap, Rumble, Haptics, PhotoMode, Overlays, devScreen, WEATHERS, lines, str, up } from '../../motor/index.js';
 import { VIGNETTE_PROPS } from '../characters/vignette-props.js';
 import { Career } from './career.js';
 import { cityFor, citySeed } from './lowtown.js';
 import { pauseScreen } from '../ui/pause.js';
 import { TIPS } from '../ui/tips.js';
 import { makeSaves, blankSave, normalizeSave } from '../save.js';
+import LINES from './play.lines.json' with { type: 'json' };
+const T = lines(LINES, 'play');   // (its words: play.lines.json, U6)
 
 /** the perf stand-ins: walkers and parked cars at fixed offsets round the focus (a seeded spread, the same each run).
  *  The walkers are the engine's classic rigs, the crowd's look (D13): the protagonists keep the detailed one */
@@ -54,8 +56,8 @@ knob('Wanted', 'bailFee', 'Bail', 250, 0, 5000, 10, 'What NABBED costs ($), the 
 knob('Wanted', 'resprayFee', 'Respray', 100, 0, 5000, 10, 'What Spray & Pray charges to lose the stars ($)');
 knob('Wanted', 'cardTime', 'WRECKED and NABBED last', 3.2, 1, 10, .1, 'Seconds the card shows before the respawn');
 const NOAIM = { candidates: [], level: 'off' };
-const REFUSED = { wanted: 'NOT WHILE WANTED', mission: 'NOT DURING THIS JOB', down: 'THEY\'RE IN NO STATE', busy: '', same: '', unknown: '' };
-const DOWN = { wrecked: { text: 'WRECKED', color: '#ff3a3a', tint: ['#280000', .35] }, nabbed: { text: 'NABBED', color: '#5a9aff', tint: ['#000828', .35] } };
+const REFUSED = { wanted: T('refused.wanted'), mission: T('refused.mission'), down: T('refused.down'), busy: null, same: null, unknown: null };   // (by the crew's reason code)
+const DOWN = { wrecked: { text: T('down.wrecked'), color: '#ff3a3a', tint: ['#280000', .35] }, nabbed: { text: T('down.nabbed'), color: '#5a9aff', tint: ['#000828', .35] } };
 const DOOR_R = 22, DOOR_FADE = .3;   // (how near a door's spot you stand to go through it; each half of its fade, s)
 
 export const PLAY = {
@@ -115,16 +117,16 @@ export const PLAY = {
       for (const v of fleet.near(p.x, p.y, 70)) { if (!inReach(p, v)) continue; const plan = boardingFor(p, v, 0); if (plan && (!best || plan.dist < best.dist)) best = plan; }
       return best;
     }
-    const PROMPT = { enterCar: 'GET IN', carjack: 'JACK', mount: 'RIDE', breakIn: 'BREAK IN' };
+    const PROMPT = { enterCar: 'prompt.get_in', carjack: 'prompt.jack', mount: 'prompt.ride', breakIn: 'prompt.break_in' };   // (by the boarding's kind: its prompt's line)
     // what a pickup does for the one who walks over it (true: it was used)
     function take(p, k) {
       const c = career && career.take(p, k); if (c !== null && c !== undefined) return c;   // (a Moto Token, a mission's item)
       if (k.kind === 'health') { if (p.vitals.health >= 100) return false; p.vitals.heal(k.amount); return true; }
       if (k.kind === 'armor') { if (p.vitals.armor >= 100) return false; p.vitals.addArmor(k.amount); return true; }
-      if (k.kind === 'weapon') { const had = p.inv.has(k.item); p.inv.give(k.item, k.amount); if (!had) toast = { text: (get('weapons', k.item)?.name || k.item).toUpperCase(), t: 2 }; BUS.emit('pickup', { item: k.item, by: p.id }); return true; }
+      if (k.kind === 'weapon') { const had = p.inv.has(k.item); p.inv.give(k.item, k.amount); if (!had) toast = { text: get('weapons', k.item)?.name || k.item, caps: true, t: 2 }; BUS.emit('pickup', { item: k.item, by: p.id }); return true; }
       if (k.kind === 'ammo') { if (!p.inv.has(k.item)) return false; p.inv.give(k.item, k.amount); return true; }
-      if (k.kind === 'cash') { crew.fund += k.amount; BUS.emit('cash', { amount: k.amount, reason: 'pickup' }); toast = { text: '+$' + k.amount, t: 1.5 }; return true; }
-      if (k.kind === 'bribe') { const W = wanted(); if (!W || !W.stars) return false; W.lose(1); BUS.emit('pickup', { item: 'bribe', by: p.id }); toast = { text: 'BRIBED  \u2605 -1', t: 2 }; return true; }   // (a star off; left lying with none)
+      if (k.kind === 'cash') { crew.fund += k.amount; BUS.emit('cash', { amount: k.amount, reason: 'pickup' }); toast = { text: T('toast.cash', { amount: String(k.amount) }), t: 1.5 }; return true; }
+      if (k.kind === 'bribe') { const W = wanted(); if (!W || !W.stars) return false; W.lose(1); BUS.emit('pickup', { item: 'bribe', by: p.id }); toast = { text: T('toast.bribed'), t: 2 }; return true; }   // (a star off; left lying with none)
       BUS.emit('pickup', { item: k.kind, by: p.id }); return true;
     }
     const wanted = () => life && life.wanted;
@@ -135,9 +137,9 @@ export const PLAY = {
     function respawn(kind, who = null) {
       const p = who || hero(), poi = city.poi(kind === 'nabbed' ? 'precinct' : 'hospital'), fee = kind === 'nabbed' ? TUNE.bailFee : TUNE.hospitalFee;   // (who: the one who went down)
       // (out on the sidewalk in front, the nearest within 4 tiles: a forecourt has its trees, and one stood in front of them)
-      const T = city.T, cx = Math.floor(poi.x / T), cy = Math.floor(poi.y / T); let at = null;
+      const TS = city.T, cx = Math.floor(poi.x / TS), cy = Math.floor(poi.y / TS); let at = null;   // (TS: a tile's size; T is the lines')
       for (let r = 0; r <= 4 && !at; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++)
-        if (Math.max(Math.abs(dx), Math.abs(dy)) === r && city.surfaceAt(cx + dx, cy + dy) === 'walk' && city.walkable(cx + dx, cy + dy) && (!at || Math.hypot(dx, dy) < at.d)) at = { x: (cx + dx + .5) * T, y: (cy + dy + .5) * T, d: Math.hypot(dx, dy) };
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === r && city.surfaceAt(cx + dx, cy + dy) === 'walk' && city.walkable(cx + dx, cy + dy) && (!at || Math.hypot(dx, dy) < at.d)) at = { x: (cx + dx + .5) * TS, y: (cy + dy + .5) * TS, d: Math.hypot(dx, dy) };
       at = at || poi;
       if (p.seat) p.seat.vehicle.unseat(p); p.boarding = null;
       if (p.dead) p.revive(at.x, at.y); else { p.place(at.x, at.y, 0); p.mover.vx = p.mover.vy = 0; }
@@ -145,7 +147,7 @@ export const PLAY = {
       const paid = Math.min(crew.fund, fee); crew.fund -= paid; BUS.emit('cash', { amount: -paid, reason: kind === 'nabbed' ? 'bail' : 'hospital' });
       if (life && life.police) life.police.reset(kind);
       game.cam.snap = true;   // (a cut to the hospital or the precinct, not a slide across town)
-      toast = { text: (kind === 'nabbed' ? 'BAIL  -$' : 'HOSPITAL BILL  -$') + paid, t: 2.5 };
+      toast = { text: T(kind === 'nabbed' ? 'toast.bail' : 'toast.hospital', { amount: String(paid) }), t: 2.5 };
       BUS.emit('respawn', { kind, x: Math.round(at.x), y: Math.round(at.y) });
     }
     // Spray & Pray's bay: its frontage out at the curb, in front of the door (the door stands back across the sidewalk,
@@ -159,14 +161,14 @@ export const PLAY = {
     // Spray & Pray: drive in wanted and out of sight, pay, and the car comes out another colour with the stars gone
     function respray(p, v) {
       const W = wanted(), at = sprayBay(); if (!W || !W.stars || !at || v.driver !== p || v.speed > 40 || Math.hypot(v.x - at[0], v.y - at[1]) > 44) { inShop = false; return; }
-      if (W.seen) { if (!inShop) toast = { text: 'NOT WHILE THEY\'RE WATCHING', t: 2 }; inShop = true; return; }   // (said once a visit; out of sight, it goes ahead)
+      if (W.seen) { if (!inShop) toast = { text: T('toast.watched'), t: 2 }; inShop = true; return; }   // (said once a visit; out of sight, it goes ahead)
       if (inShop === 'broke') return; inShop = true;
-      if (crew.fund < TUNE.resprayFee) { toast = { text: 'NO MONEY, NO PAINT  $' + TUNE.resprayFee, t: 2 }; inShop = 'broke'; return; }
-      if (crew.fund < TUNE.resprayFee) { toast = { text: 'NO MONEY, NO PAINT  $' + TUNE.resprayFee, t: 2 }; return; }
+      if (crew.fund < TUNE.resprayFee) { toast = { text: T('toast.broke', { fee: String(TUNE.resprayFee) }), t: 2 }; inShop = 'broke'; return; }
+      if (crew.fund < TUNE.resprayFee) { toast = { text: T('toast.broke', { fee: String(TUNE.resprayFee) }), t: 2 }; return; }
       crew.fund -= TUNE.resprayFee; BUS.emit('cash', { amount: -TUNE.resprayFee, reason: 'respray' });
       const pal = v.def.palette || [v.color], next = pal[(Math.max(0, pal.indexOf(v.color)) + 1) % pal.length]; v.color = next !== v.color ? next : '#' + ((parseInt(v.color.slice(1), 16) ^ 0x5a5a5a) >>> 0).toString(16).padStart(6, '0');
       v.flats = 0; if (v.body) v.body.flat = 0;
-      W.clear('respray'); BUS.emit('respray', { vehicle: v.id, color: v.color }); toast = { text: 'RESPRAYED  -$' + TUNE.resprayFee, t: 2.5 };
+      W.clear('respray'); BUS.emit('respray', { vehicle: v.id, color: v.color }); toast = { text: T('toast.resprayed', { fee: String(TUNE.resprayFee) }), t: 2.5 };
     }
     // the player's aim assist and the damage they take (Settings, GAME): theirs to choose; the bot's always the defaults,
     // and a 52in1 round's (one set of rules on every copy, whatever a player sets from the pause: PLAN-52IN1.md 3.3)
@@ -178,7 +180,7 @@ export const PLAY = {
       const ANG = { dex: Math.PI, viv: -Math.PI / 2, gus: 0 };
       const items = crew.order.map(id => {
         const m = crew.member(id), ch = chOf(id), hood = city.hoodAtPoint(m.ped.x, m.ped.y), ok = crew.canSwitch(id, { wanted: stars() });
-        return { id, label: ch.name, sub: id === crew.active ? 'YOU' : `${hood ? hood.name : 'Lowtown'}  ${Math.round(m.ped.health)}%`, color: ch.color, angle: ANG[id], disabled: id !== crew.active && !ok.ok,
+        return { id, label: ch.name, sub: id === crew.active ? T('wheel.you') : T('wheel.where', { place: hood ? hood.name : T('lowtown'), health: Math.round(m.ped.health) }), color: ch.color, angle: ANG[id], disabled: id !== crew.active && !ok.ok,
           icon: (g, x, y, r) => { const s = Math.round(r * 1.6); m.ped.rig.portrait(g, Math.round(x - s / 2), Math.round(y - s / 2), s, { frame: false, bg: null }); } };
       });
       return { items, sel: Math.max(0, crew.order.indexOf(crew.active)) };
@@ -192,10 +194,10 @@ export const PLAY = {
           stars: () => stars(), setStars: n => { const w = life && life.wanted; if (w) { if (n) w.set(n, 'dev'); else w.clear(); } },
           pois: city.pois.filter(q => q.kind !== 'door').map(q => q.id), teleport: id => { const q = city.poi(id); if (q) { const n = roadsOf(city).walks.nearestNode(q.x, q.y, 400); hero().place(n ? n.x : q.x, n ? n.y : q.y); game.cam.snap = true; } },
           vehicles: all('vehicles').map(d => d.id), spawn: id => { const p = hero(), v = fleet.spawn(id, p.x + 40, p.y, 0, { owner: 'world' }); if (v) fleet.wake(v); } },
-        go: { missions: all('missions').map(m => ({ id: m.id, title: (m.title || m.id).toUpperCase(), stages: (m.stages || []).map(s => s.id) })), activities: all('activities').map(a => ({ id: a.id, title: (a.title || a.id).toUpperCase(), levels: a.levels || 1 })),
+        go: { missions: all('missions').map(m => ({ id: m.id, title: up(m.title || m.id), stages: (m.stages || []).map(s => s.id) })), activities: all('activities').map(a => ({ id: a.id, title: up(a.title || a.id), levels: a.levels || 1 })),
           start: (id, q) => career.startMission(id, q), zones: all('provingZones').map(z => z.id), zone: id => game.go('proving', { route: ['proving', id] }),
           // (a district the career plays, the game carried there as by a crossing, at its safehouse)
-          districts: all('districts').filter(d => d.career).map(d => ({ id: d.id, name: d.name.toUpperCase(), go: () => game.go('play', { carry: carryOut(d.id, { stars: 0, vehicle: null }) }) })) } }));
+          districts: all('districts').filter(d => d.career).map(d => ({ id: d.id, name: up(d.name), go: () => game.go('play', { carry: carryOut(d.id, { stars: 0, vehicle: null }) }) })) } }));
       return true;
     }
     // into photo mode, when free to (not in the demo, a card, a wheel, the switch, a fade, WRECKED or NABBED)
@@ -297,7 +299,7 @@ export const PLAY = {
       const F = cab.arcade.frame, kit = cab.arcade.kit, h = Math.round(H * .8), w = Math.round(h * kit.res[0] / kit.res[1]), x = Math.round((W - w) / 2), y = Math.round(H * .08);
       g.fillStyle = 'rgba(5,4,14,.82)'; g.fillRect(0, 0, W, H);
       g.fillStyle = '#14122a'; g.fillRect(x - 10, y - 18, w + 20, h + 26); g.fillStyle = kit.color; g.fillRect(x - 10, y - 18, w + 20, 12);
-      E.font.text(g, kit.title, Math.round(W / 2), y - 16, '#07061a', { align: 'center', outline: false });
+      E.font.text(g, str(kit.title), Math.round(W / 2), y - 16, '#07061a', { align: 'center', outline: false });
       if (F) { g.imageSmoothingEnabled = false; g.drawImage(F.img, 0, 0, F.w, F.h, x, y, w, h); }
     }
     function closeCabinet() { if (!cab) return; const A = cab.arcade; BUS.emit('arcadeClose', { kit: A.kit.id, best: A.state.best }); A.dispose(); cab = null; }
@@ -355,7 +357,7 @@ export const PLAY = {
       photo: () => enterPhoto(),   // (the phone's SNAP)
       endMission: () => {},
     };
-    const subtitle = (P, name, color, line, y) => { if (setting(game, 'subtitles', true)) drawSubtitle(P, name, color, line, y); };
+    const subtitle = (P, name, color, line, y) => { if (setting(game, 'subtitles', true)) drawSubtitle(P, str(name), color, str(line), y); };   // (a name or a line that is a Line: its words here, where drawn)
     // the GPS line on the radar, in a vehicle: the quickest way by road to the waypoint, or to the job's marker (worked
     // out again twice a second, or when the goal moves: presentation, nothing reads it back)
     let gps = null;
@@ -439,10 +441,10 @@ export const PLAY = {
         const goal = Q('auto') && city.poi(Q('auto'));
         auto = goal ? new AutoPlayer({ city, roads: roadsOf(city), fleet, junctions: life ? life.junctions : null }).goto(goal.x, goal.y) : null;
         footprint.update(hero().x, hero().y);   // (the rings round the focus before the first step: traffic spawns round it)
-        fx = new CombatFX(game); weaponWheel = new WeaponWheel(B); switchWheel = new Wheel({ title: 'CREW' });
-        holdS = 0; toast = broke ? { text: broke === 'empty' ? `NO SAVE IN ${slot === 'auto' ? 'THE AUTOSAVE' : 'SLOT ' + slot}: A NEW GAME` : `${slot === 'auto' ? 'THE AUTOSAVE' : 'SLOT ' + slot} IS DAMAGED: BACKED UP, A NEW GAME`, t: 6 } : null; down = null; prevView = null; slow = 1; stage.top.hold = null; zoom = new SpeedZoom(); vfx = new VehicleFX(game); lastRadio = null; board = null; radar = null; inShop = false;
+        fx = new CombatFX(game); weaponWheel = new WeaponWheel(B); switchWheel = new Wheel({ title: T('wheel.crew') });
+        holdS = 0; toast = broke ? { text: T(broke === 'empty' ? (slot === 'auto' ? 'load.empty_auto' : 'load.empty_slot') : slot === 'auto' ? 'load.damaged_auto' : 'load.damaged_slot', { slot: String(slot) }), t: 6 } : null; down = null; prevView = null; slow = 1; stage.top.hold = null; zoom = new SpeedZoom(); vfx = new VehicleFX(game); lastRadio = null; board = null; radar = null; inShop = false;
         if (inside) { inside.run.dispose(); inside = null; BUS.unmute('world'); } transit = null; door = null; takedown = null;
-        for (const u of unsub) u(); unsub = [BUS.on('encore', () => { toast = { text: 'ENCORE!', t: 3 }; }, 'scene'),   // (the Marching Mimes, flattened)
+        for (const u of unsub) u(); unsub = [BUS.on('encore', () => { toast = { text: T('toast.encore'), t: 3 }; }, 'scene'),   // (the Marching Mimes, flattened)
           BUS.on('busted', e => { if (!down) { down = { kind: 'nabbed', t: 0, by: e.by, who: hero() }; crew.abort(); } }, 'scene'),   // (abort: a switch under way is called off)
           BUS.on('kill', e => { if (e.target === hero().id) lastCause = e.kind || 'unknown'; }, 'scene')];
         game.cam.bounds = v => map.bounds(v);
@@ -466,7 +468,7 @@ export const PLAY = {
         if (carry) arrive(carry);
         expose('career', career); expose('pilot', f => { pilot = f || null; }); expose('context', () => (cab ? 'arcade' : hero().seat ? 'vehicle' : 'onFoot')); expose('sound', sound); expose('radio', radio);   // (context: the controls in use, for a pad pilot)
         expose('crossings', crossings);
-        expose('snapshot', () => { const p = hero(), v = p.seat && p.seat.vehicle; return { scene: 'play', district, view: views.active, hero: [p.x, p.y, p.z].map(v => Math.round(v)), hood: hoodName, time: clock.label(), weather: weather.state,
+        expose('snapshot', () => { const p = hero(), v = p.seat && p.seat.vehicle; return { scene: 'play', district, view: views.active, hero: [p.x, p.y, p.z].map(v => Math.round(v)), hood: str(hoodName), time: clock.label(), weather: weather.state,
           crew: crew.active, health: Math.round(p.health), armor: Math.round(p.armor), weapon: p.inv.current, switching: crew.switching, fund: crew.fund,
           vehicle: v ? v.def.id : null, speed: v ? Math.round(v.speed) : 0, boarding: p.boarding ? p.boarding.plan.kind : null, vehicles: fleet.vehicles.length, awake: fleet.awake, traffic: life && life.traffic ? life.traffic.count : 0, peds: life && life.crowd ? life.crowd.count : 0,
           stars: stars(), down: down ? down.kind : null, interior: inside ? inside.id : null, alarm: inside ? !!inside.run.alarm : false, door: door ? door.id || door.label : null, career: career ? career.debug() : null }; });
@@ -557,7 +559,7 @@ export const PLAY = {
           else if (stairs) { const to = stairs.to, st = stairs; through(() => { p.place(to[0], to[1], to[2]); game.cam.snap = true; BUS.emit('stairs', { station: st.station.name, up: st.up }); }); I = clearIntent(I); }
           else if (lcar) { rails.board(p, lcar.train, lcar.car); BUS.emit('boardL', { station: lcar.train.station }); I = clearIntent(I); }
           else if (career.prompt && !seated) { career.prompt.act(); I = clearIntent(I); }   // (a shop's door, a property, the safehouse)
-          else if (seated && flyer(seated) && !seated.body.landed) toast = { text: 'SET DOWN FIRST', t: 1.5 };   // (a helicopter is left on the ground: L1 / Shift lets it down)
+          else if (seated && flyer(seated) && !seated.body.landed) toast = { text: T('toast.set_down'), t: 1.5 };   // (a helicopter is left on the ground: L1 / Shift lets it down)
           else if (seated) p.leave(exitFor(p, seated, (x, y) => standable(city, x, y, seated.z) && !fleet.near(x, y, 2).some(o => o !== seated && boxDistance(o, x, y) < 4)));   // (on the car's own level: a car on the deck lets out on the deck)
           else if (!inside) { const plan = boardTarget(p); if (plan) p.board(plan); }
         }
@@ -593,7 +595,7 @@ export const PLAY = {
         }
         // what the possessed one drives: its name on getting in, the station when it changes; the driving zoom
         const v = p.seat && p.seat.vehicle;
-        if (v && lastRadio === null) { toast = { text: v.def.name.toUpperCase(), t: 2.2 }; lastRadio = v.radio; }
+        if (v && lastRadio === null) { toast = { text: v.def.name, caps: true, t: 2.2 }; lastRadio = v.radio; }
         else if (v && v.radio !== lastRadio) { lastRadio = v.radio; toast = { text: stationLabel(v.radio), t: 2 }; }
         if (!v) lastRadio = null;
         if (!tour) stage.zoomTo(down && down.kind === 'nabbed' ? 1.6 : zoom.update(dt, !!v, v ? v.speed : 0));   // (the bust camera: in close)
@@ -671,23 +673,23 @@ export const PLAY = {
         if (photo.active) { photo.legend(P); return; }   // (photo mode: the HUD off, the legend only, never in the picture)
         const p = hero(), pv = p.seat && p.seat.vehicle, hold = stage.top.hold, fx0 = hold ? hold.x : pv ? pv.x : p.x, fy0 = hold ? hold.y : pv ? pv.y : p.y;
         const L = hudLayout(P), ch = chOf(crew.active), t = game.real, cx = P.W / 2, vg = crew.vignette;
-        const where = (hoodName || 'LOWTOWN').toUpperCase() + '  •  ' + clock.label() + '  •  ' + (views.spec.label || views.active).toUpperCase();
+        const where = T('hud.where', { place: up(hoodName || T('lowtown')), time: clock.label(), view: up(views.spec.label || views.active) });
         if (!demo && !cab) P.text(where, L.sx0, L.sy0, '#ffe066', { plate: true });   // (the attract mode's bug stands there; the plate: over the Glass Tower's sign it had not read)
         if (!crew.switching && !down) tips.draw(P, L.sx0, L.sy0 + 12);
         if (!crew.switching && !cab) {   // (at the cabinet: its screen and the way back, the street's HUD off as a menu has it)
-          drawPedHud(P, p, { color: ch.color, name: ch.short + '   $' + crew.fund });
+          drawPedHud(P, p, { color: ch.color, name: str(T('hud.cash', { name: ch.short, cash: String(crew.fund) })) });
           radar ||= new Radar(city, { turf: turfOf() }); radar.r = L.R;
           if (!inside) radar.draw(P, L.radar[0], L.radar[1], { focus: [fx0, fy0], heading: pv && !pv.def.tool ? pv.heading : null, player: p, police: life && life.police, blips: career.blips(), route: gpsRoute(pv), t });   // (indoors: no street map)
           drawWanted(P.g, L.stars[0], L.stars[1], wanted(), t);
-          if (pv) drawVehicleHud(P, pv, { radio: stationLabel(pv.radio), speedo: setting(game, 'speedometer', false) });
+          if (pv) drawVehicleHud(P, pv, { radio: str(stationLabel(pv.radio)), speedo: setting(game, 'speedometer', false) });
         }
-        if (inside && inside.run.alarm && Math.floor(t * 2.5) % 2 === 0) P.text('ALARM', Math.round((L.sx0 + P.width(where) + L.sx1 - 86) / 2), L.sy0 + 4, '#ff3a30', { align: 'center', scale: 2 });   // (midway from the line's end to the weapon's box: centred on the screen, THE VELVET CASINO's line had run under it)
-        const prompt = crew.switching || down ? null : door ? [`{onFoot:interact} ${inside ? 'LEAVE' : 'ENTER'}  ${(inside ? (door.id === 'sewer' ? 'BY THE SEWER' : 'TO THE STREET') : door.label || 'DOOR').toUpperCase()}`, inside ? '#7aff8a' : '#ffe066']
-          : cab ? ['{arcade:interact} STEP AWAY', cab.arcade.kit.color] : spot ? [`{onFoot:interact} ${spot.verb || 'PLAY'}  ${spot.label}`, '#5af0ff']
-          : stairs ? [`{onFoot:interact} ${stairs.up ? 'UP TO THE L' : 'DOWN TO THE STREET'}  ${stairs.station.name.toUpperCase()}`, '#7ab8ff']
-          : lcar ? [`{onFoot:interact} BOARD THE L  ${lcar.train.station.toUpperCase()}`, '#7ab8ff']
-          : rails && rails.riding(p) ? (p.onTrain.train.state === 'stop' ? [`{onFoot:interact} GET OFF  ${p.onTrain.train.station.toUpperCase()}`, '#7ab8ff'] : ['ON THE L', '#7ab8ff'])
-          : takedown ? ['{onFoot:attack} TAKEDOWN', '#ff8a5a'] : board ? [`{onFoot:interact} ${board.locked ? PROMPT.breakIn : PROMPT[board.kind]}  ${board.vehicle.def.name.toUpperCase()}`, '#ffe066'] : null;
+        if (inside && inside.run.alarm && Math.floor(t * 2.5) % 2 === 0) P.text(T('hud.alarm'), Math.round((L.sx0 + P.width(where) + L.sx1 - 86) / 2), L.sy0 + 4, '#ff3a30', { align: 'center', scale: 2 });   // (midway from the line's end to the weapon's box: centred on the screen, THE VELVET CASINO's line had run under it)
+        const prompt = crew.switching || down ? null : door ? [inside ? T(door.id === 'sewer' ? 'prompt.leave_sewer' : 'prompt.leave_street') : door.label ? T('prompt.enter', { place: up(door.label) }) : T('prompt.enter_door'), inside ? '#7aff8a' : '#ffe066']
+          : cab ? [T('prompt.step_away'), cab.arcade.kit.color] : spot ? [spot.verb ? T('prompt.spot', { verb: spot.verb, thing: spot.label }) : T('prompt.play', { thing: spot.label }), '#5af0ff']
+          : stairs ? [T(stairs.up ? 'prompt.up_l' : 'prompt.down_street', { station: up(stairs.station.name) }), '#7ab8ff']
+          : lcar ? [T('prompt.board_l', { station: up(lcar.train.station) }), '#7ab8ff']
+          : rails && rails.riding(p) ? (p.onTrain.train.state === 'stop' ? [T('prompt.get_off', { station: up(p.onTrain.train.station) }), '#7ab8ff'] : [T('prompt.on_l'), '#7ab8ff'])
+          : takedown ? [T('prompt.takedown'), '#ff8a5a'] : board ? [T(board.locked ? PROMPT.breakIn : PROMPT[board.kind], { vehicle: up(board.vehicle.def.name) }), '#ffe066'] : null;
         if (prompt && !demo) P.prompt(prompt[0], cx, L.sy1 - 10, { align: 'center', color: prompt[1] });   // (the attract mode's PRESS ANY BUTTON stands there)
         career.hud(P, { blocked: !!prompt || crew.switching, objective: !cab, high: !!stage.mode7, tip: !crew.switching && !down && tips.width(P) ? L.sx0 + tips.width(P) : 0 });
         weaponWheel.draw(P); switchWheel.draw(P);
@@ -695,13 +697,13 @@ export const PLAY = {
         else if (pv && pv.driver === p && pv.radio && pv.radio !== 'off' && radio && setting(game, 'djChatter', true) && !(career.R.lines || career.events.R.lines)) {   // (the radio's words: its DJ, its ads, its callers)
           const ln = radio.line(pv.radio, save.playtime), st = ln && get('stations', pv.radio); if (ln) subtitle(P, ln.name, st ? st.color : '#ffe066', ln.text, L.sy1 - 46);
         }
-        if (crew.switching) P.text(chOf(crew.seq.to).name.toUpperCase(), cx, L.sy1 - 30, chOf(crew.seq.to).color, { align: 'center', scale: 2 });
-        if (toast) P.text(toast.text, cx, L.sy0 + 38, '#ffe066', { align: 'center' });
+        if (crew.switching) P.text(up(chOf(crew.seq.to).name), cx, L.sy1 - 30, chOf(crew.seq.to).color, { align: 'center', scale: 2 });
+        if (toast) P.text(toast.caps ? up(toast.text) : toast.text, cx, L.sy0 + 38, '#ffe066', { align: 'center' });
         if (down && down.t > .6) {   // WRECKED and NABBED: the tint, the bands, the word, what it costs
           const D = DOWN[down.kind]; P.fill(0, 0, P.W, P.H, D.tint[0], D.tint[1]); P.fill(0, 0, P.W, L.sy0 + 8, '#05030c'); P.fill(0, L.sy1 - 8, P.W, P.H - L.sy1 + 8, '#05030c');
           P.fill(0, P.H / 2 - 24, P.W, 50, '#05030c', .66);   // (a band behind the word and the bill: the street's own signs read through nothing)
           P.text(D.text, cx, P.H / 2 - 16, D.color, { align: 'center', scale: 3 });
-          P.text(down.kind === 'nabbed' ? `BAIL $${TUNE.bailFee}  •  THE GUNS ARE GONE` : `THE HOSPITAL BILL  $${TUNE.hospitalFee}`, cx, P.H / 2 + 12, '#f0ecff', { align: 'center' });
+          P.text(down.kind === 'nabbed' ? T('down.bail', { fee: String(TUNE.bailFee) }) : T('down.hospital', { fee: String(TUNE.hospitalFee) }), cx, P.H / 2 + 12, '#f0ecff', { align: 'center' });
         }
         if (transit) { const k = transit.t / DOOR_FADE, a = k < 1 ? k : 2 - k; P.fill(0, 0, P.W, P.H, '#05030c', E.clamp(a, 0, 1)); }   // (a door's fade)
       },

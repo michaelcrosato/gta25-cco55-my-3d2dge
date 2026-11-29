@@ -70,7 +70,9 @@ async function session(size, pass) {
     // the mouse: UI pixels to the page's, then hover or click
     async uiPoint(x, y) { return page.evaluate(([x, y]) => { const L = window.__gtm.ui.layer, r = document.getElementById('ui').getBoundingClientRect(); return [r.left + x * r.width / L.W, r.top + y * r.height / L.H]; }, [x, y]); },
     async clickBox(b, button = 'left') { const [x, y] = await S.uiPoint(b.x + b.w / 2, b.y + b.h / 2); await page.mouse.move(x - 3, y); await page.waitForTimeout(60); await page.mouse.move(x, y); await page.waitForTimeout(90); await page.mouse.down({ button }); await page.waitForTimeout(70); await page.mouse.up({ button }); await page.waitForTimeout(160); },
-    async row(label) { const R = await S.record(); for (const l of R.lists) { const r = l.rows.find(q => q.label === label); if (r) return r; } for (const t of R.tabs) if (t.label === label) return t; throw new Error(`no row or tab "${label}" on ${R.screen}`); },
+    async row(label) {   // (each row and tab by its words as they read: a label may be a Line, U6)
+      const R = await page.evaluate(() => { const g = window.__gtm, s = g.motor.str, R = g.ui.record(); return { screen: R.screen, lists: R.lists.map(l => ({ rows: l.rows.map(q => ({ ...q, label: s(q.label) })) })), tabs: R.tabs.map(t => ({ ...t, label: s(t.label) })) }; });
+      for (const l of R.lists) { const r = l.rows.find(q => q.label === label); if (r) return r; } for (const t of R.tabs) if (t.label === label) return t; throw new Error(`no row or tab "${label}" on ${R.screen}`); },
     async click(label) { await S.clickBox(await S.row(label)); },
     async rightClick() { const R = await S.record(), [x, y] = await S.uiPoint(R.W / 2, R.H / 2); await page.mouse.move(x, y); await page.mouse.down({ button: 'right' }); await page.waitForTimeout(70); await page.mouse.up({ button: 'right' }); await page.waitForTimeout(160); },
     async wheel(dy, at = null) { const R = await S.record(), [x, y] = await S.uiPoint(...(at || [R.W / 2, R.H / 2])); await page.mouse.move(x, y); await page.waitForTimeout(40); await page.mouse.wheel(0, dy); await page.waitForTimeout(160); },

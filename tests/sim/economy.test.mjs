@@ -33,7 +33,7 @@ test('Lead Farm: a purchase is paid and applied; refused for want of cash, at fu
 test('the shop card at the door: △ opens it, ✕ buys the focused item, ○ backs out; at most six items a page', async () => {
   const { game, gtm, snap, input } = await at('greasy-spoke'), C = gtm.career, p = gtm.crew.ped;
   const q = gtm.city.poi('greasy-spoke'); p.place(q.x, q.y); p.vitals.health = 40; gtm.crew.fund = 100; game.advance(.2);
-  assert.ok(C.prompt && /SHOP/.test(C.prompt.text), 'the prompt at the door: ' + (C.prompt && C.prompt.text));
+  assert.ok(C.prompt && /SHOP/.test(gtm.motor.str(C.prompt.text)), 'the prompt at the door: ' + (C.prompt && gtm.motor.str(C.prompt.text)));   // (a line, shown in English)
   input.press('KeyE'); game.advance(1 / 30); input.release('KeyE'); game.advance(.1);
   assert.equal(snap().career.card, 'shop');
   input.press('Enter'); game.advance(1 / 30); input.release('Enter'); game.advance(.1);
@@ -62,9 +62,10 @@ test('the cab skip: the phone\'s Lowtown Cabs, a fade, the fare, and there on fo
   gtm.crew.fund = 500; const fee = C.cabFee(p, q);
   assert.ok(C.cab(q)); game.advance(1);
   assert.ok(Math.hypot(p.x - q.x, p.y - q.y) < 2, 'there'); assert.equal(gtm.crew.fund, 500 - fee);
-  gtm.life.wanted.set(2); C.phone(); C.card.items.find(i => i.label === 'CONTACTS').act();
-  const cabs = C.card.items.find(i => i.label === 'LOWTOWN CABS');
-  assert.ok(/WANTED/.test(cabs.sub), 'said under CONTACTS'); cabs.act();
+  const S = gtm.motor.str;   // (the phone's rows are lines, shown in English)
+  gtm.life.wanted.set(2); C.phone(); C.card.items.find(i => S(i.label) === 'CONTACTS').act();
+  const cabs = C.card.items.find(i => S(i.label) === 'LOWTOWN CABS');
+  assert.ok(/WANTED/.test(S(cabs.sub)), 'said under CONTACTS'); cabs.act();
   assert.ok(C.card.id === 'cabs' && C.card.items.length && C.card.items.every(i => i.disabled), 'every ride refused while wanted'); C.close();
 });
 

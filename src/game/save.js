@@ -1,6 +1,7 @@
 // Grand Theft Moto's save (PLAN.md 7.8): the schema, a blank game, the field checks and the migrations, over MOTOR's
-// SaveStore. Every field is checked and defaulted on load, so a save from any build loads.
-import { SaveStore } from '../motor/index.js';
+// SaveStore. Every field is checked and defaulted on load, so a save from any build loads. A save keeps ids and numbers,
+// never words (AI Hub Languages v1, LNG-6): what a slot shows of where its game is comes from its district's id.
+import { SaveStore, get } from '../motor/index.js';
 
 export const GAME_ID = 'GrandTheftMoto-5S', SCHEMA = 1;
 export const PROTAGONISTS = ['dex', 'viv', 'gus'];
@@ -18,7 +19,7 @@ export function blankProtagonist() {
 }
 /** a new game */
 export function blankSave() {
-  return { schema: SCHEMA, game: GAME_ID, slot: '1', label: 'Lowtown', district: 'lowtown', playtime: 0, gameDay: 0, clock: 23, weather: 'clear', active: 'dex',
+  return { schema: SCHEMA, game: GAME_ID, slot: '1', district: 'lowtown', playtime: 0, gameDay: 0, clock: 23, weather: 'clear', active: 'dex',
     protagonists: Object.fromEntries(PROTAGONISTS.map(p => [p, blankProtagonist()])), crewFund: 250,
     respect: Object.fromEntries(GANGS.map(g => [g, 0])), missions: { done: [], medals: {} }, activities: {}, collectibles: [], stunts: [], properties: [], garage: [],
     completion: 0, rngSeed: 1 };
@@ -34,7 +35,7 @@ function normProtagonist(p) {
  *  player is (EXPANSION.md 2.1; one no build has loads Lowtown: the play scene's choice) */
 export function normalizeSave(d) {
   const b = blankSave(), p = obj(d.protagonists), m = obj(d.missions), r = obj(d.respect);
-  const out = { ...b, schema: SCHEMA, game: GAME_ID, slot: str(d.slot, b.slot), label: str(d.label, b.label), district: str(d.district, b.district), playtime: num(d.playtime, 0, 0), gameDay: num(d.gameDay, 0, 0) | 0,
+  const out = { ...b, schema: SCHEMA, game: GAME_ID, slot: str(d.slot, b.slot), district: str(d.district, b.district), playtime: num(d.playtime, 0, 0), gameDay: num(d.gameDay, 0, 0) | 0,
     clock: num(d.clock, b.clock, 0, 24), weather: str(d.weather, b.weather), active: PROTAGONISTS.includes(d.active) ? d.active : b.active,
     protagonists: Object.fromEntries(PROTAGONISTS.map(k => [k, normProtagonist(p[k])])), crewFund: num(d.crewFund, b.crewFund, 0) | 0,
     respect: Object.fromEntries(GANGS.map(g => [g, num(r[g], 0, -100, 100)])), missions: { done: arr(m.done, x => (typeof x === 'string' ? x : undefined)), medals: obj(m.medals) },
@@ -49,5 +50,8 @@ export const MIGRATIONS = {
     delete out.hero; delete out.money; return out;
   },
 };
+/** what a slot shows of where its game is (the attract's records): its district's name, from the id it keeps (one no
+ *  build has, or none, Lowtown's, as on load). An older save's label ("Lowtown") is passed by, and dropped on load */
+export function placeOf(d) { const D = get('districts', typeof d.district === 'string' ? d.district : 'lowtown') || get('districts', 'lowtown'); return D ? D.name : ''; }
 /** the game's save store (o.backend: storage for tests) */
-export function makeSaves(o = {}) { return new SaveStore({ game: GAME_ID, schema: SCHEMA, blank: blankSave, normalize: normalizeSave, migrations: MIGRATIONS, summary: d => ({ completion: Number.isFinite(d.completion) ? d.completion : 0, day: Number.isFinite(d.gameDay) ? d.gameDay : 0, cash: Number.isFinite(d.crewFund) ? d.crewFund : 0 }), ...o }); }
+export function makeSaves(o = {}) { return new SaveStore({ game: GAME_ID, schema: SCHEMA, blank: blankSave, normalize: normalizeSave, migrations: MIGRATIONS, summary: d => ({ label: placeOf(d), completion: Number.isFinite(d.completion) ? d.completion : 0, day: Number.isFinite(d.gameDay) ? d.gameDay : 0, cash: Number.isFinite(d.crewFund) ? d.crewFund : 0 }), ...o }); }

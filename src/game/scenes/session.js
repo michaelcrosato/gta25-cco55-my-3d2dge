@@ -4,8 +4,10 @@
 // every copy), deals the round's job by that seed (in moments, the moment the welcome names) and goes straight into it,
 // the play scene holding the world still until the hub's clock starts it (src/game/scenes/play.js). With no hub after
 // all (connect() answering null), the title, as on the game's own page. Outside a session main.js never opens it.
-import { def, all, HubSession, momentRound, momentRngFrom, UI } from '../../motor/index.js';
+import { def, all, HubSession, momentRound, momentRngFrom, UI, lines } from '../../motor/index.js';
 import { drawLogo } from './title.js';
+import LINES from './session.lines.json' with { type: 'json' };
+const T = lines(LINES, 'session');   // (its words: session.lines.json, U6)
 
 /** the online modes the game offers: its rounds' (src/game/rounds/), and moments once it has five (the protocol's least
  *  for a new game; src/game/moments/) */
@@ -14,35 +16,35 @@ export const sessionModes = () => [...new Set([...all('rounds').map(r => r.mode)
 def('scenes', 'session', {
   make(app) {
     const { game } = app;
-    let S = null, note = 'GETTING THE ROUND READY', t = 0;
+    let S = null, note = null, t = 0;   // (note: why the round could not start, a Line; null while it is being got ready)
     function start(info) {
       app.seed = S.seed;   // (the world, its streams and the radio from the round's seed: the same on every copy)
       if (info.mode === 'moments') {   // the moment the welcome names, its set-up's draws from the hub's stream for it
         const round = momentRound(info.moment);
-        if (!round) { note = 'THIS MOMENT ISN\'T THE GAME\'S'; S.fail('no moment ' + info.moment); return; }
+        if (!round) { note = T('no_moment'); S.fail('no moment ' + info.moment); return; }
         momentRngFrom(label => S.rng(label));
         game.go('play', { route: round.route, level: round.level, session: S, round });
         return;
       }
       const round = all('rounds').filter(r => r.mode === info.mode).sort((a, b) => (a.id < b.id ? -1 : 1))[0];
-      if (!round) { note = 'THIS MODE ISN\'T THE GAME\'S'; S.fail('no round for the mode ' + info.mode); return; }
+      if (!round) { note = T('no_mode'); S.fail('no round for the mode ' + info.mode); return; }
       const pick = round.pick(S.rng('round'));
       game.go('play', { route: pick.route, level: pick.level, session: S, round });
     }
     return {
       view: 'iso',
       enter() {
-        t = 0; note = 'GETTING THE ROUND READY'; if (S) S.dispose();
+        t = 0; note = null; if (S) S.dispose();
         S = HubSession.open({ modes: sessionModes(), seats: [1, 4] });
         if (!S) { game.go('title'); return; }
         S.connect().then(info => { if (!info) game.go('title'); else start(info); },
-          e => { note = 'THIS ROUND COULD NOT START'; S.fail('connect: ' + ((e && e.message) || e)); });
+          e => { note = T('failed'); S.fail('connect: ' + ((e && e.message) || e)); });
       },
       update(dt) { t += dt; },
       hud(P) {
         P.fill(0, 0, P.W, P.H, '#05030c', 1);
         const Lg = drawLogo(P, Math.max(P.safe[1] + 4, P.H / 2 - 60)), dots = '.'.repeat(1 + Math.floor(t * 2) % 3);
-        P.text(note + (note === 'GETTING THE ROUND READY' ? dots : ''), P.W / 2, Lg.menu + 6, UI.dim, { align: 'center' });
+        P.text(note || T('ready', { dots }), P.W / 2, Lg.menu + 6, UI.dim, { align: 'center' });
       },
     };
   },

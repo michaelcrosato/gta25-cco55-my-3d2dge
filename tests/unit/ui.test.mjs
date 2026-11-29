@@ -11,6 +11,7 @@ const { Screens } = await import('../../src/motor/ui/screens.js');
 const { settingRows } = await import('../../src/motor/ui/settings.js');
 const { hudLayout, footWidth, mph } = await import('../../src/motor/ui/hud.js');
 const { confirmScreen, docScreen } = await import('../../src/motor/ui/menus.js');
+const { str } = await import('../../src/motor/text/lines.js');
 const { auditRecord } = await import('../../tools/ui-audit.mjs');
 
 const NAV = ['up', 'down', 'left', 'right', 'confirm', 'back', 'tabPrev', 'tabNext', 'secondary', 'tertiary', 'close'];
@@ -71,7 +72,7 @@ test('the screen stack: ○ goes back one, Options closes down to a sticky scree
 test('a question puts NO first and answers by its own hand', () => {
   const { S, step } = stack(); let yes = 0;
   S.open({ id: 'pause', pause: true }); S.open(confirmScreen(S, { title: 'QUIT?', onYes: () => { yes++; } }));
-  assert.equal(S.top.list.items[0].label, 'NO'); assert.ok(S.top.over, 'a dialog: drawn over the screen it asks about');
+  assert.equal(str(S.top.list.items[0].label), 'NO'); assert.ok(S.top.over, 'a dialog: drawn over the screen it asks about');   // (a line, shown in English)
   step('confirm'); assert.equal(yes, 0); assert.equal(S.top.id, 'pause', 'NO: back to the pause');
   S.open(confirmScreen(S, { title: 'QUIT?', onYes: () => { yes++; } })); step('down'); step('confirm'); assert.equal(yes, 1);
 });
@@ -81,7 +82,7 @@ test('the settings\' rows come from the store\'s specs: a toggle, a slider in it
   const S = { spec: k => specs[k], subtitles: true, volume: .7, deadzone: .18, hudSize: 0, set(k, v) { this[k] = v; return v; } };
   const rows = settingRows({ settings: S }, ['subtitles', 'volume', 'deadzone', 'hudSize', 'nothing']);
   assert.deepEqual(rows.map(r => r.kind), ['toggle', 'slider', 'slider', 'choice'], 'what the store lacks is left out');
-  assert.equal(rows[1].label, 'MASTER VOLUME'); assert.equal(rows[1].format(.7), '70%'); assert.equal(rows[2].step, .01);
+  assert.equal(rows[1].label, 'MASTER VOLUME'); assert.equal(str(rows[1].format(.7)), '70%'); assert.equal(rows[2].step, .01);   // (the value a line, shown in English)
   const L = new List({ items: rows }); L.sel = 3; L.input(nav('right'), still); assert.equal(S.hudSize, 1);
 });
 

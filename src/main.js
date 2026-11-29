@@ -3,9 +3,11 @@
 // start in the attract mode; inside a 52in1 session, the round's: scenes/session.js). Nothing here touches the DOM, so the same bundle runs headless in Node for the tests.
 import './motor/core/prelude.js';   // (first: the deterministic Math, D33; the page has run it before the engine already)
 import * as MOTOR from './motor/index.js';
-import { E, all, readLinks, route, installHandle, expose, createApp, wrapScenes, hubClient } from './motor/index.js';
+import { E, all, readLinks, route, installHandle, expose, createApp, wrapScenes, hubClient, lines, str } from './motor/index.js';
 import { GAME } from './about.js';
 import { CONTENT_FILES } from 'virtual:content';
+import LINES from './main.lines.json' with { type: 'json' };
+const T = lines(LINES, 'boot');   // (its words: main.lines.json, U6)
 
 const links = readLinks(), parts = route(links.hash);
 const game = new E.Game({ canvas: 'screen', res: 'ps1', expand: { maxW: 1800, maxH: 1400 }, view: 'iso', menu: false, corner: false, id: GAME.id });
@@ -17,6 +19,6 @@ expose('motor', MOTOR);   // MOTOR's whole API on the console handle (tools, tes
 const scenes = wrapScenes(app, all('scenes'));
 // (inside a 52in1 session, straight into the round, whatever the link: PLAN-52IN1.md U4; the page's first line says so)
 const scene = hubClient() ? 'session' : scenes[parts[0]] ? parts[0] : app.kiosk ? 'attract' : 'title';
-game.start({ scenes, scene, data: { route: parts }, boot: { title: GAME.title, messages: ['Paving Lowtown', 'Waking the traffic lights'] } });
+game.start({ scenes, scene, data: { route: parts }, boot: { title: GAME.title, messages: [str(T('paving')), str(T('lights'))] } });   // (the boot screen's lines, as text: the engine shows them as given)
 if (links.query.get('view') && game.views.includes(links.query.get('view'))) game.setView(links.query.get('view'));   // ?view=iso|top|side7
 H.ready = true;

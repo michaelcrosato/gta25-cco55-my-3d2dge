@@ -1,0 +1,41 @@
+{
+  "lines": {
+    "title.autosave": "AUTOSAVE",
+    "title.continue": "CONTINUE",
+    "title.credits": "CREDITS & ABOUT",
+    "title.damaged_auto": "THE AUTOSAVE IS DAMAGED",
+    "title.damaged_slot": "SLOT {slot} IS DAMAGED",
+    "title.extras": "EXTRAS",
+    "title.grand_theft": "GRAND THEFT",
+    "title.howto": "HOW TO PLAY",
+    "title.legend": "{menu:confirm} SELECT",
+    "title.load": "LOAD",
+    "title.moto": "MOTO",
+    "title.new_game": "NEW GAME",
+    "title.no_save": "NO SAVE YET",
+    "title.proving": "PROVING GROUND",
+    "title.settings": "SETTINGS",
+    "title.slot": "SLOT {slot}",
+    "title.tagline": "IF IT HAS A MOTOR, IT'S YOURS."
+  },
+  "notes": {
+    "title.autosave": "Beside CONTINUE on the title menu: the save it would load is the autosave.",
+    "title.continue": "The title menu: play on from the newest save.",
+    "title.credits": "A row in the title's EXTRAS: the credits, and about the game and its engine.",
+    "title.damaged_auto": "Beside CONTINUE on the title menu: the autosave can't be read.",
+    "title.damaged_slot": "Beside CONTINUE on the title menu: the save in slot {slot} (1, 2 or 3) can't be read.",
+    "title.extras": "The title menu: more (the Proving Ground, the credits, how to play); also that menu's title.",
+    "title.grand_theft": "The game's name, the logo's first line, over MOTO. A name: keep it as it is unless your language always translates a game's title.",
+    "title.howto": "A row in the title's EXTRAS, and the title of the field guide it opens.",
+    "title.legend": "The title menu's button legend: this button selects.",
+    "title.load": "The title menu: pick a save to load.",
+    "title.moto": "The game's name, the logo's big second word (short for motor: a car, a bike). A name: keep it as it is.",
+    "title.new_game": "The title menu: start the game from the beginning.",
+    "title.no_save": "Beside CONTINUE on the title menu: there is no save to continue.",
+    "title.proving": "A row in the title's EXTRAS: the Proving Ground, the game's test track and labs.",
+    "title.settings": "The title menu: the settings.",
+    "title.slot": "Beside CONTINUE on the title menu: the save it would load is in slot {slot} (1, 2 or 3).",
+    "title.tagline": "The game's tagline, under the logo: anything with an engine is yours to steal."
+  },
+  "names": ["Grand Theft Moto"]
+}

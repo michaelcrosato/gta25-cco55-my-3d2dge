@@ -1,0 +1,8 @@
+{
+  "lines": {
+    "ui.save.damaged": "DAMAGED"
+  },
+  "notes": {
+    "ui.save.damaged": "A save slot whose saved game can't be read (the file is damaged), on the load and save screens."
+  }
+}

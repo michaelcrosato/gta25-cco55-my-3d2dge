@@ -22,7 +22,7 @@ test('the chapel\'s SAVE and the Greasy Spoke\'s diner are offered at their door
     const card = C.card && C.card.id; C.close(); game.advance(.5);
     const rings = []; for (let d = 0; d <= 24; d += 2) { at(q, d); game.advance(.25); if (C.prompt) rings.push(d); C.close(); }
     at(q, 0); game.advance(.25);
-    return { card, prompt: C.prompt ? C.prompt.text : null, rings: rings.join(',') };
+    return { card, prompt: C.prompt ? gtm.motor.str(C.prompt.text) : null, rings: rings.join(',') };   // (the prompt's line, shown in English)
   };
   // nothing on offer at either door: the prompts are there (the control)
   done.push('prologue');

@@ -1,0 +1,10 @@
+{
+  "lines": {
+    "boot.lights": "Waking the traffic lights",
+    "boot.paving": "Paving Lowtown"
+  },
+  "notes": {
+    "boot.lights": "A joke line on the loading screen while the game starts, as a computer's start-up messages read.",
+    "boot.paving": "A joke line on the loading screen while the game starts. Lowtown is the city."
+  }
+}

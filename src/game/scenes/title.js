@@ -3,13 +3,14 @@
 // newest save), NEW GAME (the prologue), LOAD (the slots), SETTINGS, EXTRAS (the Proving Ground, Credits & About, the
 // field guide). The attract mode follows TUNE.attractIdle seconds without input from any device, on the title or any
 // menu opened from it (not while a rebind waits for its button).
-import { E, def, expose, TUNE, FloorChunks, WorldClock, Weather, skyAt, flashScale, List, UI, settingsScreen, slotsScreen, guideScreen, compose } from '../../motor/index.js';
+import { E, def, expose, TUNE, FloorChunks, WorldClock, Weather, skyAt, flashScale, List, UI, settingsScreen, slotsScreen, guideScreen, compose, lines, str } from '../../motor/index.js';
 import { makeSaves } from '../save.js';
 import { lowtown, citySeed } from './lowtown.js';
 import { creditsScreen } from '../ui/credits.js';
 import { provingMenu } from './proving.js';
 import { GUIDE } from '../ui/guide.js';
-import { GAME } from '../../about.js';
+import LINES from './title.lines.json' with { type: 'json' };
+const T = lines(LINES, 'title');   // (its words: title.lines.json, U6)
 
 const FLY = 70;   // (the fly-over's speed, u/s: a stroll down the avenues)
 let THEME = null;   // (the title's tune: the engine's music(), the one thing it still serves, PLAN.md 8.17; NEON DRIVE's genre)
@@ -21,12 +22,12 @@ function logo(P, top = P.safe[1] + 4) {
 }
 /** the logo, GRAND THEFT over MOTO and the line under it, from y = top (the title's; the attract mode's title card) */
 export function drawLogo(P, top) {
-  const cx = P.W / 2, Lg = logo(P, top), tag = GAME.tagline.toUpperCase(), tw = P.width(tag), w = Math.max(tw, 150) + 28;
+  const cx = P.W / 2, Lg = logo(P, top), tag = T('tagline'), tw = P.width(tag), w = Math.max(tw, 150) + 28;
   // (the logo on a dark panel, the line under it darker still: the fly-over's neon signs, drawn there in the city,
   // never run into the words)
   P.fill(cx - w / 2, Lg.y - 6, w, Lg.tagY + 13 - (Lg.y - 6), '#05030c', .82);
-  P.title('GRAND THEFT', cx, Lg.y, { scale: 2, colors: ['#f4f0ff', '#b8b0d8'], align: 'center' });
-  P.title('MOTO', cx, Lg.motoY, { scale: Lg.moto, colors: ['#ffe066', '#ff7a2a', '#d0306a'], align: 'center', depth: 3, depthColor: '#2a0a2a' });
+  P.title(T('grand_theft'), cx, Lg.y, { scale: 2, colors: ['#f4f0ff', '#b8b0d8'], align: 'center' });
+  P.title(T('moto'), cx, Lg.motoY, { scale: Lg.moto, colors: ['#ffe066', '#ff7a2a', '#d0306a'], align: 'center', depth: 3, depthColor: '#2a0a2a' });
   P.fill(cx - tw / 2 - 6, Lg.tagY - 3, tw + 12, 13, '#05030c', .5);
   P.text(tag, cx, Lg.tagY, UI.dim, { align: 'center' });
   return Lg;
@@ -42,25 +43,25 @@ def('scenes', 'title', {
     const play = data => { U.closeAll(); game.input.consumeAll(); game.go('play', data); };
     function extras() {
       const list = new List({ id: 'extras', items: [
-        { label: 'PROVING GROUND', act: () => U.open(provingMenu(app)) },
-        { label: 'CREDITS & ABOUT', act: () => U.open(creditsScreen()) },
-        { label: 'HOW TO PLAY', act: () => U.open(guideScreen(app, { id: 'help', title: 'HOW TO PLAY', topics: GUIDE })) },
+        { label: T('proving'), act: () => U.open(provingMenu(app)) },
+        { label: T('credits'), act: () => U.open(creditsScreen()) },
+        { label: T('howto'), act: () => U.open(guideScreen(app, { id: 'help', title: T('howto'), topics: GUIDE })) },
       ] });
-      return { id: 'extras', title: 'EXTRAS', w: 240, list };
+      return { id: 'extras', title: T('extras'), w: 240, list };
     }
     function titleMenu() {
       const items = () => {
-        const last = latest();
+        const last = latest(), bad = damaged();
         return [
-          { label: 'CONTINUE', sub: last ? (last.slot === 'auto' ? 'AUTOSAVE' : 'SLOT ' + last.slot) : damaged() ? (damaged().slot === 'auto' ? 'THE AUTOSAVE' : 'SLOT ' + damaged().slot) + ' IS DAMAGED' : 'NO SAVE YET', disabled: !last, act: () => { if (last) play({ load: last.slot }); } },
-          { label: 'NEW GAME', act: () => play({ newGame: true }) },
-          { label: 'LOAD', disabled: !last, act: () => U.open(slotsScreen(app, { mode: 'load', saves, onLoad: slot => play({ load: slot }) })) },
-          { label: 'SETTINGS', act: () => U.open(settingsScreen(app)) },
-          { label: 'EXTRAS', act: () => U.open(extras()) },
+          { label: T('continue'), sub: last ? (last.slot === 'auto' ? T('autosave') : T('slot', { slot: String(last.slot) })) : bad ? (bad.slot === 'auto' ? T('damaged_auto') : T('damaged_slot', { slot: String(bad.slot) })) : T('no_save'), disabled: !last, act: () => { if (last) play({ load: last.slot }); } },
+          { label: T('new_game'), act: () => play({ newGame: true }) },
+          { label: T('load'), disabled: !last, act: () => U.open(slotsScreen(app, { mode: 'load', saves, onLoad: slot => play({ load: slot }) })) },
+          { label: T('settings'), act: () => U.open(settingsScreen(app)) },
+          { label: T('extras'), act: () => U.open(extras()) },
         ];
       };
       const list = new List({ id: 'title', items: items(), sel: latest() ? 0 : 1 });
-      return { id: 'title', w: 220, list, sticky: true, shade: false, legend: '{menu:confirm} SELECT', top: P => logo(P).menu, back: () => true, enter() { list.set(items()); } };
+      return { id: 'title', w: 220, list, sticky: true, shade: false, legend: T('legend'), top: P => logo(P).menu, back: () => true, enter() { list.set(items()); } };
     }
     return {
       view: 'iso',
@@ -74,7 +75,7 @@ def('scenes', 'title', {
         fly = { tour, leg: 0, at: [...tour[0]] }; game.focus(fly.at[0], fly.at[1], 16); game.cam.snap = true;
         U.closeAll(); menu = U.open(titleMenu());
         if (!game.headless && game.audio && game.audio.music) game.audio.music(THEME ||= compose('synthwave', 1999, 'title'));   // (heard after the first key or tap: the browser's rule)
-        expose('snapshot', () => ({ scene: 'title', t: +t.toFixed(2), idle: +activity.idle().toFixed(2), screen: U.top ? U.top.id : null, item: U.top && U.top.list ? U.top.list.current && U.top.list.current.label : null }));
+        expose('snapshot', () => ({ scene: 'title', t: +t.toFixed(2), idle: +activity.idle().toFixed(2), screen: U.top ? U.top.id : null, item: U.top && U.top.list ? U.top.list.current && str(U.top.list.current.label) : null }));   // (item: the row as it reads)
       },
       exit() { if (game.audio && game.audio.music) game.audio.music(null); },
       update(dt) {
@@ -98,7 +99,7 @@ def('scenes', 'title', {
         P.shade(.25); band.addColorStop(0, 'rgba(5,3,12,.6)'); band.addColorStop(1, 'rgba(5,3,12,0)'); g.fillStyle = band; g.fillRect(0, 0, P.W, Lg.menu); g._c = null;   // (the city quieter behind the logo)
         drawLogo(P, Lg.y);
         const ver = E.versionLabel().replace(' · ', ' • ');
-        if (P.safe[0] + P.width(ver) + 8 < cx - P.width('GRAND THEFT', 2) / 2) P.text(ver, P.safe[0], P.safe[1], UI.mute);   // (where it clears the logo: not at the largest HUD sizes)
+        if (P.safe[0] + P.width(ver) + 8 < cx - P.width(T('grand_theft'), 2) / 2) P.text(ver, P.safe[0], P.safe[1], UI.mute);   // (where it clears the logo: not at the largest HUD sizes)
       },
     };
   },

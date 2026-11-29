@@ -1,0 +1,28 @@
+{
+  "lines": {
+    "tip.aim": "HOLD {onFoot:aim} TO AIM   {onFoot:attack} FIRES",
+    "tip.crouch": "{onFoot:crouch} CROUCHES: QUIETER, HARDER TO SEE",
+    "tip.drive": "{vehicle:throttle} GO   {vehicle:brake} BRAKE AND REVERSE",
+    "tip.getout": "{vehicle:interact} GETS YOU OUT",
+    "tip.handbrake": "{vehicle:handbrake} HANDBRAKE: SLIDE ROUND CORNERS",
+    "tip.map": "{onFoot:map} THE MAP",
+    "tip.phone": "{onFoot:phone} THE PHONE: JOBS, CABS, CONTACTS",
+    "tip.radio": "{vehicle:radioPrev} {vehicle:radioNext} CHANGE THE STATION",
+    "tip.sprint": "HOLD {onFoot:sprint} TO SPRINT",
+    "tip.steal": "{onFoot:interact} GETS YOU INTO ANY CAR",
+    "tip.switch": "HOLD {onFoot:switch} TO SWITCH CHARACTER",
+    "tip.view": "{onFoot:view} CHANGES THE VIEW",
+    "tip.wheel": "HOLD {onFoot:wheel} FOR THE WEAPON WHEEL"
+  },
+  "notes": {
+    "tip.aim": "A first-time hint, in a small box at the top left (each tag is a button the game draws): hold one button to aim, the other fires.",
+    "tip.drive": "A first-time hint at the wheel: one button accelerates (GO), the other brakes and reverses.",
+    "tip.getout": "A first-time hint at the wheel: this button gets the player out of the vehicle.",
+    "tip.handbrake": "A first-time hint at the wheel: the handbrake button, to slide the car round corners.",
+    "tip.map": "A first-time hint: this button opens the big map.",
+    "tip.phone": "A first-time hint: this button opens the phone, which finds jobs, cabs and the player's contacts.",
+    "tip.radio": "A first-time hint at the wheel: these two buttons change the radio station.",
+    "tip.steal": "A first-time hint on foot by a car: this button gets the player into any car (stealing it).",
+    "tip.switch": "A first-time hint: hold this button to switch to another of the three characters."
+  }
+}

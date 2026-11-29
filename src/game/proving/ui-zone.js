@@ -7,7 +7,7 @@
 //     (auditRecord: tools/ui-audit.mjs's), then has every station's segments laid out, every song composed with notes
 //     in it, and every effect defined and played.
 import { all, get, handle, List, UI, tabbedScreen, settingsScreen, layoutScreen, rebindScreen, slotsScreen, guideScreen, confirmScreen, devScreen, knobScreen, sections, Overlays,
-  REBIND, SETTING_TABS, PROMPTS, auditRecord, stationTimeline, parseSong, compose, Sequencer, SOUNDS, WEATHERS } from '../../motor/index.js';
+  REBIND, SETTING_TABS, isLine, english, PROMPTS, auditRecord, stationTimeline, parseSong, compose, Sequencer, SOUNDS, WEATHERS } from '../../motor/index.js';
 import { labZone } from './lab-zones.js';
 import { creditsScreen } from '../ui/credits.js';
 import { GUIDE } from '../ui/guide.js';
@@ -20,9 +20,9 @@ function stops(app, play) {
   const S = app.ui.screens, C = handle.career, p = () => handle.crew.ped;
   return [
     ['the HUD', null],
-    ...SETTING_TABS.map((t, i) => ['settings: ' + t.label.toLowerCase(), () => S.open(settingsScreen(app, { tab: i }))]),
+    ...SETTING_TABS.map((t, i) => ['settings: ' + t.id, () => S.open(settingsScreen(app, { tab: i }))]),   // (a stop's name is its key: the tab's id, as its label read)
     ['button layout', () => S.open(layoutScreen(app))],
-    ...REBIND.map(([ctx, name]) => ['rebind ' + name.toLowerCase(), () => S.open(rebindScreen(app, ctx))]),
+    ...REBIND.map(([ctx, name]) => ['rebind ' + (isLine(name) ? english(name.line) : String(name)).toLowerCase(), () => S.open(rebindScreen(app, ctx))]),   // (its key: the context's English, in any language)
     ['save slots', () => C.saveScreen()],
     ['load slots', () => S.open(slotsScreen(app, { mode: 'load', saves: C.saves, onLoad: () => S.back() }))],
     ['how to play', () => S.open(guideScreen(app, { id: 'help', title: 'HOW TO PLAY', topics: GUIDE }))],

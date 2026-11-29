@@ -35,8 +35,9 @@ test('the phone (T): CONTACTS, TEXTS, JOBS, SNAP, SETTINGS; ○ hangs up', async
   const { game, gtm } = await loadGame({ hash: 'play' });
   game.advance(.3);
   holdCode(game, 'KeyT'); assert.equal(top(gtm), 'phone');
-  assert.deepEqual([...gtm.career.card.items].map(i => i.label), ['CONTACTS', 'TEXTS', 'JOBS', 'SNAP', 'SETTINGS']);   // (a local array: the game's lives in its own realm)
-  holdCode(game, 'Enter'); assert.equal(gtm.career.card.id, 'contacts'); assert.equal(gtm.career.card.items[0].label, 'LOWTOWN CABS');
+  const S = gtm.motor.str;   // (the rows are lines, shown in English)
+  assert.deepEqual([...gtm.career.card.items].map(i => S(i.label)), ['CONTACTS', 'TEXTS', 'JOBS', 'SNAP', 'SETTINGS']);   // (a local array: the game's lives in its own realm)
+  holdCode(game, 'Enter'); assert.equal(gtm.career.card.id, 'contacts'); assert.equal(S(gtm.career.card.items[0].label), 'LOWTOWN CABS');
   holdCode(game, 'Escape'); assert.equal(gtm.career.card.id, 'phone', 'back to the phone');
   holdCode(game, 'Escape'); assert.equal(top(gtm), null); assert.equal(gtm.career.card, null);
 });

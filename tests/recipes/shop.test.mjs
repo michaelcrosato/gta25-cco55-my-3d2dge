@@ -12,7 +12,7 @@ test('a shop from one new file: E at its door opens its card, a purchase is paid
   assert.ok(gtm.city.signs.some(s => s.text === 'RIVET HARDWARE'), 'its sign');
   const C = gtm.career, p = gtm.crew.ped, q = gtm.city.poi('rivet-hardware');
   p.place(q.x, q.y); p.vitals.armor = 0; gtm.crew.fund = 500; game.advance(.3);
-  assert.ok(C.prompt && /SHOP/.test(C.prompt.text), 'the prompt at the door: ' + (C.prompt && C.prompt.text));
+  assert.ok(C.prompt && /SHOP/.test(M.str(C.prompt.text)), 'the prompt at the door: ' + (C.prompt && M.str(C.prompt.text)));   // (a line, shown in English)
   tap(game, 'KeyE', .1); assert.equal(snap().career.card, 'shop'); assert.equal(C.card.title, 'RIVET HARDWARE');
   tap(game, 'Enter', .1);
   assert.ok(p.inv.has('slugger'), 'the bat, bought'); assert.equal(gtm.crew.fund, 500 - 80, 'paid');

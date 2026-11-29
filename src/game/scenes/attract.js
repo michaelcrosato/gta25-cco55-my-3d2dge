@@ -13,15 +13,17 @@
 // else says BEST WITH A CONTROLLER (at most every TUNE.attractTapNote s); a key or a controller (pressed, or newly
 // connected) opens the title and normal play. #attract starts here; #attract/<reel> plays that one reel over and over
 // (no cards: the reels' tests and tools/record-attract.mjs).
-import { E, def, all, get, expose, TUNE, knob, RNG, resetActorIds, Director, wokeBy, List, UI, settingRows, hudLayout } from '../../motor/index.js';
+import { E, def, all, get, expose, TUNE, knob, RNG, resetActorIds, Director, wokeBy, List, UI, settingRows, hudLayout, lines, str, up } from '../../motor/index.js';
 import { PLAY } from './play.js';
 import { drawCard } from '../ui/attract-cards.js';
 import { creditsScreen } from '../ui/credits.js';
 import { makeSaves } from '../save.js';
+import LINES from './attract.lines.json' with { type: 'json' };
+const T = lines(LINES, 'attract');   // (its words: attract.lines.json, U6)
 
 knob('Attract', 'attractSeed', 'The demo\'s first seed', 2600, 1, 999999, 1, 'The first reel\'s world (each after it: plus one; ?seed= gives another)');
 knob('Attract', 'attractTapNote', 'A kiosk\'s note at most every', 30, 5, 120, 1, 'Seconds between BEST WITH A CONTROLLER notes when the screen is tapped');
-const CARDS = ['title', 'howto', 'wanted'], FADE = .35, KIOSK_LEFT = 45, VIEWS = [['auto', 'THE SHOW\'S'], ['iso', 'ISO'], ['top', 'TOP'], ['side7', 'MODE 7']];
+const CARDS = ['title', 'howto', 'wanted'], FADE = .35, KIOSK_LEFT = 45, VIEWS = ['auto', 'iso', 'top', 'side7'];
 
 def('scenes', 'attract', {
   make(app) {
@@ -45,25 +47,27 @@ def('scenes', 'attract', {
       inside: () => play.inside(),
       stars: () => play.stars(),
     };
-    // the local records: each save slot's completion and cash (its label, or its slot)
+    // the local records: each save slot's completion and cash (its label, or its slot: the card writes it in capitals,
+    // 18 letters at most)
     function mostWanted() {
-      try { return makeSaves().list().map(r => ({ name: (r.label || (r.slot === 'auto' ? 'AUTOSAVE' : 'SLOT ' + r.slot)).toUpperCase().slice(0, 18), completion: r.completion || 0, cash: r.cash || 0 })); } catch { return []; }
+      try { return makeSaves().list().map(r => ({ name: r.label || (r.slot === 'auto' ? T('autosave') : T('slot', { slot: String(r.slot) })), completion: r.completion || 0, cash: r.cash || 0 })); } catch { return []; }
     }
-    // the kiosk's overlay: sound, volume, the view, About (over the demo, which goes on)
+    // the kiosk's overlay: sound, volume, the view, About (over the demo, which goes on). (A choice's options and a row's
+    // help as text, str() as the menu opens: MOTOR's choice row capitalises its option, and a tip is wrapped by its words)
     function kioskMenu() {
       const list = new List({ id: 'kiosk', items: [...settingRows(game, ['sound', 'volume']),
-        { kind: 'choice', key: 'view', label: 'VIEW', help: 'The show\'s camera, or one view throughout', get: () => viewStyle, set: v => { viewStyle = v; if (v !== 'auto') game.setView(v); }, options: VIEWS },
-        { label: 'ABOUT', help: 'The game, its engine and its sources', act: () => U.open(creditsScreen({ tapBack: () => U.back() })) },   // (a phone's taps: the page, then back)
-        { label: 'BACK TO THE DEMO', act: () => U.back() }] });
-      return { id: 'kiosk', title: 'MENU', w: 260, list, tips: true, legend: 'TAP A ROW  •  A CONTROLLER PLAYS' };
+        { kind: 'choice', key: 'view', label: T('view'), help: str(T('view.help')), get: () => viewStyle, set: v => { viewStyle = v; if (v !== 'auto') game.setView(v); }, options: VIEWS.map(v => [v, str(T('view.' + v))]) },
+        { label: T('about'), help: str(T('about.help')), act: () => U.open(creditsScreen({ tapBack: () => U.back() })) },   // (a phone's taps: the page, then back)
+        { label: T('back'), act: () => U.back() }] });
+      return { id: 'kiosk', title: T('menu'), w: 260, list, tips: true, legend: T('legend') };
     }
     // the kiosk's menu button, top right in the margin over the safe area (the HUD's weapon below it): [x, y, w, h] in
     // UI pixels (its hit box a little larger)
-    function menuRect() { const w = E.font.width('MENU') + 18, s = L.safe; return [L.W - s[0] - w, Math.max(2, s[1] - 15), w, 13]; }
+    function menuRect() { const w = E.font.width(str(T('menu'))) + 18, s = L.safe; return [L.W - s[0] - w, Math.max(2, s[1] - 15), w, 13]; }
     function leave(by) { leaving = by; U.closeAll(); game.input.consumeAll(); app.ui.layer.reset(); game.timeScale = 1; game.go('title', null, { fade: .15 }); }   // (timeScale: a reel's slow motion would stretch the fade out)
     function exposeAll() {
       expose('snapshot', () => ({ scene: 'attract', t: +t.toFixed(2), kiosk: !!app.kiosk, leaving, card, reel: D && D.now && D.now.kind === 'reel' ? D.now.id : null, seed, view: views.active,
-        stage: built && play.career && play.career.R.stage ? play.career.R.stage.id : null, caption: D && D.caption ? D.caption.text : null, note: note ? note.text : null, menu: U.top ? U.top.id : null }));
+        stage: built && play.career && play.career.R.stage ? play.career.R.stage.id : null, caption: D && D.caption ? D.caption.text : null, note: note ? str(note.text) : null, menu: U.top ? U.top.id : null }));
       expose('director', D); expose('kioskButton', menuRect);
     }
     return {
@@ -94,7 +98,7 @@ def('scenes', 'attract', {
           const p = L.poll(), b = menuRect();
           if (p.click && p.x !== null) {
             if (p.x >= b[0] - 4 && p.x <= b[0] + b[2] + 4 && p.y >= b[1] - 4 && p.y <= b[1] + b[3] + 4) U.open(kioskMenu());
-            else if (t - noteT >= TUNE.attractTapNote) { note = { text: 'BEST WITH A CONTROLLER', t: 0 }; noteT = t; }
+            else if (t - noteT >= TUNE.attractTapNote) { note = { text: T('note'), t: 0 }; noteT = t; }
           }
         }
         if (note) { note.t += dt; if (note.t > 3) note = null; }
@@ -110,14 +114,14 @@ def('scenes', 'attract', {
         if (fade > 0) P.fill(0, 0, P.W, P.H, '#05030c', fade / FADE);
         // the bug: the logo small and the DEMO badge, top left where the HUD's place and time would be (a card has its own)
         if (!card) {
-          const tw = P.width('GRAND THEFT MOTO'), bw = tw + 44;
+          const tw = P.width(T('bug')), bw = tw + 44;
           P.fill(x0 - 3, y0 - 3, bw, 14, '#05030c', .6);
-          P.text('GRAND THEFT MOTO', x0, y0, '#ffe066'); P.fill(x0 + tw + 6, y0 - 2, 31, 12, '#ff3a30'); P.text('DEMO', x0 + tw + 22, y0, '#ffffff', { align: 'center' });
+          P.text(T('bug'), x0, y0, '#ffe066'); P.fill(x0 + tw + 6, y0 - 2, 31, 12, '#ff3a30'); P.text(T('demo'), x0 + tw + 22, y0, '#ffffff', { align: 'center' });
         }
         // the caption: a reel's title (and what it shows), then each stage's
         const C = D && D.caption;
         if (C && !card) {   // (on a band of its own: over a lit sign it had blurred into the scene)
-          const a = Math.min(1, C.t * 3, Math.max(0, (C.title ? 3.2 : 3.6) - C.t) * 2), y = Math.round(P.H * .3), sc = C.title ? 3 : 2, sub = C.sub ? C.sub.toUpperCase() : '';
+          const a = Math.min(1, C.t * 3, Math.max(0, (C.title ? 3.2 : 3.6) - C.t) * 2), y = Math.round(P.H * .3), sc = C.title ? 3 : 2, sub = C.sub ? up(C.sub) : '';
           if (a > 0) {
             const w = Math.max(P.width(C.text, sc), sub ? P.width(sub) : 0) + 20, h = 7 * sc + (sub ? 20 : 0) + 10;
             P.fill(cx - w / 2, y - 5, w, h, '#05030c', .72 * a);   // (dark enough that a billboard's neon behind it doesn't read through)
@@ -126,13 +130,13 @@ def('scenes', 'attract', {
         }
         // PRESS ANY BUTTON at the foot of the screen, between the HUD's bars and a car's panel; on one too narrow for
         // it there (a phone held upright), over the radar instead
-        const press = app.kiosk ? 'PRESS ANY BUTTON ON A CONTROLLER' : 'PRESS ANY BUTTON', H = hudLayout(P), half = P.width(press) / 2;
+        const press = T(app.kiosk ? 'press_kiosk' : 'press'), H = hudLayout(P), half = P.width(press) / 2;
         const py = cx - half >= H.sx0 + 100 && cx + half <= H.sx1 - 152 ? y1 - 10 : H.radar[1] - H.R - 16;
         if (Math.floor(t * 1.4) % 2 === 0) P.text(press, cx, py, '#ffffff', { align: 'center' });
         if (note) P.text(note.text, cx, py - 16, UI.cyan, { align: 'center' });
         if (app.kiosk) {   // (the menu button, top right)
           const [x, y, w, h] = menuRect();
-          P.fill(x, y, w, h, '#1c1a34', .9); P.fill(x + 3, y + 3, 7, 1, UI.ink); P.fill(x + 3, y + 6, 7, 1, UI.ink); P.fill(x + 3, y + 9, 7, 1, UI.ink); P.text('MENU', x + 13, y + 3, UI.ink);
+          P.fill(x, y, w, h, '#1c1a34', .9); P.fill(x + 3, y + 3, 7, 1, UI.ink); P.fill(x + 3, y + 6, 7, 1, UI.ink); P.fill(x + 3, y + 9, 7, 1, UI.ink); P.text(T('menu'), x + 13, y + 3, UI.ink);
         }
       },
     };

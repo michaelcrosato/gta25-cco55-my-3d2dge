@@ -27,7 +27,7 @@ test('Sudsy\'s Launderette and the Airstrip: Ironside\'s, bought at their doors 
     const spec = M.get('properties', id); assert.equal(spec.district, 'ironside', id + ' is Ironside\'s');
     const q = gtm.city.poi(spec.poi); assert.ok(q, id + '\'s door in Ironside');
     gtm.crew.fund = A(spec.price) + 10; gtm.crew.ped.place(q.x, q.y); game.advance(.3);
-    assert.ok(C.prompt && /BUY/.test(C.prompt.text), id + ': BUY at its door: ' + (C.prompt && C.prompt.text));
+    assert.ok(C.prompt && /BUY/.test(M.str(C.prompt.text)), id + ': BUY at its door: ' + (C.prompt && M.str(C.prompt.text)));   // (a line, shown in English)
     assert.equal(X.buyProperty(id, spec).ok, true, id + ' bought');
   }
   const p = gtm.crew.ped; p.place(p.x + 400, p.y); gtm.clock.set(23.98); game.advance(3);

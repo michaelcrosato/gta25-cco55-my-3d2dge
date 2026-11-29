@@ -12,7 +12,7 @@ test('a property from one new file: bought at its door, paid every midnight up t
   const p = gtm.crew.ped, q = gtm.city.poi('suds');
   gtm.crew.fund = 100; assert.equal(X.buyProperty('suds', spec).reason, 'cash', 'refused for want of cash');
   gtm.crew.fund = A(spec.price) + 50; p.place(q.x, q.y); game.advance(.3);
-  assert.ok(C.prompt && /BUY {2}SUDS LAUNDROMAT {2}\$3,000/.test(C.prompt.text), 'BUY at its door, its price: ' + (C.prompt && C.prompt.text));
+  assert.ok(C.prompt && /BUY {2}SUDS LAUNDROMAT {2}\$3,000/.test(M.str(C.prompt.text)), 'BUY at its door, its price: ' + (C.prompt && M.str(C.prompt.text)));   // (a line, shown in English)
   tap(game, 'KeyE', .1);   // (at $5,000 or less, bought at once; above it, a question first)
   assert.ok(X.owned('suds'), 'bought'); assert.equal(gtm.crew.fund, 50, 'paid its price'); assert.equal(snap().career.card, null);
   p.place(p.x + 300, p.y);   // (away from the door while the nights pass)
