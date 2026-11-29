@@ -73,6 +73,8 @@ function poolDisc(inner, outer) {
 }
 
 const HALO = 24;   // (pixels: how far a glow's halo reaches, for the walls in front to cut it, ISO)
+// Sharp MODE 7's sizing: the buffer at the screen's own resolution (no fixed resolution, a game pixel a device pixel)
+const SHARP = { res: null, minW: 1e6, minH: 1e6, maxW: 1e6, maxH: 1e6 };
 
 export class Stage {
   /** game: the E.Game; views: the ViewManager (it learns the depth views here) */
@@ -82,6 +84,7 @@ export class Stage {
     this.frameNo = 0; this._kept = new WeakMap();   // (crowd bodies' kept images in the depth views, by their key)
     this.fade = new CrossFade(); this.bx = null; this._dt = 0; this.railHold = null; this.sharp = false; this.px = 1; this.baseS = 1;
     views.onChange((now, prev) => { if (now === prev) return; this.fade.start(this.r && this.r.ctx && this.r.ctx.canvas); this.bx = !views.spec || !views.spec.depth ? { t: 0 } : null; this.sharpSync(); });
+    if (game.screen && game.screen.listeners) game.screen.listeners.push(() => this._sharpRefit());   // (Sharp MODE 7 through a resize)
     this.side7 = new Side7View({}); this.top = new TopView({}); this.chase = new ChaseView({});
     this.isoPitch = null; this._pitch0 = { side7: this.side7.pitch, chase: this.chase.pitch }; this._free = false;   // (the free camera's tilts: D50)
     for (const v of [this.top, this.side7, this.chase]) views.addView({ id: v.id, label: v.label, depth: v,
@@ -183,13 +186,24 @@ export class Stage {
    *  buffer at the screen's own resolution (the stress test's depthResolution: the framing comes from the field of view,
    *  so more pixels only sharpen); back to the game's pixel size with the setting off or another view. px: the size a
    *  pixel of the overlays (marks, signs' glows) is drawn at meanwhile, so they keep their size on screen; baseS: the
-   *  game's own scale (the UI layer keeps it). In the step: a view change, or each update */
+   *  game's own scale (the UI layer keeps it), taken again at each resize meanwhile (_sharpRefit). In the step: a view
+   *  change, or each update */
   sharpSync() {
     const g = this.game, S = g.screen, want = !g.headless && !!S && !!this.mode7 && !!(g.settings && g.settings.sharpSide7);
     if (want === this.sharp) return;
-    if (want) { this.baseS = Math.max(1, Math.floor(S.S)); this._res = g.o.res; S.setOptions({ res: null, minW: 1e6, minH: 1e6, maxW: 1e6, maxH: 1e6 }); }
-    else S.setOptions({ res: this._res });
+    this._sizing = true;   // (its own resizes, not the window's: _sharpRefit leaves them be)
+    try { if (want) { this.baseS = Math.max(1, Math.floor(S.S)); this._res = g.o.res; S.setOptions(SHARP); } else S.setOptions({ res: this._res }); } finally { this._sizing = false; }
     this.sharp = want; this.px = want ? this.baseS : 1; g.cam.snap = true;
+  }
+  // a resize under Sharp MODE 7 (the window dragged or turned, the page zoomed; the screen calls its listeners after
+  // each): the game's own scale at the new size, as the engine fits the game's resolution to it (as a page opened at
+  // that size takes it), then the buffer at the screen's resolution again; baseS and px follow it (the UI layer's scale,
+  // the overlays' pixels)
+  _sharpRefit() {
+    if (!this.sharp || this._sizing) return;
+    const S = this.game.screen; let s; this._sizing = true;
+    try { S.setOptions({ res: this._res }); s = Math.max(1, Math.floor(S.S)); S.setOptions(SHARP); } finally { this._sizing = false; }
+    this.baseS = this.px = s;
   }
   update(dt, o = {}) {
     this.sharpSync();
