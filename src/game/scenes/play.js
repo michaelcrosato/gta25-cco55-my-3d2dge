@@ -677,7 +677,7 @@ export const PLAY = {
         if (!demo && !cab) P.text(where, L.sx0, L.sy0, '#ffe066', { plate: true });   // (the attract mode's bug stands there; the plate: over the Glass Tower's sign it had not read)
         if (!crew.switching && !down) tips.draw(P, L.sx0, L.sy0 + 12 + L.m);   // (under the line, as far as the font makes it tall: U6 P7)
         if (!crew.switching && !cab) {   // (at the cabinet: its screen and the way back, the street's HUD off as a menu has it)
-          drawPedHud(P, p, { color: ch.color, name: str(T('hud.cash', { name: ch.short, cash: String(crew.fund) })) });
+          drawPedHud(P, p, { color: ch.color, name: str(T('hud.cash', { name: ch.short, cash: String(crew.fund) })), weapon: !(demo && app.kiosk) });   // (a kiosk's demo: its menu button stands at the top right)
           radar ||= new Radar(city, { turf: turfOf() }); radar.r = L.R;
           if (!inside) radar.draw(P, L.radar[0], L.radar[1], { focus: [fx0, fy0], heading: pv && !pv.def.tool ? pv.heading : null, player: p, police: life && life.police, blips: career.blips(), route: gpsRoute(pv), t });   // (indoors: no street map)
           drawWanted(P.g, L.stars[0], L.stars[1], wanted(), t);

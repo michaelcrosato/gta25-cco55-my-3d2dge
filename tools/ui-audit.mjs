@@ -10,7 +10,8 @@
 //     the left, and in a right-to-left language (--lang ar-XB) the right (U6 P7, record.js's auditDirection).
 // At 1920 x 1080 and 1280 x 720, a screenshot at each stop (--shots). Then the same walk by the keyboard alone, and a
 // walk by the mouse alone (hover, click, the wheel, a right click to go back); the pad's and the keyboard's walks end in
-// the attract mode, its cards and a kiosk's menu (nothing pressed: any input leaves it). Exit 0 when every stop passed.
+// the attract mode, its three cards and a kiosk's menu (nothing pressed: any input leaves it). Exit 0 when every stop
+// passed.
 // --hud 2: at a HUD size (1 Large, 2 Huge: 320 x 180 UI pixels at 720p and at 1080p's Huge, the tightest the layer gets).
 //   node tools/ui-audit.mjs [--page dist/index.html] [--sizes 1920x1080,1280x720] [--passes pad,keys,mouse] [--hud 0]
 //                           [--shots dir] [--report docs/ui-audit.md] [--verbose] [--ledger file.json] [--lang ar-XB [--latin]]
@@ -176,15 +177,16 @@ async function walkPlay(S) {
   await S.page.waitForTimeout(1500); await S.stop('wrecked', null);
   const down = await S.gtm(() => window.__gtm.game.debug.snapshot().down); if (down !== 'wrecked') S.stops.push({ name: 'wrecked (the card)', ok: false, bad: ['no WRECKED card: ' + down] });
 }
-/** the attract mode (PLAN.md 8.20), nothing pressed (any input leaves it): HOW TO PLAY (each of its pages, where it
- *  turns them) and LOWTOWN'S MOST WANTED, each brought up next by the show's own director as it would come between two
- *  reels, at a frame that shows PRESS ANY BUTTON (it blinks); and a kiosk's menu (?kiosk=1: a tap stays in the demo)
- *  and its About, by the mouse. Not in the English ledger (U6's: written before these stops) */
+/** the attract mode (PLAN.md 8.20), nothing pressed (any input leaves it): the title card, HOW TO PLAY (each of its
+ *  pages, where it turns them) and LOWTOWN'S MOST WANTED, each brought up next by the show's own director as it would
+ *  come between two reels, at a frame that shows PRESS ANY BUTTON (it blinks); and a kiosk's menu (?kiosk=1: a tap
+ *  stays in the demo) and its About, by the mouse. Not in the English ledger (U6's: written before these stops) */
 async function walkAttract(S) {
   const card = id => S.gtm(id => { const D = window.__gtm.director; D.show.splice(D.i + 1, 0, { kind: 'card', id }); D._next(); }, id);
   const shown = (after = 0) => S.page.waitForFunction(after => { const g = window.__gtm, s = g.game.debug.snapshot(), D = g.director, k = s.t * 1.4; return D && D.now && D.now.t >= after && Math.floor(k) % 2 === 0 && k % 1 < .25; }, after, { timeout: 8000, polling: 16 });   // (PRESS ANY BUTTON on, long enough for the stop's wait)
   const begun = () => S.page.waitForFunction(() => window.__gtm.director && window.__gtm.director.now, null, { timeout: 30000 });
   await S.open('attract', '', { still: true }); await begun();
+  await card('title'); await shown(); await S.stop('attract-title', null, { ledger: false });
   await card('howto'); await shown(); await S.stop('attract-howto', null, { ledger: false });
   await shown(await S.gtm(() => window.__gtm.motor.TUNE.attractCard / 2 + .1)); await S.stop('attract-howto-2', null, { ledger: false });   // (its second half: a page more where it turns them)
   await card('wanted'); await shown(); await S.stop('attract-wanted', null, { ledger: false });

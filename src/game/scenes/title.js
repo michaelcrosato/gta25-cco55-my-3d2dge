@@ -17,13 +17,13 @@ let THEME = null;   // (the title's tune: the engine's music(), the one thing it
 // the logo from the safe area's top down (MOTO a size smaller on a short screen), the line under it, and where the
 // menu starts below them: each by the font's own lines (U6, P7: in a language whose letters the device's font draws,
 // taller, and MOTO two sizes smaller, so the menu still has room under it)
-function logo(P, top = P.safe[1] + 4) {
+export function logoLayout(P, top = P.safe[1] + 4) {
   const m = lineMore(1), y = top, moto = (P.H >= 260 ? 5 : 4) - (m ? 2 : 0), motoY = y + 22 + lineMore(2), tagY = motoY + 7 * moto + lineMore(moto) + 12;
   return { y, moto, motoY, tagY, menu: tagY + 18 + m };
 }
 /** the logo, GRAND THEFT over MOTO and the line under it, from y = top (the title's; the attract mode's title card) */
 export function drawLogo(P, top) {
-  const cx = P.W / 2, Lg = logo(P, top), tag = T('tagline'), tw = P.width(tag), w = Math.max(tw, 150) + 28;
+  const cx = P.W / 2, Lg = logoLayout(P, top), tag = T('tagline'), tw = P.width(tag), w = Math.max(tw, 150) + 28;
   // (the logo on a dark panel, the line under it darker still: the fly-over's neon signs, drawn there in the city,
   // never run into the words)
   P.fill(cx - w / 2, Lg.y - 6, w, Lg.tagY + 13 + lineMore(1) - (Lg.y - 6), '#05030c', .82);
@@ -63,7 +63,7 @@ def('scenes', 'title', {
         ];
       };
       const list = new List({ id: 'title', items: items(), sel: latest() ? 0 : 1 });
-      return { id: 'title', w: 220, list, sticky: true, shade: false, legend: T('legend'), top: P => logo(P).menu, back: () => true, enter() { list.set(items()); } };
+      return { id: 'title', w: 220, list, sticky: true, shade: false, legend: T('legend'), top: P => logoLayout(P).menu, back: () => true, enter() { list.set(items()); } };
     }
     return {
       view: 'iso',
@@ -97,7 +97,7 @@ def('scenes', 'title', {
       // the logo and the line under it while the menu is the screen; the version at the foot
       hud(P) {
         if (U.top !== menu) return;
-        const cx = P.W / 2, Lg = logo(P), g = P.g, band = g.createLinearGradient(0, 0, 0, Lg.menu);
+        const cx = P.W / 2, Lg = logoLayout(P), g = P.g, band = g.createLinearGradient(0, 0, 0, Lg.menu);
         P.shade(.25); band.addColorStop(0, 'rgba(5,3,12,.6)'); band.addColorStop(1, 'rgba(5,3,12,0)'); g.fillStyle = band; g.fillRect(0, 0, P.W, Lg.menu); g._c = null;   // (the city quieter behind the logo)
         drawLogo(P, Lg.y);
         const ver = E.versionLabel().replace(' · ', ' • ');

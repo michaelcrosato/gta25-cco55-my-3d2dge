@@ -24139,10 +24139,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         this.setHeading(this.heading, fx7, fy);
         return;
       }
-      const a = this.ax(), clear = this._clear(fx7, fy, -a.f[0], -a.f[1], this.back);
-      this.dist = this.dist === void 0 || clear < this.dist ? clear : this.dist + (clear - this.dist) * Math.min(1, dt * 2);
+      const a = this.ax(), clear2 = this._clear(fx7, fy, -a.f[0], -a.f[1], this.back);
+      this.dist = this.dist === void 0 || clear2 < this.dist ? clear2 : this.dist + (clear2 - this.dist) * Math.min(1, dt * 2);
       const k = 1 - Math.exp(-dt * 6), tx = fx7 - a.f[0] * this.dist, ty = fy - a.f[1] * this.dist;
-      if (clear < this.back - 1) {
+      if (clear2 < this.back - 1) {
         this.x = tx + (this.x - tx) * (1 - k);
         this.y = ty + (this.y - ty) * (1 - k);
         const dx = this.x - fx7, dy = this.y - fy, d = Math.hypot(dx, dy);
@@ -33009,24 +33009,24 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const key = Math.round(o.x) * 7919 + Math.round(o.y) * 31 + Math.round(o.heading * 100);
       if (o._laneKey === key) return o._laneClr;
       const G2 = this.g, r7 = o.hl + 24;
-      let clear = true;
-      for (let gy = Math.floor((o.y - r7) / 64); gy <= Math.floor((o.y + r7) / 64) && clear; gy++) for (let gx2 = Math.floor((o.x - r7) / 64); gx2 <= Math.floor((o.x + r7) / 64) && clear; gx2++) {
+      let clear2 = true;
+      for (let gy = Math.floor((o.y - r7) / 64); gy <= Math.floor((o.y + r7) / 64) && clear2; gy++) for (let gx2 = Math.floor((o.x - r7) / 64); gx2 <= Math.floor((o.x + r7) / 64) && clear2; gx2++) {
         for (const l10 of G2.grid.get(gy * 4096 + gx2) || []) {
           if (Math.abs(l10.a[2] - o.z) > 14 && Math.abs(l10.b[2] - o.z) > 14) continue;
           const dx = l10.b[0] - l10.a[0], dy = l10.b[1] - l10.a[1], L28 = dx * dx + dy * dy || 1, f = E.clamp(((o.x - l10.a[0]) * dx + (o.y - l10.a[1]) * dy) / L28, 0, 1), L29 = Math.sqrt(L28);
           for (const k of [-o.hl, 0, o.hl]) {
             const g = E.clamp(f + k / L29, 0, 1);
             if (boxDistance(o, l10.a[0] + dx * g, l10.a[1] + dy * g) < LANE_CLEAR) {
-              clear = false;
+              clear2 = false;
               break;
             }
           }
-          if (!clear) break;
+          if (!clear2) break;
         }
       }
       o._laneKey = key;
-      o._laneClr = clear;
-      return clear;
+      o._laneClr = clear2;
+      return clear2;
     }
     // a ped in the way: the gap to it, or null. A calm driver yields on a crosswalk ahead (a wider reach); a panicking or
     // reckless one still brakes for a body right in its path
@@ -44752,7 +44752,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (v.speed > 44 || d < near4 * 2 && v.speed > 16 || d < near4) I.brake = 1;
           return I;
         }
-        const clear = (hd2, len) => {
+        const clear2 = (hd2, len) => {
           for (let s2 = 24; s2 <= len; s2 += 16) {
             const x = v.x + Math.cos(hd2) * s2, y = v.y + Math.sin(hd2) * s2, gr = gnd(x, y);
             if (gr === null || gr > 3 || h.water && W31.water && !W31.water(Math.floor(x / 16), Math.floor(y / 16))) return s2;
@@ -44761,11 +44761,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         };
         const need = h.vr * h.vr / (2 * h.accel) * 1.6 + 40, toward2 = Math.atan2(g.y - v.y, g.x - v.x);
         if (g.run === void 0) {
-          if (clear(v.heading, need) >= need) g.run = v.heading;
+          if (clear2(v.heading, need) >= need) g.run = v.heading;
           else {
             let best = null;
             for (const hd2 of [toward2, ...Array.from({ length: 8 }, (_, k) => k * Math.PI / 4)]) {
-              const len = clear(hd2, need);
+              const len = clear2(hd2, need);
               if (len < need) continue;
               const sc = -Math.abs(ang(hd2 - toward2));
               if (!best || sc > best.sc) best = { hd: hd2, sc };
@@ -45085,7 +45085,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         }
       }
       const dx = target.x - v.x, dy = target.y - v.y, d = Math.hypot(dx, dy);
-      const sameLevel2 = Math.abs((target.z || 0) - v.z) < 14, clear = sameLevel2 && d < TUNE.directFrom && this._clearTo(target, o.map);
+      const sameLevel2 = Math.abs((target.z || 0) - v.z) < 14, clear2 = sameLevel2 && d < TUNE.directFrom && this._clearTo(target, o.map);
       if (v.kinematic) {
         this.mode = "route";
         this.heldT = b.speed < 15 && !b.arrived ? this.heldT + dt : 0;
@@ -45096,7 +45096,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         b.step(dt, w12);
         return I;
       }
-      if (!clear) {
+      if (!clear2) {
         this.mode = "route";
         return b.update(dt, w12);
       }
@@ -52200,7 +52200,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }
     });
     const label2 = !rd ? "" : p.inv.reloading > 0 ? T25("reload") : spec.mag ? `${rd.mag} / ${Math.max(0, rd.total - rd.mag)}` : `${rd.total}`;
-    corner(P25, "weapon", [spec && spec.id, lineKey(label2)].join("|"), 100, 56 + 2 * L28.m, L28.weapon[0] - 100, L28.weapon[1], (g, put3) => {
+    if (o.weapon !== false) corner(P25, "weapon", [spec && spec.id, lineKey(label2)].join("|"), 100, 56 + 2 * L28.m, L28.weapon[0] - 100, L28.weapon[1], (g, put3) => {
       const rx6 = 100, by3 = 10 + L28.m;
       if (spec) {
         const s = up(spec.name);
@@ -70853,7 +70853,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (!demo && !cab2) P25.text(where5, L28.sx0, L28.sy0, "#ffe066", { plate: true });
           if (!crew.switching && !down2) tips.draw(P25, L28.sx0, L28.sy0 + 12 + L28.m);
           if (!crew.switching && !cab2) {
-            drawPedHud(P25, p, { color: ch.color, name: str(T113("hud.cash", { name: ch.short, cash: String(crew.fund) })) });
+            drawPedHud(P25, p, { color: ch.color, name: str(T113("hud.cash", { name: ch.short, cash: String(crew.fund) })), weapon: !(demo && app2.kiosk) });
             radar ||= new Radar(city, { turf: turfOf() });
             radar.r = L28.R;
             if (!inside) radar.draw(P25, L28.radar[0], L28.radar[1], { focus: [fx0, fy0], heading: pv && !pv.def.tool ? pv.heading : null, player: p, police: life && life.police, blips: career.blips(), route: gpsRoute(pv), t });
@@ -73427,12 +73427,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var T130 = lines(title_lines_default, "title");
   var FLY = 70;
   var THEME = null;
-  function logo(P25, top2 = P25.safe[1] + 4) {
+  function logoLayout(P25, top2 = P25.safe[1] + 4) {
     const m = lineMore(1), y = top2, moto = (P25.H >= 260 ? 5 : 4) - (m ? 2 : 0), motoY = y + 22 + lineMore(2), tagY = motoY + 7 * moto + lineMore(moto) + 12;
     return { y, moto, motoY, tagY, menu: tagY + 18 + m };
   }
   function drawLogo(P25, top2) {
-    const cx6 = P25.W / 2, Lg = logo(P25, top2), tag = T130("tagline"), tw = P25.width(tag), w12 = Math.max(tw, 150) + 28;
+    const cx6 = P25.W / 2, Lg = logoLayout(P25, top2), tag = T130("tagline"), tw = P25.width(tag), w12 = Math.max(tw, 150) + 28;
     P25.fill(cx6 - w12 / 2, Lg.y - 6, w12, Lg.tagY + 13 + lineMore(1) - (Lg.y - 6), "#05030c", 0.82);
     P25.title(T130("grand_theft"), cx6, Lg.y, { scale: 2, colors: ["#f4f0ff", "#b8b0d8"], align: "center" });
     P25.title(T130("moto"), cx6, Lg.motoY, { scale: Lg.moto, colors: ["#ffe066", "#ff7a2a", "#d0306a"], align: "center", depth: 3, depthColor: "#2a0a2a" });
@@ -73475,7 +73475,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           ];
         };
         const list = new List({ id: "title", items: items(), sel: latest() ? 0 : 1 });
-        return { id: "title", w: 220, list, sticky: true, shade: false, legend: T130("legend"), top: (P25) => logo(P25).menu, back: () => true, enter() {
+        return { id: "title", w: 220, list, sticky: true, shade: false, legend: T130("legend"), top: (P25) => logoLayout(P25).menu, back: () => true, enter() {
           list.set(items());
         } };
       }
@@ -73529,7 +73529,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         // the logo and the line under it while the menu is the screen; the version at the foot
         hud(P25) {
           if (U2.top !== menu) return;
-          const cx6 = P25.W / 2, Lg = logo(P25), g = P25.g, band5 = g.createLinearGradient(0, 0, 0, Lg.menu);
+          const cx6 = P25.W / 2, Lg = logoLayout(P25), g = P25.g, band5 = g.createLinearGradient(0, 0, 0, Lg.menu);
           P25.shade(0.25);
           band5.addColorStop(0, "rgba(5,3,12,.6)");
           band5.addColorStop(1, "rgba(5,3,12,0)");
@@ -73671,8 +73671,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       E.px.disc(g, cx6 + x, cy + 12, 6, "#3a3550");
     }
   }
+  var clear = (band5, y0, y1) => !band5 || band5[3] <= y0 || band5[1] >= y1 ? [y0, y1] : band5[1] + band5[3] > y0 + y1 ? [y0, Math.min(y1, band5[1] - 2)] : [Math.max(y0, band5[3] + 2), y1];
+  function paged(count8, n, t) {
+    const pages = Math.ceil(count8 / Math.max(1, n)), per = Math.ceil(count8 / pages);
+    return { per, pages, page: Math.floor((t || 0) / (TUNE.attractCard / pages)) % pages };
+  }
   function howTo(P25, app2, o = {}) {
-    const g = P25.g, B2 = app2.bindings, cx6 = Math.round(P25.W / 2), top2 = P25.safe[1] + 6, [sx0, , sx1, sy1] = P25.safe, m = lineMore(1), lt = lineTall(1);
+    const g = P25.g, B2 = app2.bindings, cx6 = Math.round(P25.W / 2), top2 = P25.safe[1] + 6, [sx0, , sx1] = P25.safe, m = lineMore(1), lt = lineTall(1), sy1 = clear(o.press, top2, P25.safe[3])[1];
     P25.title(T131("howto"), cx6, top2, { scale: 2, colors: ["#ffe066", "#ff7a2a"], align: "center" });
     const word = (row) => str(label(B2, row)), gw = (row) => row.codes.reduce((w12, c) => w12 + glyphWidth(c, "playstation") + 1, 0);
     const glyphs2 = (row, x, y) => {
@@ -73696,29 +73701,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       P25.text(T131("foot_wheel"), px, foot, UI.dim, { align: "center" });
       return;
     }
-    const fy = sy1 - lt, ry0 = top2 + lineStep(2) + 6, ry1 = fy - 4, band5 = o.press || null;
-    const at = (st) => {
-      const out = [];
-      for (let y = ry0; y + lt <= ry1; y += st) {
-        if (band5 && y + lt + 1 > band5[1] && y - 1 < band5[3]) {
-          y = band5[3] + 2 - st;
-          continue;
-        }
-        out.push(y);
-      }
-      return out;
-    };
-    let slots = at(12 + m);
-    for (let st = 11 + m; st > lt && slots.length < RIGHT.length; st--) {
-      const q = at(st);
-      if (q.length >= RIGHT.length) slots = q;
-    }
-    const n = Math.max(1, slots.length), pages = Math.ceil(RIGHT.length / n), per = Math.ceil(RIGHT.length / pages), page = Math.floor((o.t || 0) / (TUNE.attractCard / pages)) % pages;
-    const colW = Math.floor((sx1 - sx0) / 2), all2 = [sx0, sx1];
+    const fy = sy1 - lt, ry0 = top2 + lineStep(2) + 6, ry1 = fy - 4, fits2 = (st2) => Math.floor((ry1 - ry0 - lt) / st2) + 1;
+    let st = 12 + m;
+    while (st - 1 > lt && fits2(st) < RIGHT.length) st--;
+    if (fits2(st) < RIGHT.length) st = 12 + m;
+    const { per, pages, page } = paged(RIGHT.length, Math.max(1, fits2(st)), o.t), colW = Math.floor((sx1 - sx0) / 2), all2 = [sx0, sx1];
+    const by3 = ry0 + Math.max(0, ry1 - ry0 - (per - 1) * st - lt >> 1);
     [LEFT2, RIGHT].forEach((list, c) => {
       const x0 = flipX(sx0 + c * colW, all2, colW), col = [x0, x0 + colW];
       list.slice(page * per, page * per + per).forEach((row, i) => {
-        const y = slots[i], w12 = gw(row), t = cutTo((q) => P25.width(q), word(row), colW - w12 - 10);
+        const y = by3 + i * st, w12 = gw(row), t = cutTo((q) => P25.width(q), word(row), colW - w12 - 10);
         glyphs2(row, flipX(x0, col, w12), y);
         P25.text(t, x0 + w12 + 4, y, UI.ink, { box: col });
       });
@@ -73726,31 +73718,35 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     if (pages > 1) P25.pages(page, pages, sx1, top2 + 4, all2);
     P25.text(T131("foot_wheel"), cx6, fy, UI.dim, { align: "center" });
   }
-  function mostWanted(P25, records) {
-    const cx6 = Math.round(P25.W / 2), top2 = P25.safe[1] + 6;
+  function mostWanted(P25, records, o = {}) {
+    const cx6 = Math.round(P25.W / 2), top2 = P25.safe[1] + 6, lt = lineTall(1);
     P25.title(T131("wanted"), cx6, top2, { scale: 2, colors: ["#ff5a4a", "#d0306a"], align: "center" });
     const rows = [...records.map((r7) => [r7.name, r7.completion, r7.cash, true]), ...LEGENDS.map((l10) => [...l10, false])].sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 6);
-    const m = lineMore(1), w12 = Math.min(P25.W - 2 * P25.safe[0], 300), x0 = cx6 - w12 / 2, y0 = top2 + 34 + lineMore(2), box2 = [x0, x0 + w12];
-    const step2 = Math.max(lineTall(1), Math.min(15 + m, Math.floor((P25.safe[3] - lineTall(1) - (y0 + 16 + m)) / Math.max(1, rows.length - 1))));
+    const m = lineMore(1), w12 = Math.min(P25.W - 2 * P25.safe[0], 300), x0 = cx6 - w12 / 2, y0 = top2 + 34 + lineMore(2), box2 = [x0, x0 + w12], r0 = y0 + 16 + m, foot = clear(o.press, top2, P25.safe[3])[1];
+    const step2 = Math.max(lt, Math.min(15 + m, Math.floor((foot - lt - r0) / Math.max(1, rows.length - 1)))), { per, pages, page } = paged(rows.length, Math.floor((foot - lt - r0) / step2) + 1, o.t);
     P25.text(T131("name_head"), x0 + 22, y0, UI.dim, { box: box2 });
     P25.text(T131("done_head"), x0 + w12 - 86, y0, UI.dim, { align: "right", box: box2 });
     P25.text(T131("cash_head"), x0 + w12, y0, UI.dim, { align: "right", box: box2 });
-    rows.forEach(([name, pct, cash, mine], i) => {
-      const y = y0 + 16 + m + i * step2, c = mine ? UI.accent : UI.ink;
+    if (pages > 1) P25.pages(page, pages, P25.safe[2], top2 + 4, [P25.safe[0], P25.safe[2]]);
+    rows.slice(page * per, page * per + per).forEach(([name, pct, cash, mine], k) => {
+      const i = page * per + k, y = r0 + k * step2, c = mine ? UI.accent : UI.ink;
       P25.text(String(i + 1), x0, y, i === 0 ? "#ffe066" : UI.dim, { box: box2 });
       P25.text(fit(up(name), 18), x0 + 22, y, c, { box: box2 });
       P25.text(T131("pct", { pct: String(Math.round(pct)) }), x0 + w12 - 86, y, c, { align: "right", box: box2 });
       P25.text(T131("cash", { cash: Math.round(cash) }), x0 + w12, y, c, { align: "right", box: box2 });
     });
   }
+  function titleCard(P25, o) {
+    const m = lineMore(1), under3 = logoLayout(P25, 0).menu + 24 + m + lineTall(1), foot = clear(o.press, P25.safe[1], P25.safe[3])[1];
+    const Lg = drawLogo(P25, Math.max(P25.safe[1] + 6, Math.min(Math.round(P25.H * 0.2), foot - under3)));
+    P25.text(T131("tagline"), P25.W / 2, Lg.menu + 10, UI.ink, { align: "center" });
+    P25.text(GAME.id, P25.W / 2, Lg.menu + 24 + m, UI.mute, { align: "center" });
+  }
   function drawCard(P25, id, o) {
     P25.fill(0, 0, P25.W, P25.H, "#05030c", 0.86);
-    if (id === "title") {
-      const Lg = drawLogo(P25, Math.round(P25.H * 0.2));
-      P25.text(T131("tagline"), P25.W / 2, Lg.menu + 10, UI.ink, { align: "center" });
-      P25.text(GAME.id, P25.W / 2, Lg.menu + 24 + lineMore(1), UI.mute, { align: "center" });
-    } else if (id === "howto") howTo(P25, o.app, o);
-    else if (id === "wanted") mostWanted(P25, o.records || []);
+    if (id === "title") titleCard(P25, o);
+    else if (id === "howto") howTo(P25, o.app, o);
+    else if (id === "wanted") mostWanted(P25, o.records || [], o);
   }
 
   // src/game/scenes/attract.lines.json
@@ -73870,7 +73866,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }
       function menuRect() {
         const w12 = E.font.width(str(T132("menu"))) + 18, s = L28.safe, m = lineMore(1);
-        return [L28.W - s[0] - w12, Math.max(2, s[1] - 15 - m), w12, 13 + m];
+        return [L28.W - s[0] - w12, s[1], w12, 13 + m];
       }
       function leave(by3) {
         leaving = by3;
@@ -73970,9 +73966,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         hud(P25) {
           if (built && !card) play.hud(P25);
           const cx6 = Math.round(P25.W / 2), x0 = P25.safe[0], y0 = P25.safe[1], y1 = P25.safe[3], g = P25.g;
-          const press = T132(app2.kiosk ? "press_kiosk" : "press"), H24 = hudLayout(P25), half = P25.width(press) / 2;
-          const py = cx6 - half >= H24.sx0 + 100 && cx6 + half <= H24.sx1 - 152 ? y1 - 10 - H24.m : H24.radar[1] - H24.R - 16 - H24.m;
-          if (card) drawCard(P25, card, { app: app2, records, t: D3 && D3.now ? D3.now.t : 0, press: [cx6 - half, py, cx6 + half, py + lineTall(1)] });
+          const press = T132(app2.kiosk ? "press_kiosk" : "press"), H24 = hudLayout(P25), pw = P25.width(press), lo = H24.sx0 + 100, hi = H24.sx1 - 152;
+          let px = cx6, py = y1 - 10 - H24.m;
+          if (!card && (cx6 - pw / 2 < lo || cx6 + pw / 2 > hi)) {
+            if (hi - lo >= pw) px = Math.round(Math.max(lo + pw / 2, Math.min(hi - pw / 2, cx6)));
+            else py = H24.radar[1] - H24.R - 16 - H24.m;
+          }
+          const ny = py - 16 - H24.m, half = Math.max(pw, app2.kiosk ? P25.width(T132("note")) : 0) / 2, band5 = [px - half, app2.kiosk ? ny : py, px + half, py + lineTall(1)];
+          if (card) drawCard(P25, card, { app: app2, records, t: D3 && D3.now ? D3.now.t : 0, press: band5 });
           if (fade > 0) P25.fill(0, 0, P25.W, P25.H, "#05030c", fade / FADE);
           if (!card) {
             const tw = P25.width(T132("bug")), dw = Math.max(31, P25.width(T132("demo")) + 8), bw = tw + 13 + dw, m = lineMore(1);
@@ -73983,9 +73984,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           }
           const C27 = D3 && D3.caption;
           if (C27 && !card) {
-            const a = Math.min(1, C27.t * 3, Math.max(0, (C27.title ? 3.2 : 3.6) - C27.t) * 2), y = Math.round(P25.H * 0.3), sc = C27.title ? 3 : 2, sub2 = C27.sub ? up(C27.sub) : "";
+            const a = Math.min(1, C27.t * 3, Math.max(0, (C27.title ? 3.2 : 3.6) - C27.t) * 2), sc = C27.title ? 3 : 2, sub2 = C27.sub ? up(C27.sub) : "";
             if (a > 0) {
               const ms = lineMore(sc), w12 = Math.max(P25.width(C27.text, sc), sub2 ? P25.width(sub2) : 0) + 20, h = 7 * sc + ms + (sub2 ? 20 + lineMore(1) : 0) + 10;
+              let y = Math.round(P25.H * 0.3);
+              if (y - 7 < band5[3] && y - 5 + h + 2 > band5[1] && cx6 - w12 / 2 < band5[2] && cx6 + w12 / 2 > band5[0]) y = Math.ceil(band5[3]) + 7;
               P25.fill(cx6 - w12 / 2, y - 5, w12, h, "#05030c", 0.72 * a);
               g.globalAlpha = a;
               P25.text(C27.text, cx6, y, C27.title ? "#ffe066" : UI.ink, { align: "center", scale: sc });
@@ -73993,8 +73996,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
               g.globalAlpha = 1;
             }
           }
-          if (Math.floor(t * 1.4) % 2 === 0) P25.text(press, cx6, py, "#ffffff", { align: "center" });
-          if (note) P25.text(note.text, cx6, py - 16 - H24.m, UI.cyan, { align: "center" });
+          if (Math.floor(t * 1.4) % 2 === 0) P25.text(press, px, py, "#ffffff", { align: "center" });
+          if (note) P25.text(note.text, px, ny, UI.cyan, { align: "center" });
           if (app2.kiosk) {
             const [x, y, w12, h] = menuRect();
             const b = y + (lineMore(1) >> 1);

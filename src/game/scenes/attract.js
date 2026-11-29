@@ -63,9 +63,11 @@ def('scenes', 'attract', {
         { label: T('back'), act: () => U.back() }] });
       return { id: 'kiosk', title: T('menu'), w: 260, list, tips: true, legend: T('legend') };
     }
-    // the kiosk's menu button, top right in the margin over the safe area (the HUD's weapon below it): [x, y, w, h] in
-    // UI pixels (its hit box a little larger)
-    function menuRect() { const w = E.font.width(str(T('menu'))) + 18, s = L.safe, m = lineMore(1); return [L.W - s[0] - w, Math.max(2, s[1] - 15 - m), w, 13 + m]; }   // (as tall as its word: U6 P7)
+    // the kiosk's menu button, top right inside the safe area, where the HUD's weapon would be (a kiosk's demo draws none:
+    // the margin over it, where the button had stood, is outside the safe area, and has no room for it where its word's
+    // line is taller, a HUD size Huge or a language whose lines the device's font draws: it stood over the weapon):
+    // [x, y, w, h] in UI pixels (its hit box a little larger)
+    function menuRect() { const w = E.font.width(str(T('menu'))) + 18, s = L.safe, m = lineMore(1); return [L.W - s[0] - w, s[1], w, 13 + m]; }   // (as tall as its word: U6 P7)
     function leave(by) { leaving = by; U.closeAll(); game.input.consumeAll(); app.ui.layer.reset(); game.timeScale = 1; game.go('title', null, { fade: .15 }); }   // (timeScale: a reel's slow motion would stretch the fade out)
     function exposeAll() {
       expose('snapshot', () => ({ scene: 'attract', t: +t.toFixed(2), kiosk: !!app.kiosk, leaving, card, reel: D && D.now && D.now.kind === 'reel' ? D.now.id : null, seed, view: views.active,
@@ -112,11 +114,16 @@ def('scenes', 'attract', {
       hud(P) {
         if (built && !card) play.hud(P);
         const cx = Math.round(P.W / 2), x0 = P.safe[0], y0 = P.safe[1], y1 = P.safe[3], g = P.g;
-        // PRESS ANY BUTTON at the foot of the screen, between the HUD's bars and a car's panel; on one too narrow for
-        // it there (a phone held upright), over the radar instead (drawn last; a card leaves its line clear)
-        const press = T(app.kiosk ? 'press_kiosk' : 'press'), H = hudLayout(P), half = P.width(press) / 2;
-        const py = cx - half >= H.sx0 + 100 && cx + half <= H.sx1 - 152 ? y1 - 10 - H.m : H.radar[1] - H.R - 16 - H.m;
-        if (card) drawCard(P, card, { app, records, t: D && D.now ? D.now.t : 0, press: [cx - half, py, cx + half, py + lineTall(1)] });
+        // PRESS ANY BUTTON (drawn last) at the foot of the screen: under a card in the middle, the card laid out above it;
+        // over a reel between the HUD's bars and a car's panel, in the middle where it fits there and as near it as the
+        // room lets it stand where it doesn't (720p); on a screen whose foot has no room for it (a HUD size Huge, a phone
+        // held upright), over the radar. A kiosk's note goes a line over it. band: the lines they take, which a card and
+        // a reel's caption leave clear
+        const press = T(app.kiosk ? 'press_kiosk' : 'press'), H = hudLayout(P), pw = P.width(press), lo = H.sx0 + 100, hi = H.sx1 - 152;
+        let px = cx, py = y1 - 10 - H.m;
+        if (!card && (cx - pw / 2 < lo || cx + pw / 2 > hi)) { if (hi - lo >= pw) px = Math.round(Math.max(lo + pw / 2, Math.min(hi - pw / 2, cx))); else py = H.radar[1] - H.R - 16 - H.m; }
+        const ny = py - 16 - H.m, half = Math.max(pw, app.kiosk ? P.width(T('note')) : 0) / 2, band = [px - half, app.kiosk ? ny : py, px + half, py + lineTall(1)];
+        if (card) drawCard(P, card, { app, records, t: D && D.now ? D.now.t : 0, press: band });
         if (fade > 0) P.fill(0, 0, P.W, P.H, '#05030c', fade / FADE);
         // the bug: the logo small and the DEMO badge, top left where the HUD's place and time would be (a card has its own)
         if (!card) {
@@ -126,16 +133,17 @@ def('scenes', 'attract', {
         }
         // the caption: a reel's title (and what it shows), then each stage's
         const C = D && D.caption;
-        if (C && !card) {   // (on a band of its own: over a lit sign it had blurred into the scene)
-          const a = Math.min(1, C.t * 3, Math.max(0, (C.title ? 3.2 : 3.6) - C.t) * 2), y = Math.round(P.H * .3), sc = C.title ? 3 : 2, sub = C.sub ? up(C.sub) : '';
+        if (C && !card) {   // (on a band of its own: over a lit sign it had blurred into the scene; under PRESS ANY BUTTON's line where it would meet it)
+          const a = Math.min(1, C.t * 3, Math.max(0, (C.title ? 3.2 : 3.6) - C.t) * 2), sc = C.title ? 3 : 2, sub = C.sub ? up(C.sub) : '';
           if (a > 0) {
             const ms = lineMore(sc), w = Math.max(P.width(C.text, sc), sub ? P.width(sub) : 0) + 20, h = 7 * sc + ms + (sub ? 20 + lineMore(1) : 0) + 10;   // (as tall as the font makes its lines: U6 P7)
+            let y = Math.round(P.H * .3); if (y - 7 < band[3] && y - 5 + h + 2 > band[1] && cx - w / 2 < band[2] && cx + w / 2 > band[0]) y = Math.ceil(band[3]) + 7;
             P.fill(cx - w / 2, y - 5, w, h, '#05030c', .72 * a);   // (dark enough that a billboard's neon behind it doesn't read through)
             g.globalAlpha = a; P.text(C.text, cx, y, C.title ? '#ffe066' : UI.ink, { align: 'center', scale: sc }); if (sub) P.text(sub, cx, y + 7 * sc + ms + 6, UI.dim, { align: 'center' }); g.globalAlpha = 1;
           }
         }
-        if (Math.floor(t * 1.4) % 2 === 0) P.text(press, cx, py, '#ffffff', { align: 'center' });
-        if (note) P.text(note.text, cx, py - 16 - H.m, UI.cyan, { align: 'center' });
+        if (Math.floor(t * 1.4) % 2 === 0) P.text(press, px, py, '#ffffff', { align: 'center' });
+        if (note) P.text(note.text, px, ny, UI.cyan, { align: 'center' });
         if (app.kiosk) {   // (the menu button, top right)
           const [x, y, w, h] = menuRect();
           const b = y + (lineMore(1) >> 1); P.fill(x, y, w, h, '#1c1a34', .9); P.fill(x + 3, b + 3, 7, 1, UI.ink); P.fill(x + 3, b + 6, 7, 1, UI.ink); P.fill(x + 3, b + 9, 7, 1, UI.ink); P.text(T('menu'), x + 13, y + 3, UI.ink);   // (its bars by the middle of its word)

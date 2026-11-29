@@ -45,7 +45,7 @@ export function hudLayout(P) {
     prompt: sy1 - 10 - m, sub: sy1 - 48 - 2 * m, objective: sy1 - 78 - 4 * m, hold: sy1 - 100 - 5 * m };
 }
 /** health, armour and the ability at the bottom left (o.name: the protagonist and the cash, o.color theirs); the weapon
- *  in hand and its rounds at the top right */
+ *  in hand and its rounds at the top right (o.weapon false: not, something of the game's own standing there) */
 export function drawPedHud(P, p, o = {}) {
   const L = hudLayout(P), v = p.vitals, a = p.ability, spec = p.inv.spec(), rd = p.inv.rounds();
   const low = v.health < 25 && Math.floor((E.current ? E.current.real : 0) * 4) % 2;
@@ -61,7 +61,7 @@ export function drawPedHud(P, p, o = {}) {
     if (a) { const on = a.active; bar(y + 14, a.meter, on ? '#ffffff' : (o.color || '#ffe066'), '#2a2438'); if (named) put(on ? T('ability_on', { ability: up(ab) }) : up(ab), x + w + 8, y + 11 - L.m, on ? '#ffffff' : (o.color || '#ffe066')); }
   });
   const label = !rd ? '' : p.inv.reloading > 0 ? T('reload') : spec.mag ? `${rd.mag} / ${Math.max(0, rd.total - rd.mag)}` : `${rd.total}`;
-  corner(P, 'weapon', [spec && spec.id, lineKey(label)].join('|'), 100, 56 + 2 * L.m, L.weapon[0] - 100, L.weapon[1], (g, put) => {
+  if (o.weapon !== false) corner(P, 'weapon', [spec && spec.id, lineKey(label)].join('|'), 100, 56 + 2 * L.m, L.weapon[0] - 100, L.weapon[1], (g, put) => {
     const rx = 100, by = 10 + L.m;   // (thrown and special weapons show how many; magazines, what is loaded and what is left)
     if (spec) { const s = up(spec.name); plate(g, rx - E.font.width(s) - 4, 0, E.font.width(s) + 4, 9 + L.m); put(s, rx - 1, 1, '#c8c0e8', { align: 'right' }); }
     E.ui.box(g, rx - 84, by, 84, 36 + L.m, { alpha: .78 });   // (.6 had shown a sign behind it as plainly as the gun)
