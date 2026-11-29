@@ -94,27 +94,42 @@ const sessionKeys = id => `globalThis.MY3D2DGE_SESSION_KEYS = ['my3d2dge:${id}:'
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const meta = (name, content) => '<meta name="' + name + '" content="' + attr(content) + '">';
 export const card = h => ['<title>' + attr(h.name + ' — ' + h.tagline) + '</title>', meta('description', h.description), meta('theme-color', h.themeColor)].join('\n') + '\n';
-export const hubTags = h => [['hub:catalogue', '1'], ['hub:type', h.type], ['hub:genre', h.genre], ['hub:tags', h.tags.join(', ')], ['hub:controls', h.controls], ['hub:harness', h.harness], ['hub:session', '1'],
+export const hubTags = (h, moments = []) => [['hub:catalogue', '1'], ['hub:type', h.type], ['hub:genre', h.genre], ['hub:tags', h.tags.join(', ')], ['hub:controls', h.controls], ['hub:harness', h.harness], ['hub:session', '1'],
   ['hub:source', h.source], ['hub:series', h.series], ['hub:multiplayer', h.multiplayer], ['hub:dualsense', h.dualsense.join(', ')],
-  ['hub:session-players', h.session.players], ['hub:session-mode', h.session.mode], ['hub:session-goal', h.session.goal], ['hub:session-howto', h.session.howto], ['hub:session-minutes', h.session.minutes]]
+  ['hub:session-players', h.session.players], ['hub:session-mode', h.session.mode], ['hub:session-goal', h.session.goal], ['hub:session-howto', h.session.howto], ['hub:session-minutes', h.session.minutes],
+  ...Object.entries(h.modes || {}).flatMap(([mode, c]) => [['hub:session-goal-' + mode, c.goal], ['hub:session-howto-' + mode, c.howto], ['hub:session-minutes-' + mode, c.minutes]].filter(([, v]) => v != null)),
+  ...moments.map(mo => ['hub:moment', `${mo.id} ${mo.verb} ${mo.seconds} ${mo.goal}`])]   // (one for each moment the content registers: U5)
   .map(([n, v]) => meta(n, v)).join('\n') + '\n';
 /** 52in1's session client, pasted into the page unmodified (the hub replaces only an unmodified copy: PLAN-52IN1.md SES-1) */
 export const SESSION_CLIENT = join(ROOT, 'vendor/52in1-hub/session.js');
+/** what the content registers of a kind ([{ id, ...spec }]), read from the bundle run headless as the tests run it (the
+ *  engine, its modules and the mocap first; the game boots to its title with no screen): the moments' hub:moment tags */
+export function registered(code, kind) {
+  const ctx = vm.createContext(vm.constants.DONT_CONTEXTIFY), quiet = () => {};
+  Object.assign(ctx, { console: { log: quiet, info: quiet, warn: quiet, error: quiet }, __GTM_OPTIONS__: { hash: '#none', query: {} } });
+  vm.runInContext(prelude(), ctx, { filename: 'prelude.js' }); vm.runInContext(readFileSync(ENGINE, 'utf8'), ctx, { filename: 'my-3d2dge.js' });
+  for (const f of MODULES) vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
+  for (const f of MOCAP) { const src = readFileSync(f, 'utf8'); vm.runInContext(f.includes('/sets/') ? '(function (window) {\n' + src + '\n})(globalThis);' : src, ctx, { filename: f }); }
+  vm.runInContext(code, ctx, { filename: 'game.js' });
+  const out = ctx.__gtm.motor.all(kind).map(s => ({ ...s }));
+  if (ctx.My3D2dge.current && ctx.My3D2dge.current.dispose) ctx.My3D2dge.current.dispose();
+  return out;
+}
 const block = (rows, indent = '  ') => rows.map(r => indent + (Array.isArray(r) ? `* ${r[0]}: ${r[1]}` : '- ' + r)).join('\n').replace(/--/g, '- -');
 
 export async function page() {
   const about = await import(pathToFileURL(join(ROOT, 'src/about.js')).href);
   const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-  const template = readFileSync(join(ROOT, 'src/index.template.html'), 'utf8');
+  const template = readFileSync(join(ROOT, 'src/index.template.html'), 'utf8'), code = await bundle();
   const parts = {
     '{{VERSION}}': version, '{{BUILD}}': 'dev-build',
     '{{SOURCE_INFO}}': block(about.SOURCE_INFO), '{{ENGINE_SUMMARY}}': block(about.ENGINE_SUMMARY),
     '<!-- @session -->\n': '<script>\n' + readFileSync(SESSION_CLIENT, 'utf8') + '\n</script>\n',   // (the hub's session client, the page's first script: U4)
-    '<!-- @card -->\n': card(about.HUB), '<!-- @hub -->\n': hubTags(about.HUB),
+    '<!-- @card -->\n': card(about.HUB), '<!-- @hub -->\n': hubTags(about.HUB, registered(code, 'moments')),
     '<!-- @lines -->\n': '',   // (U6: the game-lines block)
     '<!-- @boot -->': bootSplash(about.GAME.title),
     '<!-- @engine -->': ['<script>\n' + sessionKeys(about.GAME.id) + esc(prelude()) + '\n</script>', ...[ENGINE, ...MODULES, ...MOCAP].map(f => '<script>\n' + esc(readFileSync(f, 'utf8')) + '\n</script>')].join('\n'),
-    '<!-- @bundle -->': '<script>\n' + esc(await bundle()) + '\n</script>',
+    '<!-- @bundle -->': '<script>\n' + esc(code) + '\n</script>',
   };
   let html = template;
   // a function replacement, so '$' sequences in the engine or the bundle are taken literally

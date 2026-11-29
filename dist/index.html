@@ -15684,6 +15684,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     LANES: () => LANES,
     List: () => List,
     MARKERS: () => MARKERS,
+    MOMENT_VERBS: () => VERBS,
     MOVE_PENALTY: () => MOVE_PENALTY,
     MissionActors: () => MissionActors,
     MissionBot: () => MissionBot,
@@ -15790,6 +15791,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     carParts: () => carParts,
     checkHint: () => checkHint,
     checkModel: () => checkModel,
+    checkMoment: () => checkMoment,
     circleObb: () => circleObb,
     cityImage: () => cityImage,
     classOf: () => classOf,
@@ -15812,6 +15814,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     defActivity: () => defActivity,
     defBench: () => defBench,
     defMission: () => defMission,
+    defMoment: () => defMoment,
     defReel: () => defReel,
     defineSettings: () => defineSettings,
     devScreen: () => devScreen,
@@ -15878,6 +15881,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     missionStage: () => missionStage,
     modelOf: () => modelOf,
     modelWithKit: () => modelWithKit,
+    momentActivity: () => momentActivity,
+    momentRngFrom: () => momentRngFrom,
+    momentRound: () => momentRound,
     nextStation: () => nextStation,
     noteFreq: () => noteFreq,
     onRoad: () => onRoad,
@@ -15916,6 +15922,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     standable: () => standable,
     stationLabel: () => stationLabel,
     stationTimeline: () => stationTimeline,
+    stretchOp: () => stretchOp,
     sustainedDps: () => sustainedDps,
     tabbedScreen: () => tabbedScreen,
     tapButton: () => tapButton,
@@ -22747,8 +22754,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     levels: { type: "number", def: 1, min: 1 },
     stages: { type: "array", req: true },
     // (M8, optional) kind: what it counts as (completion.js: jobs at their top level, races and MAYHEMs passed; events
-    // happen by themselves, mission/ambient.js); brief: the card's lines; rewards or rewardsFor(level): its pay
-    kind: { type: "string", def: "other", oneOf: ["job", "race", "mayhem", "arcade", "event", "other"] },
+    // happen by themselves, mission/ambient.js; a moment is 52in1's, motor/hub/moments.js: never offered, never counted);
+    // brief: the card's lines; rewards or rewardsFor(level): its pay
+    kind: { type: "string", def: "other", oneOf: ["job", "race", "mayhem", "arcade", "event", "moment", "other"] },
     brief: { type: "array", def: [] },
     // (EXPANSION.md 2.1) the district it starts in: offered and marked only there (a random event happens in any)
     district: { type: "string", def: "lowtown" }
@@ -29578,10 +29586,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         return void 0;
       });
     }
-    /** lines spoken: the subtitles (and live portraits, M9) a few seconds each; o: { name, color, portrait, per } */
+    /** lines spoken: the subtitles (and live portraits, M9) a few seconds each; o: { name, color, portrait, per }. The op is
+     *  marked lines: a 52in1 moment, opened straight into, passes its stretch's by (motor/hub/moments.js) */
     say(lines, o = {}) {
       const list = Array.isArray(lines) ? lines : [lines], per = o.per || 2.6;
-      return op((m) => m.R.lines ? void 0 : { value: true }, { start: (m) => {
+      return op((m) => m.R.lines ? void 0 : { value: true }, { lines: true, start: (m) => {
         m.R.lines = { list, i: 0, t: per, per, name: o.name || "", color: o.color || "#ffe066", portrait: o.portrait || null };
       } });
     }
@@ -29990,6 +29999,177 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return this.R.hash();
     }
   };
+
+  // src/motor/hub/moments.js
+  var VERBS = [
+    "aim",
+    "balance",
+    "block",
+    "build",
+    "catch",
+    "climb",
+    "collect",
+    "defeat",
+    "defend",
+    "destroy",
+    "dodge",
+    "drift",
+    "escape",
+    "find",
+    "fly",
+    "hide",
+    "hit",
+    "jump",
+    "land",
+    "park",
+    "race",
+    "reach",
+    "score",
+    "shoot",
+    "sneak",
+    "solve",
+    "steer",
+    "stop",
+    "survive",
+    "throw"
+  ];
+  var momentActivity = (id) => "moment_" + id.replace(/-/g, "_");
+  var momentShape = shape({
+    verb: { type: "string", req: true, oneOf: VERBS },
+    seconds: { type: "number", req: true, min: 3, max: 60 },
+    goal: { type: "string", req: true },
+    from: { type: "array", req: true },
+    setup: { type: "function", def: () => {
+    } },
+    cleared: { type: "function", def: null },
+    failed: { type: "function", def: null },
+    label: { type: "function", def: null },
+    lasts: { type: "boolean", def: false },
+    lines: { type: "boolean", def: false },
+    objective: { type: "any", def: null }
+  });
+  var checkMoment = (spec, id) => {
+    const out = momentShape(spec, id);
+    if (!/^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?$/.test(id)) out.push("an id of lowercase letters, digits and hyphens, at most 24");
+    if (typeof spec.goal === "string" && spec.goal.length > 60) out.push(`a goal of at most 60 characters (${spec.goal.length})`);
+    if (!Number.isInteger(spec.seconds)) out.push("seconds a whole number");
+    if (spec.lasts && !spec.failed && spec.verb !== "survive") out.push("a moment won by lasting says what fails it (failed), or is a survive");
+    if (!Array.isArray(spec.from) || typeof spec.from[0] !== "string" || typeof spec.from[1] !== "string") out.push("from: [the activity or mission, its stage, a level]");
+    return out;
+  };
+  declare("moments", checkMoment);
+  var hubRng = null;
+  function momentRngFrom(f) {
+    hubRng = typeof f === "function" ? f : null;
+  }
+  var momentRng = (id) => hubRng ? hubRng(id) : E.rng(hash32(RNG.worldSeed, "moment", id));
+  function stretchOp(gen, o = {}) {
+    let cur = null, done2 = false, value;
+    const endCur = (m) => {
+      const c = cur, R9 = m.R;
+      cur = null;
+      if (!c) return;
+      if (c.end) c.end(m);
+      if (R9.objective && R9.objective.op === c) R9.objective = null;
+      for (const mk of R9.markers) if (mk.op === c) mk.gone = true;
+      R9.markers = R9.markers.filter((mk) => !mk.gone);
+    };
+    const resume = (m, v) => {
+      for (let guard = 0; guard < 1e3; guard++) {
+        const r7 = gen.next(v);
+        if (r7.done) {
+          done2 = true;
+          value = r7.value;
+          return;
+        }
+        if (!isOp(r7.value)) {
+          v = r7.value;
+          continue;
+        }
+        if (o.skip && o.skip(r7.value)) {
+          v = true;
+          continue;
+        }
+        cur = r7.value;
+        const R9 = m.R, was = R9._starting;
+        R9._starting = cur;
+        if (cur.start) cur.start(m);
+        R9._starting = was;
+        if (o.each) o.each(m);
+        const now = cur.step(m, 0);
+        if (!now) return;
+        endCur(m);
+        v = now.value;
+      }
+      throw new Error("MOTOR: a moment's stretch yields without waiting");
+    };
+    return {
+      start: (m) => resume(m, void 0),
+      step(m, dt) {
+        if (!done2 && cur) {
+          const r7 = cur.step(m, dt);
+          if (r7) {
+            endCur(m);
+            resume(m, r7.value);
+          }
+        }
+        if (o.each) o.each(m);
+        return done2 ? { value } : void 0;
+      },
+      end: (m) => endCur(m),
+      nav: (m) => cur && cur.nav ? cur.nav(m) : null
+    };
+  }
+  function defMoment(id, spec) {
+    def("moments", id, spec);
+    const [of, stage2, level2 = 1] = spec.from || [], src = get("activities", of) || get("missions", of), st = src && src.stages.find((s) => s.id === stage2);
+    if (!st) throw new Error(`moment ${id}: no stage "${stage2}" in ${of} (define the moment after its stretch)`);
+    def("activities", momentActivity(id), {
+      title: spec.goal,
+      kind: "moment",
+      district: src.district || "lowtown",
+      levels: 1,
+      stages: [{
+        id: "moment",
+        setup(m) {
+          m.level = level2;
+          m.data.moment = id;
+          st.setup(m);
+          spec.setup(m, momentRng(id));
+          if (spec.failed) m.failIf((mm) => spec.failed(mm), "failed");
+        },
+        *run(m) {
+          const t0 = m.R.t, left3 = () => spec.seconds - (m.R.t - t0), own = { label: () => spec.label ? spec.label(m) : spec.verb.toUpperCase() };
+          const clock9 = Object.assign(m.waitUntil((mm) => {
+            const T33 = mm.R.timer;
+            if (!T33) mm.timer(Math.max(0, left3()), { label: own.label(), fail: !spec.lasts, reason: "time" });
+            else {
+              if (T33.left > left3()) T33.left = Math.max(0, left3());
+              if (spec.label) T33.label = own.label();
+              if (spec.lasts) T33.fail = false;
+            }
+            return spec.lasts && left3() <= 0;
+          }), { nav: () => null });
+          const done2 = spec.cleared ? m.waitUntil((mm) => spec.cleared(mm)) : m.waitUntil(() => false);
+          const words = spec.objective ? (mm) => {
+            if (mm.R.objective) mm.R.objective.text = typeof spec.objective === "function" ? spec.objective(mm) : spec.objective;
+          } : null;
+          yield m.first([stretchOp(st.run(m), { skip: spec.lines ? null : (q) => !!q.lines, each: words }), done2, clock9]);
+          if (m.R.timer) m.R.timer.stop();
+        }
+      }]
+    });
+  }
+  function momentRound(id) {
+    const mo = get("moments", id);
+    return mo ? {
+      mode: "moments",
+      moment: id,
+      route: ["mission", momentActivity(id), "moment"],
+      level: 1,
+      result: (R9, o = {}) => ({ won: R9.state === "passed" || !!o.timeUp && mo.lasts && R9.state === "running", time: Math.max(1, Math.round(o.time || 0)) })
+    } : null;
+  }
 
   // src/motor/play/economy.js
   var CONFIRM_ABOVE = 5e3;

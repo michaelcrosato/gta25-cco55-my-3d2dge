@@ -399,10 +399,11 @@ export class MissionContext {
   wait(s) { let t = 0; return op((m, dt) => ((t += dt) >= s ? { value: true } : undefined)); }
   /** wait until pred(m) holds (o.timeout: give up after so many seconds, the value false) */
   waitUntil(pred, o = {}) { let t = 0; return op((m, dt) => { if (pred(m)) return { value: true }; if (o.timeout && (t += dt) >= o.timeout) return { value: false }; return undefined; }); }
-  /** lines spoken: the subtitles (and live portraits, M9) a few seconds each; o: { name, color, portrait, per } */
+  /** lines spoken: the subtitles (and live portraits, M9) a few seconds each; o: { name, color, portrait, per }. The op is
+   *  marked lines: a 52in1 moment, opened straight into, passes its stretch's by (motor/hub/moments.js) */
   say(lines, o = {}) {
     const list = Array.isArray(lines) ? lines : [lines], per = o.per || 2.6;
-    return op(m => (m.R.lines ? undefined : { value: true }), { start: m => { m.R.lines = { list, i: 0, t: per, per, name: o.name || '', color: o.color || '#ffe066', portrait: o.portrait || null }; } });
+    return op(m => (m.R.lines ? undefined : { value: true }), { lines: true, start: m => { m.R.lines = { list, i: 0, t: per, per, name: o.name || '', color: o.color || '#ffe066', portrait: o.portrait || null }; } });
   }
   /** a cut-scene: the camera rig held on each shot for its time ({ at, zoom, heading, secs }); presentation only */
   cutscene(shots) {

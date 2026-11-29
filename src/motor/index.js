@@ -40,6 +40,7 @@ export { MissionRuntime, MissionContext, op, isOp } from './mission/runtime.js';
 export { MissionActors, pointOf, curbNear, laneNear } from './mission/actors.js';
 export { grade } from './mission/grading.js';
 export { AmbientEvents } from './mission/ambient.js';
+export { defMoment, momentRound, momentRngFrom, momentActivity, checkMoment, stretchOp, VERBS as MOMENT_VERBS } from './hub/moments.js';   // (52in1's moments: PLAN-52IN1.md U5; after the mission runtime it plays on)
 export { Economy, CONFIRM_ABOVE, ITEM_KINDS, amountOf } from './play/economy.js';
 export { completion, countOf, COMPLETION_KINDS } from './play/completion.js';
 export { Collectibles } from './play/collectibles.js';
