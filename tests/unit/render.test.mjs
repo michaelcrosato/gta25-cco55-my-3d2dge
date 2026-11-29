@@ -134,3 +134,16 @@ test('the player\'s x-ray in ISO is the hidden part\'s tint alone, no ring round
   assert.ok(onto.tint > 0, 'the x-ray is on: the hidden part is tinted');
   assert.equal(onto.ring, 0, 'and nothing is drawn into the ring\'s layer');
 });
+test('a sign\'s words are worked out once, not each frame: a Line on a board resolved once for all its draws (U6: a sign is a Line since the builder\'s signs moved; str() before the cache cost ~8 us a sign a frame)', async () => {
+  const { drawSign } = await import('../../src/motor/render/city-render.js');
+  const L = await import('../../src/motor/text/lines.js');
+  const T = L.lines({ lines: { 'test.sign.kwik': 'KWIK-LUX' } }, 'test.sign'); L.loadLinesHeadless();
+  const g = E.ctx2d(E.mkCanvas(480, 270)), P = { proj: () => [240, 135, 2] };
+  const t0 = E.t; let calls = 0; E.t = (...a) => { calls++; return t0.apply(E, a); };
+  try {
+    for (let i = 0; i < 100; i++) drawSign(g, P, { x: 0, y: 0, z: 10, text: T('kwik'), color: '#ff5ad8' }, i % 2 === 0);
+    assert.ok(calls <= 2, `its words resolved ${calls} times for 100 draws`);
+    drawSign(g, { proj: () => [240, 135, .3] }, { x: 0, y: 0, z: 10, text: T('kwik'), color: '#ff5ad8' }, false);   // (seen from far: a stroke its words' width)
+    assert.ok(calls <= 2, `and from far: ${calls}`);
+  } finally { E.t = t0; }
+});

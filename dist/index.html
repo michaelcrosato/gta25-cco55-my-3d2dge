@@ -31144,7 +31144,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     if (!p) return;
     if (p[2] < 0.5) {
       if (i) return;
-      const w12 = Math.max(2, Math.round(str(s.text).length * 5 * p[2]));
+      const w12 = Math.max(2, Math.round(signText(s.text).length * 5 * p[2]));
       g.fillStyle = s.color;
       g.fillRect(Math.round(p[0] - w12 / 2), Math.round(p[1]), w12, Math.max(1, Math.round(p[2] * 4)));
       return;
@@ -31179,8 +31179,20 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return out;
   }
   var SIGNS = /* @__PURE__ */ new Map();
+  var TEXTS = /* @__PURE__ */ new Map();
+  function signText(text) {
+    if (!isLine(text)) return String(text);
+    const key = lineKey(text) + "|" + (E.lang && E.lang.code);
+    let s = TEXTS.get(key);
+    if (s === void 0) {
+      s = str(text);
+      if (TEXTS.size > 500) TEXTS.clear();
+      TEXTS.set(key, s);
+    }
+    return s;
+  }
   function signImage(text, color, k, night6, board = null) {
-    text = str(text);
+    text = signText(text);
     const key = text + "|" + color + "|" + k + "|" + (night6 ? 1 : 0) + "|" + board;
     let cv = SIGNS.get(key);
     if (cv) return cv;
@@ -35436,14 +35448,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   };
   var ROW = 18;
   var PAGE = 6;
-  var TEXTS = /* @__PURE__ */ new Map();
+  var TEXTS2 = /* @__PURE__ */ new Map();
   var TEXTS_MAX = 256;
   function textImage(s, color, o) {
     const key = [s, color, o.outline, o.shadow, o.scale, o.align, o.wrap].join("");
-    let t = TEXTS.get(key);
+    let t = TEXTS2.get(key);
     if (t) {
-      TEXTS.delete(key);
-      TEXTS.set(key, t);
+      TEXTS2.delete(key);
+      TEXTS2.set(key, t);
       return t;
     }
     const sc = Math.max(1, Math.round(o.scale || 1)), lines2 = o.wrap ? E.font.wrap(s, o.wrap, { scale: sc }) : String(s).split("\n");
@@ -35451,8 +35463,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const ax = pad + (o.align === "center" ? Math.round(w12 / 2) : o.align === "right" ? w12 : 0), cv = E.mkCanvas(w12 + 2 * pad + 1, h + 2 * pad + 1), g = cv.getContext("2d");
     const r7 = E.font.text(g, s, ax, pad, color, o);
     t = { cv, ax, ay: pad, r: r7 };
-    TEXTS.set(key, t);
-    if (TEXTS.size > TEXTS_MAX) TEXTS.delete(TEXTS.keys().next().value);
+    TEXTS2.set(key, t);
+    if (TEXTS2.size > TEXTS_MAX) TEXTS2.delete(TEXTS2.keys().next().value);
     return t;
   }
   var Pen = class {

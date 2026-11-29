@@ -7,7 +7,7 @@
 //   the deck cells and railings of one variant, share one kept image each (Stage.shape's kept), redrawn only when the
 //   view turns or zooms: a box model or a textured slab a frame each had been most of their cost.
 import { E } from '../engine.js';
-import { str } from '../text/lines.js';
+import { str, isLine, lineKey } from '../text/lines.js';
 import { texturedFace } from './depth/quads.js';
 import { drawBoxModel } from './box-model.js';
 
@@ -423,7 +423,7 @@ function placeSign(C, s) {
  *  it is a stroke of its colour the board's width) */
 export function drawSign(g, P, s, night, i = 0, n = 1) {
   const p = P.proj(s.x, s.y, s.z); if (!p) return;
-  if (p[2] < .5) { if (i) return; const w = Math.max(2, Math.round(str(s.text).length * 5 * p[2])); g.fillStyle = s.color; g.fillRect(Math.round(p[0] - w / 2), Math.round(p[1]), w, Math.max(1, Math.round(p[2] * 4))); return; }
+  if (p[2] < .5) { if (i) return; const w = Math.max(2, Math.round(signText(s.text).length * 5 * p[2])); g.fillStyle = s.color; g.fillRect(Math.round(p[0] - w / 2), Math.round(p[1]), w, Math.max(1, Math.round(p[2] * 4))); return; }
   const k = Math.max(1, Math.round(p[2] * .75)), cv = signImage(s.text, s.color, k, night && !s.billboard, s.board);
   const x0 = Math.round(p[0] - cv.width / 2), y0 = Math.round(p[1] - cv.height / 2), a = Math.round(i * cv.width / n), b = Math.round((i + 1) * cv.width / n);   // (slice i of n: the columns a..b of the board)
   if (s.billboard) {   // two posts down to the roof (each with the slice it stands in)
@@ -442,11 +442,19 @@ function signSlices(P, s, night) {
   for (let i = 0; i < n; i++) { const t = ((i + .5) * W / n - W / 2) / per; out.push([s.x + along[0] * t, s.y + along[1] * t, i, n]); }
   return out;
 }
-const SIGNS = new Map();
+const SIGNS = new Map(), TEXTS = new Map();
+/** a sign's words in the player's language, worked out once per Line and language (a frame draws every board in view:
+ *  resolving each one through E.t every frame cost ~8 us a sign), a district's own text as it is */
+function signText(text) {
+  if (!isLine(text)) return String(text);
+  const key = lineKey(text) + '|' + (E.lang && E.lang.code); let s = TEXTS.get(key);
+  if (s === undefined) { s = str(text); if (TEXTS.size > 500) TEXTS.clear(); TEXTS.set(key, s); }
+  return s;
+}
 /** a sign's board, drawn once per text, colour, size and lighting (the pixel font is slow to draw every frame); its text
  *  a district's own or a Line (the builder's shop signs and billboards), in the player's language (U6) */
 function signImage(text, color, k, night, board = null) {
-  text = str(text);
+  text = signText(text);
   const key = text + '|' + color + '|' + k + '|' + (night ? 1 : 0) + '|' + board; let cv = SIGNS.get(key); if (cv) return cv;
   const w = E.font.width(text, { scale: k }) + 6, h = 7 * k + 4; cv = E.mkCanvas(w + 4, h + 4); const g = E.ctx2d(cv);
   g.fillStyle = board ? '#d8d0c0' : color; g.globalAlpha = board ? 1 : night ? .35 : .15; g.fillRect(0, 0, w + 4, h + 4); g.globalAlpha = 1;   // (a billboard: a pale frame)
