@@ -4,11 +4,14 @@
 // cars are Fleet vehicles (dents, smoke, skid marks) and a driver sits at the wheel. ?wet=1 wets the road; ?mode=auto
 // drives a lap of the pad by itself (screenshots, perf). The ISO camera zooms out with speed (SpeedZoom); ?zoom=.8
 // holds one zoom; ?car=<vehicle id> drives another definition. ?selftest=1 drives the lap and checks it went round whole.
-import { E, def, get, FloorChunks, Fleet, Ped, Combat, VehicleFX, drawVehicle, SpeedZoom, makeIntent, clearIntent } from '../../motor/index.js';
+import { E, def, get, FloorChunks, Fleet, Ped, Combat, VehicleFX, drawVehicle, SpeedZoom, makeIntent, clearIntent, lines, up } from '../../motor/index.js';
 import { drawLamp } from './city-zones.js';
+import LINES from './pad-zone.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'dev.proving.pad');   // (its words: pad-zone.lines.json, U6)
 
 def('provingZones', 'pad', {
-  title: 'Vehicle pad',
+  title: T('title'),
   make(app) {
     const { game, views, human, links, stage } = app;
     let map, floor, fleet, combat, fx, car, driver, wet, auto, wp, zoom, autoI;
@@ -54,8 +57,10 @@ def('provingZones', 'pad', {
       },
       hud() {
         const b = car.body, deg = Math.round(b.felt.slip * 57.3);
-        return [`${car.def.name.toUpperCase()}  ${Math.round(car.speed)} U/S  GEAR ${b.gear}  RPM ${'|'.repeat(Math.round(b.rpm * 10))}  ${car.damage.state.toUpperCase()} ${Math.round(car.damage.health)}`,
-          `SLIP ${deg}°  YAW ${b.w.toFixed(2)}  ${b.ctl.handbrake ? 'HANDBRAKE  ' : ''}${wet ? 'WET' : 'DRY'}  ${b.felt.hit > 1 ? 'HIT ' + Math.round(b.felt.hit / 1000) + 'K' : ''}  NITRO ${car.mods.nitro}${car.nitroT > 0 ? ' ON' : ''}`];
+        const grip = { slip: String(deg), yaw: b.w.toFixed(2), road: wet ? T('wet') : T('dry'), hit: b.felt.hit > 1 ? T('hit', { k: String(Math.round(b.felt.hit / 1000)) }) : '',
+          nitro: car.nitroT > 0 ? T('nitro_on', { nitro: String(car.mods.nitro) }) : String(car.mods.nitro) };
+        return [T('drive', { vehicle: up(car.def.name), speed: String(Math.round(car.speed)), gear: String(b.gear), rpm: '|'.repeat(Math.round(b.rpm * 10)), state: String(car.damage.state).toUpperCase(), health: String(Math.round(car.damage.health)) }),   // (the damage's state: its id)
+          b.ctl.handbrake ? T('grip_handbrake', grip) : T('grip', grip)];
       },
       snapshot() { return { car: [car.x, car.y].map(Math.round), speed: Math.round(car.speed), heading: +car.heading.toFixed(2), def: car.def.id, health: Math.round(car.damage.health) }; },
       perf() { return { floor: { ...floor.stats }, walls: map.wallCache(), cars: fleet.vehicles.length }; },

@@ -103,7 +103,7 @@ test('a job holds the bridge: no crossing mid-job', async () => {
 test('Ironside: it validates, plays with its traffic and crowd, has its doors, offers Lowtown\'s jobs nowhere, and a save made there loads there', async () => {
   const g = await loadGame({ hash: '#play', query: { ...Q, dev: '1' } }); g.game.advance(.5);
   holdCode(g.game, 'Backquote'); const dev = g.gtm.ui.screens.top; dev.show('go');
-  dev.list.items.find(r => r.label === 'GO TO IRONSIDE').act(); g.game.advance(6);
+  dev.list.items.find(r => g.gtm.motor.str(r.label) === 'GO TO IRONSIDE').act(); g.game.advance(6);   // (the row as it reads: its label a Line)
   const { gtm } = g, C = gtm.city, s = g.snap();
   assert.equal(s.district, 'ironside'); assert.equal(C.w, 128); assert.equal(C.h, 112);
   assert.equal(gtm.motor.validateCity(C).errors.length, 0, gtm.motor.validateCity(C).errors.join('; '));

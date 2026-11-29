@@ -95,7 +95,7 @@ for (const view of ['iso', 'top', 'side7', 'chase']) {
 test('Glass Heights: it validates, plays with its traffic and crowd, has its doors and the Gull at its moorings, offers Lowtown\'s and Ironside\'s jobs nowhere, and a save made there loads there', async () => {
   const g = await loadGame({ hash: '#play', query: { ...Q, dev: '1' } }); g.game.advance(.5);
   holdCode(g.game, 'Backquote'); const dev = g.gtm.ui.screens.top; dev.show('go');
-  dev.list.items.find(r => r.label === 'GO TO GLASS HEIGHTS').act(); g.game.advance(6);
+  dev.list.items.find(r => g.gtm.motor.str(r.label) === 'GO TO GLASS HEIGHTS').act(); g.game.advance(6);   // (the row as it reads: its label a Line)
   const { gtm } = g, C = gtm.city, s = g.snap();
   assert.equal(s.district, 'glass-heights'); assert.equal(C.w, 128); assert.equal(C.h, 112);
   const V = gtm.motor.validateCity(C); assert.equal(V.errors.length, 0, V.errors.join('; ')); assert.equal(V.warnings.length, 0, V.warnings.join('; '));

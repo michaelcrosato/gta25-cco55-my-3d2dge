@@ -4,14 +4,17 @@
 // blow, setting each other off. Hold L1 (Q) for the weapon wheel; L2 (right mouse) locks on, R2 (left mouse) fires;
 // the d-pad steps through the weapons. ?bench=1 runs the weapons bench at entry (each weapon's DPS against its spec,
 // in the readout); the accept tests run the same bench headless.
-import { E, def, get, all, FloorChunks, Ped, Combat, CombatFX, WeaponWheel, drawPedHud, drawAimMarks, losClear, clearIntent, makeIntent, measureDps, benchable, drawBoxModel, modelOf, makeBody, TUNE } from '../../motor/index.js';
+import { E, def, get, all, FloorChunks, Ped, Combat, CombatFX, WeaponWheel, drawPedHud, drawAimMarks, losClear, clearIntent, makeIntent, measureDps, benchable, drawBoxModel, modelOf, makeBody, TUNE, lines, up } from '../../motor/index.js';
 import { drawLamp } from './city-zones.js';
+import LINES from './range-zone.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'dev.proving.range');   // (its words: range-zone.lines.json, U6)
 
 const BARREL = { parts: [{ box: [-3.2, -3.2, 0, 3.2, 3.2, 10], color: '#b8322a', role: 'body' }, { box: [-3.4, -3.4, 3.5, 3.4, 3.4, 4.5], color: '#8a2420', role: 'cabin' }, { box: [-1, -1, 10, 1, 1, 10.6], color: '#e8c040', role: 'body' }] };
 const DUMMY_LOOK = { build: 'heroic', style: 'classic', outfit: 'shirt', hair: 'bald', colors: { skin: '#c8a060', cloth: '#d8b878', pants: '#8a6a3a', boot: '#5a4a2a', hair: '#c8a060' } };
 
 def('provingZones', 'range', {
-  title: 'Combat range',
+  title: T('title'),
   make(app) {
     const { game, views, human, links, stage, bindings: B } = app;
     let map, floor, combat, fx, me, dummies, things, car, carModelK, wheel, bench = null, idle;
@@ -76,11 +79,12 @@ def('provingZones', 'range', {
         stage.end();
       },
       /** the HUD on the UI layer (the proving scene's hud(pen) calls it) */
-      uiHud(P) { drawPedHud(P, me, { color: '#ff5a4a', name: 'RANGE' }); wheel.draw(P); },
+      uiHud(P) { drawPedHud(P, me, { color: '#ff5a4a', name: up(T('name')) }); wheel.draw(P); },   // (drawn here: the name as the HUD takes it, text)
       hud() {
-        const spec = me.inv.spec(), rd = me.inv.rounds(), lines = [`${spec.name.toUpperCase()}  ${rd ? rd.mag + '/' + rd.total : ''}  KILLS ${combat.kills}  FIRE ${combat.fire ? combat.fire.count : 0}`];
-        if (bench) for (const b of bench) lines.push(`${b.weapon.toUpperCase().padEnd(10)} ${b.dps.toFixed(1).padStart(6)} DPS  SPEC ${b.spec.toFixed(1).padStart(6)}  ${(b.ratio * 100).toFixed(0)}%`);
-        return lines;
+        const spec = me.inv.spec(), rd = me.inv.rounds();
+        const said = [T('hud', { weapon: up(spec.name), rounds: rd ? T('rounds', { mag: String(rd.mag), total: String(rd.total) }) : '', kills: String(combat.kills), fires: String(combat.fire ? combat.fire.count : 0) })];
+        if (bench) for (const b of bench) said.push(T('bench', { weapon: b.weapon.toUpperCase().padEnd(10), dps: b.dps.toFixed(1).padStart(6), spec: b.spec.toFixed(1).padStart(6), ratio: (b.ratio * 100).toFixed(0) }));   // (b.weapon: the weapon's id)
+        return said;
       },
       snapshot() { return { me: [me.x, me.y, me.z].map(Math.round), weapon: me.inv.current, kills: combat.kills, dummies: dummies.filter(d => !d.dead).length }; },
       perf() { return { floor: { ...floor.stats }, walls: map.wallCache(), bodies: combat.bodies.length }; },

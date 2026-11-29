@@ -1,0 +1,12 @@
+{
+ "lines": {
+  "dev.proving.occluder.aside": "THE MARKER STEPPED OUT",
+  "dev.proving.occluder.behind": "THE MARKER BEHIND THE BLOCK",
+  "dev.proving.occluder.title": "Occluder"
+ },
+ "notes": {
+  "dev.proving.occluder.aside": "A developer test: the test marker is out to one side of the block, where the camera sees it.",
+  "dev.proving.occluder.behind": "A developer test: the test marker stands behind the block, hidden from the camera.",
+  "dev.proving.occluder.title": "A developer test zone: a block that must hide what is behind it."
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "lines": {
+  "dev.proving.pad.drive": "{vehicle}  {speed} U/S  GEAR {gear}  RPM {rpm}  {state} {health}",
+  "dev.proving.pad.dry": "DRY",
+  "dev.proving.pad.grip": "SLIP {slip}°  YAW {yaw}  {road}  {hit}  NITRO {nitro}",
+  "dev.proving.pad.grip_handbrake": "SLIP {slip}°  YAW {yaw}  HANDBRAKE  {road}  {hit}  NITRO {nitro}",
+  "dev.proving.pad.hit": "HIT {k}K",
+  "dev.proving.pad.nitro_on": "{nitro} ON",
+  "dev.proving.pad.title": "Vehicle pad",
+  "dev.proving.pad.wet": "WET"
+ },
+ "notes": {
+  "dev.proving.pad.drive": "The vehicle pad's readout: the car, its speed (units a second), its gear, its revs as a bar, its damage state and health.",
+  "dev.proving.pad.dry": "The vehicle pad's readout: the road is dry.",
+  "dev.proving.pad.grip": "The vehicle pad's readout: the slip angle, the yaw rate, the road, the last hit's force and the nitro left.",
+  "dev.proving.pad.grip_handbrake": "As the readout without the handbrake, while the handbrake is held.",
+  "dev.proving.pad.hit": "The force of the last hit, in thousands.",
+  "dev.proving.pad.nitro_on": "The nitro left, while the nitro burns.",
+  "dev.proving.pad.title": "A developer test zone: a pad to drive a car round.",
+  "dev.proving.pad.wet": "The vehicle pad's readout: the road is wet."
+ }
+}

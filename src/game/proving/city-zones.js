@@ -4,7 +4,10 @@
 // the player ([ and ] turn the camera); ?zoom=.65 sets a driving zoom; ?rail=90 faces MODE 7's rail east. The view
 // lab's ?selftest=1 draws the same spot in ISO, TOP-DOWN and MODE 7 and checks each drew its bodies; the scale yard's drives
 // the lap and checks the floor baked round it.
-import { E, def, get, FloorChunks, Actor, RNG, PedRig, drawBoxModel, carModel } from '../../motor/index.js';
+import { E, def, get, FloorChunks, Actor, RNG, PedRig, drawBoxModel, carModel, lines } from '../../motor/index.js';
+import LINES from './city-zones.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'dev.proving.city');   // (its words: city-zones.lines.json, U6)
 
 const SPEED = 300;   // the lap's speed: a sports car's top speed (PLAN.md 7.6)
 const OUTFITS = ['#d23a3a', '#3a7ad2', '#3ab06a', '#d2a03a', '#8a4ad2', '#e0e0e0', '#3a3a44', '#c86a3a'];
@@ -20,7 +23,7 @@ function walkerAt(loop, d) {
 
 function cityZone(id, size, nWalkers) {
   def('provingZones', id, {
-    title: id === 'scale' ? 'Scale yard' : 'View lab',
+    title: id === 'scale' ? T('scale') : T('views'),
     make(app) {
       const { game, views, human, links, stage } = app;
       let map, floor, hero, rig, leg, walk, lamps, walkers, yard = null;
@@ -85,7 +88,11 @@ function cityZone(id, size, nWalkers) {
           stage.actor(hero.x, hero.y, hero.z, (g, x, y, v) => rig.draw(g, x, y, v), { shadow: 5, xray: true });
           stage.end();
         },
-        hud() { const w = map.wallCache(); return [`${walk ? 'WALK' : 'LAP ' + SPEED + ' U/S'}`, `FLOOR ${floor.chunks.size} CHUNKS (${floor.stats.drawn} DRAWN, ${floor.stats.waiting} WAITING)`, `WALLS ${w.blocks} BLOCKS ${(w.px / 1e6).toFixed(1)}M PX  SOLIDS ${map.solids.length}`]; },
+        hud() {
+          const w = map.wallCache();
+          return [walk ? T('walk') : T('lap', { speed: String(SPEED) }), T('floor', { chunks: String(floor.chunks.size), drawn: String(floor.stats.drawn), waiting: String(floor.stats.waiting) }),
+            T('walls', { blocks: String(w.blocks), px: (w.px / 1e6).toFixed(1), solids: String(map.solids.length) })];
+        },
         snapshot() { return { hero: [hero.x, hero.y].map(Math.round), leg }; },
         perf() { return { floor: { ...floor.stats, kept: floor.chunks.size }, walls: map.wallCache(), solids: map.solids.length }; },
         stateHash() { return [Math.round(hero.x * 8), Math.round(hero.y * 8), leg]; },

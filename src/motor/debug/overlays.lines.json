@@ -1,0 +1,16 @@
+{
+ "lines": {
+  "dev.overlay.go": "go",
+  "dev.overlay.hostile": "hostile",
+  "dev.overlay.items": "ITEMS {items}",
+  "dev.overlay.perf": "DRAW {draw} MS  UPD {update}",
+  "dev.overlay.stop": "stop"
+ },
+ "notes": {
+  "dev.overlay.go": "A developer overlay's word over a driver: it is driving on (nothing holds it up).",
+  "dev.overlay.hostile": "A developer overlay's word over a pedestrian: it is hostile to the player.",
+  "dev.overlay.items": "The developer perf readout: how many things were drawn this frame.",
+  "dev.overlay.perf": "The developer perf readout: the frame's draw and update times in milliseconds.",
+  "dev.overlay.stop": "A developer overlay's word over a driver: it is stopped."
+ }
+}

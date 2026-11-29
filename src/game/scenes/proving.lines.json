@@ -1,0 +1,28 @@
+{
+ "lines": {
+  "dev.proving.hud.head": "{zone}  {view}",
+  "dev.proving.hud.perf": "DRAW {draw} MS  UPDATE {update} MS  ITEMS {items}",
+  "dev.proving.hud.perf_box": "DRAW {draw}  UPD {update}  ITEMS {items}",
+  "dev.proving.hud.perf_quads": "DRAW {draw} MS  UPDATE {update} MS  QUADS {quads}  ITEMS {items}",
+  "dev.proving.hud.self_failed": "SELF-TEST FAILED",
+  "dev.proving.hud.self_passed": "SELF-TEST PASSED",
+  "dev.proving.hud.self_running": "SELF-TEST RUNNING ({frame})",
+  "dev.proving.menu.head": "PROVING GROUND",
+  "dev.proving.menu.here": "HERE",
+  "dev.proving.menu.legend_back": "{menu:confirm} SELECT   {menu:back} BACK",
+  "dev.proving.menu.legend_resume": "{menu:confirm} SELECT   {menu:back} RESUME",
+  "dev.proving.menu.resume": "RESUME",
+  "dev.proving.menu.title": "BACK TO TITLE"
+ },
+ "notes": {
+  "dev.proving.hud.head": "The Proving Ground's readout, its first row: the test zone's name and the camera view's name.",
+  "dev.proving.hud.perf": "The Proving Ground's readout: the frame's draw and update times (milliseconds) and the things drawn.",
+  "dev.proving.hud.perf_box": "The Proving Ground's readout in a narrow box: the frame's draw and update times and the things drawn.",
+  "dev.proving.hud.perf_quads": "The Proving Ground's readout: the frame's times, the depth renderer's quads and the things drawn.",
+  "dev.proving.hud.self_running": "The zone's self-test is running: {frame} is the frame it has got to.",
+  "dev.proving.menu.head": "The title of the Proving Ground's menu: a list of developer test zones.",
+  "dev.proving.menu.here": "Beside a zone in the Proving Ground's menu: the zone you are in.",
+  "dev.proving.menu.resume": "A button: back to the zone.",
+  "dev.proving.menu.title": "A button: leave the Proving Ground for the title screen."
+ }
+}

@@ -5,6 +5,8 @@ import { all, List, Cards, UI, tabbedScreen, mapPage, settingsScreen, guideScree
 import { GUIDE } from './guide.js';
 import LINES from './pause.lines.json' with { type: 'json' };
 const T = lines(LINES, 'pause');   // (its words: pause.lines.json, U6)
+import DEV from './pause.dev.lines.json' with { type: 'json' };
+const D = lines(DEV, 'dev.pause');   // (the dev menu's row, with ?dev=1: developer text, dev. ids the translation passes by)
 
 /** where the map's blips come from, by kind (the □ filter's order) */
 export const MAP_FILTERS = ['all', 'jobs', 'activities', 'shops', 'property', 'services'].map(c => [c, T('filter.' + c)]);
@@ -45,7 +47,7 @@ export function pauseScreen(app, w, o = {}) {
     { label: T('resume'), act: () => S.closeAll() },
     ...(C.R.active && !w.session ? [{ label: T('quit_job'), act: () => S.open(confirmScreen(S, { title: T('quit_job.q'), lines: [T('quit_job.line')], yes: T('quit_job.yes'), onYes: () => { S.closeAll(); C.R.quit('player'); } })) }] : []),
     ...(w.session ? [] : [{ label: T('quit_title'), act: () => S.open(confirmScreen(S, { title: T('quit_title.q'), lines: [T('quit_title.line')], yes: T('quit_title.yes'), onYes: () => w.quitToTitle() })) }]),   // (a 52in1 round: the hub's PS button leaves it, PLAN-52IN1.md U4)
-    ...(w.dev ? [{ label: 'DEV MENU', color: UI.pink, help: 'Tuning, overlays, the world, any job or zone (?dev=1)', act: () => w.dev() }] : []),
+    ...(w.dev ? [{ label: D('menu'), color: UI.pink, help: D('menu.help'), act: () => w.dev() }] : []),   // (developer text: dev. lines)
   ];
   const brief = {
     w: 380, list: new List({ id: 'brief', items: briefItems() }), enter() { brief.list.set(briefItems()); },
