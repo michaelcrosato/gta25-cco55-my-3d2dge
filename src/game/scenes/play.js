@@ -76,6 +76,9 @@ export const PLAY = {
     const photo = new PhotoMode({ game, stage, views, bindings: B, canvas: () => (typeof document !== 'undefined' ? document.getElementById('game') || document.querySelector('canvas') : null),
       bodies: () => (inside ? inside.run.combat.bodies : combat ? combat.bodies : []), vehicles: () => (inside || !fleet ? [] : fleet.vehicles) });
     const tips = new Onboarding(game, TIPS); let playT = 0, wheelT = 0;   // (the first-time hints; seconds of play, and at the wheel)
+    // 52in1's round (PLAN-52IN1.md U4): the session (motor/hub/session.js), its round (a rounds entry), its report, and
+    // whether its job has begun (a job over once begun ends the round)
+    let session = null, round = null, report = null, begun = false;
     // the sound (M10, presentation): the radio's stations as timelines (the same each seed), the director playing what
     // the possessed one's vehicle is tuned to and a job's score, the continuous voices and the SFX map; fed each frame
     let radio = null, sound = null, sfx = null, rumble = null, haptics = null, crowdNear = 0, crowdT = 0, lastF = 0;
@@ -381,10 +384,10 @@ export const PLAY = {
     }
     // the pause (PLAN.md 8.18): ours, over the game held still; the engine's auto-pause comes to it (MOTOR's uiFrame)
     const U = app.ui.screens;
-    const pauseView = { get city() { return city; }, get career() { return career; }, get crew() { return crew; }, get save() { return save; }, get turf() { return turfOf(); },
+    const pauseView = { get session() { return session; }, get city() { return city; }, get career() { return career; }, get crew() { return crew; }, get save() { return save; }, get turf() { return turfOf(); },
       player: () => { const p = hero(), v = p.seat && p.seat.vehicle; return v ? { x: v.x, y: v.y, facing: v.heading } : { x: p.x, y: p.y, facing: p.mover.facing }; },
       quitToTitle: () => { U.closeAll(); game.go('title'); },
-      get dev() { return devOn && !demo ? () => { U.closeAll(); openDev(); } : null; } };
+      get dev() { return devOn && !demo && !session ? () => { U.closeAll(); openDev(); } : null; } };
     function openPause(reason, tab) { if (demo || U.isOpen || !career) return false; U.open(pauseScreen(app, pauseView, { reason, tab })); return true; }
     return {
       // (the engine pauses on its own only for what it alone sees: the page hidden, the window left, a controller
@@ -400,7 +403,8 @@ export const PLAY = {
       enter(data) {
         // (every world from its seed, every stream from the start, and its actors' ids from 1, as a boot's: the attract
         // mode's from the reel's seed; a game's from the page's, whatever ran before it in the session: ids pace the brains)
-        RNG.seed(demo ? demo.seed() : app.seed); resetActorIds();
+        RNG.seed(demo ? demo.seed() : app.seed); resetActorIds();   // (in a 52in1 session app.seed is the round's: the same world on every copy)
+        session = (!demo && data && data.session) || null; round = session ? data.round : null; report = null; begun = false;
         const Q = k => (demo ? null : links.query.get(k));   // (the attract mode takes nothing from the page's link)
         const route = (!demo && data && data.route) || [], into = route[0] === 'interior' ? get('interiors', route[1] || 'bank') : null;   // (#interior/bank: in at its first door)
         // (a slot that won't read, damaged or gone: a new game from the start, and the player told: PLAN.md 7.8)
@@ -442,13 +446,18 @@ export const PLAY = {
         if (!game.headless) floor.warm(hero().x, hero().y, 420);
         if (into) goInside(city.poi(into.doors[0].from));
         if (career) career.dispose();
-        career = demo ? new Career({ app, world, save, saves, bot: true, demo: true }) : new Career({ app, world, save, saves, bot: opts.bot || (links.query.get('bot') === 'pad' ? 'pad' : links.query.get('bot') === '1'), lab: !get('districts', district).career, god: links.query.get('god') === '1' });
+        career = demo ? new Career({ app, world, save, saves, bot: true, demo: true }) : new Career({ app, world, save, saves, round: !!session, bot: opts.bot || (links.query.get('bot') === 'pad' ? 'pad' : links.query.get('bot') === '1'), lab: !get('districts', district).career, god: links.query.get('god') === '1' });
         radio ||= new Radio({ stations: all('stations'), ads: Object.fromEntries(all('radioAds').map(a => [a.id, a])), seed: app.seed });
         if (sound) sound.dispose(); sound = new AudioDirector(game, { radio });
         if (sfx) sfx.dispose(); sfx = new SfxMap(game, () => { const q = hero(), v = q.seat && q.seat.vehicle; return v ? [v.x, v.y] : [q.x, q.y]; }, { isPlayer: id => !!crew.ped && crew.ped.id === id, where: id => { const v = fleet.vehicles.find(q => q.id === id); return v ? [v.x, v.y] : null; } }).attach();
         if (rumble) rumble.dispose(); rumble = new Rumble(game, { player: () => crew && crew.ped, off: () => !!demo }).attach();   // (the controller's: never in the demo)
         if (haptics) haptics.dispose(); haptics = new Haptics(game, { hid: game.haptics, player: () => crew && crew.ped, off: () => !!demo, stars, color: () => { const c = crew && chOf(crew.active); return c && c.color; } });   // (a DualSense's triggers and light, L7)
-        career.start({ loaded: !!loaded || !!carry, newGame: !carry && (!!(data && data.newGame) || !!broke), mission: route[0] === 'mission' ? route[1] : null, stage: route[0] === 'mission' ? route[2] : undefined, level: +links.query.get('level') || undefined });
+        career.start({ loaded: !!loaded || !!carry, newGame: !carry && (!!(data && data.newGame) || !!broke), mission: route[0] === 'mission' ? route[1] : null, stage: route[0] === 'mission' ? route[2] : undefined, level: (data && data.level) || +links.query.get('level') || undefined });
+        if (session) {   // reported as it goes; once when it's over; at once at the hub's time-up; nothing after its end
+          report = () => session.result({ score: round.score(career.R).score, stats: round.stats(career.R) });
+          session.onTimeUp = () => report();
+          session.onEnd = () => { if (sound) { sound.dispose(); sound = null; } if (haptics) haptics.dispose(); haptics = null; };   // (the world held from then on: update's hold)
+        }
         if (carry) arrive(carry);
         expose('career', career); expose('pilot', f => { pilot = f || null; }); expose('context', () => (cab ? 'arcade' : hero().seat ? 'vehicle' : 'onFoot')); expose('sound', sound); expose('radio', radio);   // (context: the controls in use, for a pad pilot)
         expose('crossings', crossings);
@@ -474,8 +483,17 @@ export const PLAY = {
           stage.update(real, { vehicle: false, vel: null }); stage.turnInput(real, null, true); if (stage.rig) game.focus(stage.rig.x, stage.rig.y, 16);
           return;
         }
-        if (!demo && !app.ui.took && (B.tap('photo', 'onFoot') || B.tap('photo', 'vehicle')) && enterPhoto()) return;   // (Create / B)
-        if (devOn) { const k = B.codeValue('Backquote') > 0; if (k && !devKey0 && openDev()) { devKey0 = k; return; } devKey0 = k; }   // (`: the dev menu)
+        if (session) {   // 52in1's round: ready once the round is set up (no key press: the hub's card answers); still until the hub's clock starts it, and once it's over
+          session.ready();
+          if (!session.playing || session.over) {   // (held: the camera on the player's start and the place named, nothing stepped)
+            const q = hero(), qv = q.seat && q.seat.vehicle, x = qv ? qv.x : q.x, y = qv ? qv.y : q.y;
+            if (!inside) { footprint.update(x, y); const hd = city.hoodAtPoint(x, y); hoodName = hd ? hd.name : ''; }
+            stage.update(real, { vehicle: false, vel: null }); game.focus(x, y, Math.max(0, (qv ? qv.z : q.z) || 0) + 16); if (!session.playing) game.cam.snap = true;
+            return;
+          }
+        }
+        if (!demo && !session && !app.ui.took && (B.tap('photo', 'onFoot') || B.tap('photo', 'vehicle')) && enterPhoto()) return;   // (Create / B)
+        if (devOn && !session) { const k = B.codeValue('Backquote') > 0; if (k && !devKey0 && openDev()) { devKey0 = k; return; } devKey0 = k; }   // (`: the dev menu)
         if (!demo && !app.ui.took && !career.busy && (B.tap('pause', 'onFoot') || game.input.pressed('pause') || B.tap('map', 'onFoot'))) { const map = B.tap('map', 'onFoot'); if (openPause(null, map ? 'map' : null)) return; }   // (Options, Esc, P: the pause; the touchpad, M, Tab: its map)
         if (transit) { transit.t += dt; if (!transit.done && transit.t >= DOOR_FADE) { transit.done = true; transit.go(); } if (transit.t >= DOOR_FADE * 2) transit = null; }
         weather.flashK = flashScale(game);   // (its lightning on the screen: Settings' SCREEN FLASHES and REDUCE MOTION; the look only)
@@ -504,6 +522,10 @@ export const PLAY = {
         const seated = p.seat && p.seat.vehicle;
         let I = pilot ? pilot(dt, p) : auto && !inside ? auto.update(dt, p, { t: life ? life.t : 0, pedsNear: life ? (x, y, r) => life.pedsNear(x, y, r) : null, wet: weather.wet }) : human.update(cab ? 'arcade' : seated ? 'vehicle' : 'onFoot', p);
         I = career.update(dt, { p, I, inside, busy, down });   // (the career: the bot's Intent while it plays a mission; none while a card is up)
+        if (session) {   // the round's standing as it goes (the client sends it about once a second); over once its job is
+          const R = career.R, s = round.score(R); session.progress(s.score, s.label);
+          if (R.state === 'running') begun = true; else if (begun) report();
+        }
         if (busy || down) I = clearIntent(I);   // (WRECKED, NABBED: the card plays out)
         if (cab) {   // at the cabinet: its kit flown by the stick, ✕ fire, ○ bomb; △ steps away; the player stands
           if (!inside || busy || down || p.dead) closeCabinet();
@@ -572,7 +594,7 @@ export const PLAY = {
         if (!tour) stage.zoomTo(down && down.kind === 'nabbed' ? 1.6 : zoom.update(dt, !!v, v ? v.speed : 0));   // (the bust camera: in close)
         board = !v && !p.boarding && !p.dead && !busy && !inside && !door && !career.prompt && !career.busy ? boardTarget(p) : null;
         { const drv = v && v.driver === p ? v : null, sp = drv ? 0 : Math.hypot(p.mover.vx, p.mover.vy), spec = p.inv.spec(); playT += real; wheelT = drv ? wheelT + real : 0;   // (the first-time hints: what the player can do now)
-          tips.update(real, { off: !!career.bot || !!pilot || !!auto || !!tour || crew.switching, board, v: drv, vt: wheelT, moving: sp > 20, gun: !!(spec && spec.mag), weapons: p.inv.slots ? Object.values(p.inv.slots).filter(Boolean).length + 1 : 1, free: !career.R.active && !career.busy, wanted: stars() > 0, inside: !!inside, t: playT }); }
+          tips.update(real, { off: !!session || !!career.bot || !!pilot || !!auto || !!tour || crew.switching, board, v: drv, vt: wheelT, moving: sp > 20, gun: !!(spec && spec.mag), weapons: p.inv.slots ? Object.values(p.inv.slots).filter(Boolean).length + 1 : 1, free: !career.R.active && !career.busy, wanted: stars() > 0, inside: !!inside, t: playT }); }
         // WRECKED (dead) or NABBED (the police's `busted`): the card, then the respawn
         if (p.dead && (!down || down.kind !== 'wrecked')) { down = { kind: 'wrecked', t: 0, who: p }; crew.abort(); BUS.emit('wrecked', { cause: lastCause || 'unknown' }); lastCause = null; }   // (down mid-switch: the switch is called off, they are still the one played)
         if (down) { down.t += dt; if (down.t > TUNE.cardTime) { const k = down.kind, who = down.who; down = null; if (inside) goOutside(null); respawn(k, who); } }

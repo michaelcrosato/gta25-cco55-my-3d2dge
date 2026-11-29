@@ -8,15 +8,15 @@ import { bundle, prelude, ENGINE, MODULES, MOCAP } from '../tools/build.mjs';
 const codes = new Map();
 /** a fresh game: { E, game, gtm, input, snap(), warns (the quiet console's warnings) }. hash and query stand in for
  *  the page's #hash and ?query; extra ([{ file, as }]): content files bundled as if each were at src/game/<as> (a
- *  recipe test's fixtures) */
-export async function loadGame({ hash = '', query = {}, quiet = true, pads = null, extra = [] } = {}) {
+ *  recipe test's fixtures); globals: set on the page's global before any script runs */
+export async function loadGame({ hash = '', query = {}, quiet = true, pads = null, extra = [], globals = {} } = {}) {
   const key = JSON.stringify(extra); if (!codes.has(key)) codes.set(key, await bundle({ extra }));
   const code = codes.get(key);
   const warns = [], con = quiet ? { log() {}, info() {}, warn: (...a) => { warns.push(a.join(' ')); }, error: (...a) => console.error(...a) } : console;   // (warns: kept, for a test to read)
   // an ordinary global object (DONT_CONTEXTIFY): a contextified sandbox answers every global lookup through an
   // interceptor, and Math.floor in the game's hot loops then costs a hundred times what it costs in a browser
   const ctx = vm.createContext(vm.constants.DONT_CONTEXTIFY);
-  ctx.console = con; ctx.__GTM_OPTIONS__ = { hash, query };
+  ctx.console = con; ctx.__GTM_OPTIONS__ = { hash, query }; Object.assign(ctx, globals);   // (globals: what the page's own scripts would have set first, e.g. 52in1's AIHub)
   if (pads) ctx.navigator = { getGamepads: () => pads };   // fake gamepads: tests change the array in place
   vm.runInContext(prelude(), ctx, { filename: 'prelude.js' });   // (first, as in the page: the deterministic Math, D33)
   vm.runInContext(readFileSync(ENGINE, 'utf8'), ctx, { filename: 'my-3d2dge.js' });

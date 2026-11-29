@@ -2487,3 +2487,40 @@ and where it landed.
   bar given back; WebHID never read inside the hub; the rumble's path in and out of it) and
   `tests/unit/engine-upstream.test.mjs` (52in1's volumes on MOTOR's buses, and again on `change`).
 - **Answered:** the plan's calls. **Landed in:** U3.
+
+## D57 · 2026-11-29 · U4: 52in1's sessions, and Rampage, the parallel round
+- **Asked:** `PLAN-52IN1.md` U4: SES-1 to SES-7 and SES-9 (AI Hub Session Protocol v1), section 3.3's parallel round.
+- **Decided:**
+  - **The client (SES-1):** `vendor/52in1-hub/session.js` (1.4.0) pasted unmodified by the build as the page's first
+    script, right after `<meta charset>`; the session tags (SES-2) from `src/about.js` `HUB.session` and
+    `HUB.multiplayer` (`parallel 1-4`; moments join at U5).
+  - **MOTOR's layer** (`src/motor/hub/session.js`, generic): `HubSession` over `window.AIHub` (connect with every online
+    mode the game's rounds offer, the round's seed and `rng(label)`, `ready()` once, `playing` from the hub's clock,
+    `progress()` only a number and only while the round runs, `result()` once, time-up, end and leave heard, nothing
+    after the end) and the `rounds` registry kind (`{ mode, pick(rng), score(R), stats(R) }`).
+  - **Straight into the round (SES-3, SES-7):** with `AIHub.active` (the page's first line says), `main.js` opens the
+    `session` scene whatever the link: no title, attract mode, kiosk, menu or prompt. It connects, sets `app.seed` to the
+    round's (the world, its streams and the radio: SES-4), deals the round's job with `rng('round')` and goes into it.
+    `connect()` answering null: the title, as on the game's own page. The play scene in a round holds the world still
+    (the camera on the player's start, the place named) until `AIHub.time()` reaches 0, and again once it's over; no
+    onboarding hints, photo mode, dev menu, nor the pause's QUIT THE JOB and QUIT TO TITLE (the hub's PS button
+    leaves); the save store locked (and the client gives the round an empty storage of its own anyway). The pause, its
+    settings and its help stay; the hub's clock runs on under it.
+  - **Reports (SES-5):** the round's `score(R)` every step (the client sends the latest about once a second), the result
+    once when its job ends (passed or failed, once begun), at once at the hub's time-up; on the hub's end the sound and
+    the DualSense's extras stop and the world is held. **SES-6:** `leave` recorded (a parallel round needs nothing
+    more); `fail()` when the round can't start.
+  - **Rampage** (`src/game/rounds/rampage.js`) as section 3.3 proposed: one of the five MAYHEMs, dealt by the round's
+    seed, from its skull with its weapon, against its own clock; the score its count (the MAYHEM's `count`, `need` and
+    `label` now kept in its runtime data), stats its count and the seconds left. The card's howto now reads `WASD or
+    left stick to move; mouse or right stick to aim; click or R2 to fire` (76): a rampage starts on foot with its
+    weapon, so aiming says more than getting in, which the plan's draft named. Three minutes covers the longest
+    (150 s, and its opening lines).
+- **Proved** by `tests/unit/hub-session.test.mjs` (the layer on a stand-in client), `tests/sim/hub-round.test.mjs` (the
+  game headless in a session: straight into a dealt MAYHEM, ready once, held in the countdown with the camera on its
+  start, progress, one result at time-up and at the job's end with the bot, nothing after; two copies on one seed the
+  same job and the same world, apart only through a player who plays otherwise; without a hub the title) and
+  `tests/e2e/hub-harness.mjs` in `npm test` (52in1's harness, unmodified, as `hub-check` plays it: 1 and 2 players on
+  `latency=150&jitter=50&loss=5`, and the host leaving: every check passes). The catalogue gate's owed `hub:session`
+  is gone.
+- **Answered:** the plan's calls; the howto as above. **Landed in:** U4.

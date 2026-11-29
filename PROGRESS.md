@@ -1,8 +1,9 @@
 # Progress: GRAND THEFT MOTO
 
-Now (2026-11-28): the full game is done and merged (M0-M13, L1-L7 and the owner's D48-D51), and L8 is with the
-owner. The next phase, the engine upgraded to my-3D2dge's latest release and the game made ready to go live on
-52in1, is planned: `PLAN-52IN1.md` (D52), U0-U8 in HANDOFF.
+Now (2026-11-29): the full game is done and merged (M0-M13, L1-L7 and the owner's D48-D51), and L8 is with the
+owner. The 52in1 phase (`PLAN-52IN1.md`, D52; U0-U8 in HANDOFF) is under way: U0 done; U1-U4 built (the engine at
+v0.108.11, the page on the wall at every shape, the hub's volumes and DualSense, the sessions and the parallel round),
+each closing with its `test:full`.
 
 The slice: done (2026-10-23). M0-M13 are done, and every item of PLAN.md 15's Definition of Done holds as DECISIONS
 amends it (D29: performance is out of it): `npm run test:full` passed every step on `154eb02` (the bot campaign at
@@ -59,6 +60,10 @@ New work goes on a fresh branch cut from `main`, in a new draft PR. A new sessio
 | D49 Control schemes | done | the owner's request: SETTINGS, CONTROLS, Control scheme; MODERN, the default, turns the camera with the right stick (a flick a quarter, held a spin) and aims with it while L2 is held (at the wheel, while ○ is), ○ reloads, L2 + □ rolls, L3 the horn; ORIGINAL the layout as it was; rebinds kept per scheme; the pad pilot plays MODERN · `npm test` 20 of 20 on the commit, the unit and sim tests 471 of 471 · two combat missions through the pad on MODERN, gold (gnomes_lawn_order 131 s, saints_confession_booth 150 s) |
 | D50 Free camera (to try) | done | the owner's request: SETTINGS, DISPLAY, Free camera; the camera stick turns every view at its push and leaves it there; up and down tilt ISO (18° to 39°), MODE 7 and CHASE (6° to 40°, the lens riding round the focus); TOP-DOWN only turns · shots read: ISO at 20°, 39° at night in the rain, 40°, 45°, 50°, 55° (past 40° a tree shows over a roof: capped at 39°), the bank at 18°, MODE 7 at 2° (among the cars: floor 6°), 32° and 40° at night, CHASE at 30° |
 | U0 Start (52in1 phase) | done | `vendor/52in1-hub/`: the hub's client 1.4.0, harness, checker and three pages at 52in1 `37e2d82`, copied by `tools/hub-sync.mjs` and held to their hashes by `tools/vendor-check.mjs` (a changed byte fails it); the versions this phase builds to in D53 (the engine: v0.108.11 at `d033d37`); the vendored checker reproduces the plan's 10 ✗ and 3 !; `npm test` 19/19 |
+| U1 The engine at v0.108.11 | built (`4ad86de`, `592c30a`, `123fe27`); `test:full` running | my-3D2dge v0.46.1 to v0.108.11 (`d033d37`, D54): GTM-PATCHes 1-4 and 7 carried, 5 and 8 retired for upstream's buses and weapon registry, 9 new (the session recorder's storage kept to the game's keys); `PATCHES.md` current; each patch and each retired one's replacement with its test; the perf gate passes on it; `npm test` green |
+| U2 The page, the window, the frame | built (`123fe27`) | the catalogue's head in order with its card and hub tags (D55); the picture to every edge at 11 shapes, 21:9 to upright phones (`tests/e2e/window.mjs`, a failing test first); the hub's Create chord; 52in1's checker in `npm test` (`tools/catalogue-gate.mjs`), every problem left owed by a later milestone |
+| U3 Volumes and the DualSense | built (`123fe27`) | 52in1's Music and Sound effects on MOTOR's buses; the light bar and the triggers through `AIHubSettings.dualsense`, never WebHID inside the hub; `hub:dualsense` (D56) |
+| U4 Sessions and the parallel round | built; `test:full` to come | MOTOR's `HubSession` and the `rounds` kind; straight into Rampage (a MAYHEM dealt by the round's seed), held until the hub's clock, progress, one result, nothing after the end, no save (D57); 52in1's harness passes 1 and 2 players on a poor network and the host leaving, in `npm test` |
 | 52in1 phase (U0-U8) | planned | `PLAN-52IN1.md` (D52): the engine upgraded to my-3D2dge's latest release (v0.108.11 when planned) and the game made ready to go live on 52in1 (AI Hub Catalogue v1, Session Protocol v1, Languages v1); the survey's evidence is the plan's section 1 (`npm test` 19/19 on Chromium 158 in 12.6 min; the hub's checker on today's build, 10 ✗ and 3 !; the world's bands at 21:9) |
 | D51 The free camera's CHASE orbit | done (npm test) | the owner's request after trying D50: in CHASE the free camera stays where the stick leaves it on foot (behind the car again 1.5 s after), tilts -8° to 60°, slides in down its sight line to keep the player in sight, and fades what comes between · shots read: CHASE at -8°, 14°, 35°, 50°, 60° backed against the safehouse, and at six headings by day, at dusk and at night in the rain |
 

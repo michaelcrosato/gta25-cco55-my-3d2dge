@@ -37,8 +37,7 @@ export const GAME = { title: 'GRAND THEFT MOTO', id: 'GrandTheftMoto-5S', taglin
 
 /** the page's card on 52in1's wall (AI Hub Catalogue v1, PLAN-52IN1.md 3.2): the build writes each as a tag at the top of
  *  <head>, in the catalogue's order. hub:model and hub:effort are stamped into the package alone (tools/package.mjs:
- *  no model identifier in the repository, D3); hub:session and its tags come with the session client (U4), the game-lines
- *  block with U6 */
+ *  no model identifier in the repository, D3); the game-lines block with U6 */
 export const HUB = {
   name: 'Grand Theft Moto', tagline: GAME.tagline,
   description: 'An open-city crime game in isometric pixel art, after Grand Theft Auto 2: steal any car, take jobs from payphones and rise with seven gangs across three districts.',
@@ -47,4 +46,7 @@ export const HUB = {
   controls: 'WASD or left stick to move and drive; mouse or right stick to aim; click or R2 to fire; E or Triangle to get in or out; Esc or Options to pause',
   harness: 'Claude Code', source: 'Grand Theft Auto 2', series: 'Grand Theft Auto',
   dualsense: ['light bar', 'adaptive triggers', 'haptics'],   // (U3: by WebHID on its own page, through the hub's channel inside 52in1)
+  // 52in1's sessions (AI Hub Session Protocol v1, U4): the online modes, and the card before a round (goal 60, howto 80)
+  multiplayer: 'parallel 1-4',
+  session: { players: '1-4', mode: 'parallel', goal: 'Cause the most mayhem before time runs out', howto: 'WASD or left stick to move; mouse or right stick to aim; click or R2 to fire', minutes: 3 },
 };

@@ -14,7 +14,6 @@ export const OWED = [
   [/^no hub:model:/, 'error', 'U7: stamped into the package by tools/package.mjs (D3: no model identifier in the repository)'],
   [/^no hub:effort:/, 'warning', 'U7: stamped with hub:model'],
   [/^no screenshots:/, 'error', 'U7: the package\'s covers'],
-  [/^no hub:session:/, 'error', 'U4: the session client and its tags'],
   [/^no game-lines block:/, 'error', 'U6: every word a line'],
 ];
 /** a warning looked at and kept, with its answer (AI Hub Catalogue v1: every ! looked at) */

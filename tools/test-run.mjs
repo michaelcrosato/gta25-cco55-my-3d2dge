@@ -13,8 +13,8 @@ const STEPS = [
   ['vendor', 'node', ['tools/vendor-check.mjs']],
   ['goal-sync', 'node', ['tools/goal-sync.mjs']],
   ['dist current', 'node', ['tools/build.mjs', '--check']],
-  ['tuning current', 'node', ['tools/tuning-doc.mjs', '--check']],
-  ['catalogue (52in1)', 'node', ['tools/catalogue-gate.mjs']],   // (PLAN-52IN1.md U2: 52in1's checker on the page; each problem left is owed by a later milestone)   // (docs/TUNING.md is the knob list's)
+  ['tuning current', 'node', ['tools/tuning-doc.mjs', '--check']],   // (docs/TUNING.md is the knob list's)
+  ['catalogue (52in1)', 'node', ['tools/catalogue-gate.mjs']],   // (PLAN-52IN1.md U2: 52in1's checker on the page; each problem left is owed by a later milestone)
   ['unit + sim', 'node', ['--test', 'tests/unit/**/*.test.mjs', 'tests/sim/**/*.test.mjs']],
   ['recipes', 'node', ['--test', 'tests/recipes/*.test.mjs']],   // (PLAN.md M12: each docs/CONTENT-GUIDE.md recipe followed to the letter, about a minute)
   ['review', 'node', ['--expose-gc', '--test', 'tests/review/**/*.test.mjs']],   // (PLAN.md M13: FAN-OUT B's findings, each a test that failed until it was fixed)
@@ -25,8 +25,9 @@ const STEPS = [
   ['e2e attract', 'node', ['tests/e2e/attract.mjs']],
   ['e2e photo', 'node', ['tests/e2e/photo.mjs']],
   ['e2e dev', 'node', ['tests/e2e/dev.mjs']],
-  ['e2e cross-runtime', 'node', ['tests/e2e/cross-runtime.mjs']],
-  ['e2e window', 'node', ['tests/e2e/window.mjs']],   // (PLAN-52IN1.md U2, CAT-4: the picture reaches every edge at every shape)   // (D33: one seed, the same game headless and in Chromium)
+  ['e2e cross-runtime', 'node', ['tests/e2e/cross-runtime.mjs']],   // (D33: one seed, the same game headless and in Chromium)
+  ['e2e window', 'node', ['tests/e2e/window.mjs']],   // (PLAN-52IN1.md U2, CAT-4: the picture reaches every edge at every shape)
+  ['e2e 52in1 harness', 'node', ['tests/e2e/hub-harness.mjs']],   // (PLAN-52IN1.md U4, SES-9: the hub's own conformance run, as its hub-check plays the game)
   ['engine check', 'node', ['vendor/my-3d2dge/tools/check.mjs', 'dist/index.html', '--seconds', '3', '--out', 'check-output']],
   ['engine check (bank)', 'node', ['vendor/my-3d2dge/tools/check.mjs', 'dist/index.html#interior/bank', '--seconds', '3', '--out', 'check-output/bank']],
 ];
@@ -41,6 +42,7 @@ const FULL = [   // heavy suites join here milestone by milestone (PLAN.md 6.3)
   ['ui audit (pad, keys, mouse at 1080p and 720p)', 'node', ['tools/ui-audit.mjs']],   // (PLAN.md 8.18: every screen by each device alone)
   ['ui audit (HUD size Huge, by pad: 320 x 180)', 'node', ['tools/ui-audit.mjs', '--hud', '2', '--sizes', '1280x720', '--passes', 'pad']],   // (the tightest the layer gets: FAN-OUT B)
   ['ui audit (21:9 and upright, by pad)', 'node', ['tools/ui-audit.mjs', '--sizes', '2560x1080,1080x1920', '--passes', 'pad']],   // (PLAN-52IN1.md U2, CAT-4: every screen at the shapes the wall opens it in)
+  ['52in1 harness (3 and 4 players)', 'node', ['tests/e2e/hub-harness.mjs', '--players', '3,4']],   // (PLAN-52IN1.md 3.3: test:full adds the counts hub-check plays beyond npm test's)
   ['screenshot matrix', 'node', ['tools/shot-matrix.mjs', '--views', 'iso,top,side7', '--out', 'check-output/shots']],   // (PLAN.md 10: each neighbourhood, time and view drawn without an error)
   ['mission bot (seeds 1-3)', 'node', ['tools/bot.mjs', '--all', '--seeds', '1,2,3', '--par', '3']],   // (PLAN.md 8.15: every mission and activity level through the bot)
   ['mission bot through a pad', 'node', ['tools/bot.mjs', '--all', '--pad', '--seeds', '1', '--par', '3']],   // (the scripted human-style pass)

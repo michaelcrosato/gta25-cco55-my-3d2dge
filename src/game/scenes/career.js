@@ -32,10 +32,10 @@ const giverAt = (city, spec) => { const g = spec.giver || {}, gang = g.phone && 
 export class Career {
   /** o: { app, world (the play scene's W), save (the save's data, normalized: the scene's own, its respect the gangs'
    *  too), saves (a SaveStore), bot, demo (the attract mode's: the reels its bot plays, no offers, no random events, no
-   *  hold-ups, no cards, nothing ever written) } */
+   *  hold-ups, no cards, nothing ever written), round (a 52in1 round's: nothing written) } */
   constructor(o) {
     this.app = o.app; this.W = o.world; this.save = o.save || normalizeSave(blankSave()); this.saves = o.saves || makeSaves(); this.demo = !!o.demo; this.lab = !!o.lab;   // (lab: a district the career doesn't play, the Proving Ground's: free roam alone, no tokens, hold-ups or random events)
-    this.saves.locked = this.demo || this.lab;   // (neither the demo nor a lab ever writes: PLAN.md 7.8, 8.19)
+    this.saves.locked = this.demo || this.lab || !!o.round;   // (neither the demo nor a lab ever writes: PLAN.md 7.8, 8.19; nor a 52in1 round, PLAN-52IN1.md U4)
     /** god (?god=1, the bot tools' --god: D29): the crew take no harm, nor what they drive, and their guns never run dry */
     this.god = !!o.god; this._godRides = new Set();
     const W = this.W, fund = { get: () => W.crew.fund, add: (n, why) => { W.crew.fund = Math.max(0, W.crew.fund + n); BUS.emit('cash', { amount: n, reason: why }); } };

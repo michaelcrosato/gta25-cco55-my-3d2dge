@@ -94,8 +94,12 @@ const sessionKeys = id => `globalThis.MY3D2DGE_SESSION_KEYS = ['my3d2dge:${id}:'
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const meta = (name, content) => '<meta name="' + name + '" content="' + attr(content) + '">';
 export const card = h => ['<title>' + attr(h.name + ' — ' + h.tagline) + '</title>', meta('description', h.description), meta('theme-color', h.themeColor)].join('\n') + '\n';
-export const hubTags = h => [['hub:catalogue', '1'], ['hub:type', h.type], ['hub:genre', h.genre], ['hub:tags', h.tags.join(', ')], ['hub:controls', h.controls], ['hub:harness', h.harness],
-  ['hub:source', h.source], ['hub:series', h.series], ['hub:dualsense', h.dualsense.join(', ')]].map(([n, v]) => meta(n, v)).join('\n') + '\n';
+export const hubTags = h => [['hub:catalogue', '1'], ['hub:type', h.type], ['hub:genre', h.genre], ['hub:tags', h.tags.join(', ')], ['hub:controls', h.controls], ['hub:harness', h.harness], ['hub:session', '1'],
+  ['hub:source', h.source], ['hub:series', h.series], ['hub:multiplayer', h.multiplayer], ['hub:dualsense', h.dualsense.join(', ')],
+  ['hub:session-players', h.session.players], ['hub:session-mode', h.session.mode], ['hub:session-goal', h.session.goal], ['hub:session-howto', h.session.howto], ['hub:session-minutes', h.session.minutes]]
+  .map(([n, v]) => meta(n, v)).join('\n') + '\n';
+/** 52in1's session client, pasted into the page unmodified (the hub replaces only an unmodified copy: PLAN-52IN1.md SES-1) */
+export const SESSION_CLIENT = join(ROOT, 'vendor/52in1-hub/session.js');
 const block = (rows, indent = '  ') => rows.map(r => indent + (Array.isArray(r) ? `* ${r[0]}: ${r[1]}` : '- ' + r)).join('\n').replace(/--/g, '- -');
 
 export async function page() {
@@ -105,7 +109,7 @@ export async function page() {
   const parts = {
     '{{VERSION}}': version, '{{BUILD}}': 'dev-build',
     '{{SOURCE_INFO}}': block(about.SOURCE_INFO), '{{ENGINE_SUMMARY}}': block(about.ENGINE_SUMMARY),
-    '<!-- @session -->\n': '',   // (U4: the hub's session client, first after the charset)
+    '<!-- @session -->\n': '<script>\n' + readFileSync(SESSION_CLIENT, 'utf8') + '\n</script>\n',   // (the hub's session client, the page's first script: U4)
     '<!-- @card -->\n': card(about.HUB), '<!-- @hub -->\n': hubTags(about.HUB),
     '<!-- @lines -->\n': '',   // (U6: the game-lines block)
     '<!-- @boot -->': bootSplash(about.GAME.title),

@@ -2,6 +2,7 @@
 export { E } from './engine.js';
 export { declare, def, get, all, kinds } from './core/registry.js';
 export { shape } from './core/schema.js';
+export { HubSession, hubClient } from './hub/session.js';   // (52in1's sessions: PLAN-52IN1.md U4)
 export { BUS } from './core/bus.js';
 export { EVENTS } from './core/events.js';
 export { TUNE, knob, tuneSet, knobs, sections, tuneReset, tuneLoad, tuneSave, tuningMarkdown } from './core/tune.js';

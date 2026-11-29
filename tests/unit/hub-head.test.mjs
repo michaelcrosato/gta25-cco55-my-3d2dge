@@ -41,3 +41,11 @@ test('the card\'s values are within the catalogue\'s limits and lists', () => {
   assert.ok(tag('controls').length <= 160 && tag('controls').split('; ').every(c => / to /.test(c)), 'KEYS to ACTION; ...');
   for (const n of ['harness', 'source', 'series']) assert.ok(tag(n) && tag(n).length <= 60, 'hub:' + n);
 });
+test('52in1\'s client is pasted byte for byte as the first script, right after <meta charset> (SES-1: the hub replaces only an unmodified copy)', () => {
+  const client = readFileSync(new URL('../../vendor/52in1-hub/session.js', import.meta.url), 'utf8');
+  const open = '<meta charset="utf-8">\n<script>\n', at = html.indexOf(open);
+  assert.equal(at, html.indexOf('<meta charset="utf-8">'), 'the first thing after <meta charset>');
+  assert.equal(html.indexOf('<script'), at + '<meta charset="utf-8">\n'.length, 'the first script');
+  const body = html.slice(at + open.length, html.indexOf('\n</script>', at + open.length));
+  assert.ok(body === client, 'unmodified: ' + body.length + ' of ' + client.length + ' bytes alike');
+});

@@ -38,8 +38,8 @@ export function pauseScreen(app, w, o = {}) {
   const map = mapPage(app, { city: w.city, turf: w.turf, blips: () => mapBlips(w.city, C), player: w.player, waypoint: () => C.waypoint, onWaypoint: at => { C.waypoint = at; }, filters: MAP_FILTERS, legend: mapLegend() });
   const briefItems = () => [
     { label: 'RESUME', act: () => S.closeAll() },
-    ...(C.R.active ? [{ label: 'QUIT THE JOB', act: () => S.open(confirmScreen(S, { title: 'QUIT THE JOB?', lines: ['It can be started again from its ring'], yes: 'QUIT IT', onYes: () => { S.closeAll(); C.R.quit('player'); } })) }] : []),
-    { label: 'QUIT TO TITLE', act: () => S.open(confirmScreen(S, { title: 'QUIT TO THE TITLE?', lines: ['Anything since the last save is lost'], yes: 'QUIT', onYes: () => w.quitToTitle() })) },
+    ...(C.R.active && !w.session ? [{ label: 'QUIT THE JOB', act: () => S.open(confirmScreen(S, { title: 'QUIT THE JOB?', lines: ['It can be started again from its ring'], yes: 'QUIT IT', onYes: () => { S.closeAll(); C.R.quit('player'); } })) }] : []),
+    ...(w.session ? [] : [{ label: 'QUIT TO TITLE', act: () => S.open(confirmScreen(S, { title: 'QUIT TO THE TITLE?', lines: ['Anything since the last save is lost'], yes: 'QUIT', onYes: () => w.quitToTitle() })) }]),   // (a 52in1 round: the hub's PS button leaves it, PLAN-52IN1.md U4)
     ...(w.dev ? [{ label: 'DEV MENU', color: UI.pink, help: 'Tuning, overlays, the world, any job or zone (?dev=1)', act: () => w.dev() }] : []),
   ];
   const brief = {
