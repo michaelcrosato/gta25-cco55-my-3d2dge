@@ -14,7 +14,8 @@
 // and its value at its left, the tabs and the cards from the right, a slider filling from the right.
 import { E } from '../engine.js';
 import { str, up, lines } from '../text/lines.js';
-import { lineMore, lineTall, rtl, cutTo } from '../text/measure.js';
+import { lineMore, lineTall, lineStep, rtl, cutTo } from '../text/measure.js';
+import { wrapBy } from '../text/wrap.js';
 import { drawPrompt, promptWidth, parsePrompt, deviceOf } from '../input/prompts.js';
 import LINES from './tenfoot.lines.json' with { type: 'json' };
 
@@ -120,6 +121,8 @@ export class Pen {
   /** how wide pages() draws the count (0: one page, none drawn) */
   pagesWidth(page, pages) { return pages > 1 ? this.width(pageCount(page, pages)) : 0; }
 }
+/** s cut to w at its last whole word where the cut falls inside one and an earlier space leaves some, else cutTo's */
+function cutWords(m, s, w) { const c = cutTo(m, s, w), sp = c.lastIndexOf(' '); return c.length < s.length && s[c.length] !== ' ' && sp > 0 ? c.slice(0, sp) : c; }
 /** "2/4" as a Line (ui.pages): a page and the pages, one run of numbers */
 export const pageCount = (page, pages) => T('pages', { page: String(page + 1), pages: String(pages) });
 
@@ -260,17 +263,30 @@ export class Cards {
     if (nav.confirm || (mouse.click && hover)) { const c = this.cards[hover && mouse.click ? hover.i : this.sel]; if (!c || !c.act) return sound; if (c.disabled) return 'error'; c.act(); return 'confirm'; }
     return sound;
   }
+  /** a card's width in a grid w wide */
+  cardW(w) { return Math.floor((w - 8 * (this.cols - 1)) / this.cols); }
+  /** what a card needs beyond its height (cardMore()'s) for a title on two lines: a line where a title on any page is
+   *  wider than its card (at HUD size Huge, ARCADE HIGH SCORES on a 320 x 180 layer), else 0; every card as tall, on
+   *  every page. this.wrap false (the screen has no room for a row of cards that tall: a language whose lines are
+   *  taller at HUD size Huge): 0, such a title cut to its card at a whole letter instead */
+  titleMore(P, w) { const cw = this.cardW(w); return this.wrap !== false && this.cards.some(c => P.width(c.title) > cw - 8) ? lineStep(1) : 0; }
   /** the page shown in a grid at (x, y), w wide, cards h tall in English (taller by cardMore() where the language's
-   *  lines are; in a right-to-left language the first card at the right) */
+   *  lines are, and by a line where a title takes two: titleMore(); in a right-to-left language the first card at the
+   *  right) */
   draw(P, x, y, w, h = 52, live = true) {
-    const page = this.page, shown = this.cards.slice(page * this.per, page * this.per + this.per), gap = 8, cw = Math.floor((w - gap * (this.cols - 1)) / this.cols), m = lineMore(1);
-    h += cardMore(); this.boxes = [];
+    const page = this.page, shown = this.cards.slice(page * this.per, page * this.per + this.per), gap = 8, cw = this.cardW(w), m = lineMore(1), two = this.titleMore(P, w);
+    h += cardMore() + two; this.boxes = [];
     shown.forEach((c, i) => {
       const k = page * this.per + i, on = k === this.sel, cx = flipX(x + (i % this.cols) * (cw + gap), [x, x + w], cw), cy = y + Math.floor(i / this.cols) * (h + gap) - (on ? 1 : 0);
       P.panel(cx, cy, cw, h, { kind: 'card', bg: on ? ['#2a2650', '#141028'] : UI.panel });
       if (on && live) P.focus(cx - 1, cy - 1, cw + 2, h + 2, this.color);
-      P.text(c.title, cx + cw / 2, cy + 6, c.disabled ? UI.off : UI.mute, { align: 'center' });
-      P.text(c.value, cx + cw / 2, cy + 18 + m, c.disabled ? UI.off : c.color || UI.ink, { align: 'center', scale: 2 });
+      // (a title wider than its card on two lines, broken at its words, the second cut at a whole letter where even
+      // that is too long; the value under them. No room for that: cut to the card, at its last whole word where it has
+      // one, else at a whole letter)
+      const t = str(c.title), wide = P.width(t) > cw - 8, lines = !wide ? [c.title] : two ? wrapBy(q => P.width(q), t, cw - 8) : [cutWords(q => P.width(q), t, cw - 8)];
+      if (lines.length > 2) lines[1] = cutTo(q => P.width(q), t.slice(lines[0].length).trim(), cw - 8);
+      lines.slice(0, 2).forEach((l, j) => P.text(l, cx + cw / 2, cy + 6 + j * lineStep(1), c.disabled ? UI.off : UI.mute, { align: 'center' }));
+      P.text(c.value, cx + cw / 2, cy + 18 + m + two, c.disabled ? UI.off : c.color || UI.ink, { align: 'center', scale: 2 });
       if (c.sub) P.text(c.sub, cx + cw / 2, cy + h - 12 - m, UI.mute, { align: 'center' });
       this.boxes.push({ i: k, x: cx, y: cy, w: cw, h });
     });

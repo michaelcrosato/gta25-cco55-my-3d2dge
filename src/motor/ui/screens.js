@@ -89,7 +89,9 @@ export function measureScreen(P, s) {
   // (the legend wider than the panel: two lines, and the panel a line taller; a body that fills the screen reads
   // P.legendExtra to leave it room)
   let legend = s.legend || (s.list || s.cards ? T('legend.select_back') : T('legend.back')); const legW = w - 16; P.legendExtra = P.promptWidth(legend) > legW ? legendLine() : 0;
-  let cardsH = s.cards ? (s.cardsH || 120) + Math.ceil((s.cards.per0 ?? s.cards.per) / s.cards.cols) * cardMore() : 0; const bodyH = typeof s.bodyH === 'function' ? s.bodyH(P, w) : s.bodyH || 0;
+  if (s.cards) s.cards.wrap = true;
+  let twoH = s.cards ? s.cards.titleMore(P, w - 20) : 0;   // (a card's title on two lines: HUD size Huge)
+  let cardsH = s.cards ? (s.cardsH || 120) + Math.ceil((s.cards.per0 ?? s.cards.per) / s.cards.cols) * (cardMore() + twoH) : 0; const bodyH = typeof s.bodyH === 'function' ? s.bodyH(P, w) : s.bodyH || 0;
   // (the focused row's tip: two lines' room; in a language whose lines the device's font draws, as many as its words
   // take where they are more (English keeps its two, as it always had them))
   const tip = s.tips ? str((s.list && s.list.current && s.list.current.help) || '') : null, tipRows = tip ? wrapLines(P, tip, w - 24).slice(0, lineMore(1) ? Infinity : 2) : [];
@@ -102,7 +104,11 @@ export function measureScreen(P, s) {
   // pages to keep there, while two rows still fit, rather than the panel rising over what is above it; English as ever)
   if (s.top && s.list && lineMore(1)) { const r = sy1 - Math.max(sy0, s.top(P, 0)); if (r - base - tipH >= 2 * RH || (tipH && r - base >= 2 * RH)) room = r; }
   if (s.cards) {
-    const C = s.cards, ch = (s.cardH || 52) + cardMore(), per0 = C.per0 ?? (C.per0 = C.per), rows0 = Math.ceil(per0 / C.cols);
+    const C = s.cards, per0 = C.per0 ?? (C.per0 = C.per), rows0 = Math.ceil(per0 / C.cols);
+    // (a row of cards a line taller for their titles where the room holds one; where it doesn't, a language whose lines
+    // are taller at HUD size Huge, the titles cut to their cards instead)
+    if (twoH && room - (base - cardsH) < (s.cardH || 52) + cardMore() + twoH) { C.wrap = false; cardsH -= rows0 * twoH; base -= rows0 * twoH; twoH = 0; }
+    const ch = (s.cardH || 52) + cardMore() + twoH;
     const rows = Math.max(1, Math.min(rows0, Math.floor((room - (base - cardsH) + 8) / (ch + 8))));
     C.per = Math.min(per0, rows * C.cols);
     if (rows < rows0) { base -= cardsH; cardsH = rows * (ch + 8) - 8; base += cardsH; }

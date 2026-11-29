@@ -154,6 +154,30 @@ test('right to left: the layout\'s legend writes its page count as one run (1/4,
   lang('en');
 });
 
+test('a card\'s title wider than its card (the stats at HUD size Huge): on two lines inside it, every card a line taller; one line where it fits', () => {
+  const stats = () => new Cards({ id: 'stats', cols: 3, cards: [{ title: 'MAYHEM', value: '0/5' }, { title: 'ARCADE HIGH SCORES', value: '0/1' }, { title: 'UNIQUE STUNT JUMPS', value: '0/11', sub: 'ALL DONE' }] });
+  for (const code of ['en', 'zh-XC', 'ar-XB']) {
+    lang(code); const P = huge(), C = stats(), h = C.draw(P, 26, 76, 268, 52), R = P.rec.snapshot();
+    assert.deepEqual(rules(R), [], code);
+    assert.equal(C.titleMore(P, 268), lineStep(1)); assert.equal(h, 52 + cardMore() + lineStep(1), `${code}: a line taller`);
+    for (const b of C.boxes) for (const t of R.texts.filter(q => q.y >= b.y && q.y < b.y + b.h && q.x + q.w / 2 >= b.x && q.x + q.w / 2 <= b.x + b.w)) assert.ok(t.x >= b.x + 2 && t.x + t.w <= b.x + b.w - 2, `${code}: "${t.s}" inside its card`);
+    if (code === 'en') assert.deepEqual(R.texts.filter(t => t.scale === 1).map(t => t.s), ['MAYHEM', 'ARCADE HIGH', 'SCORES', 'UNIQUE STUNT', 'JUMPS', 'ALL DONE']);
+  }
+  lang('en'); const P = pen(), C = stats(); assert.equal(C.titleMore(P, 380), 0, 'English at 1080p: room for each title');
+  assert.equal(C.draw(P, 50, 76, 380, 52), 52); assert.deepEqual(P.rec.texts.filter(t => t.scale === 1).map(t => t.s), ['MAYHEM', 'ARCADE HIGH SCORES', 'UNIQUE STUNT JUMPS', 'ALL DONE']);
+  // (the stats screen: where a row of cards a line taller has no room, a language whose lines are taller at Huge, the
+  // titles cut to their cards at a word; the cards clear of the legend either way)
+  const screen = () => ({ id: 'stats', title: 'PAUSED', w: 400, tabs: new Tabs({ tabs: [{ id: 'a', label: 'MAP' }, { id: 'b', label: 'STATS' }] }), cards: stats(), cardH: 52, cardsH: 2 * 52 + 8, legend: '{menu:left}{menu:right} MORE   {menu:back} RESUME' });
+  for (const code of ['en', 'zh-XC', 'ar-XB']) {
+    lang(code); const P = huge(), s = screen(); drawScreen(P, s); const R = P.rec.snapshot(), cards = R.rects.filter(r => r.kind === 'card'), legend = R.prompts.at(-1);
+    assert.deepEqual(rules(R), [], code); assert.ok(cards.length && cards.every(r => r.y + r.h <= legend.y), `${code}: the cards clear of the legend`);
+    const titles = R.texts.filter(t => t.scale === 1 && t.y >= cards[0].y && t.y < cards[0].y + 30).map(t => t.s);
+    if (code === 'en') assert.deepEqual(titles, ['MAYHEM', 'ARCADE HIGH', 'SCORES', 'UNIQUE STUNT', 'JUMPS'], 'English: two lines, room for them');
+    else assert.deepEqual([...titles].sort(), ['ARCADE HIGH', 'MAYHEM', 'UNIQUE STUNT'], `${code}: cut at a word, no room for a line more`);
+  }
+  lang('en');
+});
+
 /** the rules but the glyphs' (this pen's bindings have no buttons) */
 const rules = R => auditRecord(R).filter(b => !/unresolved/.test(b));
 

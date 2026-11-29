@@ -38614,6 +38614,57 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
   };
 
+  // src/motor/text/wrap.js
+  var NOSPACE = /[฀-໿က-႟ក-៿぀-ヿ㐀-䶿一-鿿豈-﫿＀-￯]/;
+  var TAG = /^\{[^{}]*\}$/;
+  var segmenter = (granularity) => {
+    try {
+      return typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(E.lang && E.lang.code || void 0, { granularity }) : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  function pieces(word) {
+    if (!NOSPACE.test(word)) return [word];
+    const out = [], seg2 = segmenter("word");
+    for (const part2 of word.split(/(\{[^{}]*\})/)) {
+      if (!part2) continue;
+      if (TAG.test(part2)) {
+        out.push(part2);
+        continue;
+      }
+      for (const s of seg2 ? Array.from(seg2.segment(part2)) : Array.from(part2, (c) => ({ segment: c, isWordLike: true }))) {
+        const last = out.length - 1;
+        if (!s.isWordLike && last >= 0 && !TAG.test(out[last]) && !/^[([{“‘「『（《]/.test(s.segment)) out[last] += s.segment;
+        else out.push(s.segment);
+      }
+    }
+    return out;
+  }
+  function wrapBy(m, s, w12) {
+    const out = [];
+    let line3 = "";
+    for (const word of String(s).split(" ")) {
+      pieces(word).forEach((p, i) => {
+        const t = line3 ? line3 + (i === 0 ? " " : "") + p : p;
+        if (m(t) > w12 && line3) {
+          out.push(line3);
+          line3 = p;
+        } else line3 = t;
+        while (m(line3) > w12 && !/\{/.test(line3)) {
+          const g = segmenter("grapheme"), cs = g ? Array.from(g.segment(line3), (x) => x.segment) : Array.from(line3);
+          if (cs.length < 2) break;
+          let k = cs.length - 1;
+          while (k > 1 && m(cs.slice(0, k).join("")) > w12) k--;
+          out.push(cs.slice(0, k).join(""));
+          line3 = cs.slice(k).join("");
+        }
+      });
+    }
+    if (line3) out.push(line3);
+    return out;
+  }
+
   // src/motor/ui/tenfoot.lines.json
   var tenfoot_lines_default = {
     lines: {
@@ -38807,6 +38858,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return pages > 1 ? this.width(pageCount(page, pages)) : 0;
     }
   };
+  function cutWords(m, s, w12) {
+    const c = cutTo(m, s, w12), sp = c.lastIndexOf(" ");
+    return c.length < s.length && s[c.length] !== " " && sp > 0 ? c.slice(0, sp) : c;
+  }
   var pageCount = (page, pages) => T15("pages", { page: String(page + 1), pages: String(pages) });
   var List = class {
     /** o: { id, items, per (≤ 6), color (the focus's), sel } */
@@ -39073,18 +39128,33 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }
       return sound;
     }
+    /** a card's width in a grid w wide */
+    cardW(w12) {
+      return Math.floor((w12 - 8 * (this.cols - 1)) / this.cols);
+    }
+    /** what a card needs beyond its height (cardMore()'s) for a title on two lines: a line where a title on any page is
+     *  wider than its card (at HUD size Huge, ARCADE HIGH SCORES on a 320 x 180 layer), else 0; every card as tall, on
+     *  every page. this.wrap false (the screen has no room for a row of cards that tall: a language whose lines are
+     *  taller at HUD size Huge): 0, such a title cut to its card at a whole letter instead */
+    titleMore(P25, w12) {
+      const cw = this.cardW(w12);
+      return this.wrap !== false && this.cards.some((c) => P25.width(c.title) > cw - 8) ? lineStep(1) : 0;
+    }
     /** the page shown in a grid at (x, y), w wide, cards h tall in English (taller by cardMore() where the language's
-     *  lines are; in a right-to-left language the first card at the right) */
+     *  lines are, and by a line where a title takes two: titleMore(); in a right-to-left language the first card at the
+     *  right) */
     draw(P25, x, y, w12, h = 52, live = true) {
-      const page = this.page, shown = this.cards.slice(page * this.per, page * this.per + this.per), gap = 8, cw = Math.floor((w12 - gap * (this.cols - 1)) / this.cols), m = lineMore(1);
-      h += cardMore();
+      const page = this.page, shown = this.cards.slice(page * this.per, page * this.per + this.per), gap = 8, cw = this.cardW(w12), m = lineMore(1), two = this.titleMore(P25, w12);
+      h += cardMore() + two;
       this.boxes = [];
       shown.forEach((c, i) => {
         const k = page * this.per + i, on = k === this.sel, cx6 = flipX(x + i % this.cols * (cw + gap), [x, x + w12], cw), cy = y + Math.floor(i / this.cols) * (h + gap) - (on ? 1 : 0);
         P25.panel(cx6, cy, cw, h, { kind: "card", bg: on ? ["#2a2650", "#141028"] : UI.panel });
         if (on && live) P25.focus(cx6 - 1, cy - 1, cw + 2, h + 2, this.color);
-        P25.text(c.title, cx6 + cw / 2, cy + 6, c.disabled ? UI.off : UI.mute, { align: "center" });
-        P25.text(c.value, cx6 + cw / 2, cy + 18 + m, c.disabled ? UI.off : c.color || UI.ink, { align: "center", scale: 2 });
+        const t = str(c.title), wide = P25.width(t) > cw - 8, lines2 = !wide ? [c.title] : two ? wrapBy((q) => P25.width(q), t, cw - 8) : [cutWords((q) => P25.width(q), t, cw - 8)];
+        if (lines2.length > 2) lines2[1] = cutTo((q) => P25.width(q), t.slice(lines2[0].length).trim(), cw - 8);
+        lines2.slice(0, 2).forEach((l10, j) => P25.text(l10, cx6 + cw / 2, cy + 6 + j * lineStep(1), c.disabled ? UI.off : UI.mute, { align: "center" }));
+        P25.text(c.value, cx6 + cw / 2, cy + 18 + m + two, c.disabled ? UI.off : c.color || UI.ink, { align: "center", scale: 2 });
         if (c.sub) P25.text(c.sub, cx6 + cw / 2, cy + h - 12 - m, UI.mute, { align: "center" });
         this.boxes.push({ i: k, x: cx6, y: cy, w: cw, h });
       });
@@ -39103,57 +39173,6 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (!best || m < best.m) best = { a, b, m };
     }
     return best ? [best.a, best.b] : [s, ""];
-  }
-
-  // src/motor/text/wrap.js
-  var NOSPACE = /[฀-໿က-႟ក-៿぀-ヿ㐀-䶿一-鿿豈-﫿＀-￯]/;
-  var TAG = /^\{[^{}]*\}$/;
-  var segmenter = (granularity) => {
-    try {
-      return typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(E.lang && E.lang.code || void 0, { granularity }) : null;
-    } catch (e) {
-      return null;
-    }
-  };
-  function pieces(word) {
-    if (!NOSPACE.test(word)) return [word];
-    const out = [], seg2 = segmenter("word");
-    for (const part2 of word.split(/(\{[^{}]*\})/)) {
-      if (!part2) continue;
-      if (TAG.test(part2)) {
-        out.push(part2);
-        continue;
-      }
-      for (const s of seg2 ? Array.from(seg2.segment(part2)) : Array.from(part2, (c) => ({ segment: c, isWordLike: true }))) {
-        const last = out.length - 1;
-        if (!s.isWordLike && last >= 0 && !TAG.test(out[last]) && !/^[([{“‘「『（《]/.test(s.segment)) out[last] += s.segment;
-        else out.push(s.segment);
-      }
-    }
-    return out;
-  }
-  function wrapBy(m, s, w12) {
-    const out = [];
-    let line3 = "";
-    for (const word of String(s).split(" ")) {
-      pieces(word).forEach((p, i) => {
-        const t = line3 ? line3 + (i === 0 ? " " : "") + p : p;
-        if (m(t) > w12 && line3) {
-          out.push(line3);
-          line3 = p;
-        } else line3 = t;
-        while (m(line3) > w12 && !/\{/.test(line3)) {
-          const g = segmenter("grapheme"), cs = g ? Array.from(g.segment(line3), (x) => x.segment) : Array.from(line3);
-          if (cs.length < 2) break;
-          let k = cs.length - 1;
-          while (k > 1 && m(cs.slice(0, k).join("")) > w12) k--;
-          out.push(cs.slice(0, k).join(""));
-          line3 = cs.slice(k).join("");
-        }
-      });
-    }
-    if (line3) out.push(line3);
-    return out;
   }
 
   // src/motor/ui/screens.lines.json
@@ -39294,7 +39313,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     let legend = s.legend || (s.list || s.cards ? T16("legend.select_back") : T16("legend.back"));
     const legW = w12 - 16;
     P25.legendExtra = P25.promptWidth(legend) > legW ? legendLine() : 0;
-    let cardsH = s.cards ? (s.cardsH || 120) + Math.ceil((s.cards.per0 ?? s.cards.per) / s.cards.cols) * cardMore() : 0;
+    if (s.cards) s.cards.wrap = true;
+    let twoH = s.cards ? s.cards.titleMore(P25, w12 - 20) : 0;
+    let cardsH = s.cards ? (s.cardsH || 120) + Math.ceil((s.cards.per0 ?? s.cards.per) / s.cards.cols) * (cardMore() + twoH) : 0;
     const bodyH = typeof s.bodyH === "function" ? s.bodyH(P25, w12) : s.bodyH || 0;
     const tip3 = s.tips ? str(s.list && s.list.current && s.list.current.help || "") : null, tipRows = tip3 ? wrapLines(P25, tip3, w12 - 24).slice(0, lineMore(1) ? Infinity : 2) : [];
     let tipH = tip3 === null ? 0 : Math.max(2, tipRows.length) * lineStep(1) + 4;
@@ -39307,7 +39328,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (r7 - base4 - tipH >= 2 * RH || tipH && r7 - base4 >= 2 * RH) room = r7;
     }
     if (s.cards) {
-      const C27 = s.cards, ch = (s.cardH || 52) + cardMore(), per0 = C27.per0 ?? (C27.per0 = C27.per), rows0 = Math.ceil(per0 / C27.cols);
+      const C27 = s.cards, per0 = C27.per0 ?? (C27.per0 = C27.per), rows0 = Math.ceil(per0 / C27.cols);
+      if (twoH && room - (base4 - cardsH) < (s.cardH || 52) + cardMore() + twoH) {
+        C27.wrap = false;
+        cardsH -= rows0 * twoH;
+        base4 -= rows0 * twoH;
+        twoH = 0;
+      }
+      const ch = (s.cardH || 52) + cardMore() + twoH;
       const rows = Math.max(1, Math.min(rows0, Math.floor((room - (base4 - cardsH) + 8) / (ch + 8))));
       C27.per = Math.min(per0, rows * C27.cols);
       if (rows < rows0) {
