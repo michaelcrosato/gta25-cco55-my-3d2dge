@@ -4,7 +4,9 @@ on:
   pull_request:
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # (pinned: ubuntu-latest became 26.04 in November 2026, where the Playwright the tests pin, 1.56.1, can't install
+    # Chromium's system packages; 24.04 is the image it supports, and this environment's own)
+    runs-on: ubuntu-24.04
     timeout-minutes: 60   # (npm test grew a review step at M13: FAN-OUT B's 50-odd tests)
     steps:
       - uses: actions/checkout@v4
