@@ -9,9 +9,13 @@
 // walk by the mouse alone (hover, click, the wheel, a right click to go back). Exit 0 when every stop passed.
 // --hud 2: at a HUD size (1 Large, 2 Huge: 320 x 180 UI pixels at 720p and at 1080p's Huge, the tightest the layer gets).
 //   node tools/ui-audit.mjs [--page dist/index.html] [--sizes 1920x1080,1280x720] [--passes pad,keys,mouse] [--hud 0]
-//                           [--shots dir] [--report docs/ui-audit.md] [--verbose] [--ledger file.json]
+//                           [--shots dir] [--report docs/ui-audit.md] [--verbose] [--ledger file.json] [--lang ar-XB [--latin]]
 // --ledger: what each stop drew in words (each text and prompt with its width and scale, digits as #, sorted): the
 // English ledger U6 holds its words to while they move into lines (tests/e2e/en-ledger.mjs)
+// --lang: the walk in that language (?lang=: AI Hub Languages v1's test languages, en-XA, zh-XC, ar-XB). --latin (in
+// ar-XB): a stop fails where a word was drawn that is not a line: ar-XB writes every letter of every line in Arabic, so
+// a Latin letter left on the screen is text that never went through E.t (a literal, or a value given as text), save a
+// key's own name in its pill (W, ENTER, OPTIONS: the keyboard's labels and the makers' printed names) (U6, LNG-1)
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -22,6 +26,22 @@ import { auditRecord } from '../src/motor/ui/record.js';
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; }, has = k => args.includes('--' + k);
 const PAGE = resolve(arg('page', join(ROOT, 'dist/index.html'))), SIZES = arg('sizes', '1920x1080,1280x720').split(',').map(s => s.split('x').map(Number));
 const PASSES = arg('passes', 'pad,keys,mouse').split(','), SHOTS = arg('shots', null), REPORT = arg('report', null), VERBOSE = has('verbose'), HUD = +arg('hud', 0), LEDGER = arg('ledger', null), ledger = {};
+const LANG = arg('lang', null), LATIN = has('latin');
+/** the page's font hooked (every string E.font.text draws, kept till the stop reads it), and the keys' own names */
+const hookFont = () => {
+  const M = window.__gtm.motor, E = M.E, I = window.__gtm.game.input; if (E.font.__walked) return;
+  const o = E.font.text; window.__drawn = new Set();
+  E.font.text = function (g, s, ...a) { if (window.__drawn.size < 5000) window.__drawn.add(String(s)); return o.call(this, g, s, ...a); };
+  E.font.__walked = true;
+  const ok = new Set(['+', '-']);
+  for (const set of M.all('glyphSets')) { for (const n of set.names || []) ok.add(M.str(n)); for (const [l] of set.letters || []) ok.add(l); }
+  const codes = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => 'Key' + c).concat([...'0123456789'].map(d => 'Digit' + d), Array.from({ length: 12 }, (_, i) => 'F' + (i + 1)),
+    ['Escape', 'Enter', 'Space', 'Tab', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'Backspace', 'Backquote',
+      'Minus', 'Equal', 'BracketLeft', 'BracketRight', 'Backslash', 'Semicolon', 'Quote', 'Comma', 'Period', 'Slash', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+      'CapsLock', 'Delete', 'Insert', 'Home', 'End', 'PageUp', 'PageDown'], Array.from({ length: 10 }, (_, i) => 'Numpad' + i), Array.from({ length: 18 }, (_, i) => 'Pad' + i));
+  for (const c of codes) { try { const l = I.codeLabel(c); ok.add(l); ok.add(M.up(l)); ok.add(M.up(I.codeLabel(c, true))); } catch (e) { /* a code it doesn't name */ } }
+  window.__keyNames = ok;
+};
 const words = R => [...new Set([...R.texts.map(t => `${String(t.s).replace(/[0-9]/g, '#')} |${Math.round(t.w)}|${t.scale}|${t.font}`), ...R.prompts.map(p => `P ${String(p.s).replace(/[0-9]/g, '#')} |${Math.round(p.w)}`)])].sort();
 const EXE = process.env.PLAYWRIGHT_BROWSERS_PATH ? '/opt/pw-browsers/chromium' : undefined;
 
@@ -49,7 +69,7 @@ async function session(size, pass) {
   const S = {
     page, errors, stops, size, pass,
     /** a fresh load at a deep link (about:blank first: a new hash alone would not reload the page) */
-    async open(hash = '', query = '') { await page.goto('about:blank'); await page.goto(pathToFileURL(PAGE).href + query + (hash ? '#' + hash : '')); await page.waitForFunction(() => window.__gtm && window.__gtm.ready, null, { timeout: 60000 }); if (HUD) await page.evaluate(n => window.__gtm.game.settings.set('hudSize', n), HUD); await page.waitForTimeout(900); if (pass === 'pad') await S.pad(PAD.right, 40); },
+    async open(hash = '', query = '') { await page.goto('about:blank'); if (LANG) query = (query ? query + '&' : '?') + 'lang=' + LANG; await page.goto(pathToFileURL(PAGE).href + query + (hash ? '#' + hash : '')); await page.waitForFunction(() => window.__gtm && window.__gtm.ready, null, { timeout: 60000 }); if (HUD) await page.evaluate(n => window.__gtm.game.settings.set('hudSize', n), HUD); if (LATIN) await page.evaluate(hookFont); await page.waitForTimeout(900); if (pass === 'pad') await S.pad(PAD.right, 40); },
     async pad(b, ms = 70) { await page.evaluate(([i, on]) => { const q = window.__auditPad.buttons[i]; q.pressed = on; q.value = on ? 1 : 0; q.touched = on; }, [b, true]); await page.waitForTimeout(ms); await page.evaluate(i => { const q = window.__auditPad.buttons[i]; q.pressed = false; q.value = 0; q.touched = false; }, b); await page.waitForTimeout(90); },
     /** an action by the pass's device: pad buttons or keys */
     async act(a, n = 1) { for (let i = 0; i < n; i++) { if (pass === 'pad') await S.pad(PAD[a]); else { await page.keyboard.press(KEYS[a]); await page.waitForTimeout(110); } } },
@@ -61,6 +81,11 @@ async function session(size, pass) {
       await page.waitForTimeout(260);
       const R = await S.record(), bad = auditRecord(R);
       if (screen !== undefined && R.screen !== screen) bad.unshift(`the screen is ${R.screen}, not ${screen}`);
+      if (LATIN) {   // (what this screen draws now: a few frames' worth, read fresh)
+        await page.evaluate(() => window.__drawn && window.__drawn.clear()); await page.waitForTimeout(250);
+        const raw = await page.evaluate(() => [...(window.__drawn || [])].filter(s => /[A-Za-z]/.test(s) && !window.__keyNames.has(s.trim())));
+        for (const s of raw) bad.push(`not a line: "${s.slice(0, 70)}"`);
+      }
       stops.push({ name, screen: R.screen, ok: !bad.length, bad, texts: R.texts.length, lists: R.lists.map(l => `${l.id} ${l.shown} (${l.page + 1}/${l.pages})`) });
       if (LEDGER) ledger[`${pass} ${size.join('x')} ${name}`] = words(R);
       if (VERBOSE || bad.length) console.log(`${bad.length ? 'FAIL' : 'ok  '} ${pass} ${size.join('x')} ${name}${bad.length ? ': ' + bad.join('; ') : ''}`);

@@ -29,7 +29,8 @@ const STEPS = [
   ['e2e cross-runtime', 'node', ['tests/e2e/cross-runtime.mjs']],   // (D33: one seed, the same game headless and in Chromium)
   ['e2e window', 'node', ['tests/e2e/window.mjs']],   // (PLAN-52IN1.md U2, CAT-4: the picture reaches every edge at every shape)
   ['e2e 52in1 harness', 'node', ['tests/e2e/hub-harness.mjs']],
-  ['e2e en ledger', 'node', ['tests/e2e/en-ledger.mjs']],   // (PLAN-52IN1.md U6: the English drawn at every stop of the UI audit's pad walk, as recorded)   // (PLAN-52IN1.md U4, SES-9: the hub's own conformance run, as its hub-check plays the game)
+  ['e2e en ledger', 'node', ['tests/e2e/en-ledger.mjs']],
+  ['e2e view names (52in1 languages)', 'node', ['tests/e2e/view-names.mjs']],   // (U6, LNG-1: the HUD names the view in the player's language: ar-XB, four views)   // (PLAN-52IN1.md U6: the English drawn at every stop of the UI audit's pad walk, as recorded)   // (PLAN-52IN1.md U4, SES-9: the hub's own conformance run, as its hub-check plays the game)
   ['engine check', 'node', ['vendor/my-3d2dge/tools/check.mjs', 'dist/index.html', '--seconds', '3', '--out', 'check-output']],
   ['engine check (bank)', 'node', ['vendor/my-3d2dge/tools/check.mjs', 'dist/index.html#interior/bank', '--seconds', '3', '--out', 'check-output/bank']],
 ];

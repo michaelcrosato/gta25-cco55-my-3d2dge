@@ -63273,7 +63273,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           }
           const p = hero(), pv = p.seat && p.seat.vehicle, hold3 = stage2.top.hold, fx0 = hold3 ? hold3.x : pv ? pv.x : p.x, fy0 = hold3 ? hold3.y : pv ? pv.y : p.y;
           const L28 = hudLayout(P25), ch = chOf(crew.active), t = game2.real, cx6 = P25.W / 2, vg = crew.vignette;
-          const where5 = T51("hud.where", { place: up(hoodName || T51("lowtown")), time: clock9.label(), view: up(views.spec.label || views.active) });
+          const where5 = T51("hud.where", { place: up(hoodName || T51("lowtown")), time: clock9.label(), view: up(views.name) });
           if (!demo && !cab2) P25.text(where5, L28.sx0, L28.sy0, "#ffe066", { plate: true });
           if (!crew.switching && !down2) tips.draw(P25, L28.sx0, L28.sy0 + 12);
           if (!crew.switching && !cab2) {
