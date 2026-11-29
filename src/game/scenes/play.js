@@ -168,9 +168,11 @@ export const PLAY = {
       v.flats = 0; if (v.body) v.body.flat = 0;
       W.clear('respray'); BUS.emit('respray', { vehicle: v.id, color: v.color }); toast = { text: 'RESPRAYED  -$' + TUNE.resprayFee, t: 2.5 };
     }
-    // the player's aim assist and the damage they take (Settings, GAME): theirs to choose, the bot's always the defaults
-    const assist = () => (career && career.bot ? 'standard' : setting(game, 'aimAssist', 'standard'));
-    const hurtScale = () => (career && career.bot ? 1 : DIFFICULTY[setting(game, 'difficulty', 'normal')] || 1);
+    // the player's aim assist and the damage they take (Settings, GAME): theirs to choose; the bot's always the defaults,
+    // and a 52in1 round's (one set of rules on every copy, whatever a player sets from the pause: PLAN-52IN1.md 3.3)
+    const fixedRules = () => !!session || !!(career && career.bot);
+    const assist = () => (fixedRules() ? 'standard' : setting(game, 'aimAssist', 'standard'));
+    const hurtScale = () => (fixedRules() ? 1 : DIFFICULTY[setting(game, 'difficulty', 'normal')] || 1);
     const aimCtx = () => ({ candidates: combat.bodies.filter(b => b.aimable && !b.dead), toScreen: (x, y, z) => views.screenVec(x, y, z), los: (s, c) => losClear(map, s, c, city.decks), level: assist() });
     function switchItems() {
       const ANG = { dex: Math.PI, viv: -Math.PI / 2, gus: 0 };
@@ -244,7 +246,7 @@ export const PLAY = {
     // (the career's snapshot, its district the new one), the view, the stars, and what they drive (its definition,
     // paint, mods, damage, radio and speed), set down at the far end of the same bridge. A job holds the bridge
     function crossAt(p, v) {
-      if (leaving || !crossings || demo || (v && aloft(v))) return;   // (on the bridge: a helicopter or a plane in the air crosses nothing, and turns at the world's edge)
+      if (leaving || !crossings || demo || session || (v && aloft(v))) return;   // (on the bridge: a helicopter or a plane in the air crosses nothing, and turns at the world's edge; a 52in1 round never travels, SES-3)
       const c = crossings.at(v ? v.x : p.x, v ? v.y : p.y); if (!c) return;
       if (career.R.active) { if (!toast) toast = { text: REFUSED.mission, t: 2 }; return; }
       leaving = { crossing: c.id, to: c.to };
@@ -603,7 +605,7 @@ export const PLAY = {
         if (down) { down.t += dt; if (down.t > TUNE.cardTime) { const k = down.kind, who = down.who; down = null; if (inside) goOutside(null); respawn(k, who); } }
         if (v && !down) respray(p, v);
         if (!inside && !busy && !down && !p.dead && !p.boarding) crossAt(p, v);   // (over a bridge to the next district)
-        if (!demo && !leaving && !inside && !down && !career.R.active && !career.busy && crossings.list.some(c => c.open !== opens(c))) reopen();   // (a bridge the story opened just now)
+        if (!demo && !session && !leaving && !inside && !down && !career.R.active && !career.busy && crossings.list.some(c => c.open !== opens(c))) reopen();   // (a bridge the story opened just now)
         if (!busy && !down && !demo) views.context(v ? 'vehicle' : 'foot', v ? v.speed / ((v.body && v.body.h.top) || 260) : 0);   // (the view kept on foot and in a vehicle; Auto. The attract's are its director's)
         stage.update(dt, { vehicle: !!v, vel: v && v.body ? [v.body.vx, v.body.vy] : [p.mover.vx, p.mover.vy], heading: v ? v.heading : p.mover.facing });   // (MODE 7's Auto-rail, the chase camera's heading)
         if (I.tap.view && !busy) views.next();

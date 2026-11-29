@@ -57189,8 +57189,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         BUS.emit("respray", { vehicle: v.id, color: v.color });
         toast = { text: "RESPRAYED  -$" + TUNE.resprayFee, t: 2.5 };
       }
-      const assist2 = () => career && career.bot ? "standard" : setting(game2, "aimAssist", "standard");
-      const hurtScale = () => career && career.bot ? 1 : DIFFICULTY[setting(game2, "difficulty", "normal")] || 1;
+      const fixedRules = () => !!session || !!(career && career.bot);
+      const assist2 = () => fixedRules() ? "standard" : setting(game2, "aimAssist", "standard");
+      const hurtScale = () => fixedRules() ? 1 : DIFFICULTY[setting(game2, "difficulty", "normal")] || 1;
       const aimCtx = () => ({ candidates: combat.bodies.filter((b) => b.aimable && !b.dead), toScreen: (x, y, z) => views.screenVec(x, y, z), los: (s, c) => losClear(map, s, c, city.decks), level: assist2() });
       function switchItems() {
         const ANG = { dex: Math.PI, viv: -Math.PI / 2, gus: 0 };
@@ -57345,7 +57346,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         transit2 = { t: 0, go: go3, done: false };
       };
       function crossAt(p, v) {
-        if (leaving || !crossings || demo || v && aloft(v)) return;
+        if (leaving || !crossings || demo || session || v && aloft(v)) return;
         const c = crossings.at(v ? v.x : p.x, v ? v.y : p.y);
         if (!c) return;
         if (career.R.active) {
@@ -58168,7 +58169,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           }
           if (v && !down2) respray(p, v);
           if (!inside && !busy && !down2 && !p.dead && !p.boarding) crossAt(p, v);
-          if (!demo && !leaving && !inside && !down2 && !career.R.active && !career.busy && crossings.list.some((c) => c.open !== opens(c))) reopen();
+          if (!demo && !session && !leaving && !inside && !down2 && !career.R.active && !career.busy && crossings.list.some((c) => c.open !== opens(c))) reopen();
           if (!busy && !down2 && !demo) views.context(v ? "vehicle" : "foot", v ? v.speed / (v.body && v.body.h.top || 260) : 0);
           stage2.update(dt, { vehicle: !!v, vel: v && v.body ? [v.body.vx, v.body.vy] : [p.mover.vx, p.mover.vy], heading: v ? v.heading : p.mover.facing });
           if (I.tap.view && !busy) views.next();

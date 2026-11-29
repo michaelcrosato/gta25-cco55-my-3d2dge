@@ -160,3 +160,19 @@ test('a Rampage\'s last kill counts when the player goes down in the same step (
   assert.ok(res, 'reported'); assert.equal(res[1].score, 1, 'the rat counted: ' + JSON.stringify(res[1]));
   game.dispose && game.dispose();
 });
+
+test('a round plays one set of rules on every copy: the player\'s Difficulty doesn\'t reach it, even changed from the pause mid-round', async () => {
+  const H = fakeHub({ seed: 7 }), { game, gtm } = await inRound(H); H.clock = 0; game.advance(1);
+  assert.ok(game.settings.spec('difficulty'), 'the setting exists'); game.settings.difficulty = 'easy'; game.advance(.5);
+  assert.equal(gtm.crew.ped.hurtScale, 1, 'the damage the player takes is the round\'s, not their Easy\'s');
+  game.dispose && game.dispose();
+});
+test('a round never travels: on the step its job ends, a player standing in a bridge\'s gate stays in the round\'s district (SES-3)', async () => {
+  const H = fakeHub({ seed: 2 }), { game, gtm, snap } = await inRound(H), R = gtm.career.R;   // (Nail the Scrappers, Ironside: its bridge is open in a new game)
+  H.clock = 0; game.advance(2);
+  const C = gtm.crossings, T = gtm.city.T, c = C.list.find(q => q.open), g = c.gate, at = [((g[0] + g[2]) / 2 + .5) * T, ((g[1] + g[3]) / 2 + .5) * T];
+  assert.ok(C.at(at[0], at[1]), 'a point in a bridge\'s gate'); gtm.teleport(at[0], at[1]); game.advance(.2);
+  const d0 = snap().district; R.pass(); game.advance(1);
+  assert.equal(H.count('result'), 1); assert.equal(snap().district, d0, 'still in the round\'s district'); assert.equal(gtm.career.R, R, 'still the round\'s career');
+  game.dispose && game.dispose();
+});
