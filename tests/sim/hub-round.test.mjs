@@ -75,14 +75,15 @@ test('the bot plays a round through: its result is its job\'s end, once, with it
 });
 
 test('two copies on one seed deal the same job and play the same world; another seed may deal another', async () => {
-  const run = async (seed, walk = false) => {
-    const H = fakeHub({ seed }), { game, gtm } = await inRound(H); H.clock = 0;
+  const run = async (seed, walk = false, query = {}) => {
+    const H = fakeHub({ seed }), { game, gtm } = await inRound(H, query); H.clock = 0;
     if (walk) { game.input.press('KeyD'); game.advance(3); game.input.release('KeyD'); game.advance(3); } else game.advance(6);   // (one player walks east, the other stands)
     const out = { id: gtm.career.R.id, hash: JSON.stringify(game.stateHash()) }; game.dispose && game.dispose(); return out;
   };
   const a = await run(31337), b = await run(31337), c = await run(31337, true);
   assert.equal(a.id, b.id, 'the same job'); assert.equal(a.hash, b.hash, 'the same world, step for step');
-  assert.equal(c.id, a.id, 'a player who plays otherwise: the same job'); assert.notEqual(c.hash, a.hash, 'the worlds apart through the player (the rest is the same seed\'s: the job, its set-up, its clock but for the hits it took)');
+  assert.equal(c.id, a.id, 'a player who plays otherwise: the same job');
+  const d = await run(31337, false, { seed: '5' }); assert.equal(d.hash, a.hash, 'the world from the round\'s seed, never the page\'s ?seed= (SES-4)'); assert.notEqual(c.hash, a.hash, 'the worlds apart through the player (the rest is the same seed\'s: the job, its set-up, its clock but for the hits it took)');
   const ids = new Set(); for (const s of [1, 2, 3, 4, 5, 6, 7, 8]) { const H = fakeHub({ seed: s }), { game, gtm } = await inRound(H); ids.add(gtm.career.R.id); game.dispose && game.dispose(); }
   assert.ok(ids.size >= 2, 'the deal varies with the seed: ' + [...ids].join());
 });

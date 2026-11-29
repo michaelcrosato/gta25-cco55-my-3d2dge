@@ -56855,7 +56855,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return out;
   }
   var lowtown = (seed) => cityFor("lowtown", seed);
-  var citySeed = (links2) => +(links2.query.get("seed") || 1999);
+  var citySeed = (links2) => +(links2 && links2.query.get("seed") || 1999);
 
   // src/game/ui/guide.js
   var GUIDE = [
@@ -57686,7 +57686,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const dq = !demo && links2.query.get("dev") === "1" ? links2.query.get("district") : null, job3 = route2[0] === "mission" ? get("missions", route2[1]) || get("activities", route2[1]) : null;
           district = opts.district || [carry && carry.to, data && data.district, dq, job3 && (job3.district || "lowtown"), loaded && save.district].find((id) => id && get("districts", id)) || "lowtown";
           const open = (get("districts", district).crossings || []).filter(opens).map((c) => c.id);
-          ({ city, render: cityR } = cityFor(district, district === "lowtown" ? citySeed(links2) : get("districts", district).seed, open));
+          ({ city, render: cityR } = cityFor(district, district === "lowtown" ? citySeed(session ? null : links2) : get("districts", district).seed, open));
           if (!demo && !carry) {
             const dv = links2.query.get("view") || setting(game2, "defaultView", "iso");
             if (game2.views.includes(dv) && views.active !== dv) game2.setView(dv);

@@ -420,7 +420,7 @@ export const PLAY = {
         const dq = !demo && links.query.get('dev') === '1' ? links.query.get('district') : null, job = route[0] === 'mission' ? get('missions', route[1]) || get('activities', route[1]) : null;
         district = opts.district || [carry && carry.to, data && data.district, dq, job && (job.district || 'lowtown'), loaded && save.district].find(id => id && get('districts', id)) || 'lowtown';
         const open = (get('districts', district).crossings || []).filter(opens).map(c => c.id);   // (its bridges open by the story: the city built so)
-        ({ city, render: cityR } = cityFor(district, district === 'lowtown' ? citySeed(links) : get('districts', district).seed, open));
+        ({ city, render: cityR } = cityFor(district, district === 'lowtown' ? citySeed(session ? null : links) : get('districts', district).seed, open));
         if (!demo && !carry) { const dv = links.query.get('view') || setting(game, 'defaultView', 'iso'); if (game.views.includes(dv) && views.active !== dv) game.setView(dv); }   // (Settings, Display: the view a game starts in; the attract's are its director's; a crossing keeps the one it was made in)
         crossings = new Crossings(city, c => open.includes(c.id));
         map = city.map;
