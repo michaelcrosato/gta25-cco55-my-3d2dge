@@ -8,8 +8,8 @@ const SIM = ['src/motor/{core,sim,nav,ai,play,mission,save,combat,actors}/**/*.j
 export default [
   { ignores: ['vendor/**', 'dist/**', 'node_modules/**', 'check-output/**', '.cache/**', '.claude/**', 'docs/handoff/**', 'tools/_*.mjs', 'desktop/out/**'] },   // (tools/_*.mjs: local probes, git-ignored)
   js.configs.recommended,
-  { files: ['src/**/*.js'], languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.browser } } },
-  { files: ['tools/**/*.mjs', 'tools/**/*.js', 'tests/**/*.mjs', 'eslint.config.js', 'desktop/**/*.mjs'], languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } } },
+  { files: ['src/**/*.js'], languageOptions: { ecmaVersion: 2025, sourceType: 'module', globals: { ...globals.browser } } },
+  { files: ['tools/**/*.mjs', 'tools/**/*.js', 'tests/**/*.mjs', 'eslint.config.js', 'desktop/**/*.mjs'], languageOptions: { ecmaVersion: 2025, sourceType: 'module', globals: { ...globals.node } } },
   { files: ['desktop/**/*.cjs'], languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: { ...globals.node } } },   // (the desktop wrapper's main, L7)
   // browser-side callbacks (page.evaluate) live in the e2e scripts and the tools that drive a page
   { files: ['tests/e2e/**/*.mjs', 'tests/review/**/*.mjs', 'tools/**/*.mjs'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },   // (FAN-OUT B's browser repros too)
