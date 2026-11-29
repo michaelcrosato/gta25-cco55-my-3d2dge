@@ -67,12 +67,13 @@ export function gameLines(engine) {
       out[k][id] = v;
     }
     for (const n of L.names || []) if (!out.names.includes(n)) out.names.push(n);
-    if (L.brief) briefs.push(L.brief);
+    if (L.brief) briefs.push({ depth: at.split(/[\\/]/).length, brief: L.brief });
   }
+  briefs.sort((a, b) => a.depth - b.depth);   // (the game's own first, from the lines file at its top, src/main.lines.json; then its parts', by path)
   for (const [id, v] of Object.entries(engine || {})) { if (id in out.lines && JSON.stringify(out.lines[id]) !== JSON.stringify(v)) throw new Error(`engine line ${id} is given by a lines file too, differently`); out.lines[id] = v; }
   const sorted = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
   out.lines = sorted(out.lines); out.notes = sorted(out.notes); out.max = sorted(out.max);
-  out.brief = [...briefs, 'Lines with ids starting engine. are the engine\'s own words: its menus, settings, controls screen, save slots, notices and key names.'].join('\n\n');
+  out.brief = [...briefs.map(b => b.brief), 'Lines with ids starting engine. are the engine\'s own words: its menus, settings, controls screen, save slots, notices and key names.'].join('\n\n');
   for (const k of ['notes', 'max']) if (!Object.keys(out[k]).length) delete out[k];
   out.names.sort();
   return out;

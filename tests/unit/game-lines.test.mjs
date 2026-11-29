@@ -45,6 +45,29 @@ test('the game\'s short lines say what they are (AI Hub Languages v1: a line of 
   const bare = Object.entries(block.lines).filter(([id, v]) => own(id) && words(v) <= 2 && !(block.notes && block.notes[id])).map(([id, v]) => `${id} = ${JSON.stringify(v)}`);
   assert.deepEqual(bare, [], 'short lines without a note');
 });
+// (the gangs' names and the protagonists' full names, as their own files give them: gangs.lines.json, crew.lines.json)
+const gangs = Object.keys(block.lines).filter(id => id.startsWith('game.gangs.')).map(id => block.lines[id]);
+const crew = Object.keys(block.lines).filter(id => /^crew\.[a-z]+\.name$/.test(id)).map(id => block.lines[id]);
+test('the brief (AI Hub Languages v1, The list of names and the brief): the game\'s own, from the lines file at its top, comes first and names the game, its three protagonists and its gangs', async () => {
+  const { HUB } = await import('../../src/about.js');
+  const top = JSON.parse(readFileSync(new URL('../../src/main.lines.json', import.meta.url), 'utf8')).brief;
+  assert.ok(top, 'the game\'s brief, in src/main.lines.json (the page\'s entry, beside src/about.js)');
+  assert.ok(block.brief.startsWith(top + '\n\n'), 'first: the game before its parts\' briefs (the radio\'s, the arcade kit\'s) and the engine\'s');
+  assert.equal(crew.length, 3, 'three protagonists'); assert.equal(gangs.length, 7, 'seven gangs');
+  assert.deepEqual([HUB.name, ...crew, ...gangs].filter(w => !top.includes(w)), [], 'the game, its protagonists and its gangs, by name');
+});
+test('the names: proper names only, each as a line\'s English writes it (AI Hub Languages v1: a name made of ordinary words stays off the list and is translated)', () => {
+  const texts = Object.entries(block.lines).filter(([id]) => !id.startsWith('dev.')).flatMap(([, v]) => (typeof v === 'string' ? [v] : Object.values(v)));   // (dev text is never translated)
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const used = n => { const re = new RegExp('(?<![\\p{L}\\p{N}])' + esc(n) + '(?![\\p{L}\\p{N}])', 'u'); return texts.some(t => re.test(t)); };
+  assert.deepEqual(block.names.filter(n => !used(n)), [], 'a name no line writes, as a whole word in the same capitals');
+  // the gangs (PLAN-52IN1.md 3.4: "gang names made of ordinary words stay off it, so they are translated"), and things
+  // named in ordinary words whose own file keeps them off: the camera and the rocket launcher (arsenal.lines.json), the
+  // ambulance, the cherry picker and the estate car (hauler.lines.json, cortez.lines.json); and a marina, as the notes
+  // and both districts' "The Marina" write it
+  const ordinary = [...gangs, 'Snap', 'Boom Tube', 'Medic', 'Bucket', 'Retiree', 'Marina'];
+  assert.deepEqual(block.names.filter(n => ordinary.includes(n)), [], 'an ordinary word or phrase on the list');
+});
 test('the game\'s own words that one place keeps: the title\'s tagline is src/about.js\'s, in capitals; the radar\'s north is a line', async () => {
   const { GAME } = await import('../../src/about.js');
   assert.equal(block.lines['title.tagline'], GAME.tagline.toUpperCase(), 'the logo\'s tagline as 52in1\'s card has it (HUB.tagline)');
