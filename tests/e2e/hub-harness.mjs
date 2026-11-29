@@ -13,7 +13,7 @@ import { ROOT } from '../../tools/build.mjs';
 const HUB = join(ROOT, 'vendor/52in1-hub'), GAME = 'games/gta25-index-v2.html';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const files = { '/harness.html': join(HUB, 'harness.html'), '/bridge.js': join(HUB, 'bridge.js'), '/round.js': join(HUB, 'round.js'), ['/' + GAME]: join(ROOT, 'dist/index.html') };
-const POOR = 'latency=150&jitter=50&loss=5&auto=1&play=8000';
+const POOR = 'latency=150&jitter=50&loss=5&auto=1';   // (hub-check's query, as the README gives it: the harness's own play time)
 /** the runs hub-check makes of the game: each online mode hub:multiplayer names at 1 and 2 players, and with the host
  *  leaving (moments: the harness draws three, as the hub does) */
 export const RUNS = ['parallel', 'moments'].flatMap(mode => [
