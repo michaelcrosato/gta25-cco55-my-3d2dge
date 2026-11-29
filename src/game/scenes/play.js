@@ -393,11 +393,17 @@ export const PLAY = {
       player: () => { const p = hero(), v = p.seat && p.seat.vehicle; return v ? { x: v.x, y: v.y, facing: v.heading } : { x: p.x, y: p.y, facing: p.mover.facing }; },
       quitToTitle: () => { U.closeAll(); game.go('title'); },
       get dev() { return devOn && !demo && !session ? () => { U.closeAll(); openDev(); } : null; } };
-    function openPause(reason, tab) { if (demo || U.isOpen || !career || (session && session.ended)) return false; U.open(pauseScreen(app, pauseView, { reason, tab })); return true; }
+    // a 52in1 round held: before the hub's start (its card, its countdown) and once it's over for this copy (reported, or
+    // ended by the hub). The hub owns the round's clock, and nothing opens the pause then, whatever blurred the page (a
+    // click on the hub's own card in its page); in play the pause is the player's, the hub's clock running on under it
+    // (PLAN-52IN1.md 3.3)
+    const held = () => !!session && (!session.playing || session.over);
+    function openPause(reason, tab) { if (demo || U.isOpen || !career || held()) return false; U.open(pauseScreen(app, pauseView, { reason, tab })); return true; }
     return {
       // (the engine pauses on its own only for what it alone sees: the page hidden, the window left, a controller
-      // unplugged; the pause button is ours, read in the step, so a pause is a step's input like any other)
-      get pausable() { return !demo && !U.isOpen && !(career && career.busy) && !(session && session.ended) && !game.input.pressed('pause'); },
+      // unplugged; the pause button is ours, read in the step, so a pause is a step's input like any other. Never over a
+      // round held)
+      get pausable() { return !demo && !U.isOpen && !(career && career.busy) && !held() && !game.input.pressed('pause'); },
       openPause: reason => openPause(reason),
       pauseScreen: tab => pauseScreen(app, pauseView, { tab }),   // (the pause as a screen, for the Proving Ground's UI gallery)
       // (the attract mode's hold on it: the career, where the camera looks, the stars, the interior)
@@ -492,7 +498,7 @@ export const PLAY = {
         }
         if (session) {   // 52in1's round: ready once the round is set up (no key press: the hub's card answers); still until the hub's clock starts it, and once it's over
           session.ready();
-          if (!session.playing || session.over) {   // (held: the camera on the player's start and the place named, nothing stepped)
+          if (held()) {   // (the camera on the player's start and the place named, nothing stepped)
             const q = hero(), qv = q.seat && q.seat.vehicle, x = qv ? qv.x : q.x, y = qv ? qv.y : q.y;
             if (!inside) { footprint.update(x, y); const hd = city.hoodAtPoint(x, y); hoodName = hd ? hd.name : ''; }
             stage.update(real, { vehicle: false, vel: null }); game.focus(x, y, Math.max(0, (qv ? qv.z : q.z) || 0) + 16); if (!session.playing) game.cam.snap = true;

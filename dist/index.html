@@ -70381,16 +70381,18 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           } : null;
         }
       };
+      const held = () => !!session && (!session.playing || session.over);
       function openPause(reason, tab) {
-        if (demo || U2.isOpen || !career || session && session.ended) return false;
+        if (demo || U2.isOpen || !career || held()) return false;
         U2.open(pauseScreen(app2, pauseView, { reason, tab }));
         return true;
       }
       return {
         // (the engine pauses on its own only for what it alone sees: the page hidden, the window left, a controller
-        // unplugged; the pause button is ours, read in the step, so a pause is a step's input like any other)
+        // unplugged; the pause button is ours, read in the step, so a pause is a step's input like any other. Never over a
+        // round held)
         get pausable() {
-          return !demo && !U2.isOpen && !(career && career.busy) && !(session && session.ended) && !game2.input.pressed("pause");
+          return !demo && !U2.isOpen && !(career && career.busy) && !held() && !game2.input.pressed("pause");
         },
         openPause: (reason) => openPause(reason),
         pauseScreen: (tab) => pauseScreen(app2, pauseView, { tab }),
@@ -70663,7 +70665,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           }
           if (session) {
             session.ready();
-            if (!session.playing || session.over) {
+            if (held()) {
               const q2 = hero(), qv2 = q2.seat && q2.seat.vehicle, x = qv2 ? qv2.x : q2.x, y = qv2 ? qv2.y : q2.y;
               if (!inside) {
                 footprint.update(x, y);

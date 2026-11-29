@@ -137,6 +137,36 @@ test('after the hub\'s end the game takes no input and its sound stops: the scre
   assert.equal(game.scene.pausable, false, 'the engine\'s auto-pause has nothing to open'); assert.equal(game.scene.openPause('focus'), false, 'nor the pause');
   game.dispose && game.dispose();
 });
+test('the pause in a round: nothing opens it before the hub\'s start nor once it\'s over; during play it opens, and the hub\'s clock runs on under it', async () => {
+  const H = fakeHub({ seed: 4242 }), { game, gtm } = await inRound(H), R = gtm.career.R, U = gtm.ui.screens;
+  // (MOTOR's uiFrame hands the engine's pause to the scene's: the one hook that runs while the engine holds, in a draw,
+  // which never runs headless; here by hand, as it does there)
+  const handOff = () => { if (game.paused) { const why = game.pauseReason; game.resume(); game.scene.openPause(why); } };
+  const tap = code => { game.input.press(code); game.advance(.1); game.input.release(code); game.advance(.1); };
+  game.advance(1); assert.equal(H.count('ready'), 1);
+  for (const [clock, when] of [[-Infinity, 'before the start (the hub\'s card)'], [-2500, 'in the countdown']]) {
+    H.clock = clock; game.advance(.2);
+    assert.equal(game.scene.pausable, false, `${when}: the engine's auto-pause has nothing to open`);
+    // (the iframe blurred: a click on the hub's own card in its page, or the tab hidden)
+    assert.equal(game._autoPause('focus'), false, `${when}: a blur pauses nothing`); handOff();
+    assert.equal(game.paused, false, when); assert.equal(U.isOpen, false, `${when}: no pause over the round`);
+    assert.equal(game.scene.openPause('focus'), false, `${when}: nor the pause opened from the scene`);
+    for (const code of ['Escape', 'KeyM']) { tap(code); assert.equal(U.isOpen, false, `${when}: nor by ${code}`); }
+  }
+  const t0 = R.t; H.clock = 0; game.advance(2);
+  assert.equal(U.isOpen, false, 'the round starts with no pause over it'); assert.equal(game.paused, false); assert.ok(R.t > t0, 'and plays');
+  // during play the pause is the player's (PLAN-52IN1.md 3.3: the pause, its settings and its help stay; the hub's clock
+  // runs on): it opens, by the pause button or a blur, holds the player's world, and the hub's time-up is reported under it
+  tap('Escape'); assert.equal(U.isOpen, true, 'the pause button opens it during play'); U.closeAll(); game.advance(.2);
+  assert.equal(game.scene.pausable, true); assert.equal(game._autoPause('focus'), true, 'a blur during play pauses'); handOff();
+  assert.equal(U.isOpen, true, 'into the game\'s own pause');
+  const t1 = R.t; game.advance(2); assert.equal(R.t, t1, 'the player\'s world held under it');
+  H.fire('time-up', { graceMs: 3000 }); assert.equal(H.count('result'), 1, 'the hub\'s clock runs on: its time-up reported at once, under the pause');
+  U.closeAll(); game.advance(.2);
+  assert.equal(game.scene.pausable, false, 'once it\'s over (reported), the auto-pause has nothing to open over the held world');
+  assert.equal(game._autoPause('focus'), false); assert.equal(game.scene.openPause('focus'), false, 'nor the pause');
+  game.dispose && game.dispose();
+});
 
 test('a Rampage finished reports its time beside its count (finishers rank first, quickest first); one ended early reports the seconds its clock had left', async () => {
   // finished (the bot, Boom Gangs on this seed): { time, score }, the time the hub's
