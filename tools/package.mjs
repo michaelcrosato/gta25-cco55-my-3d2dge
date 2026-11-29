@@ -7,7 +7,7 @@
 // harness run that fails. The package is made outside the tree and is never committed.
 //   node tools/package.mjs --out <dir> --model "<name>" --effort <level> [--file gta25-index-v2] [--offline]
 //                          [--no-harness] [--covers-only]
-// (--model as its maker names it, with its version: "Claude Opus 5.5", never an identifier; --effort low, medium,
+// (--model as its maker names it, with its version: "Maker Model 1.0", never an identifier; --effort low, medium,
 // high, xhigh, max or ultra, or none to leave the tag out.)
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -36,7 +36,7 @@ export function stamp(html, { model, effort }) {
 }
 /** a model's name as the catalogue asks for it: its maker's words with its version, at most 40 characters, never an id */
 export function checkModel(model) {
-  if (!model || typeof model !== 'string') return 'no --model: the model that wrote this build, as its maker names it ("Claude Opus 5.5")';
+  if (!model || typeof model !== 'string') return 'no --model: the model that wrote this build, as its maker names it ("Maker Model 1.0")';
   if (model.length > 40) return `--model is ${model.length} characters (at most 40)`;
   if (/^[a-z0-9]+(?:[-_.][a-z0-9]+)+$/.test(model)) return `--model "${model}" reads as an identifier: give the name as its maker writes it, with its version`;
   return null;
