@@ -39,12 +39,17 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 try {
   for (const run of runs.filter(r => !only || r.mode === only)) {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } }), t0 = Date.now();
+    // (how long the harness page's timers were held up: its simulated network and the grace are timers on the thread the
+    // game frames draw on, so a loaded machine can hold them past the grace (HANDOFF, the harness's timers); a probe of
+    // our own beside the unmodified harness, in its top frame only)
+    await page.addInitScript(() => { if (window !== window.top) return; let last = performance.now(); window.__stall = { max: 0, at: 0 }; setInterval(() => { const t = performance.now(), gap = t - last - 20; if (gap > window.__stall.max) window.__stall = { max: gap, at: t / 1000 }; last = t; }, 20); });
     await page.goto(`${base}/harness.html?game=${GAME}&${run.q}`);
     await page.waitForFunction(() => document.body.dataset.complete === 'true', null, { timeout: 180000 });
-    const R = await page.evaluate(() => ({ pass: window.__hubCheck.pass, checks: window.__hubCheck.checks, log: window.__hubCheck.log.slice(-12) }));
-    console.log(`${R.pass ? 'ok  ' : 'FAIL'} ${run.mode} ${run.q} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    const R = await page.evaluate(() => ({ pass: window.__hubCheck.pass, checks: window.__hubCheck.checks, log: window.__hubCheck.log, stall: window.__stall }));
+    const held = R.stall ? `, timers held up to ${Math.round(R.stall.max)} ms at ${R.stall.at.toFixed(2)}` : '';
+    console.log(`${R.pass ? 'ok  ' : 'FAIL'} ${run.mode} ${run.q} (${((Date.now() - t0) / 1000).toFixed(1)} s${held})`);
     for (const c of R.checks) console.log(`       ${c.pass ? '✓' : '✗'} ${c.name}${c.detail ? ': ' + c.detail : ''}`);
-    if (!R.pass) { console.log('       log:\n         ' + R.log.join('\n         ')); fails.push(`${run.mode} ${run.q}`); }
+    if (!R.pass) { console.log('       log (the whole run: a failed check\'s messages may be well before the end):\n         ' + R.log.join('\n         ')); fails.push(`${run.mode} ${run.q}`); }
     await page.close();
   }
 } finally { await browser.close(); server.close(); }
