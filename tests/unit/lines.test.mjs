@@ -61,3 +61,10 @@ test('up keeps {tags} and capitals the words; fit cuts at a whole letter and clo
   assert.ok(f.length <= 9, f); assert.equal((f.match(/⁨/g) || []).length, (f.match(/⁩/g) || []).length, 'every isolate opened is closed');
   assert.equal(L.fit('ééé', 3).normalize('NFC').length <= 2, true, 'never half a letter');
 });
+test('compareShown sorts shown text in the player\'s language\'s order, not the host\'s (a list of names: the cab service\'s)', () => {
+  const was = E.lang.code;
+  try {
+    E.lang.code = 'sv'; assert.deepEqual(['Ärla', 'Zeta', 'Alfa'].sort(L.compareShown), ['Alfa', 'Zeta', 'Ärla'], 'Swedish: Ä after Z');
+    E.lang.code = 'de'; assert.deepEqual(['Ärla', 'Zeta', 'Alfa'].sort(L.compareShown), ['Alfa', 'Ärla', 'Zeta'], 'German: Ä with A');
+  } finally { E.lang.code = was; }
+});

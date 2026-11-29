@@ -1,7 +1,7 @@
 {
   "lines": {
-    "ui.scheme.modern": "Modern",
-    "ui.scheme.original": "Original"
+    "ui.scheme.modern": "MODERN",
+    "ui.scheme.original": "ORIGINAL"
   },
   "notes": {
     "ui.scheme.modern": "A control scheme, chosen in the settings (CONTROLS): today's layout, where the right stick turns the camera",

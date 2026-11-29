@@ -1785,6 +1785,7 @@
     "guide.views.3": "Nothing in the game depends on the view you play in.",
     "hud.ability_on": "{ability}  ON",
     "hud.mph": "{speed} MPH",
+    "hud.north": "N",
     "hud.reload": "RELOAD",
     "hud.speaker": "{name}:",
     "map.all": "ALL",
@@ -1950,8 +1951,6 @@
     "settings.colorblind.help": "Markers and blips in colours everyone tells apart",
     "settings.control_scheme": "CONTROL SCHEME",
     "settings.control_scheme.help": "Modern: the right stick turns the camera, L2 aims with it. Original: the right stick aims, R3 held turns the camera",
-    "settings.control_scheme.modern": "MODERN",
-    "settings.control_scheme.original": "ORIGINAL",
     "settings.deadzone": "STICK DEAD ZONE",
     "settings.deadzone.help": "How far a stick moves before it counts (twin-stick aim has no speed to scale)",
     "settings.default_view": "DEFAULT VIEW",
@@ -2250,8 +2249,8 @@
     "ui.pages": "{page}/{pages}",
     "ui.percent": "{n}%",
     "ui.save.damaged": "DAMAGED",
-    "ui.scheme.modern": "Modern",
-    "ui.scheme.original": "Original",
+    "ui.scheme.modern": "MODERN",
+    "ui.scheme.original": "ORIGINAL",
     "view.chase": "CHASE",
     "view.iso": "ISO",
     "view.side7": "MODE 7",
@@ -2352,6 +2351,9 @@
     "career.legend.select": "The button legend of a card: this button selects.",
     "career.legend.select_back": "The button legend of a card: one button selects, one goes back.",
     "career.marked": "A message: the job's place is now marked on the map.",
+    "career.medal.bronze": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the third of three (gold, silver, bronze).",
+    "career.medal.gold": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the best of three (gold, silver, bronze).",
+    "career.medal.silver": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the second of three (gold, silver, bronze).",
     "career.nice": "A message at the end of a random street event the player did well, when the event gives no title.",
     "career.no": "A button on a shop's question: no, don't buy it.",
     "career.no_cash": "Why the player can't buy something: they have too little money.",
@@ -2560,6 +2562,7 @@
     "guide.views.2": "ISO, TOP-DOWN and MODE 7 are the camera views' names. Control scheme, SETTINGS and CONTROLS are the settings menu's words: use the same words as that menu.",
     "hud.ability_on": "The HUD, beside the ability's bar: the protagonist's ability ({ability}, its name) is in use now",
     "hud.mph": "The HUD's vehicle panel: the vehicle's speed in miles an hour (the unit stays miles an hour)",
+    "hud.north": "The radar's compass mark on its rim: north, as one letter.",
     "hud.reload": "The HUD, under the weapon in hand: the weapon is being reloaded now",
     "hud.speaker": "A subtitle's start: the name of who speaks ({name}), before what they say",
     "map.all": "The map's filter of its blips: every kind of blip is shown",
@@ -2717,8 +2720,6 @@
     "settings.colorblind": "A setting's name on the settings screen's DISPLAY tab: map markers in colours colourblind players tell apart (on or off).",
     "settings.control_scheme": "A setting's name on the settings screen's CONTROLS tab: which layout of controls the controller uses.",
     "settings.control_scheme.help": "The tip for CONTROL SCHEME. L2 and R3 are controller buttons; Modern and Original are its two choices.",
-    "settings.control_scheme.modern": "A choice for the CONTROL SCHEME setting: the modern layout, where the right stick turns the camera.",
-    "settings.control_scheme.original": "A choice for the CONTROL SCHEME setting: the original layout, where the right stick aims.",
     "settings.deadzone": "A setting's name on the settings screen's CONTROLS tab: how far a stick must move before the game reads it (a slider).",
     "settings.default_view": "A setting's name on the settings screen's DISPLAY tab: the camera view a game starts in.",
     "settings.default_view.chase": "A choice for the DEFAULT VIEW setting: a camera behind the player, as in a driving game.",
@@ -3012,6 +3013,7 @@
     "glyph.lmb": 4,
     "glyph.pad": 5,
     "glyph.rmb": 4,
+    "hud.north": 1,
     "moment.verb.aim": 12,
     "moment.verb.balance": 12,
     "moment.verb.block": 12,
@@ -18354,6 +18356,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     codeFor: () => codeFor,
     collideCars: () => collideCars,
     collidePairs: () => collidePairs,
+    compareShown: () => compareShown,
     completion: () => completion,
     compose: () => compose,
     confirmScreen: () => confirmScreen,
@@ -18907,6 +18910,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   function up(x) {
     return str(x).split(/(\{[^{}]*\})/).map((p, i) => i % 2 ? p : E.lang && E.lang.upper ? E.lang.upper(p) : p.toUpperCase()).join("");
   }
+  var compareShown = (a, b) => E.lang && E.lang.compare ? E.lang.compare(str(a), str(b)) : str(a).localeCompare(str(b));
   function fit(x, n) {
     const s = str(x);
     if (s.length <= n) return s;
@@ -25224,8 +25228,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   // src/motor/input/bindings.lines.json
   var bindings_lines_default = {
     lines: {
-      "ui.scheme.modern": "Modern",
-      "ui.scheme.original": "Original"
+      "ui.scheme.modern": "MODERN",
+      "ui.scheme.original": "ORIGINAL"
     },
     notes: {
       "ui.scheme.modern": "A control scheme, chosen in the settings (CONTROLS): today's layout, where the right stick turns the camera",
@@ -34472,7 +34476,21 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
   };
 
+  // src/motor/ui/radar.lines.json
+  var radar_lines_default = {
+    lines: {
+      "hud.north": "N"
+    },
+    notes: {
+      "hud.north": "The radar's compass mark on its rim: north, as one letter."
+    },
+    max: {
+      "hud.north": 1
+    }
+  };
+
   // src/motor/ui/radar.js
+  var NORTH = lines(radar_lines_default, "hud")("north");
   knob("HUD", "radarCones", "Cop cones on the radar", 1, 0, 1, 1, "Show the police's sight cones on the radar (1) or not (0)");
   knob("HUD", "radarRange", "Radar range", 560, 200, 1600, 20, "World units from the radar's centre to its rim");
   var SURF2 = {
@@ -34672,7 +34690,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       g.stroke();
       const na = -Math.PI / 2 + rot, nx = cx6 + Math.cos(na) * (R9 + 1), ny = cy + Math.sin(na) * (R9 + 1);
       E.px.disc(g, nx, ny, 6, "#05030c");
-      Pn.text("N", nx + 1, ny - 3, "#ffe066", { align: "center", outline: false });
+      Pn.text(NORTH, nx + 1, ny - 3, "#ffe066", { align: "center", outline: false });
     }
   };
   function edge(p, cx6, cy, R9, pin) {
@@ -34782,8 +34800,6 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "settings.colorblind.help": "Markers and blips in colours everyone tells apart",
       "settings.control_scheme": "CONTROL SCHEME",
       "settings.control_scheme.help": "Modern: the right stick turns the camera, L2 aims with it. Original: the right stick aims, R3 held turns the camera",
-      "settings.control_scheme.modern": "MODERN",
-      "settings.control_scheme.original": "ORIGINAL",
       "settings.deadzone": "STICK DEAD ZONE",
       "settings.deadzone.help": "How far a stick moves before it counts (twin-stick aim has no speed to scale)",
       "settings.default_view": "DEFAULT VIEW",
@@ -34872,8 +34888,6 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "settings.colorblind": "A setting's name on the settings screen's DISPLAY tab: map markers in colours colourblind players tell apart (on or off).",
       "settings.control_scheme": "A setting's name on the settings screen's CONTROLS tab: which layout of controls the controller uses.",
       "settings.control_scheme.help": "The tip for CONTROL SCHEME. L2 and R3 are controller buttons; Modern and Original are its two choices.",
-      "settings.control_scheme.modern": "A choice for the CONTROL SCHEME setting: the modern layout, where the right stick turns the camera.",
-      "settings.control_scheme.original": "A choice for the CONTROL SCHEME setting: the original layout, where the right stick aims.",
       "settings.deadzone": "A setting's name on the settings screen's CONTROLS tab: how far a stick must move before the game reads it (a slider).",
       "settings.default_view": "A setting's name on the settings screen's DISPLAY tab: the camera view a game starts in.",
       "settings.default_view.chase": "A choice for the DEFAULT VIEW setting: a camera behind the player, as in a driving game.",
@@ -34973,7 +34987,6 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     flashes: T12("flashes.help"),
     motion: T12("motion.help")
   };
-  var SCHEME_NAMES = { modern: T12("control_scheme.modern"), original: T12("control_scheme.original") };
   function defineSettings(game2) {
     const S11 = game2.settings;
     if (!S11 || !S11.define) return null;
@@ -34986,7 +34999,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       label: T12("control_scheme"),
       type: "select",
       value: startingScheme(),
-      options: Object.entries(SCHEMES).map(([id, s]) => [id, SCHEME_NAMES[id] || s.label]),
+      options: Object.entries(SCHEMES).map(([id, s]) => [id, s.label]),
       help: T12("control_scheme.help"),
       apply: (g, v) => {
         if (g.bindings) g.bindings.setScheme(v);
@@ -56539,7 +56552,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var VIV7 = { name: "Viv", color: "#3ad0c8" };
   var GUS3 = { name: "Gus", color: "#ff9a2a" };
   var LEFTY2 = { name: "Lefty", color: "#ff5a3a" };
-  var NORTH = -Math.PI / 2;
+  var NORTH2 = -Math.PI / 2;
   var EAST2 = 0;
   var HL = 40;
   var SITE = [510, 1490];
@@ -56550,10 +56563,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var LEFTY_AT = [712, 1596];
   var RIG = { color: "#24503a" };
   var HOOKLINE = { color: "#e07a2a" };
-  var rigAt = (m) => m.data.rigAt ||= ((q) => ({ x: Math.round(q.x), y: Math.round(q.y), heading: NORTH }))(m.lane(SITE, NORTH));
+  var rigAt = (m) => m.data.rigAt ||= ((q) => ({ x: Math.round(q.x), y: Math.round(q.y), heading: NORTH2 }))(m.lane(SITE, NORTH2));
   var truckAt = (m) => {
     const q = rigAt(m);
-    return { x: q.x, y: q.y - (2 * HL + 60), heading: NORTH };
+    return { x: q.x, y: q.y - (2 * HL + 60), heading: NORTH2 };
   };
   var behind = (m) => {
     const q = rigAt(m);
@@ -56563,7 +56576,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const q = rigAt(m);
     return m.ensure.vehicle("rig", "drillrig", [q.x, q.y], { ...RIG, heading: q.heading });
   };
-  var builders = (m) => m.ensure.vehicle("builders", "cortez", behind(m), { color: "#e8c040", heading: NORTH, locked: true });
+  var builders = (m) => m.ensure.vehicle("builders", "cortez", behind(m), { color: "#e8c040", heading: NORTH2, locked: true });
   var truck = (m) => {
     const q = truckAt(m);
     return m.ensure.vehicle("hookline", "hookline", [q.x, q.y], { ...HOOKLINE, heading: q.heading });
@@ -58209,7 +58222,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var DEX9 = { name: "Dex", color: "#ff5a4a" };
   var GUS7 = { name: "Gus", color: "#ff9a2a" };
   var MPD2 = { name: "MPD", color: "#5a9aff" };
-  var NORTH2 = -Math.PI / 2;
+  var NORTH3 = -Math.PI / 2;
   var EAST3 = 0;
   var WEST5 = Math.PI;
   var DOOR9 = "safehouse";
@@ -58226,10 +58239,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return out;
   };
   var MOPED_CURB = { heading: EAST3, half: 50, spots: [...along(440, 344, "x", 897), [448, 897], ...along(176, 160, "x", 897)], near: [440, 897] };
-  var COP_CURB = { heading: NORTH2, half: 62, spots: [...along(1136, 960, "y", 545), ...along(1360, 1560, "y", 545)], near: [545, 1100] };
+  var COP_CURB = { heading: NORTH3, half: 62, spots: [...along(1136, 960, "y", 545), ...along(1360, 1560, "y", 545)], near: [545, 1100] };
   var spokeLane = (m) => m.data.spoke ||= m.lane(SPOKE, EAST3);
   var washLane = (m) => m.data.wash ||= m.lane(WASH, WEST5);
-  var cornerLane = (m) => m.data.corner ||= m.lane(CORNER2, NORTH2);
+  var cornerLane = (m) => m.data.corner ||= m.lane(CORNER2, NORTH3);
   function curbOf(m, C27) {
     const c = Math.cos(C27.heading), s = Math.sin(C27.heading);
     const free = ([x, y]) => !m.fleet.near(x, y, C27.half + 40).some((v) => v.body && !v.wrecked && Math.abs((v.x - x) * c + (v.y - y) * s) < C27.half && Math.abs(-(v.x - x) * s + (v.y - y) * c) < 24);
@@ -58435,7 +58448,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           dex(m, 1);
           if (m.stars < 1) {
             const c = copSpot(m);
-            if (m.dist([c.x, c.y]) > 500) mopedAt(m, m.lane([510, 1e3], NORTH2), { far: 0, seat: true });
+            if (m.dist([c.x, c.y]) > 500) mopedAt(m, m.lane([510, 1e3], NORTH3), { far: 0, seat: true });
             m.wanted.set(1);
           }
         },
@@ -58654,7 +58667,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var SOUTH = [[1888, 1696, "bat"], [1952, 1696, "fire"], [2016, 1696], [2152, 1600, "boss"], [2216, 1600, "bat"]];
   var BARRELS = { b1: [[1992, 1400], [1992, 1528], [2120, 1468]], b2: [[2120, 1400], [2120, 1536]], b3: [[1944, 1560], [2120, 1592], [2e3, 1440]] };
   var RED = { parts: [{ box: [-3.2, -3.2, 0, 3.2, 3.2, 10], color: "#b8322a", role: "body" }, { box: [-3.4, -3.4, 3.5, 3.4, 3.4, 4.5], color: "#8a2420", role: "cabin" }, { box: [-1, -1, 10, 1, 1, 10.6], color: "#e8c040", role: "body" }] };
-  var NORTH3 = -Math.PI / 2;
+  var NORTH4 = -Math.PI / 2;
   var RIDE = [1662, 1540];
   var RUN3 = [[1450, 1234], [1e3, 1234]];
   var LEFT = "you left the yard";
@@ -58854,7 +58867,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (m.dist(YARD4) > 260 && m.dist(RIDE) > 260) m.place("player", clearSpot2(m, [1776, 1520]));
           m.loadout({ ...KIT3, armor: 100, health: 100 });
           if (!m.one("ride")) {
-            const r7 = freeLane8(m, RIDE, NORTH3, [0, 1, 2, -1, 3]);
+            const r7 = freeLane8(m, RIDE, NORTH4, [0, 1, 2, -1, 3]);
             m.ensure.vehicle("ride", "brute", r7, { heading: r7.heading, color: "#e8c040" });
           }
         },
@@ -60524,7 +60537,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "career.not_now": "NOT NOW",
       "career.not_saved": "NOT SAVED",
       "career.not_wanted": "NOT WHILE WANTED",
-      "career.phone.bombs": { one: "{count} CAR BOMB", other: "{count} CAR BOMBS" },
+      "career.phone.bombs": {
+        one: "{count} CAR BOMB",
+        other: "{count} CAR BOMBS"
+      },
       "career.phone.cabs": "LOWTOWN CABS",
       "career.phone.contacts": "CONTACTS",
       "career.phone.crew": "THE CREW",
@@ -60535,7 +60551,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "career.phone.mark": "MARK IT ON THE MAP",
       "career.phone.no_jobs": "NO JOBS YET",
       "career.phone.nothing_new": "NOTHING NEW",
-      "career.phone.offers": { one: "{count} JOB ON OFFER", other: "{count} JOBS ON OFFER" },
+      "career.phone.offers": {
+        one: "{count} JOB ON OFFER",
+        other: "{count} JOBS ON OFFER"
+      },
       "career.phone.ride": "A RIDE ANYWHERE",
       "career.phone.row": "{right}  {sub}",
       "career.phone.settings": "SETTINGS",
@@ -60545,7 +60564,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "career.phone.texts": "TEXTS",
       "career.phone.the_car": "THE {car}",
       "career.phone.title": "PHONE",
-      "career.phone.unread": { one: "{count} UNREAD", other: "{count} UNREAD" },
+      "career.phone.unread": {
+        one: "{count} UNREAD",
+        other: "{count} UNREAD"
+      },
       "career.prompt.buy": "{onFoot:interact} BUY  {property}  ${price}",
       "career.prompt.save": "{onFoot:interact} SAVE",
       "career.prompt.shop": "{onFoot:interact} SHOP  {shop}",
@@ -60600,6 +60622,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "career.legend.select": "The button legend of a card: this button selects.",
       "career.legend.select_back": "The button legend of a card: one button selects, one goes back.",
       "career.marked": "A message: the job's place is now marked on the map.",
+      "career.medal.bronze": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the third of three (gold, silver, bronze).",
+      "career.medal.gold": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the best of three (gold, silver, bronze).",
+      "career.medal.silver": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the second of three (gold, silver, bronze).",
       "career.nice": "A message at the end of a random street event the player did well, when the event gives no title.",
       "career.no": "A button on a shop's question: no, don't buy it.",
       "career.no_cash": "Why the player can't buy something: they have too little money.",
@@ -61171,7 +61196,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     _cabs() {
       const W31 = this.W, p = W31.crew.ped, kinds2 = /* @__PURE__ */ new Set(["safehouse", "shop", "property", "gang", "landmark", "hospital", "police", "marina"]), stars = W31.wanted() ? W31.wanted().stars : 0, v = p.seat && p.seat.vehicle;
-      const dests = W31.city.pois.filter((q) => kinds2.has(q.kind) && q.label).sort((a, b) => str(a.label).localeCompare(str(b.label)));
+      const dests = W31.city.pois.filter((q) => kinds2.has(q.kind) && q.label).sort((a, b) => compareShown(a.label, b.label));
       const why = stars ? T47("not_wanted") : v ? T47("cabs.on_foot") : "";
       this._open({
         id: "cabs",

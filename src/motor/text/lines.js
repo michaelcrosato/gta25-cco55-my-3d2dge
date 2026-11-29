@@ -93,6 +93,9 @@ export function str(x) {
 }
 /** capitals in the player's language, outside {tags} (a tag names an action, never a word) */
 export function up(x) { return str(x).split(/(\{[^{}]*\})/).map((p, i) => (i % 2 ? p : (E.lang && E.lang.upper ? E.lang.upper(p) : p.toUpperCase()))).join(''); }
+/** two shown texts (strings or Lines) compared as the player reads them, in the player's language's order (E.lang.compare:
+ *  a list sorted by its names, the cab service's) */
+export const compareShown = (a, b) => (E.lang && E.lang.compare ? E.lang.compare(str(a), str(b)) : str(a).localeCompare(str(b)));   // (the engine's: a test language sorts as English)
 /** at most n UTF-16 units, cut at a whole letter, never inside a bidi isolate left open (the hub's 24- and 16-unit labels) */
 export function fit(x, n) {
   const s = str(x); if (s.length <= n) return s;

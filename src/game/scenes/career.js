@@ -17,7 +17,7 @@
 // the game, which plays on under them: each card is a model ({ id, title, color, body, items, back, confirm, auto }, the
 // bot's and the tools' handle) shown by cardScreen.
 import { E, all, get, BUS, TUNE, knob, MissionRuntime, AmbientEvents, MissionBot, Economy, CONFIRM_ABOVE, amountOf, completion, Collectibles, StuntJumps, Holdups,
-  RNG, roadsOf, clearIntent, List, UI, settingsScreen, slotsScreen, hudLayout, footWidth, drawSubtitle, wrapLines, setting, lines, str, up, lineKey, isLine } from '../../motor/index.js';
+  RNG, roadsOf, clearIntent, List, UI, settingsScreen, slotsScreen, hudLayout, footWidth, drawSubtitle, wrapLines, setting, lines, str, up, lineKey, isLine, compareShown } from '../../motor/index.js';
 import { makeSaves, blankSave, normalizeSave, PROTAGONISTS } from '../save.js';
 import LINES from './career.lines.json' with { type: 'json' };
 const T = lines(LINES, 'career');   // (its words: career.lines.json, U6)
@@ -294,7 +294,7 @@ export class Career {
   }
   _cabs() {
     const W = this.W, p = W.crew.ped, kinds = new Set(['safehouse', 'shop', 'property', 'gang', 'landmark', 'hospital', 'police', 'marina']), stars = W.wanted() ? W.wanted().stars : 0, v = p.seat && p.seat.vehicle;
-    const dests = W.city.pois.filter(q => kinds.has(q.kind) && q.label).sort((a, b) => str(a.label).localeCompare(str(b.label)));   // (in the order the player reads them)
+    const dests = W.city.pois.filter(q => kinds.has(q.kind) && q.label).sort((a, b) => compareShown(a.label, b.label));   // (in the order the player reads them, in their language)
     const why = stars ? T('not_wanted') : v ? T('cabs.on_foot') : '';
     this._open({ id: 'cabs', style: 'phone', title: T('cabs.title', { city: up((W.city.spec && W.city.spec.name) || 'Lowtown') }), color: '#ffd23a', body: [why || T('cash_label', { cash: W.crew.fund })], back: () => this._contacts(),
       items: dests.map(q => { const fee = this.cabFee(p, q); return { label: up(q.label), right: T('cash', { cash: String(fee) }), icon: 'cab', disabled: !!why || fee > W.crew.fund, act: () => this.cab(q) }; }) });

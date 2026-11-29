@@ -40,7 +40,10 @@
     "career.not_now": "NOT NOW",
     "career.not_saved": "NOT SAVED",
     "career.not_wanted": "NOT WHILE WANTED",
-    "career.phone.bombs": { "one": "{count} CAR BOMB", "other": "{count} CAR BOMBS" },
+    "career.phone.bombs": {
+      "one": "{count} CAR BOMB",
+      "other": "{count} CAR BOMBS"
+    },
     "career.phone.cabs": "LOWTOWN CABS",
     "career.phone.contacts": "CONTACTS",
     "career.phone.crew": "THE CREW",
@@ -51,7 +54,10 @@
     "career.phone.mark": "MARK IT ON THE MAP",
     "career.phone.no_jobs": "NO JOBS YET",
     "career.phone.nothing_new": "NOTHING NEW",
-    "career.phone.offers": { "one": "{count} JOB ON OFFER", "other": "{count} JOBS ON OFFER" },
+    "career.phone.offers": {
+      "one": "{count} JOB ON OFFER",
+      "other": "{count} JOBS ON OFFER"
+    },
     "career.phone.ride": "A RIDE ANYWHERE",
     "career.phone.row": "{right}  {sub}",
     "career.phone.settings": "SETTINGS",
@@ -61,7 +67,10 @@
     "career.phone.texts": "TEXTS",
     "career.phone.the_car": "THE {car}",
     "career.phone.title": "PHONE",
-    "career.phone.unread": { "one": "{count} UNREAD", "other": "{count} UNREAD" },
+    "career.phone.unread": {
+      "one": "{count} UNREAD",
+      "other": "{count} UNREAD"
+    },
     "career.prompt.buy": "{onFoot:interact} BUY  {property}  ${price}",
     "career.prompt.save": "{onFoot:interact} SAVE",
     "career.prompt.shop": "{onFoot:interact} SHOP  {shop}",
@@ -116,6 +125,9 @@
     "career.legend.select": "The button legend of a card: this button selects.",
     "career.legend.select_back": "The button legend of a card: one button selects, one goes back.",
     "career.marked": "A message: the job's place is now marked on the map.",
+    "career.medal.bronze": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the third of three (gold, silver, bronze).",
+    "career.medal.gold": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the best of three (gold, silver, bronze).",
+    "career.medal.silver": "The grade the player earned for a job just passed, shown big on the JOB DONE card: the second of three (gold, silver, bronze).",
     "career.nice": "A message at the end of a random street event the player did well, when the event gives no title.",
     "career.no": "A button on a shop's question: no, don't buy it.",
     "career.no_cash": "Why the player can't buy something: they have too little money.",

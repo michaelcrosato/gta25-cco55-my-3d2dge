@@ -34,6 +34,11 @@ header, F7.17-F7.22). Nothing here has been sent: offering it upstream is the ow
   frame), found by counting each canvas call per frame in both builds stepped frame for frame. MOTOR passes
   `xray: { outline: null }` and the old look and cost are back (D54's amendment). Suggest: a default that adds draws
   each frame says so in the changelog's version card beside the pixel-moving ones (F8.4), or stays opt-in.
+- **F8.6** · The engine's own lines carry no notes · *languages* · The 260 engine.* lines a page's block carries
+  (E.lang.engineLines(): the actions, the settings, the shell, the saves, the arcade's) come with no notes, and 179 of
+  them are one or two words ("Fire", "Map", "Start", "Use"), the lines AI Hub Languages v1 asks a note of: "Fire"
+  alone can be a verb or a noun. A game can't write notes for ids it doesn't own without forking them. Suggest:
+  E.lang.engineNotes() beside engineLines(), so a build writes them into the block as it writes the lines.
 
 ### F7 · 2026-10-28 · Grand Theft Moto (Grand Theft Auto 2 with Grand Theft Auto V's systems)
 

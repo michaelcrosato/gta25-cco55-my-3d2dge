@@ -39,3 +39,16 @@ test('every lines file is registered by the module it serves, and headless the e
   xa.game.dispose && xa.game.dispose();
   xa.gtm.motor.E.lang.load({ lines: block, lang: 'en' });   // (E.lang is the engine's: back to English for what runs after)
 });
+test('the game\'s short lines say what they are (AI Hub Languages v1: a line of one or two words gets a note: a button, a stat, an order or a thing)', () => {
+  const words = v => (typeof v === 'string' ? v : v.other).replace(/\{[^{}]*\}/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  const own = id => !/^(engine|dev|shooter)\./.test(id);   // (the engine's own and its kit's are theirs: FEEDBACK-FOR-ENGINE; dev text is never translated)
+  const bare = Object.entries(block.lines).filter(([id, v]) => own(id) && words(v) <= 2 && !(block.notes && block.notes[id])).map(([id, v]) => `${id} = ${JSON.stringify(v)}`);
+  assert.deepEqual(bare, [], 'short lines without a note');
+});
+test('the game\'s own words that one place keeps: the title\'s tagline is src/about.js\'s, in capitals; the radar\'s north is a line', async () => {
+  const { GAME } = await import('../../src/about.js');
+  assert.equal(block.lines['title.tagline'], GAME.tagline.toUpperCase(), 'the logo\'s tagline as 52in1\'s card has it (HUB.tagline)');
+  assert.equal(block.lines['hud.north'], 'N', 'the radar\'s compass mark');
+  assert.equal(block.lines['ui.scheme.modern'], 'MODERN', 'the control schemes, named once (bindings.js), in the capitals they show in');
+  assert.ok(!('settings.control_scheme.modern' in block.lines), 'and nowhere else');
+});

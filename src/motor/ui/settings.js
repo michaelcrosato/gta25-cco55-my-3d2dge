@@ -35,15 +35,14 @@ export const HOLDS = { holdSprint: ['sprint'], holdAim: ['aim'], holdCrouch: ['c
 const LABELS = { deadzone: T('deadzone'), invertY: T('invert_y'), rumble: T('rumble'), volume: T('volume'), sound: T('sound'), music: T('music'), effects: T('effects'), shake: T('shake'), flashes: T('flashes'), motion: T('motion') };
 const TIPS = { deadzone: T('deadzone.help'), invertY: T('invert_y.help'), rumble: T('rumble.help'), volume: T('volume.help'), sound: T('sound.help'), music: T('music.help'), effects: T('effects.help'),
   shake: T('shake.help'), flashes: T('flashes.help'), motion: T('motion.help') };
-// the control schemes' names (bindings.js's SCHEMES; one not named here shows its own label)
-const SCHEME_NAMES = { modern: T('control_scheme.modern'), original: T('control_scheme.original') };
+// (the control schemes' names: bindings.js's SCHEMES, each its label, a Line)
 
 /** add MOTOR's settings to the game's store (once; their saved values load and apply). Their labels, tips and choices'
  *  names are Lines: the store keeps them, the settings screen shows them (settingRows) */
 export function defineSettings(game) {
   const S = game.settings; if (!S || !S.define) return null;
   const def = sp => { if (!S.spec(sp.key)) S.define(sp); };
-  def({ key: 'controlScheme', group: 'Controller', label: T('control_scheme'), type: 'select', value: startingScheme(), options: Object.entries(SCHEMES).map(([id, s]) => [id, SCHEME_NAMES[id] || s.label]),
+  def({ key: 'controlScheme', group: 'Controller', label: T('control_scheme'), type: 'select', value: startingScheme(), options: Object.entries(SCHEMES).map(([id, s]) => [id, s.label]),
     help: T('control_scheme.help'), apply: (g, v) => { if (g.bindings) g.bindings.setScheme(v); } });
   def({ key: 'promptStyle', group: 'Controller', label: T('prompt_style'), type: 'select', value: 'auto',
     options: [['auto', T('prompt_style.auto')], ['playstation', T('prompt_style.playstation')], ['xbox', T('prompt_style.xbox')], ['nintendo', T('prompt_style.nintendo')], ['keyboard', T('prompt_style.keyboard')]],

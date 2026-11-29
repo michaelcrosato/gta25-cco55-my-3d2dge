@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "hud.north": "N"
+  },
+  "notes": {
+    "hud.north": "The radar's compass mark on its rim: north, as one letter."
+  },
+  "max": {
+    "hud.north": 1
+  }
+}
