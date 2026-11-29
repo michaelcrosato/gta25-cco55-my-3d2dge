@@ -310,8 +310,14 @@ export class Career {
     W.fade(() => { p.place(q.x, q.y, 0); p.mover.vx = p.mover.vy = 0; W.snap(); });
     return true;
   }
-  // a giver's name: the gang's, the crew member's, or the planning board
-  _giverName(m) { return m.gang ? up(gangName(m.gang)) : m.giver && m.giver.at ? up((get('characters', String(m.giver.at).split('-')[0]) || { name: 'VIV' }).name) : T('phone.crew'); }
+  // a giver's name: the gang's, the crew member's (Viv's, a line, where the job's place names none of them: she plans
+  // them), or the planning board
+  _giverName(m) {
+    if (m.gang) return up(gangName(m.gang));
+    if (!(m.giver && m.giver.at)) return T('phone.crew');
+    const c = get('characters', String(m.giver.at).split('-')[0]);
+    return up(c ? c.name : get('characters', 'viv').short);
+  }
   _mark(m) { const at = giverAt(this.W.city, m); this.waypoint = at; this.close(); this.pop(T('marked'), up(m.title), '#7af0ff'); }
   _contacts() {
     const stars = this.W.wanted() ? this.W.wanted().stars : 0;

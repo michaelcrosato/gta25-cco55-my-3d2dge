@@ -115,7 +115,7 @@ function mostWanted(P, records, o = {}) {
 function titleCard(P, o) {
   const m = lineMore(1), under = logoLayout(P, 0).menu + 24 + m + lineTall(1), foot = clear(o.press, P.safe[1], P.safe[3])[1];
   const Lg = drawLogo(P, Math.max(P.safe[1] + 6, Math.min(Math.round(P.H * .2), foot - under)));
-  P.text(T('tagline'), P.W / 2, Lg.menu + 10, UI.ink, { align: 'center' }); P.text(GAME.id, P.W / 2, Lg.menu + 24 + m, UI.mute, { align: 'center' });
+  P.text(T('tagline'), P.W / 2, Lg.menu + 10, UI.ink, { align: 'center' }); P.text(T('id', { id: GAME.id }), P.W / 2, Lg.menu + 24 + m, UI.mute, { align: 'center' });
 }
 /** a card over the dimmed city: id 'title' | 'howto' | 'wanted'; o: { app, records: [{ name, completion, cash }], press
  *  (the lines PRESS ANY BUTTON takes over it: [x0, y0, x1, y1], which it leaves clear), t (its time: a card in pages

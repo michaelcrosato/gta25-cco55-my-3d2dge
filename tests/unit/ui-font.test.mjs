@@ -9,12 +9,12 @@ import { engineGlobal } from '../harness.mjs';
 
 const E = engineGlobal();
 const L = await import('../../src/motor/text/lines.js');
-const { lineStep, lineTall, lineMore, lineDrop, rtl } = await import('../../src/motor/text/measure.js');
+const { lineStep, lineTall, lineMore, lineDrop, rtl, cutTo } = await import('../../src/motor/text/measure.js');
 const { Pen, List, Tabs, Cards, ROW, rowH, cardMore, promptH } = await import('../../src/motor/ui/tenfoot.js');
 const { chromeH, measureScreen, drawScreen, Screens } = await import('../../src/motor/ui/screens.js');
 const { guideScreen } = await import('../../src/motor/ui/menus.js');
 const { drawPrompt } = await import('../../src/motor/input/prompts.js');
-const { UIRecord, auditRecord, auditDirection } = await import('../../src/motor/ui/record.js');
+const { UIRecord, auditRecord, auditDirection, auditBrackets, auditMarks } = await import('../../src/motor/ui/record.js');
 
 const lang = code => E.lang.load({ lines: { version: 1, language: 'en', lines: L.linesBlock().lines }, lang: code });
 const SAFE = [24, 14, 456, 256];
@@ -237,5 +237,32 @@ test('the field guide: a topic too long for the panel in pages of its own, count
   for (let k = 1; k < n; k++) { assert.equal(scr.update(nav('right'), still), 'move'); const Q = huge(); scr.draw(Q, null, true); assert.deepEqual(scr.paging(), [k, n]); assert.deepEqual(rules(Q.rec.snapshot()), [], 'page ' + (k + 1)); }
   scr.update(nav('right'), still); assert.deepEqual(scr.paging(), [0, n], 'round to the first');
   scr.update(nav('left'), still); assert.deepEqual(scr.paging(), [n - 1, n], 'left from the first: the last topic\'s last page');
+  lang('en');
+});
+
+test('the test languages\' own rules (LNG-5): en-XA\'s brackets across a wrapped line\'s rows, a cut the kit made, a paged paragraph; zh-XC\'s ? and U+FFFD', () => {
+  const t = (s, n, o = {}) => ({ s, x: 0, y: n * 10, w: 60, h: 9, scale: 1, font: 'normal', n, ...o }), R = (texts, prompts = []) => ({ texts, prompts });
+  const key = s => s === 'ENTER';
+  assert.deepEqual(auditBrackets(R([t('[Stáy óñ my wíñg ······]', 0), t('[Stáy óñ', 1), t('my wíñg', 2), t('······]', 3), t('12:30', 4), t('ENTER', 5), t('[[X] bóñús ···]', 6)], [{ s: '{menu:confirm} [SÉLÉÇT ···]', n: 7 }]), key), [], 'whole lines, a line wrapped over three rows, a number alone, a key\'s name, a line with brackets of its own, a prompt\'s words');
+  assert.match(auditBrackets(R([t('SCORE', 0)])).join('\n'), /"SCORE": not a line/, 'plain text: a line missing');
+  assert.match(auditBrackets(R([t('[Stáy óñ my wí', 0), t('[ÓK ·]', 1)])).join('\n'), /"\[Stáy óñ my wí": a line cut/, 'a [ never closed before the next line starts');
+  assert.match(auditBrackets(R([t('[Stáy óñ my wí', 0)])).join('\n'), /a line cut/, 'or by the frame\'s end');
+  assert.match(auditBrackets(R([t('wíñg ···]', 0)])).join('\n'), /"wíñg ···\]": a line's end without its \[/, 'a line whose start was cut');
+  assert.deepEqual(auditBrackets(R([t('[Stáy óñ my wí', 0, { cut: true }), t('[ÓK ·]', 1)])), [], 'a cut the kit made (cutTo) at its box\'s edge: the screen\'s rule');
+  assert.deepEqual(auditBrackets(R([t('my wíñg ···]', 0, { before: true }), t('[ÓK ·]', 1), t('[Stáy óñ', 2, { after: true })])), [], 'a paragraph paged over two pages, each row saying so');
+  assert.deepEqual(auditMarks(R([t('的一是？', 0), t('WHO GOES THERE?', 1), t('$12', 2)])), [], 'zh-XC\'s own ？, and English as it is (Latin: en-XA\'s and --latin\'s to find)');
+  assert.match(auditMarks(R([t('的一是?', 0)])).join('\n'), /a \? the English lacks/);
+  assert.match(auditMarks(R([t('???', 0)])).join('\n'), /a \? the English lacks/, 'what a font without a fallback leaves of a word');
+  assert.match(auditMarks(R([t('的�是', 0)])).join('\n'), /U\+FFFD/);
+});
+
+test('the pen records a text the kit cut to its box (cutTo) as cut, and a paged paragraph\'s rows as their page leaves them', () => {
+  lang('en-XA');
+  const P = pen(), s = L.str(L.line('ui.menu.act.switch')), c = cutTo(q => P.width(q), s, P.width(s) - 12);
+  assert.ok(c.length < s.length && c.startsWith('['), 'cut: ' + c);
+  P.text(c, 40, 40); P.text(s, 40, 60); P.text('[Stáy', 40, 80, undefined, { after: true }); P.text('óñ ··]', 40, 90, undefined, { before: true });
+  const R = P.rec.snapshot();
+  assert.deepEqual(R.texts.map(q => [q.cut, q.before, q.after]), [[true, undefined, undefined], [undefined, undefined, undefined], [undefined, undefined, true], [undefined, true, undefined]]);
+  assert.deepEqual(auditBrackets(R), [], 'the rule lets them be');
   lang('en');
 });

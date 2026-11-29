@@ -16,7 +16,8 @@
     "title.proving": "PROVING GROUND",
     "title.settings": "SETTINGS",
     "title.slot": "SLOT {slot}",
-    "title.tagline": "IF IT HAS A MOTOR, IT'S YOURS."
+    "title.tagline": "IF IT HAS A MOTOR, IT'S YOURS.",
+    "title.version": "v{version} • {build}"
   },
   "notes": {
     "title.autosave": "Beside CONTINUE on the title menu: the save it would load is the autosave.",
@@ -35,7 +36,8 @@
     "title.proving": "A row in the title's EXTRAS: the Proving Ground, the game's test track and labs.",
     "title.settings": "The title menu: the settings.",
     "title.slot": "Beside CONTINUE on the title menu: the save it would load is in slot {slot} (1, 2 or 3).",
-    "title.tagline": "The game's tagline, under the logo: anything with an engine is yours to steal."
+    "title.tagline": "The game's tagline, under the logo: anything with an engine is yours to steal.",
+    "title.version": "At the top left of the title: the game's version and build as the engine names them ({version}: 0.108.11; {build}: a commit and its date, or dev-build). Keep it as it is: v, the numbers, the build."
   },
   "names": ["GRAND THEFT MOTO"]
 }

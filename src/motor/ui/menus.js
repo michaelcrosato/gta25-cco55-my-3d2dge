@@ -232,7 +232,7 @@ export function docScreen(o) {
   const layout = (P, w, h) => {
     const LH = lineStep(1);   // (a line: the font's)
     if (laid && laid.W === P.W && laid.H === P.H && laid.LH === LH) return laid.pages;
-    const lines = [], para = (text, color) => { const ls = wrapText(P, text, w); ls.forEach((l, i) => lines.push({ text: l, color, end: i === ls.length - 1 })); lines.push({ gap: 3 }); };
+    const lines = [], para = (text, color) => { const ls = wrapText(P, text, w); ls.forEach((l, i) => lines.push({ text: l, color, start: i === 0, end: i === ls.length - 1 })); lines.push({ gap: 3 }); };
     for (const s of o.sections) {
       if (lines.length) lines.push({ gap: 6 });
       lines.push({ text: up(s.title), color: UI.accent, head: true, keep: true });
@@ -265,7 +265,8 @@ export function docScreen(o) {
     bodyH: P => Math.max(60, P.safe[3] - P.safe[1] - chromeH(false) - 8 - (P.legendExtra || 0)),
     body(P, x, y, w) {
       const h = scr.bodyH(P), pages = layout(P, w - 24, h), box = [x, x + w]; k = Math.min(k, pages.length - 1); let yy = y;
-      for (const l of pages[k]) { if (l.gap) { yy += l.gap; continue; } P.text(l.text, x + 12, yy, l.color, { box }); yy += lineStep(1); }   // (in a right-to-left language from the page's right edge)
+      const rows = pages[k].filter(l => !l.gap), first = rows[0], last = rows[rows.length - 1];   // (a paragraph paged over two pages: its rows say so, for the audit's en-XA rule)
+      for (const l of pages[k]) { if (l.gap) { yy += l.gap; continue; } P.text(l.text, x + 12, yy, l.color, { box, before: l === first && l.start === false, after: l === last && l.end === false }); yy += lineStep(1); }   // (in a right-to-left language from the page's right edge)
       return h;
     },
     update(nav, mouse) {

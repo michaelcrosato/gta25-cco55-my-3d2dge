@@ -899,6 +899,7 @@
     "attract.card.done_head": "DONE",
     "attract.card.foot_wheel": "ON FOOT  •  AT THE WHEEL",
     "attract.card.howto": "HOW TO PLAY",
+    "attract.card.id": "{id}",
     "attract.card.legend.duchess": "THE DUCHESS",
     "attract.card.legend.lefty": "LEFTY",
     "attract.card.legend.noodles": "NOODLES",
@@ -1052,6 +1053,10 @@
     "dev.about.info.4.label": "Environment",
     "dev.about.info.5": "AI lab: Anthropic. Effort: max, for the planning and every implementation session of the slice (M0-M13), with ultracode for the fan-outs; xhigh for the run after it (L1-L8, one session), confirmed from its metadata. The exact model is named in each session's chat report (this environment keeps model identifiers out of repository files)",
     "dev.about.info.5.label": "Model and Effort Level",
+    "dev.about.licence.1": "MIT License. Copyright (c) 2026 Michael Crosato.",
+    "dev.about.licence.2": "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:",
+    "dev.about.licence.3": "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+    "dev.about.licence.4": "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
     "dev.knob.abilities.ability_fill.about": "A factor on how fast every ability meter fills",
     "dev.knob.abilities.ability_fill.label": "Ability fill rate",
     "dev.knob.abilities.about": "The abilities knobs, live as they move",
@@ -3810,6 +3815,7 @@
     "title.settings": "SETTINGS",
     "title.slot": "SLOT {slot}",
     "title.tagline": "IF IT HAS A MOTOR, IT'S YOURS.",
+    "title.version": "v{version} • {build}",
     "ui.choice": "\u003c {choice} >",
     "ui.legend.back": "{menu:back} BACK",
     "ui.legend.select_back": "{menu:confirm} SELECT   {menu:back} BACK",
@@ -3988,6 +3994,14 @@
     "weapon.arsenal.teslacoil": "Tesla Coil",
     "weapon.arsenal.zapomatic": "Zap-O-Matic",
     "wheel.empty": "EMPTY",
+    "wheel.short.fists": "FIS",
+    "wheel.short.heavy": "HEA",
+    "wheel.short.melee": "MEL",
+    "wheel.short.pistol": "PIS",
+    "wheel.short.shotgun": "SHO",
+    "wheel.short.smg": "SMG",
+    "wheel.short.special": "SPE",
+    "wheel.short.thrown": "THR",
     "wheel.slot.fists": "FISTS",
     "wheel.slot.heavy": "HEAVY",
     "wheel.slot.melee": "MELEE",
@@ -4365,6 +4379,7 @@
     "attract.card.done_head": "A column heading on the demo's leaderboard: how much of the game each player has done, in per cent.",
     "attract.card.foot_wheel": "Under the controller on the demo's HOW TO PLAY card: each button's job on foot, then at the wheel of a vehicle.",
     "attract.card.howto": "The title of a card in the demo: a controller drawn with each button's job.",
+    "attract.card.id": "Under the tagline on the demo's title card: the game's id, as the wall and its saves know it ({id}: GrandTheftMoto-5S). Keep it as it is.",
     "attract.card.legend.duchess": "A made-up criminal's nickname on the demo's leaderboard (a legend of the city). Translate it as a nickname, or keep it.",
     "attract.card.legend.lefty": "A made-up criminal's nickname on the demo's leaderboard (a legend of the city). Translate it as a nickname, or keep it.",
     "attract.card.legend.noodles": "A made-up criminal's nickname on the demo's leaderboard (a legend of the city). Translate it as a nickname, or keep it.",
@@ -4501,7 +4516,7 @@
     "crew.gus.short": "Gus's first name in capitals: on the HUD beside the cash, and as the speaker of the subtitles.",
     "crew.gus.vignette": "Gus says this when the player switches to him (a subtitle), hands on his hips, to a parking meter that took his coin (a quarter: a 25-cent coin). A joke on the saying \"We are not the same\", said to a machine as if to a rival.",
     "crew.viv.name": "Viv Okafor, one of the three characters the player plays: a woman, an ex-detective fired from the city police for noticing too much.",
-    "crew.viv.short": "Viv's first name in capitals: on the HUD beside the cash, and as the speaker of the subtitles.",
+    "crew.viv.short": "Viv's first name in capitals: on the HUD beside the cash, as the speaker of the subtitles, and on the phone as the contact who offers the crew's own jobs.",
     "crew.viv.vignette": "Viv says this to herself when the player switches to her (a subtitle), in a booth at the diner. A joke: still a detective at heart, she suspects the cook of lying about the pie.",
     "dev.menu.go.activity": "A row of the dev menu's GO tab: which activity to start.",
     "dev.menu.go.district": "A row of the dev menu's GO tab: start a new game in this district. {district} is its name.",
@@ -5966,6 +5981,7 @@
     "title.settings": "The title menu: the settings.",
     "title.slot": "Beside CONTINUE on the title menu: the save it would load is in slot {slot} (1, 2 or 3).",
     "title.tagline": "The game's tagline, under the logo: anything with an engine is yours to steal.",
+    "title.version": "At the top left of the title: the game's version and build as the engine names them ({version}: 0.108.11; {build}: a commit and its date, or dev-build). Keep it as it is: v, the numbers, the build.",
     "ui.choice": "A settings row's choice ({choice}), between arrows that say left and right change it",
     "ui.legend.back": "A menu screen's button legend: the button that goes back a screen",
     "ui.legend.select_back": "A menu screen's button legend: choose the row in focus, or go back a screen. Its parts are three spaces apart (a narrow screen breaks the legend there): keep the three spaces",
@@ -6144,14 +6160,22 @@
     "weapon.arsenal.teslacoil": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a big electric coil whose arc jumps from body to body.",
     "weapon.arsenal.zapomatic": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): an electric stun gun whose arc jumps from body to body. A made-up brand.",
     "wheel.empty": "A radial wheel's slot (the weapon wheel's, the character wheel's) with nothing in it",
-    "wheel.slot.fists": "A slot of the weapon wheel, a kind of weapon (bare fists), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.heavy": "A slot of the weapon wheel, a kind of weapon (heavy weapons: a rocket launcher, a minigun), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.melee": "A slot of the weapon wheel, a kind of weapon (hand weapons: a bat, a knife), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.pistol": "A slot of the weapon wheel, a kind of weapon (pistols), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.shotgun": "A slot of the weapon wheel, a kind of weapon (shotguns), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.smg": "A slot of the weapon wheel, a kind of weapon (submachine guns), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.special": "A slot of the weapon wheel, a kind of weapon (special weapons), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.thrown": "A slot of the weapon wheel, a kind of weapon (weapons that are thrown: grenades, molotovs), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.short.fists": "wheel.slot.fists (bare fists) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.heavy": "wheel.slot.heavy (heavy weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.melee": "wheel.slot.melee (hand weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.pistol": "wheel.slot.pistol (pistols) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.shotgun": "wheel.slot.shotgun (shotguns) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.smg": "wheel.slot.smg (submachine guns) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.special": "wheel.slot.special (special weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.thrown": "wheel.slot.thrown (weapons that are thrown) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.slot.fists": "A slot of the weapon wheel, a kind of weapon (bare fists), shown while the player carries none of it; where its slot is too small for the word, wheel.short.fists stands in",
+    "wheel.slot.heavy": "A slot of the weapon wheel, a kind of weapon (heavy weapons: a rocket launcher, a minigun), shown while the player carries none of it; where its slot is too small for the word, wheel.short.heavy stands in",
+    "wheel.slot.melee": "A slot of the weapon wheel, a kind of weapon (hand weapons: a bat, a knife), shown while the player carries none of it; where its slot is too small for the word, wheel.short.melee stands in",
+    "wheel.slot.pistol": "A slot of the weapon wheel, a kind of weapon (pistols), shown while the player carries none of it; where its slot is too small for the word, wheel.short.pistol stands in",
+    "wheel.slot.shotgun": "A slot of the weapon wheel, a kind of weapon (shotguns), shown while the player carries none of it; where its slot is too small for the word, wheel.short.shotgun stands in",
+    "wheel.slot.smg": "A slot of the weapon wheel, a kind of weapon (submachine guns), shown while the player carries none of it; where its slot is too small for the word, wheel.short.smg stands in",
+    "wheel.slot.special": "A slot of the weapon wheel, a kind of weapon (special weapons), shown while the player carries none of it; where its slot is too small for the word, wheel.short.special stands in",
+    "wheel.slot.thrown": "A slot of the weapon wheel, a kind of weapon (weapons that are thrown: grenades, molotovs), shown while the player carries none of it; where its slot is too small for the word, wheel.short.thrown stands in",
     "wheel.weapons": "The weapon wheel's title"
   },
   "max": {
@@ -6216,7 +6240,15 @@
     "shooter.power.speed": 11,
     "ui.menu.slot.empty": 10,
     "ui.menu.slot.free": 12,
-    "ui.menu.slot.saved": 10
+    "ui.menu.slot.saved": 10,
+    "wheel.short.fists": 3,
+    "wheel.short.heavy": 3,
+    "wheel.short.melee": 3,
+    "wheel.short.pistol": 3,
+    "wheel.short.shotgun": 3,
+    "wheel.short.smg": 3,
+    "wheel.short.special": 3,
+    "wheel.short.thrown": 3
   },
   "names": ["Ace","Ace Malone","Axle Grease","BELLEVUE","BOOM BOX GARAGE","BURGER BARON","Barnacle Bill & the Hulls","Baron Stack","Bellevue","Bilge","Bilge Rat","Boom Box","Boom Box Garage","Brake Fail","Bramble","Brick Lane","Brickyard","Brother Ike","Brute","Burger Baron","CARAT & CO.","CASINO ROW","CHEZ VELOUR","CHROME RAIDERS","CLUB CHROME","CRASH FM","Canal Street","Captain Static","Cathedral Hill","Channel 6","Channel 9","Chapel Street","Chrome","Chrome Horizon","Chrome Raiders","Club Chrome","Cocktails at the Vault","Cortez","DEX","DJ Differential","Dewey Smooth","Dex","Dex Moreno","Dock Road","Dolores","DualSense","Duster","EAGLE 1","Edge","Engine 9","FIZZ-O","Father Fender","Fender","Ferrous","First Lowtown","First Lowtown Bank","Fish Market","Flyover","Forge Street","Foundry","Four Wheel Flow","GAS'N'SIP","GLASS TOWER","GRAND PALMS","GRAND THEFT MOTO","GUS","GUTTERBALL LANES","Gas'n'Sip","Glass Heights","Glass Tower","Grand Palms","Greasy Spoke","Gull","Gus","Gus Pilchard","Gutterball Lanes","HEIGHTS","Hang Ten on Dock Road","Harbor","Harbor Hustle","Harborfront","Hauler","Heights","Heights General","Heights Limousines","Heights PD","Heights Regatta","Hollister 9","Hook & Line","Hook & Line Towing","Hookline","Hotel Marquee","Hotel Riviera","Hubcap Hustle","IRONSIDE","Ignition Riot","Ike","Ironside","Ironside Air Race","Ironside Airstrip","Ironside Avenue","JOE","KWIK-LUX","Kwik-Lux","L","LEAD FARM","LOWDOWN TALK","LOWTOWN","LOWTOWN GENERAL","Lantern Lane","Lead Farm","Lefty","Lil Torque","Lola Velour","Loop","Loop Avenue","Loop Causeway","Loop Gap","Loop Sprint","Lou","Low and Slow","Lowtown","Lowtown Express","Lowtown General","Lowtown General Hospital","Lowtown Slugger","Lucky Lou","Lugnut","MAISON LUXE","MARQUEE","MC Lugnut","MOE","MOTOPOLIS","MOTOR","MPD","Mama Bilge","Marina Drive","Marina Heights","Marisol","Marquee","Marquee Plaza","Martini in the Rain","Midnight on Neon Mile","Moneybags","Monk","Moto Tokens","Motopolis","Mr. Okonkwo","Mrs. Pruitt","NEON DRIVE","NINTENDO","Nana","Nana Petunia Gnorr","Neon","Neon Mile","Nitro Nuns","Nova","Old Biggles","Old Ironsides","Overhead Express","Overpass Lovers","PHIL","Palm","Palm Car Wash","Palm Park","Palm Static","Palm Terraces","Palms","Penthouse, Ground Floor","Phil","Phil Buster","Pier Pressure","Pixel Palace","Pixel Palace Arcade","PlayStation","Pomeroy","Pumper","Pylon Street","RIVIERA","Redline Heart","Regatta","Rhino","River Road","Riviera","SAINT MOTO'S CHAPEL","SALTY DOG MARINA","SOOTY PETE","ST CHROME","ST. CHROME","ST. SOOTY","SUDSY","SURF CITY","Saint","Saint Moto's Chapel of the Open Road","Salt Spray Six","Salty Dog Marina","Scrap Cathedral","Scrapper","Scrapyard Flats","Seawall","Seawall Drive","Sirens in Stereo","SkyCam","Smelting Co.","Sparky","Sparrow","Splash","Spray & Pray","Spray & Pray Heights","St. Christopher's","St. Christopher's Chapel","St. Chrome","St. Chrome's","St. Sooty","Sterling Lark","Strongbox","Substation 9","Sudsy","Sudsy's Launderette","Summit Road","Sunset Strip","The Foundry","The Glass Tower","The Greasy Spoke","The L","The Night Shift","The Riptides","The Spark Plugs","The Strip","The Vanderbilt Trio","Threads","Undertow","Union Hall","Union Street","VELVET","VIV","Vandal","Vandal 600","Vane","Vector Rose","Velour","Velvet","Velvet Casino","Velvet Row","Villa Marisol","Viv","Viv Okafor","Voltage Row","WHEELZ","Wharf Street","Wipeout Wendy","Xbox","ZAPPO","Zap-O-Matic","Zephyr","Zephyr GT","my-3D2dge","the Strip"],
   "brief": "Grand Theft Moto is an open-city crime game in isometric pixel art, after Grand Theft Auto 2 (its name plays on that one's; moto: anything with a motor): steal any car, take jobs from ringing payphones and rise with the city's gangs. It is a comedy, satirical and playful, noir and neon with a grin and never mean; the crimes are cartoon crimes, and most lines are dry jokes, which their notes explain: keep the joke, in your language's own words. The city is Motopolis, in three districts: Lowtown (the old downtown: neon, palms, brick and docks), Ironside (foundries, scrapyards and a power station) and Glass Heights (glass towers, hotels, a casino and a marina); its police are the MPD. Every person, place, business, vehicle and song in it is made up.\n\nThe player plays three friends and switches between them: Dex Moreno (a man), a motorcycle courier and getaway driver who owes everyone money, breezy and cocky; Viv Okafor (a woman), an ex-detective fired from the MPD for noticing too much, the crew's planner, dry and sharp; Gus Pilchard (a man), a tow-truck driver who reads Seneca and loses his temper, deadpan. They talk as old friends do, casually. A line's note says who speaks and to whom; in a job any of the three can play, a line to the player cannot know which one it is, so keep it neutral.\n\nSeven gangs give the jobs, each with its turf and colours: the Chrome Saints (flashy car thieves of Neon Mile, led by Father Fender, a preacher who blesses cars), the Harbor Rats (smugglers of the Harborfront, led by Mama Bilge), the Lawn Gnomes (pensioners in garden-gnome hats, led by Nana Petunia Gnorr), the Rust Monks (scrap dealers in rust-coloured robes) and the Volt Boys (electricians), both of Ironside, the Velvet Syndicate (the casino mob of Glass Heights, led by Madame Velour) and the Yacht Club (rich yacht owners, led by the Commodore). The gangs' names are made of ordinary words and are translated, the same way in every line.\n\nOn screen the words are drawn in a pixel font, to be read from across a room: the HUD, menus, cards and signs are short and many are in capitals, and a line with a max has little room; the missions' calls, the phone's texts and the radio are subtitles, under the speaker's name; an objective is an order to the player. Money is in dollars.\n\nThe radio: six stations a car can tune, its words shown as subtitles (the radio has no voices): CRASH FM (101.1, loud synth-punk; its DJ Captain Static is loud and reckless), WHEELZ (88.8, laid-back hip hop; MC Lugnut, easy-going), NEON DRIVE (85.0, synthwave; Nova, dreamy), LOWDOWN TALK (1210 AM, a call-in show; its host Phil Buster is dry and tired of his callers), SURF CITY (97.3, surf rock; Wipeout Wendy, cheerful) and VELVET (92.1, lounge jazz; Sterling Lark, smooth and formal). The stations, DJs, bands, songs and businesses are made up, and their names are kept as written. Between the songs, adverts mock Lowtown's own made-up businesses: each joke is a business saying what it should not. A jingle says its station's frequency aloud, as a radio jingle in your language would.\n\nThe shooter: an arcade shoot-'em-up in two stages, a vertical one over farmland (Emerald Valley) and a horizontal one through crystal caves (Crystal Caverns). Its screen words are short arcade capitals on a small screen; the radio calls are short, urgent, military-radio sentences between the player's pilot (call sign EAGLE 1; the player, man or woman unstated) and HQ (a gruff commander). The place names are descriptive and may be translated. The power bar's words (SPEED, MISSILE...) come from Gradius.\n\nLines with ids starting engine. are the engine's own words: its menus, settings, controls screen, save slots, notices and key names."
@@ -29052,8 +29084,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const seg2 = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter(E.lang && E.lang.code || void 0, { granularity: "grapheme" }).segment(s)].map((g) => g.segment) : [...s];
     let k = seg2.length - 1;
     while (k > 1 && m(seg2.slice(0, k).join("")) > w12) k--;
-    return seg2.slice(0, k).join("").trimEnd();
+    return markCut(seg2.slice(0, k).join("").trimEnd());
   }
+  var CUTS = /* @__PURE__ */ new Set();
+  function markCut(s) {
+    if (CUTS.size >= 256) CUTS.clear();
+    CUTS.add(s);
+    return s;
+  }
+  var wasCut = (s) => CUTS.has(String(s));
   function rtl() {
     const L28 = E.lang;
     if (!L28) return false;
@@ -38801,7 +38840,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** text at (x, y) (its top left; align 'center' or 'right' moves it); o: { scale, align, wrap, outline, shadow, plate
      *  (a dark plate behind it: true, or its colour), box ([x0, x1]: the box it is laid in, x as English reads it; in a
-     *  right-to-left language mirrored in it, and its alignment with it: a label at the box's left starts at its right) } */
+     *  right-to-left language mirrored in it, and its alignment with it: a label at the box's left starts at its right),
+     *  before, after (a row of a line paged over two pages: the line began on the page before, goes on over the page) }.
+     *  A text the kit cut to its box (cutTo) is recorded as cut; before and after as given (the audit's en-XA rule) */
     text(s, x, y, color = UI.ink, o = {}) {
       s = str(s);
       const flip = !!o.box && this.rtl, align = flip ? FLIP[o.align] : o.align, pad = o.box ? x - o.box[0] : 0;
@@ -38813,7 +38854,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         this.g.fillRect(Math.round(x0) - 3, Math.round(y) - 2, Math.round(w12) + 6, Math.round(h) + 4);
       }
       this.g.drawImage(t.cv, Math.round(x) - t.ax, Math.round(y) - t.ay);
-      this.rec.text(String(s), Math.round(x0), y, w12, h, scale, "normal", o.box && (!o.align || o.align === "left") ? { box: o.box, start: pad } : null);
+      const at = o.box && (!o.align || o.align === "left") ? { box: o.box, start: pad } : null, cut = wasCut(s), more = cut || o.before || o.after;
+      this.rec.text(String(s), Math.round(x0), y, w12, h, scale, "normal", more ? { ...at, ...cut && { cut }, ...o.before && { before: true }, ...o.after && { after: true } } : at);
       return { w: w12, h };
     }
     width(s, scale = 1) {
@@ -38912,7 +38954,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   };
   function cutWords(m, s, w12) {
     const c = cutTo(m, s, w12), sp = c.lastIndexOf(" ");
-    return c.length < s.length && s[c.length] !== " " && sp > 0 ? c.slice(0, sp) : c;
+    return c.length < s.length && s[c.length] !== " " && sp > 0 ? markCut(c.slice(0, sp)) : c;
   }
   var pageCount = (page, pages) => T15("pages", { page: String(page + 1), pages: String(pages) });
   var List = class {
@@ -40108,7 +40150,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (laid && laid.W === P25.W && laid.H === P25.H && laid.LH === LH) return laid.pages;
       const lines2 = [], para = (text, color) => {
         const ls = wrapText(P25, text, w12);
-        ls.forEach((l10, i) => lines2.push({ text: l10, color, end: i === ls.length - 1 }));
+        ls.forEach((l10, i) => lines2.push({ text: l10, color, start: i === 0, end: i === ls.length - 1 }));
         lines2.push({ gap: 3 });
       };
       for (const s of o.sections) {
@@ -40154,12 +40196,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const h = scr.bodyH(P25), pages = layout(P25, w12 - 24, h), box2 = [x, x + w12];
         k = Math.min(k, pages.length - 1);
         let yy = y;
+        const rows = pages[k].filter((l10) => !l10.gap), first = rows[0], last2 = rows[rows.length - 1];
         for (const l10 of pages[k]) {
           if (l10.gap) {
             yy += l10.gap;
             continue;
           }
-          P25.text(l10.text, x + 12, yy, l10.color, { box: box2 });
+          P25.text(l10.text, x + 12, yy, l10.color, { box: box2, before: l10 === first && l10.start === false, after: l10 === last2 && l10.end === false });
           yy += lineStep(1);
         }
         return h;
@@ -52063,7 +52106,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         E.px.disc(g, x, y, r7, it2.disabled ? "#16121e" : on ? "#2e2440" : "#221c30");
         if (it2.icon && !it2.disabled) it2.icon(g, x, y, r7, on);
         else {
-          const l10 = up(it2.short || it2.label || ""), t = P25.width(l10) <= r7 * 2 - 4 ? l10 : fit(l10, 3);
+          const room = r7 * 2 - 4, l10 = up(it2.short || it2.label || ""), a2 = P25.width(l10) <= room ? l10 : it2.abbr ? up(it2.abbr) : l10, t = P25.width(a2) <= room ? a2 : cutTo((q) => P25.width(q), a2, room);
           P25.text(t, x, y - 3 - (lineMore(1) >> 1), it2.disabled ? "#4a4060" : "#e8e0ff", { align: "center", outline: false });
         }
       }
@@ -52083,6 +52126,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   // src/motor/ui/weapon-wheel.lines.json
   var weapon_wheel_lines_default = {
     lines: {
+      "wheel.short.fists": "FIS",
+      "wheel.short.heavy": "HEA",
+      "wheel.short.melee": "MEL",
+      "wheel.short.pistol": "PIS",
+      "wheel.short.shotgun": "SHO",
+      "wheel.short.smg": "SMG",
+      "wheel.short.special": "SPE",
+      "wheel.short.thrown": "THR",
       "wheel.slot.fists": "FISTS",
       "wheel.slot.heavy": "HEAVY",
       "wheel.slot.melee": "MELEE",
@@ -52094,15 +52145,33 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "wheel.weapons": "WEAPONS"
     },
     notes: {
-      "wheel.slot.fists": "A slot of the weapon wheel, a kind of weapon (bare fists), shown while the player carries none of it; where the slot is small, its first three letters",
-      "wheel.slot.heavy": "A slot of the weapon wheel, a kind of weapon (heavy weapons: a rocket launcher, a minigun), shown while the player carries none of it; where the slot is small, its first three letters",
-      "wheel.slot.melee": "A slot of the weapon wheel, a kind of weapon (hand weapons: a bat, a knife), shown while the player carries none of it; where the slot is small, its first three letters",
-      "wheel.slot.pistol": "A slot of the weapon wheel, a kind of weapon (pistols), shown while the player carries none of it; where the slot is small, its first three letters",
-      "wheel.slot.shotgun": "A slot of the weapon wheel, a kind of weapon (shotguns), shown while the player carries none of it; where the slot is small, its first three letters",
-      "wheel.slot.smg": "A slot of the weapon wheel, a kind of weapon (submachine guns), shown while the player carries none of it; where the slot is small, its first three letters",
-      "wheel.slot.special": "A slot of the weapon wheel, a kind of weapon (special weapons), shown while the player carries none of it; where the slot is small, its first three letters",
-      "wheel.slot.thrown": "A slot of the weapon wheel, a kind of weapon (weapons that are thrown: grenades, molotovs), shown while the player carries none of it; where the slot is small, its first three letters",
+      "wheel.short.fists": "wheel.slot.fists (bare fists) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+      "wheel.short.heavy": "wheel.slot.heavy (heavy weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+      "wheel.short.melee": "wheel.slot.melee (hand weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+      "wheel.short.pistol": "wheel.slot.pistol (pistols) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+      "wheel.short.shotgun": "wheel.slot.shotgun (shotguns) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+      "wheel.short.smg": "wheel.slot.smg (submachine guns) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+      "wheel.short.special": "wheel.slot.special (special weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+      "wheel.short.thrown": "wheel.slot.thrown (weapons that are thrown) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+      "wheel.slot.fists": "A slot of the weapon wheel, a kind of weapon (bare fists), shown while the player carries none of it; where its slot is too small for the word, wheel.short.fists stands in",
+      "wheel.slot.heavy": "A slot of the weapon wheel, a kind of weapon (heavy weapons: a rocket launcher, a minigun), shown while the player carries none of it; where its slot is too small for the word, wheel.short.heavy stands in",
+      "wheel.slot.melee": "A slot of the weapon wheel, a kind of weapon (hand weapons: a bat, a knife), shown while the player carries none of it; where its slot is too small for the word, wheel.short.melee stands in",
+      "wheel.slot.pistol": "A slot of the weapon wheel, a kind of weapon (pistols), shown while the player carries none of it; where its slot is too small for the word, wheel.short.pistol stands in",
+      "wheel.slot.shotgun": "A slot of the weapon wheel, a kind of weapon (shotguns), shown while the player carries none of it; where its slot is too small for the word, wheel.short.shotgun stands in",
+      "wheel.slot.smg": "A slot of the weapon wheel, a kind of weapon (submachine guns), shown while the player carries none of it; where its slot is too small for the word, wheel.short.smg stands in",
+      "wheel.slot.special": "A slot of the weapon wheel, a kind of weapon (special weapons), shown while the player carries none of it; where its slot is too small for the word, wheel.short.special stands in",
+      "wheel.slot.thrown": "A slot of the weapon wheel, a kind of weapon (weapons that are thrown: grenades, molotovs), shown while the player carries none of it; where its slot is too small for the word, wheel.short.thrown stands in",
       "wheel.weapons": "The weapon wheel's title"
+    },
+    max: {
+      "wheel.short.fists": 3,
+      "wheel.short.heavy": 3,
+      "wheel.short.melee": 3,
+      "wheel.short.pistol": 3,
+      "wheel.short.shotgun": 3,
+      "wheel.short.smg": 3,
+      "wheel.short.special": 3,
+      "wheel.short.thrown": 3
     }
   };
 
@@ -52134,6 +52203,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           slot: slot3,
           label: spec ? spec.name : T24("slot." + slot3),
           short: T24("slot." + slot3),
+          abbr: T24("short." + slot3),
           disabled: !id,
           color: "#ffe066",
           sub: (rd ? spec.mag ? `${rd.mag} / ${Math.max(0, rd.total - rd.mag)}` : `${rd.total}` : "") + more,
@@ -56258,7 +56328,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "crew.gus.short": "Gus's first name in capitals: on the HUD beside the cash, and as the speaker of the subtitles.",
       "crew.gus.vignette": 'Gus says this when the player switches to him (a subtitle), hands on his hips, to a parking meter that took his coin (a quarter: a 25-cent coin). A joke on the saying "We are not the same", said to a machine as if to a rival.',
       "crew.viv.name": "Viv Okafor, one of the three characters the player plays: a woman, an ex-detective fired from the city police for noticing too much.",
-      "crew.viv.short": "Viv's first name in capitals: on the HUD beside the cash, and as the speaker of the subtitles.",
+      "crew.viv.short": "Viv's first name in capitals: on the HUD beside the cash, as the speaker of the subtitles, and on the phone as the contact who offers the crew's own jobs.",
       "crew.viv.vignette": "Viv says this to herself when the player switches to her (a subtitle), in a booth at the diner. A joke: still a detective at heart, she suspects the cook of lying about the pie."
     },
     names: [
@@ -68860,9 +68930,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       });
       return true;
     }
-    // a giver's name: the gang's, the crew member's, or the planning board
+    // a giver's name: the gang's, the crew member's (Viv's, a line, where the job's place names none of them: she plans
+    // them), or the planning board
     _giverName(m) {
-      return m.gang ? up(gangName(m.gang)) : m.giver && m.giver.at ? up((get("characters", String(m.giver.at).split("-")[0]) || { name: "VIV" }).name) : T109("phone.crew");
+      if (m.gang) return up(gangName(m.gang));
+      if (!(m.giver && m.giver.at)) return T109("phone.crew");
+      const c = get("characters", String(m.giver.at).split("-")[0]);
+      return up(c ? c.name : get("characters", "viv").short);
     }
     _mark(m) {
       const at = giverAt(this.W.city, m);
@@ -69860,6 +69934,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           return {
             id,
             label: ch.name,
+            short: ch.short,
             sub: id === crew.active ? T113("wheel.you") : T113("wheel.where", { place: hood2 ? hood2.name : T113("lowtown"), health: Math.round(m.ped.health) }),
             color: ch.color,
             angle: ANG[id],
@@ -71894,7 +71969,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "dev.about.info.4": "Claude Code (2.1.302 when the run began, 2.1.309 at the slice's end, 2.1.311 at L1-L8's) in Anthropic's managed cloud environment (claude.ai/code remote sessions, started from the Claude desktop app); Linux (Ubuntu 24.04.5 LTS, x86_64); Node.js 22.22.0; headless Chromium (Playwright 1.56.1) for the tests: 141 for the slice, 153 from L1 on; Electron 44.11.6 (44.7.0 until the 52in1 phase took the security release) for the desktop wrapper, run and packed by CI; the game targets desktop browsers",
       "dev.about.info.4.label": "Environment",
       "dev.about.info.5": "AI lab: Anthropic. Effort: max, for the planning and every implementation session of the slice (M0-M13), with ultracode for the fan-outs; xhigh for the run after it (L1-L8, one session), confirmed from its metadata. The exact model is named in each session's chat report (this environment keeps model identifiers out of repository files)",
-      "dev.about.info.5.label": "Model and Effort Level"
+      "dev.about.info.5.label": "Model and Effort Level",
+      "dev.about.licence.1": "MIT License. Copyright (c) 2026 Michael Crosato.",
+      "dev.about.licence.2": 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:',
+      "dev.about.licence.3": "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+      "dev.about.licence.4": 'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.'
     },
     notes: {
       "credits.engine": "A heading on the Credits & About screen: the game engine the game is made with.",
@@ -71913,12 +71992,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var D2 = lines(under2("dev.about"), "dev.about", "credits.lines.json");
   var each2 = (list, id) => Object.fromEntries(list.map((t, i) => [`${id}.${i + 1}`, t]));
   lines({ lines: { "credits.game": GAME.title, ...each2(GAME_CREDIT, "credits.game"), "credits.engine.1": ENGINE_CREDIT[0] } }, "credits", "src/about.js");
-  lines({ lines: { ...each2(SOURCE_INFO.map((r7) => r7[1]), "dev.about.info"), ...Object.fromEntries(SOURCE_INFO.map((r7, i) => [`dev.about.info.${i + 1}.label`, r7[0]])), ...each2(ENGINE_SUMMARY, "dev.about.engine") } }, "dev.about", "src/about.js");
+  lines({ lines: { ...each2(SOURCE_INFO.map((r7) => r7[1]), "dev.about.info"), ...Object.fromEntries(SOURCE_INFO.map((r7, i) => [`dev.about.info.${i + 1}.label`, r7[0]])), ...each2(ENGINE_SUMMARY, "dev.about.engine"), ...each2(ENGINE_CREDIT.slice(1), "dev.about.licence") } }, "dev.about", "src/about.js");
   function creditsScreen(o = {}) {
     return docScreen({ id: "credits", title: T118("title"), full: !!o.full, tapBack: o.tapBack, sections: [
       { title: str(D2("info")), rows: SOURCE_INFO.map((r7, i) => [str(D2(`info.${i + 1}.label`)), str(D2(`info.${i + 1}`))]) },
       { title: str(D2("engine")), lines: ENGINE_SUMMARY.map((t, i) => str(D2(`engine.${i + 1}`))) },
-      { title: str(T118("engine")), lines: [str(T118("engine.1")), ...ENGINE_CREDIT.slice(1)] },
+      { title: str(T118("engine")), lines: [str(T118("engine.1")), ...ENGINE_CREDIT.slice(1).map((t, i) => str(D2(`licence.${i + 1}`)))] },
       // (the licence as it is written)
       { title: str(T118("game")), lines: GAME_CREDIT.map((t, i) => str(T118(`game.${i + 1}`))) }
     ] });
@@ -73476,7 +73555,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "title.proving": "PROVING GROUND",
       "title.settings": "SETTINGS",
       "title.slot": "SLOT {slot}",
-      "title.tagline": "IF IT HAS A MOTOR, IT'S YOURS."
+      "title.tagline": "IF IT HAS A MOTOR, IT'S YOURS.",
+      "title.version": "v{version} • {build}"
     },
     notes: {
       "title.autosave": "Beside CONTINUE on the title menu: the save it would load is the autosave.",
@@ -73495,7 +73575,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "title.proving": "A row in the title's EXTRAS: the Proving Ground, the game's test track and labs.",
       "title.settings": "The title menu: the settings.",
       "title.slot": "Beside CONTINUE on the title menu: the save it would load is in slot {slot} (1, 2 or 3).",
-      "title.tagline": "The game's tagline, under the logo: anything with an engine is yours to steal."
+      "title.tagline": "The game's tagline, under the logo: anything with an engine is yours to steal.",
+      "title.version": "At the top left of the title: the game's version and build as the engine names them ({version}: 0.108.11; {build}: a commit and its date, or dev-build). Keep it as it is: v, the numbers, the build."
     },
     names: ["GRAND THEFT MOTO"]
   };
@@ -73614,7 +73695,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           g.fillRect(0, 0, P25.W, Lg.menu);
           g._c = null;
           drawLogo(P25, Lg.y);
-          const ver = E.versionLabel().replace(" · ", " • ");
+          const ver = str(T130("version", { version: E.version, build: E.build }));
           if (P25.safe[0] + P25.width(ver) + 8 < cx6 - P25.width(T130("grand_theft"), 2) / 2) P25.text(ver, P25.safe[0], P25.safe[1], UI.mute);
         }
       };
@@ -73632,6 +73713,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "attract.card.done_head": "DONE",
       "attract.card.foot_wheel": "ON FOOT  •  AT THE WHEEL",
       "attract.card.howto": "HOW TO PLAY",
+      "attract.card.id": "{id}",
       "attract.card.legend.duchess": "THE DUCHESS",
       "attract.card.legend.lefty": "LEFTY",
       "attract.card.legend.noodles": "NOODLES",
@@ -73661,6 +73743,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "attract.card.done_head": "A column heading on the demo's leaderboard: how much of the game each player has done, in per cent.",
       "attract.card.foot_wheel": "Under the controller on the demo's HOW TO PLAY card: each button's job on foot, then at the wheel of a vehicle.",
       "attract.card.howto": "The title of a card in the demo: a controller drawn with each button's job.",
+      "attract.card.id": "Under the tagline on the demo's title card: the game's id, as the wall and its saves know it ({id}: GrandTheftMoto-5S). Keep it as it is.",
       "attract.card.legend.duchess": "A made-up criminal's nickname on the demo's leaderboard (a legend of the city). Translate it as a nickname, or keep it.",
       "attract.card.legend.lefty": "A made-up criminal's nickname on the demo's leaderboard (a legend of the city). Translate it as a nickname, or keep it.",
       "attract.card.legend.noodles": "A made-up criminal's nickname on the demo's leaderboard (a legend of the city). Translate it as a nickname, or keep it.",
@@ -73817,7 +73900,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const m = lineMore(1), under3 = logoLayout(P25, 0).menu + 24 + m + lineTall(1), foot = clear(o.press, P25.safe[1], P25.safe[3])[1];
     const Lg = drawLogo(P25, Math.max(P25.safe[1] + 6, Math.min(Math.round(P25.H * 0.2), foot - under3)));
     P25.text(T131("tagline"), P25.W / 2, Lg.menu + 10, UI.ink, { align: "center" });
-    P25.text(GAME.id, P25.W / 2, Lg.menu + 24 + m, UI.mute, { align: "center" });
+    P25.text(T131("id", { id: GAME.id }), P25.W / 2, Lg.menu + 24 + m, UI.mute, { align: "center" });
   }
   function drawCard(P25, id, o) {
     P25.fill(0, 0, P25.W, P25.H, "#05030c", 0.86);

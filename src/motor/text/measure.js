@@ -24,8 +24,16 @@ export function cutTo(m, s, w) {
   s = String(s); if (m(s) <= w) return s;
   const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter((E.lang && E.lang.code) || undefined, { granularity: 'grapheme' }).segment(s)].map(g => g.segment) : [...s];
   let k = seg.length - 1; while (k > 1 && m(seg.slice(0, k).join('')) > w) k--;
-  return seg.slice(0, k).join('').trimEnd();
+  return markCut(seg.slice(0, k).join('').trimEnd());
 }
+// the texts the kit cut to their box (U6, LNG-5): the pen records a text drawn as one of them as cut, the screen's own
+// rule where the room can't hold a line, so en-XA's audit lets it end without its ] (record.js, auditBrackets); the
+// last 256, as each frame cuts them again
+const CUTS = new Set();
+/** s, kept as a text cut at its box's edge (cutTo's, and a cut of the kit's own made from it); returns s */
+export function markCut(s) { if (CUTS.size >= 256) CUTS.clear(); CUTS.add(s); return s; }
+/** true when s is a text the kit cut to its box (markCut) */
+export const wasCut = s => CUTS.has(String(s));
 /** true in a right-to-left language (the engine's E.lang.dir, read once its lines have loaded) */
 export function rtl() {
   const L = E.lang; if (!L) return false;

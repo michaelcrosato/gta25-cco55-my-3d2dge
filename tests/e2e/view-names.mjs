@@ -1,7 +1,8 @@
 // The views' names in the player's language (U6, LNG-1): the HUD's where line names the view (ISO, TOP-DOWN, MODE 7,
 // CHASE), and each is a line (src/motor/render/view-manager.lines.json, depth/*.lines.json). In ar-XB every letter of a
 // line is drawn in Arabic, so an English view name on the screen is one drawn from text that never went through E.t.
-// The page in ar-XB, its font hooked, the four views turned through by their key (V), what each frame draws read.
+// The page in ar-XB (its <html lang> says so: LNG-3), its font hooked, the four views turned through by their key (V),
+// what each frame draws read.
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,6 +14,8 @@ try {
   page.on('pageerror', e => errors.push(String(e)));
   await page.goto(pathToFileURL(resolve('dist/index.html')).href + '?lang=ar-XB#play');
   await page.waitForFunction(() => window.__gtm && window.__gtm.ready, null, { timeout: 30000 });
+  const lang = await page.evaluate(() => document.documentElement.lang);   // (LNG-3: the page's <html lang> set to the language shown)
+  ok('<html lang> is ar-XB', lang === 'ar-XB', lang);
   await page.evaluate(() => { const E = window.__gtm.motor.E, o = E.font.text; window.__drawn = new Set(); E.font.text = function (g, s, ...a) { window.__drawn.add(String(s)); return o.call(this, g, s, ...a); }; });
   const seen = [];
   for (let i = 0; i < 4; i++) {

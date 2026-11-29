@@ -3,7 +3,9 @@
 // write it as they draw; tools/ui-audit.mjs reads it back through the console handle (window.__gtm.ui.record()) and
 // checks the screen against the rules: the focus visible, six items a page at most, no text under the UI's own
 // scale, every glyph resolved, nothing outside the safe area, no two texts over each other, and each row's label at
-// its start (its right in a right-to-left language).
+// its start (its right in a right-to-left language); and in a test language its own rule (U6, LNG-5): en-XA's lines
+// each in their brackets, none cut but where the kit cut it to its box (auditBrackets), zh-XC's words with no ? the
+// English lacks and no U+FFFD (auditMarks).
 export class UIRecord {
   constructor() { this.begin(480, 270, [0, 0, 480, 270]); }
   /** a fresh frame: its size and safe area in UI pixels, and the language's direction ('ltr' | 'rtl') */
@@ -22,6 +24,54 @@ export class UIRecord {
   tab(boxes) { const row = this.tabRows++; this.tabs.push(...boxes.map(b => ({ ...b, row }))); }
   /** the frame as plain data */
   snapshot() { return { W: this.W, H: this.H, safe: this.safe, dir: this.dir, screen: this.screen, texts: this.texts, prompts: this.prompts, focus: this.focus, lists: this.lists, rects: this.rects, tabs: this.tabs }; }
+}
+
+// (what a text reads as words: a prompt's glyph tokens left out, each a button's pill; a line's start for a message)
+const WORDS = s => String(s).replace(/\{[^{}]*\}/g, ' '), LETTER = /\p{L}/u, clip = s => String(s).slice(0, 40);
+/** en-XA's rule (U6, LNG-5; AI Hub Languages v1's test languages: "plain text on screen is a line missing from the list;
+ *  a missing ] is a box that cuts text off"): en-XA draws every line in its brackets, [Stáy óñ my wíñg ······], so the
+ *  frame's words outside them are text that never went through E.t, a ] without its [ is a line whose start was cut, and
+ *  a [ never closed a line cut where its box ran out. The frame's texts and prompts in their drawing order: a line
+ *  wrapped over rows is drawn row after row, its [ on the first and its ] on the last, and a row that starts a [ while
+ *  another is open shows the open one cut. As --latin reads ar-XB's: a text without a letter (a number alone, a time, a
+ *  page count) has no words to judge, and key(s) a key's own name in its pill or on a row (W, ENTER, OPTIONS: the
+ *  keyboard's labels and the makers' printed names) is left out; the world's signs are no text of the UI layer's. A
+ *  text the kit's cutTo cut (its record's cut) may end open: a cut at its box's edge, where the room can't hold the
+ *  line, is that screen's rule (a name beside a page count, a capped tab, a card title's second line); a row of a line
+ *  paged over two pages (before, after: a document's) starts inside its brackets or ends inside them */
+export function auditBrackets(R, key = () => false) {
+  const bad = [], runs = [...(R.texts || []), ...(R.prompts || [])].sort((a, b) => a.n - b.n);
+  let depth = 0, open = null;
+  const cut = t => { if (!t.cut) bad.push(`"${clip(t.s)}": a line cut, its ] never drawn`); };
+  for (const t of runs) {
+    const s = WORDS(t.s); if (key(s.trim())) continue;
+    if (t.before && !depth) { depth = 1; open = t; }   // (a line's rows paged over two pages: its [ on the page before)
+    let plain = false, tail = false, first = true;
+    for (const ch of s) {
+      if (ch === '[') { if (depth && first && open !== t) { cut(open); depth = 0; } if (!depth) open = t; depth++; }
+      else if (ch === ']') { if (depth) { if (!--depth) open = null; } else tail = true; }
+      else if (!depth && LETTER.test(ch)) plain = true;
+      if (!/\s/.test(ch)) first = false;
+    }
+    if (depth && (t.cut || t.after)) { depth = 0; open = null; }   // (cut at its box's edge, or going on over the page: the next text starts afresh)
+    if (plain) bad.push(`"${clip(t.s)}": not a line (words outside its brackets)`);
+    if (tail) bad.push(`"${clip(t.s)}": a line's end without its [`);
+  }
+  if (depth && open) cut(open);
+  return bad;
+}
+/** zh-XC's rule (U6, LNG-5; the test languages: "? or empty boxes mean a font without a fallback"): zh-XC writes a line's
+ *  ? as ？, so a ? in the frame's words is one the English line lacks, a stand-in for letters a font could not draw or a
+ *  value given as text; and no U+FFFD, a letter lost on its way to the screen. A text with Latin letters in it is the
+ *  English as it is (no line: en-XA's rule and --latin find it), its ? the English's own */
+export function auditMarks(R) {
+  const bad = [];
+  for (const t of [...(R.texts || []), ...(R.prompts || [])]) {
+    const s = WORDS(t.s);
+    if (s.includes('\uFFFD')) bad.push(`"${clip(t.s)}": U+FFFD drawn, a letter lost`);
+    if (s.includes('?') && !/[A-Za-z]/.test(s)) bad.push(`"${clip(t.s)}": a ? the English lacks`);
+  }
+  return bad;
 }
 
 // (what a later panel hides: a hold-up's ring is no panel)

@@ -14,7 +14,7 @@
 // and its value at its left, the tabs and the cards from the right, a slider filling from the right.
 import { E } from '../engine.js';
 import { str, up, lines } from '../text/lines.js';
-import { lineMore, lineTall, lineStep, rtl, cutTo } from '../text/measure.js';
+import { lineMore, lineTall, lineStep, rtl, cutTo, markCut, wasCut } from '../text/measure.js';
 import { wrapBy } from '../text/wrap.js';
 import { drawPrompt, promptWidth, parsePrompt, deviceOf } from '../input/prompts.js';
 import LINES from './tenfoot.lines.json' with { type: 'json' };
@@ -63,7 +63,9 @@ export class Pen {
   get rtl() { return rtl(); }
   /** text at (x, y) (its top left; align 'center' or 'right' moves it); o: { scale, align, wrap, outline, shadow, plate
    *  (a dark plate behind it: true, or its colour), box ([x0, x1]: the box it is laid in, x as English reads it; in a
-   *  right-to-left language mirrored in it, and its alignment with it: a label at the box's left starts at its right) } */
+   *  right-to-left language mirrored in it, and its alignment with it: a label at the box's left starts at its right),
+   *  before, after (a row of a line paged over two pages: the line began on the page before, goes on over the page) }.
+   *  A text the kit cut to its box (cutTo) is recorded as cut; before and after as given (the audit's en-XA rule) */
   text(s, x, y, color = UI.ink, o = {}) {
     s = str(s);   // (a Line in the player's language: U6)
     const flip = !!o.box && this.rtl, align = flip ? FLIP[o.align] : o.align, pad = o.box ? x - o.box[0] : 0; if (flip) x = o.box[0] + o.box[1] - x;
@@ -71,7 +73,8 @@ export class Pen {
     const w = r ? r.w : E.font.width(String(s), { scale }), h = r ? r.h : 7 * scale, x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
     if (o.plate) { this.g.fillStyle = o.plate === true ? 'rgba(5,3,12,.55)' : o.plate; this.g.fillRect(Math.round(x0) - 3, Math.round(y) - 2, Math.round(w) + 6, Math.round(h) + 4); }
     this.g.drawImage(t.cv, Math.round(x) - t.ax, Math.round(y) - t.ay);
-    this.rec.text(String(s), Math.round(x0), y, w, h, scale, 'normal', o.box && (!o.align || o.align === 'left') ? { box: o.box, start: pad } : null);
+    const at = o.box && (!o.align || o.align === 'left') ? { box: o.box, start: pad } : null, cut = wasCut(s), more = cut || o.before || o.after;
+    this.rec.text(String(s), Math.round(x0), y, w, h, scale, 'normal', more ? { ...at, ...(cut && { cut }), ...(o.before && { before: true }), ...(o.after && { after: true }) } : at);
     return { w, h };
   }
   width(s, scale = 1) { return E.font.width(str(s), { scale }); }
@@ -122,7 +125,7 @@ export class Pen {
   pagesWidth(page, pages) { return pages > 1 ? this.width(pageCount(page, pages)) : 0; }
 }
 /** s cut to w at its last whole word where the cut falls inside one and an earlier space leaves some, else cutTo's */
-function cutWords(m, s, w) { const c = cutTo(m, s, w), sp = c.lastIndexOf(' '); return c.length < s.length && s[c.length] !== ' ' && sp > 0 ? c.slice(0, sp) : c; }
+function cutWords(m, s, w) { const c = cutTo(m, s, w), sp = c.lastIndexOf(' '); return c.length < s.length && s[c.length] !== ' ' && sp > 0 ? markCut(c.slice(0, sp)) : c; }
 /** "2/4" as a Line (ui.pages): a page and the pages, one run of numbers */
 export const pageCount = (page, pages) => T('pages', { page: String(page + 1), pages: String(pages) });
 

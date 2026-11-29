@@ -31,7 +31,7 @@ export class WeaponWheel {
     const inv = p.inv, items = WHEEL_SLOTS.map(slot => {
       const id = slot === 'fists' ? 'fists' : inv.slots[slot], spec = id && get('weapons', id), rd = id && inv.rounds(id);
       const n = slot === 'fists' ? 1 : inv.inSlot(slot).length, more = n > 1 ? `  ${inv.inSlot(slot).indexOf(id) + 1}/${n}` : '';
-      return { id: id || slot, slot, label: spec ? spec.name : T('slot.' + slot), short: T('slot.' + slot), disabled: !id, color: '#ffe066',
+      return { id: id || slot, slot, label: spec ? spec.name : T('slot.' + slot), short: T('slot.' + slot), abbr: T('short.' + slot), disabled: !id, color: '#ffe066',
         sub: (rd ? (spec.mag ? `${rd.mag} / ${Math.max(0, rd.total - rd.mag)}` : `${rd.total}`) : '') + more,
         icon: (g, x, y, r, on) => { if (!spec) return; if (spec.model) drawWeaponIcon(g, spec.model, x, y, r / 7, on ? {} : { color: '#9a90b8' }); else drawFistIcon(g, x, y, r / 9); } };
     });

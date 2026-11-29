@@ -29,9 +29,10 @@ const STEPS = [
   ['e2e cross-runtime', 'node', ['tests/e2e/cross-runtime.mjs']],   // (D33: one seed, the same game headless and in Chromium)
   ['e2e window', 'node', ['tests/e2e/window.mjs']],   // (PLAN-52IN1.md U2, CAT-4: the picture reaches every edge at every shape)
   ['e2e sharp mode 7 resize', 'node', ['tests/e2e/sharp-resize.mjs']],   // (CAT-4: Sharp MODE 7's scale follows a resize, as a fresh page at each shape)
-  ['e2e 52in1 harness', 'node', ['tests/e2e/hub-harness.mjs']],
-  ['e2e en ledger', 'node', ['tests/e2e/en-ledger.mjs']],
-  ['e2e view names (52in1 languages)', 'node', ['tests/e2e/view-names.mjs']],   // (U6, LNG-1: the HUD names the view in the player's language: ar-XB, four views)   // (PLAN-52IN1.md U6: the English drawn at every stop of the UI audit's pad walk, as recorded)   // (PLAN-52IN1.md U4, SES-9: the hub's own conformance run, as its hub-check plays the game)
+  ['e2e 52in1 harness', 'node', ['tests/e2e/hub-harness.mjs']],   // (PLAN-52IN1.md U4, SES-9: the hub's own conformance run, as its hub-check plays the game)
+  ['e2e en ledger', 'node', ['tests/e2e/en-ledger.mjs']],   // (PLAN-52IN1.md U6: the English drawn at every stop of the UI audit's pad walk, as recorded)
+  ['e2e view names (52in1 languages)', 'node', ['tests/e2e/view-names.mjs']],   // (U6, LNG-1: the HUD names the view in the player's language: ar-XB, four views; LNG-3: its <html lang>)
+  ['e2e L stations (52in1 languages)', 'node', ['tests/e2e/l-stations.mjs']],   // (U6, D59: the L's prompts name each station by its line, never its English identity: ar-XB)
   ['engine check', 'node', ['vendor/my-3d2dge/tools/check.mjs', 'dist/index.html', '--seconds', '3', '--out', 'check-output']],
   ['engine check (bank)', 'node', ['vendor/my-3d2dge/tools/check.mjs', 'dist/index.html#interior/bank', '--seconds', '3', '--out', 'check-output/bank']],
 ];
@@ -46,6 +47,12 @@ const FULL = [   // heavy suites join here milestone by milestone (PLAN.md 6.3)
   ['ui audit (pad, keys, mouse at 1080p and 720p)', 'node', ['tools/ui-audit.mjs']],   // (PLAN.md 8.18: every screen by each device alone)
   ['ui audit (HUD size Huge, by pad: 320 x 180)', 'node', ['tools/ui-audit.mjs', '--hud', '2', '--sizes', '1280x720', '--passes', 'pad']],   // (the tightest the layer gets: FAN-OUT B)
   ['ui audit (21:9 and upright, by pad)', 'node', ['tools/ui-audit.mjs', '--sizes', '2560x1080,1080x1920', '--passes', 'pad']],   // (PLAN-52IN1.md U2, CAT-4: every screen at the shapes the wall opens it in)
+  // (PLAN-52IN1.md 3.4, LNG-5 and DoD 2: the language walks, every screen by pad in each of AI Hub Languages v1's test
+  // languages, the 10-foot rules and each one's own: en-XA, no plain text and no cut bracket; zh-XC, no ? the English
+  // lacks and no U+FFFD; ar-XB, right to left, and no Latin letter that is not a line or a key's own name)
+  ['ui audit in en-XA (by pad)', 'node', ['tools/ui-audit.mjs', '--lang', 'en-XA', '--passes', 'pad', '--sizes', '1920x1080,1280x720']],
+  ['ui audit in zh-XC (by pad)', 'node', ['tools/ui-audit.mjs', '--lang', 'zh-XC', '--passes', 'pad', '--sizes', '1920x1080,1280x720']],
+  ['ui audit in ar-XB (by pad, --latin)', 'node', ['tools/ui-audit.mjs', '--lang', 'ar-XB', '--latin', '--passes', 'pad', '--sizes', '1920x1080,1280x720']],
   ['52in1 harness (3 and 4 players)', 'node', ['tests/e2e/hub-harness.mjs', '--players', '3,4']],   // (PLAN-52IN1.md 3.3: test:full adds the counts hub-check plays beyond npm test's)
   ['52in1 harness (every moment once)', 'node', ['tests/e2e/hub-harness.mjs', '--each-moment']],   // (PLAN-52IN1.md 3.3: each moment by &moment=, three to a round)
   ['screenshot matrix', 'node', ['tools/shot-matrix.mjs', '--views', 'iso,top,side7', '--out', 'check-output/shots']],   // (PLAN.md 10: each neighbourhood, time and view drawn without an error)

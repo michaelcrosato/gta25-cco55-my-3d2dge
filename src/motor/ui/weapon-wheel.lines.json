@@ -1,5 +1,13 @@
 {
   "lines": {
+    "wheel.short.fists": "FIS",
+    "wheel.short.heavy": "HEA",
+    "wheel.short.melee": "MEL",
+    "wheel.short.pistol": "PIS",
+    "wheel.short.shotgun": "SHO",
+    "wheel.short.smg": "SMG",
+    "wheel.short.special": "SPE",
+    "wheel.short.thrown": "THR",
     "wheel.slot.fists": "FISTS",
     "wheel.slot.heavy": "HEAVY",
     "wheel.slot.melee": "MELEE",
@@ -11,14 +19,32 @@
     "wheel.weapons": "WEAPONS"
   },
   "notes": {
-    "wheel.slot.fists": "A slot of the weapon wheel, a kind of weapon (bare fists), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.heavy": "A slot of the weapon wheel, a kind of weapon (heavy weapons: a rocket launcher, a minigun), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.melee": "A slot of the weapon wheel, a kind of weapon (hand weapons: a bat, a knife), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.pistol": "A slot of the weapon wheel, a kind of weapon (pistols), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.shotgun": "A slot of the weapon wheel, a kind of weapon (shotguns), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.smg": "A slot of the weapon wheel, a kind of weapon (submachine guns), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.special": "A slot of the weapon wheel, a kind of weapon (special weapons), shown while the player carries none of it; where the slot is small, its first three letters",
-    "wheel.slot.thrown": "A slot of the weapon wheel, a kind of weapon (weapons that are thrown: grenades, molotovs), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.short.fists": "wheel.slot.fists (bare fists) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.heavy": "wheel.slot.heavy (heavy weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.melee": "wheel.slot.melee (hand weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.pistol": "wheel.slot.pistol (pistols) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.shotgun": "wheel.slot.shotgun (shotguns) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.smg": "wheel.slot.smg (submachine guns) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.special": "wheel.slot.special (special weapons) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.short.thrown": "wheel.slot.thrown (weapons that are thrown) in three letters at most, a short form of the word: shown in its slot of the weapon wheel where the word does not fit (in English, at the largest HUD size alone)",
+    "wheel.slot.fists": "A slot of the weapon wheel, a kind of weapon (bare fists), shown while the player carries none of it; where its slot is too small for the word, wheel.short.fists stands in",
+    "wheel.slot.heavy": "A slot of the weapon wheel, a kind of weapon (heavy weapons: a rocket launcher, a minigun), shown while the player carries none of it; where its slot is too small for the word, wheel.short.heavy stands in",
+    "wheel.slot.melee": "A slot of the weapon wheel, a kind of weapon (hand weapons: a bat, a knife), shown while the player carries none of it; where its slot is too small for the word, wheel.short.melee stands in",
+    "wheel.slot.pistol": "A slot of the weapon wheel, a kind of weapon (pistols), shown while the player carries none of it; where its slot is too small for the word, wheel.short.pistol stands in",
+    "wheel.slot.shotgun": "A slot of the weapon wheel, a kind of weapon (shotguns), shown while the player carries none of it; where its slot is too small for the word, wheel.short.shotgun stands in",
+    "wheel.slot.smg": "A slot of the weapon wheel, a kind of weapon (submachine guns), shown while the player carries none of it; where its slot is too small for the word, wheel.short.smg stands in",
+    "wheel.slot.special": "A slot of the weapon wheel, a kind of weapon (special weapons), shown while the player carries none of it; where its slot is too small for the word, wheel.short.special stands in",
+    "wheel.slot.thrown": "A slot of the weapon wheel, a kind of weapon (weapons that are thrown: grenades, molotovs), shown while the player carries none of it; where its slot is too small for the word, wheel.short.thrown stands in",
     "wheel.weapons": "The weapon wheel's title"
+  },
+  "max": {
+    "wheel.short.fists": 3,
+    "wheel.short.heavy": 3,
+    "wheel.short.melee": 3,
+    "wheel.short.pistol": 3,
+    "wheel.short.shotgun": 3,
+    "wheel.short.smg": 3,
+    "wheel.short.special": 3,
+    "wheel.short.thrown": 3
   }
 }

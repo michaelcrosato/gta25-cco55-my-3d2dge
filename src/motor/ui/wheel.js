@@ -3,12 +3,13 @@
 // and letting go of the button that opened it picks it; d-pad and arrow taps step round it. The game slows while it is
 // open (TUNE.wheelSlow, the scene applies it) and the slot under the stick shows its name and detail in the middle.
 //   wheel.show(items, selectedIndex)  ·  wheel.update(dt, { dir: [x, y], step: -1 | 0 | 1 })  ·  wheel.draw(pen) (the UI layer)
-//   item: { id, label, short (shown in its slot where it has no icon), sub, color, disabled, angle (its own place on
-//   the ring), icon(g, x, y, r, selected) }; a label, short, sub or title is text or a Line (U6)
+//   item: { id, label, short (shown in its slot where it has no icon), abbr (short's short form, where the slot is too
+//   small for it), sub, color, disabled, angle (its own place on the ring), icon(g, x, y, r, selected) }; a label, short,
+//   abbr, sub or title is text or a Line (U6)
 import { E } from '../engine.js';
 import { knob } from '../core/tune.js';
-import { up, fit, lines } from '../text/lines.js';
-import { lineMore } from '../text/measure.js';
+import { up, lines } from '../text/lines.js';
+import { lineMore, cutTo } from '../text/measure.js';
 import LINES from './wheel.lines.json' with { type: 'json' };
 
 const T = lines(LINES, 'wheel');   // (its words: wheel.lines.json, U6)
@@ -48,7 +49,10 @@ export class Wheel {
       E.px.disc(g, x, y, r + 2, on ? (it.color || '#ffe066') : '#3a3450');
       E.px.disc(g, x, y, r, it.disabled ? '#16121e' : on ? '#2e2440' : '#221c30');
       if (it.icon && !it.disabled) it.icon(g, x, y, r, on);
-      else { const l = up(it.short || it.label || ''), t = P.width(l) <= r * 2 - 4 ? l : fit(l, 3); P.text(t, x, y - 3 - (lineMore(1) >> 1), it.disabled ? '#4a4060' : '#e8e0ff', { align: 'center', outline: false }); }
+      else {   // (its word where the slot holds it, else its short form (abbr: a line of its own), cut to the slot where even that is too wide)
+        const room = r * 2 - 4, l = up(it.short || it.label || ''), a = P.width(l) <= room ? l : it.abbr ? up(it.abbr) : l, t = P.width(a) <= room ? a : cutTo(q => P.width(q), a, room);
+        P.text(t, x, y - 3 - (lineMore(1) >> 1), it.disabled ? '#4a4060' : '#e8e0ff', { align: 'center', outline: false });
+      }
     }
     const it = this.current, m = lineMore(1);   // (the middle's three lines apart by the font's: U6 P7)
     if (this.title) P.text(this.title, cx, cy + 20 + m, '#8a80a8', { align: 'center' });

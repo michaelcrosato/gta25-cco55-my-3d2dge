@@ -180,7 +180,7 @@ export const PLAY = {
       const ANG = { dex: Math.PI, viv: -Math.PI / 2, gus: 0 };
       const items = crew.order.map(id => {
         const m = crew.member(id), ch = chOf(id), hood = city.hoodAtPoint(m.ped.x, m.ped.y), ok = crew.canSwitch(id, { wanted: stars() });
-        return { id, label: ch.name, sub: id === crew.active ? T('wheel.you') : T('wheel.where', { place: hood ? hood.name : T('lowtown'), health: Math.round(m.ped.health) }), color: ch.color, angle: ANG[id], disabled: id !== crew.active && !ok.ok,
+        return { id, label: ch.name, short: ch.short, sub: id === crew.active ? T('wheel.you') : T('wheel.where', { place: hood ? hood.name : T('lowtown'), health: Math.round(m.ped.health) }), color: ch.color, angle: ANG[id], disabled: id !== crew.active && !ok.ok,
           icon: (g, x, y, r) => { const s = Math.round(r * 1.6); m.ped.rig.portrait(g, Math.round(x - s / 2), Math.round(y - s / 2), s, { frame: false, bg: null }); } };
       });
       return { items, sel: Math.max(0, crew.order.indexOf(crew.active)) };

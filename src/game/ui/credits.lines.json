@@ -20,7 +20,11 @@
     "dev.about.info.4": "Claude Code (2.1.302 when the run began, 2.1.309 at the slice's end, 2.1.311 at L1-L8's) in Anthropic's managed cloud environment (claude.ai/code remote sessions, started from the Claude desktop app); Linux (Ubuntu 24.04.5 LTS, x86_64); Node.js 22.22.0; headless Chromium (Playwright 1.56.1) for the tests: 141 for the slice, 153 from L1 on; Electron 44.11.6 (44.7.0 until the 52in1 phase took the security release) for the desktop wrapper, run and packed by CI; the game targets desktop browsers",
     "dev.about.info.4.label": "Environment",
     "dev.about.info.5": "AI lab: Anthropic. Effort: max, for the planning and every implementation session of the slice (M0-M13), with ultracode for the fan-outs; xhigh for the run after it (L1-L8, one session), confirmed from its metadata. The exact model is named in each session's chat report (this environment keeps model identifiers out of repository files)",
-    "dev.about.info.5.label": "Model and Effort Level"
+    "dev.about.info.5.label": "Model and Effort Level",
+    "dev.about.licence.1": "MIT License. Copyright (c) 2026 Michael Crosato.",
+    "dev.about.licence.2": "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:",
+    "dev.about.licence.3": "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+    "dev.about.licence.4": "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
   },
   "notes": {
     "credits.engine": "A heading on the Credits & About screen: the game engine the game is made with.",

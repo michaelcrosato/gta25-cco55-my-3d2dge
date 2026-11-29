@@ -100,7 +100,7 @@ def('scenes', 'title', {
         const cx = P.W / 2, Lg = logoLayout(P), g = P.g, band = g.createLinearGradient(0, 0, 0, Lg.menu);
         P.shade(.25); band.addColorStop(0, 'rgba(5,3,12,.6)'); band.addColorStop(1, 'rgba(5,3,12,0)'); g.fillStyle = band; g.fillRect(0, 0, P.W, Lg.menu); g._c = null;   // (the city quieter behind the logo)
         drawLogo(P, Lg.y);
-        const ver = E.versionLabel().replace(' · ', ' • ');
+        const ver = str(T('version', { version: E.version, build: E.build }));   // (E.versionLabel()'s, a line: U6, LNG-5)
         if (P.safe[0] + P.width(ver) + 8 < cx - P.width(T('grand_theft'), 2) / 2) P.text(ver, P.safe[0], P.safe[1], UI.mute);   // (where it clears the logo: not at the largest HUD sizes)
       },
     };
