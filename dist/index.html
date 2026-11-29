@@ -55970,7 +55970,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.saves = o.saves || makeSaves();
       this.demo = !!o.demo;
       this.lab = !!o.lab;
-      this.saves.locked = this.demo || this.lab || !!o.round;
+      this.round = !!o.round;
+      this.saves.locked = this.demo || this.lab || this.round;
       this.god = !!o.god;
       this._godRides = /* @__PURE__ */ new Set();
       const W31 = this.W, fund = { get: () => W31.crew.fund, add: (n, why) => {
@@ -56107,8 +56108,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (st2 && st2.ok) this.pop("STUNT  " + st2.name.toUpperCase(), st2.score + " PTS", "#5af0ff");
         return I;
       }
-      if (this.R.state === "failed" && !ctx.down && !this.card) this._blown();
-      if (this.R.state === "passed" && !this.card) this._jobDone();
+      if (this.R.state === "failed" && !ctx.down && !this.card && !this.round) this._blown();
+      if (this.R.state === "passed" && !this.card && !this.round) this._jobDone();
       if (this.R.choosing && !this.card && !this.R.picked) this._choice();
       if (!this.lab) this.events.update(dt, { free: !this.R.active && !ctx.inside, hold: !!this.card, player: p });
       const v = p.seat && p.seat.vehicle;
@@ -57644,7 +57645,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         }
       };
       function openPause(reason, tab) {
-        if (demo || U2.isOpen || !career) return false;
+        if (demo || U2.isOpen || !career || session && session.ended) return false;
         U2.open(pauseScreen(app2, pauseView, { reason, tab }));
         return true;
       }
@@ -57652,7 +57653,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         // (the engine pauses on its own only for what it alone sees: the page hidden, the window left, a controller
         // unplugged; the pause button is ours, read in the step, so a pause is a step's input like any other)
         get pausable() {
-          return !demo && !U2.isOpen && !(career && career.busy) && !game2.input.pressed("pause");
+          return !demo && !U2.isOpen && !(career && career.busy) && !(session && session.ended) && !game2.input.pressed("pause");
         },
         openPause: (reason) => openPause(reason),
         pauseScreen: (tab) => pauseScreen(app2, pauseView, { tab }),
@@ -57775,6 +57776,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             report = (timeUp = false) => session.result(round.result(career.R, { timeUp, time: session.time() }));
             session.onTimeUp = () => report(true);
             session.onEnd = () => {
+              U2.closeAll();
+              try {
+                game2.audio.mute(true);
+              } catch (e) {
+              }
               if (sound) {
                 sound.dispose();
                 sound = null;

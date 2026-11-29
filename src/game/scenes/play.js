@@ -389,11 +389,11 @@ export const PLAY = {
       player: () => { const p = hero(), v = p.seat && p.seat.vehicle; return v ? { x: v.x, y: v.y, facing: v.heading } : { x: p.x, y: p.y, facing: p.mover.facing }; },
       quitToTitle: () => { U.closeAll(); game.go('title'); },
       get dev() { return devOn && !demo && !session ? () => { U.closeAll(); openDev(); } : null; } };
-    function openPause(reason, tab) { if (demo || U.isOpen || !career) return false; U.open(pauseScreen(app, pauseView, { reason, tab })); return true; }
+    function openPause(reason, tab) { if (demo || U.isOpen || !career || (session && session.ended)) return false; U.open(pauseScreen(app, pauseView, { reason, tab })); return true; }
     return {
       // (the engine pauses on its own only for what it alone sees: the page hidden, the window left, a controller
       // unplugged; the pause button is ours, read in the step, so a pause is a step's input like any other)
-      get pausable() { return !demo && !U.isOpen && !(career && career.busy) && !game.input.pressed('pause'); },
+      get pausable() { return !demo && !U.isOpen && !(career && career.busy) && !(session && session.ended) && !game.input.pressed('pause'); },
       openPause: reason => openPause(reason),
       pauseScreen: tab => pauseScreen(app, pauseView, { tab }),   // (the pause as a screen, for the Proving Ground's UI gallery)
       // (the attract mode's hold on it: the career, where the camera looks, the stars, the interior)
@@ -457,7 +457,9 @@ export const PLAY = {
         if (session) {   // reported as it goes; once when it's over; at once at the hub's time-up; nothing after its end
           report = (timeUp = false) => session.result(round.result(career.R, { timeUp, time: session.time() }));
           session.onTimeUp = () => report(true);
-          session.onEnd = () => { if (sound) { sound.dispose(); sound = null; } if (haptics) haptics.dispose(); haptics = null; };   // (the world held from then on: update's hold)
+          // (the hub's end: no input and no sound from then on, SES-5: every screen closed, the game's audio muted, the world
+          // held by update's hold and no pause to open)
+          session.onEnd = () => { U.closeAll(); try { game.audio.mute(true); } catch (e) { /* no audio */ } if (sound) { sound.dispose(); sound = null; } if (haptics) haptics.dispose(); haptics = null; };
         }
         if (carry) arrive(carry);
         expose('career', career); expose('pilot', f => { pilot = f || null; }); expose('context', () => (cab ? 'arcade' : hero().seat ? 'vehicle' : 'onFoot')); expose('sound', sound); expose('radio', radio);   // (context: the controls in use, for a pad pilot)

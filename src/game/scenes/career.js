@@ -35,7 +35,8 @@ export class Career {
    *  hold-ups, no cards, nothing ever written), round (a 52in1 round's: nothing written) } */
   constructor(o) {
     this.app = o.app; this.W = o.world; this.save = o.save || normalizeSave(blankSave()); this.saves = o.saves || makeSaves(); this.demo = !!o.demo; this.lab = !!o.lab;   // (lab: a district the career doesn't play, the Proving Ground's: free roam alone, no tokens, hold-ups or random events)
-    this.saves.locked = this.demo || this.lab || !!o.round;   // (neither the demo nor a lab ever writes: PLAN.md 7.8, 8.19; nor a 52in1 round, PLAN-52IN1.md U4)
+    this.round = !!o.round;   // (a 52in1 round: PLAN-52IN1.md U4; its end is the hub's)
+    this.saves.locked = this.demo || this.lab || this.round;   // (neither the demo nor a lab ever writes: PLAN.md 7.8, 8.19; nor a round)
     /** god (?god=1, the bot tools' --god: D29): the crew take no harm, nor what they drive, and their guns never run dry */
     this.god = !!o.god; this._godRides = new Set();
     const W = this.W, fund = { get: () => W.crew.fund, add: (n, why) => { W.crew.fund = Math.max(0, W.crew.fund + n); BUS.emit('cash', { amount: n, reason: why }); } };
@@ -108,8 +109,10 @@ export class Career {
     if (this.card) I = clearIntent(I);   // (the card's own input is the screens': MOTOR's step wrapper gave it first)
     this.R.update(dt);   // (WRECKED or NABBED fails the job at once; JOB BLOWN waits for the card)
     if (this.demo) { const v = p.seat && p.seat.vehicle, st = this.stunts.update(dt, v && v.driver === p ? v : null); if (st && st.ok) this.pop('STUNT  ' + st.name.toUpperCase(), st.score + ' PTS', '#5af0ff'); return I; }   // (the attract mode: its director sees a reel's end; a stunt still shows)
-    if (this.R.state === 'failed' && !ctx.down && !this.card) this._blown();
-    if (this.R.state === 'passed' && !this.card) this._jobDone();
+    // (in a 52in1 round no JOB BLOWN or JOB DONE: nothing to retry or quit, no screen after it; the play scene reports the
+    // job's end to the hub and holds the world, SES-7, SES-8)
+    if (this.R.state === 'failed' && !ctx.down && !this.card && !this.round) this._blown();
+    if (this.R.state === 'passed' && !this.card && !this.round) this._jobDone();
     if (this.R.choosing && !this.card && !this.R.picked) this._choice();
     if (!this.lab) this.events.update(dt, { free: !this.R.active && !ctx.inside, hold: !!this.card, player: p });
     // free roam: the givers, the starts, the shops, the properties, the safehouse; the stunts and the tokens always

@@ -113,3 +113,25 @@ test('moments (U5): straight into the moment the welcome names, set up from the 
   const r2 = I.calls.find(c => c[0] === 'result'); assert.ok(r2 && r2[1].won === false, 'failed at the time-up: ' + JSON.stringify(r2));
   idle.game.dispose && idle.game.dispose();
 });
+
+test('a round\'s job ends with no card over it: no JOB BLOWN (no retry, no quit) and no JOB DONE; reported once, held (SES-7, SES-8: the round\'s end is the hub\'s)', async () => {
+  for (const end of ['fail', 'pass']) {
+    const H = fakeHub({ seed: 4242 }), { game, gtm } = await inRound(H), R = gtm.career.R, U = gtm.ui.screens;
+    H.clock = 0; game.advance(2); assert.equal(R.state, 'running');
+    if (end === 'fail') R.fail('time'); else R.pass();
+    game.advance(.5);
+    assert.equal(H.count('result'), 1, end + ': reported');
+    assert.equal(U.isOpen, false, `${end}: no card over the round (${U.top ? U.top.id : ''})`);
+    assert.equal(R.state, end === 'fail' ? 'failed' : 'passed', end + ': nothing to retry or quit');
+    game.dispose && game.dispose();
+  }
+});
+test('after the hub\'s end the game takes no input and its sound stops: the screens closed, the audio muted, no pause (SES-5)', async () => {
+  const H = fakeHub({ seed: 4242 }), { game, gtm } = await inRound(H), U = gtm.ui.screens;
+  H.clock = 0; game.advance(2);
+  assert.equal(game.scene.openPause('focus'), true, 'the pause opens while the round runs'); assert.equal(U.isOpen, true);
+  H.fire('end', { reason: 'time', standings: [] }); game.advance(.2);
+  assert.equal(U.isOpen, false, 'the screens closed at the end'); assert.equal(game.audio.muted, true, 'the game\'s sound off');
+  assert.equal(game.scene.pausable, false, 'the engine\'s auto-pause has nothing to open'); assert.equal(game.scene.openPause('focus'), false, 'nor the pause');
+  game.dispose && game.dispose();
+});
