@@ -25,6 +25,10 @@ knob('Attract', 'attractSeed', 'The demo\'s first seed', 2600, 1, 999999, 1, 'Th
 knob('Attract', 'attractTapNote', 'A kiosk\'s note at most every', 30, 5, 120, 1, 'Seconds between BEST WITH A CONTROLLER notes when the screen is tapped');
 const CARDS = ['title', 'howto', 'wanted'], FADE = .35, KIOSK_LEFT = 45, VIEWS = ['auto', 'iso', 'top', 'side7'];
 
+/** LOWTOWN'S MOST WANTED's records from the save store's list: each slot's place (its label), or its slot, with its
+ *  completion and cash (the card writes the name in capitals, 18 letters at most); a slot that won't read, (DAMAGED) */
+export const wantedRecords = list => list.map(r => ({ name: r.damaged ? T('damaged') : r.label || (r.slot === 'auto' ? T('autosave') : T('slot', { slot: String(r.slot) })), completion: r.completion || 0, cash: r.cash || 0 }));
+
 def('scenes', 'attract', {
   make(app) {
     const { game, activity, links, views } = app, U = app.ui.screens, L = app.ui.layer;
@@ -49,9 +53,7 @@ def('scenes', 'attract', {
     };
     // the local records: each save slot's completion and cash (its label, or its slot: the card writes it in capitals,
     // 18 letters at most)
-    function mostWanted() {
-      try { return makeSaves().list().map(r => ({ name: r.label || (r.slot === 'auto' ? T('autosave') : T('slot', { slot: String(r.slot) })), completion: r.completion || 0, cash: r.cash || 0 })); } catch { return []; }
-    }
+    function mostWanted() { try { return wantedRecords(makeSaves().list()); } catch { return []; } }
     // the kiosk's overlay: sound, volume, the view, About (over the demo, which goes on). (A choice's options and a row's
     // help as text, str() as the menu opens: MOTOR's choice row capitalises its option, and a tip is wrapped by its words)
     function kioskMenu() {

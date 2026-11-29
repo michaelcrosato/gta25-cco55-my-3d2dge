@@ -5,6 +5,7 @@
     "attract.autosave": "AUTOSAVE",
     "attract.back": "BACK TO THE DEMO",
     "attract.bug": "GRAND THEFT MOTO",
+    "attract.damaged": "(DAMAGED)",
     "attract.demo": "DEMO",
     "attract.legend": "TAP A ROW  •  A CONTROLLER PLAYS",
     "attract.menu": "MENU",
@@ -25,6 +26,7 @@
     "attract.autosave": "A name on the demo's leaderboard (LOWTOWN'S MOST WANTED) for the player's autosave, when it has no name of its own.",
     "attract.back": "A row in the demo's menu on a touch screen: close the menu, the demo goes on.",
     "attract.bug": "The game's name, small in the corner while the game plays itself (the demo). A name: as the title's logo.",
+    "attract.damaged": "A save slot whose saved game can't be read (the file is damaged), in the attract mode's table of the local records.",
     "attract.demo": "A small red badge beside the game's name while the game plays itself: this is a demonstration, not the player.",
     "attract.legend": "The button legend of the demo's menu on a touch screen: tap a row to choose it; a game controller plays the game.",
     "attract.menu": "The menu button in the corner of the demo on a touch screen, and the title of the menu it opens.",
@@ -42,5 +44,7 @@
   "max": {
     "attract.demo": 5
   },
-  "names": ["Grand Theft Moto"]
+  "names": [
+    "Grand Theft Moto"
+  ]
 }

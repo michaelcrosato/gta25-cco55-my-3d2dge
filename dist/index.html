@@ -565,6 +565,7 @@
     "attract.card.tagline": "A GTA2-STYLE CITY  •  THREE WAYS TO SEE IT",
     "attract.card.wanted": "LOWTOWN'S MOST WANTED",
     "attract.card.weapon": "WEAPON  •  STATION",
+    "attract.damaged": "(DAMAGED)",
     "attract.demo": "DEMO",
     "attract.legend": "TAP A ROW  •  A CONTROLLER PLAYS",
     "attract.menu": "MENU",
@@ -2299,6 +2300,7 @@
     "attract.card.tagline": "Under the logo on the demo's title card: a city in the style of Grand Theft Auto 2, seen three ways (three camera views).",
     "attract.card.wanted": "The title of the demo's leaderboard: the players with the most done. Lowtown is the city.",
     "attract.card.weapon": "Beside the d-pad's left and right on the demo's HOW TO PLAY card: the weapon on foot, the radio station at the wheel.",
+    "attract.damaged": "A save slot whose saved game can't be read (the file is damaged), in the attract mode's table of the local records.",
     "attract.demo": "A small red badge beside the game's name while the game plays itself: this is a demonstration, not the player.",
     "attract.legend": "The button legend of the demo's menu on a touch screen: tap a row to choose it; a game controller plays the game.",
     "attract.menu": "The menu button in the corner of the demo on a touch screen, and the title of the menu it opens.",
@@ -65628,6 +65630,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "attract.autosave": "AUTOSAVE",
       "attract.back": "BACK TO THE DEMO",
       "attract.bug": "GRAND THEFT MOTO",
+      "attract.damaged": "(DAMAGED)",
       "attract.demo": "DEMO",
       "attract.legend": "TAP A ROW  •  A CONTROLLER PLAYS",
       "attract.menu": "MENU",
@@ -65648,6 +65651,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "attract.autosave": "A name on the demo's leaderboard (LOWTOWN'S MOST WANTED) for the player's autosave, when it has no name of its own.",
       "attract.back": "A row in the demo's menu on a touch screen: close the menu, the demo goes on.",
       "attract.bug": "The game's name, small in the corner while the game plays itself (the demo). A name: as the title's logo.",
+      "attract.damaged": "A save slot whose saved game can't be read (the file is damaged), in the attract mode's table of the local records.",
       "attract.demo": "A small red badge beside the game's name while the game plays itself: this is a demonstration, not the player.",
       "attract.legend": "The button legend of the demo's menu on a touch screen: tap a row to choose it; a game controller plays the game.",
       "attract.menu": "The menu button in the corner of the demo on a touch screen, and the title of the menu it opens.",
@@ -65665,7 +65669,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     max: {
       "attract.demo": 5
     },
-    names: ["Grand Theft Moto"]
+    names: [
+      "Grand Theft Moto"
+    ]
   };
 
   // src/game/scenes/attract.js
@@ -65676,6 +65682,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var FADE = 0.35;
   var KIOSK_LEFT = 45;
   var VIEWS = ["auto", "iso", "top", "side7"];
+  var wantedRecords = (list) => list.map((r7) => ({ name: r7.damaged ? T68("damaged") : r7.label || (r7.slot === "auto" ? T68("autosave") : T68("slot", { slot: String(r7.slot) })), completion: r7.completion || 0, cash: r7.cash || 0 }));
   def("scenes", "attract", {
     make(app2) {
       const { game: game2, activity, links: links2, views } = app2, U2 = app2.ui.screens, L28 = app2.ui.layer;
@@ -65712,7 +65719,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       };
       function mostWanted2() {
         try {
-          return makeSaves().list().map((r7) => ({ name: r7.label || (r7.slot === "auto" ? T68("autosave") : T68("slot", { slot: String(r7.slot) })), completion: r7.completion || 0, cash: r7.cash || 0 }));
+          return wantedRecords(makeSaves().list());
         } catch {
           return [];
         }
