@@ -12,6 +12,10 @@ const T = lines(LINES, 'session');   // (its words: session.lines.json, U6)
 /** the online modes the game offers: its rounds' (src/game/rounds/), and moments once it has five (the protocol's least
  *  for a new game; src/game/moments/) */
 export const sessionModes = () => [...new Set([...all('rounds').map(r => r.mode), ...(all('moments').length >= 5 ? ['moments'] : [])])].sort();
+/** a test's or a tool's mission bot for the round ('pad': its wishes kept for a pad), from __GTM_ROUND__ = { bot: '1' |
+ *  'pad' } set on the page before its scripts run, as the hub's client is; never from the page's address, which a round
+ *  never reads (PLAN-52IN1.md SES-4: ?bot= is the deep links' switch, play.js) */
+export const roundBot = (g = globalThis) => { const b = g.__GTM_ROUND__ ? String(g.__GTM_ROUND__.bot || '') : ''; return b === 'pad' ? 'pad' : b === '1'; };
 
 def('scenes', 'session', {
   make(app) {
@@ -23,13 +27,13 @@ def('scenes', 'session', {
         const round = momentRound(info.moment);
         if (!round) { note = T('no_moment'); S.fail('no moment ' + info.moment); return; }
         momentRngFrom(label => S.rng(label));
-        game.go('play', { route: round.route, level: round.level, session: S, round });
+        game.go('play', { route: round.route, level: round.level, session: S, round, bot: roundBot() });
         return;
       }
       const round = all('rounds').filter(r => r.mode === info.mode).sort((a, b) => (a.id < b.id ? -1 : 1))[0];
       if (!round) { note = T('no_mode'); S.fail('no round for the mode ' + info.mode); return; }
       const pick = round.pick(S.rng('round'));
-      game.go('play', { route: pick.route, level: pick.level, session: S, round });
+      game.go('play', { route: pick.route, level: pick.level, session: S, round, bot: roundBot() });
     }
     return {
       view: 'iso',

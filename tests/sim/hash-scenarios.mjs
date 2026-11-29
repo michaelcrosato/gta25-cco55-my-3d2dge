@@ -16,7 +16,7 @@ export const SCENARIOS = [
   { id: 'holy-rollers', hash: '#mission/saints_holy_rollers', query: { seed: '2', bot: '1' } },
   { id: 'lcourier', hash: '#mission/job_lcourier', query: { seed: '1', bot: '1', level: '1' } },
   { id: 'attract', hash: '#attract', query: { seed: '3' } },
-  { id: 'round', hash: '', query: { bot: '1' }, globals: () => ({ AIHub: hub(7) }) },
+  { id: 'round', hash: '', query: {}, globals: () => ({ AIHub: hub(7), __GTM_ROUND__: { bot: '1' } }) },   // (a round's bot comes by its own switch, never the page's address: SES-4)
 ];
 /** a scenario's series: the state's hash every EVERY seconds for SECS seconds */
 export async function series(sc) {

@@ -69768,6 +69768,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const tips = new Onboarding(game2, TIPS2);
       let playT = 0, wheelT = 0;
       let session = null, round = null, report = null, begun = false;
+      const page = (k) => session ? null : links2.query.get(k);
       let radio = null, sound = null, sfx = null, rumble = null, haptics = null, crowdNear = 0, crowdT = 0, lastF = 0;
       let pilot = null;
       let slow = 1;
@@ -69796,7 +69797,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         fleetCount = fl ? spawnFleet(fleet, city, fl, city.seed) : null;
         rails = new Transit(city, fleet);
         if (life) life.dispose();
-        life = links2.query.get("traffic") === "0" ? null : new CityLife({ city, fleet, combat, footprint, spec: fl || {}, respect: save.respect, isPlayer: (id) => !!crew.ped && crew.ped.id === id });
+        life = page("traffic") === "0" ? null : new CityLife({ city, fleet, combat, footprint, spec: fl || {}, respect: save.respect, isPlayer: (id) => !!crew.ped && crew.ped.id === id });
       }
       function boardTarget(p) {
         let best = null;
@@ -69947,11 +69948,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         });
         return { items, sel: Math.max(0, crew.order.indexOf(crew.active)) };
       }
-      const devOn = links2.query.get("dev") === "1", overlays = new Overlays();
+      const devOn = () => page("dev") === "1", overlays = new Overlays();
       let devKey0 = false;
       function openDev() {
         const S11 = app2.ui.screens;
-        if (!devOn || demo || S11.top) return false;
+        if (!devOn() || demo || S11.top) return false;
         S11.open(devScreen(app2, {
           overlays,
           toast: (s) => {
@@ -70097,7 +70098,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         snap.district = to;
         return { to, from: district, save: snap, view: views.active, stars: stars(), vehicle: drives ? { ...drives.toJSON(), speed: Math.max(0, drives.body ? drives.body.u : 0), radio: drives.radio } : null, ...o };
       }
-      const opens = (c) => !c.opens || save.missions.done.includes(c.opens) || devOn && !demo && links2.query.get("bridges") === "open";
+      const opens = (c) => !c.opens || save.missions.done.includes(c.opens) || devOn() && !demo && page("bridges") === "open";
       function reopen() {
         const p = hero(), v = p.seat && p.seat.vehicle, at = v && v.driver === p ? v : null;
         leaving = { to: district };
@@ -70375,7 +70376,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           game2.go("title");
         },
         get dev() {
-          return devOn && !demo && !session ? () => {
+          return devOn() && !demo ? () => {
             U2.closeAll();
             openDev();
           } : null;
@@ -70414,18 +70415,18 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           round = session ? data.round : null;
           report = null;
           begun = false;
-          const Q = (k) => demo ? null : links2.query.get(k);
+          const Q = (k) => demo ? null : page(k);
           const route2 = !demo && data && data.route || [], into = route2[0] === "interior" ? get("interiors", route2[1] || "bank") : null;
           const slot3 = !demo && data && data.load || Q("load"), read = slot3 ? saves.read(slot3) : null, loaded = read ? read.data : null, broke = slot3 && !loaded ? read && read.error || "empty" : null;
           const carry = !demo && data && data.carry ? data.carry : null;
           leaving = null;
           save = normalizeSave(carry ? carry.save : loaded || blankSave());
-          const dq = !demo && links2.query.get("dev") === "1" ? links2.query.get("district") : null, job3 = route2[0] === "mission" ? get("missions", route2[1]) || get("activities", route2[1]) : null;
+          const dq = !demo && devOn() ? page("district") : null, job3 = route2[0] === "mission" ? get("missions", route2[1]) || get("activities", route2[1]) : null;
           district = opts.district || [carry && carry.to, data && data.district, dq, job3 && (job3.district || "lowtown"), loaded && save.district].find((id) => id && get("districts", id)) || "lowtown";
           const open = (get("districts", district).crossings || []).filter(opens).map((c) => c.id);
           ({ city, render: cityR } = cityFor(district, district === "lowtown" ? citySeed(session ? null : links2) : get("districts", district).seed, open));
           if (!demo && !carry) {
-            const dv = links2.query.get("view") || setting(game2, "defaultView", "iso");
+            const dv = page("view") || setting(game2, "defaultView", "iso");
             if (game2.views.includes(dv) && views.active !== dv) game2.setView(dv);
           }
           crossings = new Crossings(city, (c) => open.includes(c.id));
@@ -70491,7 +70492,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (!game2.headless) floor.warm(hero().x, hero().y, 420);
           if (into) goInside(city.poi(into.doors[0].from));
           if (career) career.dispose();
-          career = demo ? new Career({ app: app2, world: world2, save, saves, bot: true, demo: true }) : new Career({ app: app2, world: world2, save, saves, round: !!session, bot: opts.bot || (links2.query.get("bot") === "pad" ? "pad" : links2.query.get("bot") === "1"), lab: !get("districts", district).career, god: links2.query.get("god") === "1" });
+          career = demo ? new Career({ app: app2, world: world2, save, saves, bot: true, demo: true }) : new Career({ app: app2, world: world2, save, saves, round: !!session, bot: opts.bot || (session ? data.bot || false : page("bot") === "pad" ? "pad" : page("bot") === "1"), lab: !get("districts", district).career, god: page("god") === "1" });
           radio ||= new Radio({ stations: all("stations"), ads: Object.fromEntries(all("radioAds").map((a) => [a.id, a])), seed: app2.seed });
           if (sound) sound.dispose();
           sound = new AudioDirector(game2, { radio });
@@ -70510,7 +70511,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             const c = crew && chOf(crew.active);
             return c && c.color;
           } });
-          career.start({ loaded: !!loaded || !!carry, newGame: !carry && (!!(data && data.newGame) || !!broke), mission: route2[0] === "mission" ? route2[1] : null, stage: route2[0] === "mission" ? route2[2] : void 0, level: data && data.level || +links2.query.get("level") || void 0 });
+          career.start({ loaded: !!loaded || !!carry, newGame: !carry && (!!(data && data.newGame) || !!broke), mission: route2[0] === "mission" ? route2[1] : null, stage: route2[0] === "mission" ? route2[2] : void 0, level: data && data.level || +page("level") || void 0 });
           if (session) {
             report = (timeUp = false) => session.result(round.result(career.R, { timeUp, time: session.time() }));
             session.onTimeUp = () => report(true);
@@ -70679,7 +70680,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             }
           }
           if (!demo && !session && !app2.ui.took && (B2.tap("photo", "onFoot") || B2.tap("photo", "vehicle")) && enterPhoto()) return;
-          if (devOn && !session) {
+          if (devOn()) {
             const k2 = B2.codeValue("Backquote") > 0;
             if (k2 && !devKey0 && openDev()) {
               devKey0 = k2;
@@ -74193,6 +74194,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   // src/game/scenes/session.js
   var T133 = lines(session_lines_default, "session");
   var sessionModes = () => [.../* @__PURE__ */ new Set([...all("rounds").map((r7) => r7.mode), ...all("moments").length >= 5 ? ["moments"] : []])].sort();
+  var roundBot = (g = globalThis) => {
+    const b = g.__GTM_ROUND__ ? String(g.__GTM_ROUND__.bot || "") : "";
+    return b === "pad" ? "pad" : b === "1";
+  };
   def("scenes", "session", {
     make(app2) {
       const { game: game2 } = app2;
@@ -74207,7 +74212,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             return;
           }
           momentRngFrom((label2) => S11.rng(label2));
-          game2.go("play", { route: round2.route, level: round2.level, session: S11, round: round2 });
+          game2.go("play", { route: round2.route, level: round2.level, session: S11, round: round2, bot: roundBot() });
           return;
         }
         const round = all("rounds").filter((r7) => r7.mode === info.mode).sort((a, b) => a.id < b.id ? -1 : 1)[0];
@@ -74217,7 +74222,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           return;
         }
         const pick = round.pick(S11.rng("round"));
-        game2.go("play", { route: pick.route, level: pick.level, session: S11, round });
+        game2.go("play", { route: pick.route, level: pick.level, session: S11, round, bot: roundBot() });
       }
       return {
         view: "iso",

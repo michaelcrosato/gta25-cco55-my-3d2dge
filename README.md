@@ -163,7 +163,9 @@ and the feedback for the engine's maintainers is [`docs/FEEDBACK-FOR-ENGINE.md`]
   `#proving/<zone>`. Options: `?view=iso|top|side7`, `?time=day|dusk|night`, `?weather=`, `?seed=`, `?dev=1` (the dev
   menu, its GO to Ironside and Glass Heights; `&district=ironside` or `&district=glass-heights` starts there,
   `&bridges=open` opens every bridge), `?record=1`, `?perf=1`, `?selftest=1`, `?god=1` (the crew and their rides take
-  no harm: the bots').
+  no harm: the bots'). In a 52in1 round none of them reaches the play scene (SES-4: the round's world and player come
+  from the round alone); a test's or a tool's mission bot plays one by `__GTM_ROUND__ = { bot: '1' }`, set on the page
+  before its scripts run.
 
 ## Repository
 

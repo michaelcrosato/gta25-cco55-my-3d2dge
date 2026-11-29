@@ -82,6 +82,10 @@ export const PLAY = {
     // motor/hub/moments.js momentRound), its report, and
     // whether its job has begun (a job over once begun ends the round)
     let session = null, round = null, report = null, begun = false;
+    // the page's address (?key=value: a deep link's switches, the tools' and the tests'): none of it in a round, whose
+    // world and player come from the round alone, the same on every copy whatever the link (PLAN-52IN1.md SES-4; its
+    // mission bot, a test's or a tool's, comes by scenes/session.js)
+    const page = k => (session ? null : links.query.get(k));
     // the sound (M10, presentation): the radio's stations as timelines (the same each seed), the director playing what
     // the possessed one's vehicle is tuned to and a job's score, the continuous voices and the SFX map; fed each frame
     let radio = null, sound = null, sfx = null, rumble = null, haptics = null, crowdNear = 0, crowdT = 0, lastF = 0;
@@ -109,7 +113,7 @@ export const PLAY = {
       const fl = get('fleets', district) || get('fleets', 'lowtown'); fleetCount = fl ? spawnFleet(fleet, city, fl, city.seed) : null;   // (the district's own: Lowtown's for a lab)
       rails = new Transit(city, fleet);   // (the L's stations: their stairs, boarding a stopped train, riding it)
       if (life) life.dispose();
-      life = links.query.get('traffic') === '0' ? null : new CityLife({ city, fleet, combat, footprint, spec: fl || {}, respect: save.respect, isPlayer: id => !!crew.ped && crew.ped.id === id });   // (?traffic=0: an empty city; respect: the save's)
+      life = page('traffic') === '0' ? null : new CityLife({ city, fleet, combat, footprint, spec: fl || {}, respect: save.respect, isPlayer: id => !!crew.ped && crew.ped.id === id });   // (?traffic=0: an empty city; respect: the save's)
     }
     // the vehicle the possessed one could get into now: the nearest in reach, by its nearest door (the driver's seat)
     function boardTarget(p) {
@@ -186,9 +190,9 @@ export const PLAY = {
       return { items, sel: Math.max(0, crew.order.indexOf(crew.active)) };
     }
     // the dev menu and its overlays (?dev=1; PLAN.md 8.23): ` or the pause's DEV MENU
-    const devOn = links.query.get('dev') === '1', overlays = new Overlays(); let devKey0 = false;
+    const devOn = () => page('dev') === '1', overlays = new Overlays(); let devKey0 = false;
     function openDev() {
-      const S = app.ui.screens; if (!devOn || demo || S.top) return false;
+      const S = app.ui.screens; if (!devOn() || demo || S.top) return false;
       S.open(devScreen(app, { overlays, toast: s => { toast = { text: s, t: 2 }; },
         world: { hour: () => clock.hour, setHour: h => clock.set(h), weather: () => weather.state || 'clear', weathers: WEATHERS, setWeather: s => weather.set(s),
           stars: () => stars(), setStars: n => { const w = life && life.wanted; if (w) { if (n) w.set(n, 'dev'); else w.clear(); } },
@@ -261,7 +265,7 @@ export const PLAY = {
       return { to, from: district, save: snap, view: views.active, stars: stars(), vehicle: drives ? { ...drives.toJSON(), speed: Math.max(0, drives.body ? drives.body.u : 0), radio: drives.radio } : null, ...o };
     }
     // is a crossing open by the save's story? (?dev=1&bridges=open: every one)
-    const opens = c => !c.opens || save.missions.done.includes(c.opens) || (devOn && !demo && links.query.get('bridges') === 'open');
+    const opens = c => !c.opens || save.missions.done.includes(c.opens) || (devOn() && !demo && page('bridges') === 'open');
     // a crossing the story has just opened (the job that opens it done): the scene enters again where it stands, its
     // city built with the way through, the game carried as by a crossing
     function reopen() {
@@ -392,7 +396,7 @@ export const PLAY = {
     const pauseView = { get session() { return session; }, get city() { return city; }, get career() { return career; }, get crew() { return crew; }, get save() { return save; }, get turf() { return turfOf(); },
       player: () => { const p = hero(), v = p.seat && p.seat.vehicle; return v ? { x: v.x, y: v.y, facing: v.heading } : { x: p.x, y: p.y, facing: p.mover.facing }; },
       quitToTitle: () => { U.closeAll(); game.go('title'); },
-      get dev() { return devOn && !demo && !session ? () => { U.closeAll(); openDev(); } : null; } };
+      get dev() { return devOn() && !demo ? () => { U.closeAll(); openDev(); } : null; } };
     // a 52in1 round held: before the hub's start (its card, its countdown) and once it's over for this copy (reported, or
     // ended by the hub). The hub owns the round's clock, and nothing opens the pause then, whatever blurred the page (a
     // click on the hub's own card in its page); in play the pause is the player's, the hub's clock running on under it
@@ -416,7 +420,7 @@ export const PLAY = {
         // mode's from the reel's seed; a game's from the page's, whatever ran before it in the session: ids pace the brains)
         RNG.seed(demo ? demo.seed() : app.seed); resetActorIds();   // (in a 52in1 session app.seed is the round's: the same world on every copy)
         session = (!demo && data && data.session) || null; round = session ? data.round : null; report = null; begun = false;
-        const Q = k => (demo ? null : links.query.get(k));   // (the attract mode takes nothing from the page's link)
+        const Q = k => (demo ? null : page(k));   // (the attract mode takes nothing from the page's link; a round, nothing from it at all)
         const route = (!demo && data && data.route) || [], into = route[0] === 'interior' ? get('interiors', route[1] || 'bank') : null;   // (#interior/bank: in at its first door)
         // (a slot that won't read, damaged or gone: a new game from the start, and the player told: PLAN.md 7.8)
         const slot = (!demo && data && data.load) || Q('load'), read = slot ? saves.read(slot) : null, loaded = read ? read.data : null, broke = slot && !loaded ? (read && read.error) || 'empty' : null;
@@ -425,11 +429,11 @@ export const PLAY = {
         save = normalizeSave(carry ? carry.save : loaded || blankSave());
         // the district: a Proving Ground lab's; a crossing's; the dev menu's GO; ?dev=1&district=<id>; a deep-linked job's
         // own; a loaded save's; Lowtown
-        const dq = !demo && links.query.get('dev') === '1' ? links.query.get('district') : null, job = route[0] === 'mission' ? get('missions', route[1]) || get('activities', route[1]) : null;
+        const dq = !demo && devOn() ? page('district') : null, job = route[0] === 'mission' ? get('missions', route[1]) || get('activities', route[1]) : null;
         district = opts.district || [carry && carry.to, data && data.district, dq, job && (job.district || 'lowtown'), loaded && save.district].find(id => id && get('districts', id)) || 'lowtown';
         const open = (get('districts', district).crossings || []).filter(opens).map(c => c.id);   // (its bridges open by the story: the city built so)
         ({ city, render: cityR } = cityFor(district, district === 'lowtown' ? citySeed(session ? null : links) : get('districts', district).seed, open));
-        if (!demo && !carry) { const dv = links.query.get('view') || setting(game, 'defaultView', 'iso'); if (game.views.includes(dv) && views.active !== dv) game.setView(dv); }   // (Settings, Display: the view a game starts in; the attract's are its director's; a crossing keeps the one it was made in)
+        if (!demo && !carry) { const dv = page('view') || setting(game, 'defaultView', 'iso'); if (game.views.includes(dv) && views.active !== dv) game.setView(dv); }   // (Settings, Display: the view a game starts in; the attract's are its director's; a crossing keeps the one it was made in)
         crossings = new Crossings(city, c => open.includes(c.id));
         map = city.map;
         floor = new FloorChunks({ w: map.w * map.T, h: map.h * map.T, paint: (g, x0, y0, x1, y1) => city.painter.paint(g, x0, y0, x1, y1) });
@@ -457,13 +461,13 @@ export const PLAY = {
         if (!game.headless) floor.warm(hero().x, hero().y, 420);
         if (into) goInside(city.poi(into.doors[0].from));
         if (career) career.dispose();
-        career = demo ? new Career({ app, world, save, saves, bot: true, demo: true }) : new Career({ app, world, save, saves, round: !!session, bot: opts.bot || (links.query.get('bot') === 'pad' ? 'pad' : links.query.get('bot') === '1'), lab: !get('districts', district).career, god: links.query.get('god') === '1' });
+        career = demo ? new Career({ app, world, save, saves, bot: true, demo: true }) : new Career({ app, world, save, saves, round: !!session, bot: opts.bot || (session ? data.bot || false : page('bot') === 'pad' ? 'pad' : page('bot') === '1'), lab: !get('districts', district).career, god: page('god') === '1' });
         radio ||= new Radio({ stations: all('stations'), ads: Object.fromEntries(all('radioAds').map(a => [a.id, a])), seed: app.seed });
         if (sound) sound.dispose(); sound = new AudioDirector(game, { radio });
         if (sfx) sfx.dispose(); sfx = new SfxMap(game, () => { const q = hero(), v = q.seat && q.seat.vehicle; return v ? [v.x, v.y] : [q.x, q.y]; }, { isPlayer: id => !!crew.ped && crew.ped.id === id, where: id => { const v = fleet.vehicles.find(q => q.id === id); return v ? [v.x, v.y] : null; } }).attach();
         if (rumble) rumble.dispose(); rumble = new Rumble(game, { player: () => crew && crew.ped, off: () => !!demo }).attach();   // (the controller's: never in the demo)
         if (haptics) haptics.dispose(); haptics = new Haptics(game, { hid: game.haptics, player: () => crew && crew.ped, off: () => !!demo, stars, color: () => { const c = crew && chOf(crew.active); return c && c.color; } });   // (a DualSense's triggers and light, L7)
-        career.start({ loaded: !!loaded || !!carry, newGame: !carry && (!!(data && data.newGame) || !!broke), mission: route[0] === 'mission' ? route[1] : null, stage: route[0] === 'mission' ? route[2] : undefined, level: (data && data.level) || +links.query.get('level') || undefined });
+        career.start({ loaded: !!loaded || !!carry, newGame: !carry && (!!(data && data.newGame) || !!broke), mission: route[0] === 'mission' ? route[1] : null, stage: route[0] === 'mission' ? route[2] : undefined, level: (data && data.level) || +page('level') || undefined });
         if (session) {   // reported as it goes; once when it's over; at once at the hub's time-up; nothing after its end
           report = (timeUp = false) => session.result(round.result(career.R, { timeUp, time: session.time() }));
           session.onTimeUp = () => report(true);
@@ -506,7 +510,7 @@ export const PLAY = {
           }
         }
         if (!demo && !session && !app.ui.took && (B.tap('photo', 'onFoot') || B.tap('photo', 'vehicle')) && enterPhoto()) return;   // (Create / B)
-        if (devOn && !session) { const k = B.codeValue('Backquote') > 0; if (k && !devKey0 && openDev()) { devKey0 = k; return; } devKey0 = k; }   // (`: the dev menu)
+        if (devOn()) { const k = B.codeValue('Backquote') > 0; if (k && !devKey0 && openDev()) { devKey0 = k; return; } devKey0 = k; }   // (`: the dev menu)
         if (!demo && !app.ui.took && !career.busy && (B.tap('pause', 'onFoot') || game.input.pressed('pause') || B.tap('map', 'onFoot'))) { const map = B.tap('map', 'onFoot'); if (openPause(null, map ? 'map' : null)) return; }   // (Options, Esc, P: the pause; the touchpad, M, Tab: its map)
         if (transit) { transit.t += dt; if (!transit.done && transit.t >= DOOR_FADE) { transit.done = true; transit.go(); } if (transit.t >= DOOR_FADE * 2) transit = null; }
         weather.flashK = flashScale(game);   // (its lightning on the screen: Settings' SCREEN FLASHES and REDUCE MOTION; the look only)

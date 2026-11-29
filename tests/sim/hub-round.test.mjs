@@ -29,8 +29,12 @@ function fakeHub({ seed = 777, mode = 'parallel', active = true } = {}) {
   return H;
 }
 const tick = () => new Promise(r => setTimeout(r, 0));
-async function inRound(H, query = {}, pads = null) {
-  const g = await loadGame({ globals: { AIHub: H }, query, pads });
+/** a copy of a round: query stands in for the page's address (which a round never reads: SES-4), globals for what the
+ *  page's own scripts would have set first (BOT: a test's mission bot for the round, scenes/session.js roundBot), pads
+ *  a test's gamepads */
+const BOT = { __GTM_ROUND__: { bot: '1' } };
+async function inRound(H, query = {}, globals = {}, pads = null) {
+  const g = await loadGame({ globals: { AIHub: H, ...globals }, query, pads });
   await tick(); g.game.advance(.5);   // (the welcome, then the round's job dealt and the play scene entered)
   return g;
 }
@@ -64,7 +68,7 @@ test('inside a session the game goes straight into a rampage dealt by the round\
 
 test('the bot plays a round through: its result is its job\'s end, once, with its count and stats', async () => {
   const H = fakeHub({ seed: 4242 });
-  const { game, gtm } = await inRound(H, { bot: '1' });
+  const { game, gtm } = await inRound(H, {}, BOT);
   const R = gtm.career.R; H.clock = 0;
   for (let t = 0; t < 240 && !H.count('result'); t += .25) game.advance(.25);
   assert.equal(H.count('result'), 1, 'reported when its job ended');
@@ -89,6 +93,41 @@ test('two copies on one seed deal the same job and play the same world; another 
   assert.ok(ids.size >= 2, 'the deal varies with the seed: ' + [...ids].join());
 });
 
+// SES-4: a round's world and its player come from the round alone, never the page's address (6950db9 did this for
+// ?seed=). Each of the play scene's switches that changes the world or the player, on a copy of a round (seed 1: Zap
+// Rats, in Lowtown), leaves it as a copy on a page with no address plays it: the same job, district, clock, weather,
+// bridges, crossings, traffic, crew, view and helpers, held and in play, and the same world step for step. Every copy has
+// a save in its page's storage (?load=1's), which nothing but ?load reads
+const SAVE = { schema: 1, game: 'GrandTheftMoto-5S', slot: '1', district: 'ironside', crewFund: 98765, clock: 12, weather: 'rain', active: 'viv' };
+function storage() {
+  const m = new Map([['my3d2dge:GrandTheftMoto-5S:save:1', JSON.stringify(SAVE)]]);
+  return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } };
+}
+async function addressed(query) {
+  const H = fakeHub({ seed: 1 }), { game, gtm, snap } = await inRound(H, query, { localStorage: storage() }), C = gtm.career;
+  const look = () => { const s = snap(); return JSON.parse(JSON.stringify({ job: C.R.id, level: C.R.level, district: s.district, view: s.view, time: s.time, weather: s.weather, hero: s.hero, crew: s.crew, fund: s.fund, traffic: !!gtm.life,
+    bridges: gtm.bridges.map(b => Math.round(b.lift * 100)), open: gtm.crossings.list.filter(c => c.open).map(c => c.id), bot: !!C.bot, god: !!C.god, auto: !!gtm.auto })); };   // (as JSON: the game's objects are another realm's)
+  game.advance(1); const held = look(); H.clock = 0; const hashes = [];
+  for (let i = 0; i < 3; i++) { game.advance(1); hashes.push(JSON.stringify(game.stateHash())); }
+  const out = { held, play: look(), hashes }; game.dispose && game.dispose(); return out;
+}
+let plain = null;
+for (const [name, query] of [
+  ['?dev=1&district=ironside (the district)', { dev: '1', district: 'ironside' }], ['?dev=1&bridges=open (the crossings the story opens)', { dev: '1', bridges: 'open' }],
+  ['?load=1 (a save)', { load: '1' }], ['?time=day (the clock)', { time: 'day' }], ['?weather=storm', { weather: 'storm' }], ['?bridge=up (the drawbridges)', { bridge: 'up' }],
+  ['?traffic=0 (the streets emptied)', { traffic: '0' }], ['?tour=1 (the player carried round the tour)', { tour: '1' }], ['?auto=hospital (the AutoPlayer drives)', { auto: 'hospital' }],
+  ['?bot=1 (the mission bot plays)', { bot: '1' }], ['?bot=pad', { bot: 'pad' }], ['?god=1 (no harm)', { god: '1' }], ['?level=3 (the job\'s level)', { level: '3' }],
+  ['?view=top (the view the round starts in)', { view: 'top' }], ['?seed=5 (Lowtown\'s seed, since 6950db9)', { seed: '5' }],
+]) {
+  test(`a round never reads the page's address: ${name} (SES-4)`, async () => {
+    plain ||= await addressed({});
+    const got = await addressed(query);
+    assert.deepEqual(got.held, plain.held, 'held, the same round as on a page with no address');
+    assert.deepEqual(got.play, plain.play, 'in play too');
+    assert.ok(got.hashes.every((h, i) => h === plain.hashes[i]), 'the same world, step for step');
+  });
+}
+
 test('without a hub, or with one not active, the page opens on the title as it always did', async () => {
   for (const globals of [{}, { AIHub: fakeHub({ active: false }) }]) {
     const { game, snap } = await loadGame({ globals }); await tick(); game.advance(.5);
@@ -101,7 +140,7 @@ test('moments (U5): straight into the moment the welcome names, set up from the 
   // the bot clears it: won, with the hub's time
   const H = fakeHub({ seed: 99, mode: 'moments' }); H.connect = o => { H.calls.push(['connect', o]); return Promise.resolve(H.info = { mode: 'moments', moment: 'boom-gangs', seed: 99, me: 0, players: [], limitMs: 25000 }); };
   const asked = [], rng = H.rng; H.rng = label => { asked.push(label); return rng(label); };
-  const { game, gtm, snap } = await inRound(H, { bot: '1' }), R = gtm.career.R;
+  const { game, gtm, snap } = await inRound(H, {}, BOT), R = gtm.career.R;
   assert.equal(JSON.stringify(H.calls[0][1].mode), JSON.stringify(['moments', 'parallel']), 'connects naming both its online modes');
   assert.equal(snap().scene, 'play'); assert.equal(R.id, 'moment_boom_gangs', 'the welcome\'s moment'); assert.ok(asked.includes('boom-gangs'), 'its set-up drew from AIHub.rng(info.moment)');
   game.advance(2); assert.equal(H.count('ready'), 1); const t0 = R.t; game.advance(2); assert.equal(R.t, t0, 'held till the clock');
@@ -170,7 +209,7 @@ test('the pause in a round: nothing opens it before the hub\'s start nor once it
 
 test('a Rampage finished reports its time beside its count (finishers rank first, quickest first); one ended early reports the seconds its clock had left', async () => {
   // finished (the bot, Boom Gangs on this seed): { time, score }, the time the hub's
-  const H = fakeHub({ seed: 7 }), { game, gtm } = await inRound(H, { bot: '1' }), R = gtm.career.R;
+  const H = fakeHub({ seed: 7 }), { game, gtm } = await inRound(H, {}, BOT), R = gtm.career.R;
   let ms = 0; H.time = () => ms; for (let t = 0; t < 150 && !H.count('result'); t += .25) { game.advance(.25); ms += 250; }
   const res = H.calls.find(c => c[0] === 'result')[1];
   assert.equal(R.id, 'mayhem_boom_gangs'); assert.equal(res.score, R.data.need, 'it finished');
@@ -239,7 +278,7 @@ const QUITS = ['pause.quit_job', 'pause.quit_title', 'dev.pause.menu'];
 test('in a round and in a moment, with ?dev=1: the pause has no QUIT THE JOB or QUIT TO TITLE (nor DEV MENU), Create opens no photo mode, ` no dev menu, and no first-time hint shows (SES-3, SES-7)', async () => {
   for (const [what, H, link] of [['a round', fakeHub({ seed: 4242 }), null], ['a moment', momentHub(99, 'boom-gangs'), '#mission/moment_boom_gangs/moment'],
     ['a moment at the wheel', momentHub(99, 'loop-lap'), '#mission/moment_loop_lap/moment']]) {
-    const pads = [pad(0)], { game, gtm } = await inRound(H, { dev: '1' }, pads), R = gtm.career.R;
+    const pads = [pad(0)], { game, gtm } = await inRound(H, { dev: '1' }, {}, pads), R = gtm.career.R;
     assert.equal(!!gtm.crew.ped.seat, /wheel/.test(what), what + ': on foot, or at the wheel (Create is the vehicle controls\' there)');
     const held = reach(game, gtm, pads);   // (in the countdown, the world held)
     H.clock = 0; game.advance(1);
