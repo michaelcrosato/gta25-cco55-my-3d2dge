@@ -9,7 +9,7 @@ test('the page inlines the engine and the bundle, with no raw </script> inside t
   const html = await page();
   assert.ok(html.includes('root.My3D2dge = E'), 'engine inlined');
   assert.ok(html.includes('GRAND THEFT MOTO'), 'title present');
-  assert.equal((html.match(/<\/script>/g) || []).length, (html.match(/<script>/g) || []).length, 'script tags balanced');
+  assert.equal((html.match(/<\/script>/g) || []).length, (html.match(/^<script\b[^>]*>/gm) || []).length, 'script tags balanced (the game-lines block\'s, with its type and id, too: a tag starts its line; the engine\'s comments quote one)');
   assert.ok(!/@(boot|engine|bundle|session|card|hub|lines) -->/.test(html), 'every placeholder replaced');
 });
 test('the page header carries the Source Information and, separately, the engine summary', async () => {

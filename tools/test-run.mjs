@@ -14,6 +14,7 @@ const STEPS = [
   ['goal-sync', 'node', ['tools/goal-sync.mjs']],
   ['dist current', 'node', ['tools/build.mjs', '--check']],
   ['tuning current', 'node', ['tools/tuning-doc.mjs', '--check']],   // (docs/TUNING.md is the knob list's)
+  ['lines check (52in1)', 'node', ['vendor/my-3d2dge/tools/lines.mjs', 'dist/index.html', '--check']],   // (PLAN-52IN1.md 3.4: the page's game-lines block as the hub checks it)
   ['catalogue (52in1)', 'node', ['tools/catalogue-gate.mjs']],   // (PLAN-52IN1.md U2: 52in1's checker on the page; each problem left is owed by a later milestone)
   ['unit + sim', 'node', ['--test', 'tests/unit/**/*.test.mjs', 'tests/sim/**/*.test.mjs']],
   ['recipes', 'node', ['--test', 'tests/recipes/*.test.mjs']],   // (PLAN.md M12: each docs/CONTENT-GUIDE.md recipe followed to the letter, about a minute)

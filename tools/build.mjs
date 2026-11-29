@@ -7,10 +7,11 @@
 //   node tools/build.mjs --out x    write the page to x instead (a worker's own build: never dist/)
 // Other tools import bundle() to get the game script without writing anything.
 import { build, buildSync } from 'esbuild';
-import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, existsSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { blockHTML } from '../vendor/my-3d2dge/tools/lines.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const ENGINE = join(ROOT, 'vendor/my-3d2dge/engine/my-3d2dge.js');
@@ -44,6 +45,38 @@ const contentPlugin = (extra = []) => ({
     b.onResolve({ filter: /^\./, namespace: 'extra' }, a => ({ path: resolve(a.resolveDir, a.path) }));   // (by path: its folder may be one no file is in yet)
   },
 });
+
+/** the lines files (AI Hub Languages v1; PLAN-52IN1.md 3.4): every *.lines.json under src/ (each beside what it serves),
+ *  then each kit's the content plays (vendor/my-3d2dge/reference/<kit>.lines.json, beside the slice), sorted by path */
+export function linesFiles() {
+  const out = [], walk = d => { for (const n of readdirSync(d).sort()) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (n.endsWith('.lines.json')) out.push(p); } };
+  walk(join(ROOT, 'src'));
+  const kits = [...new Set(contentFiles().flatMap(f => [...readFileSync(join(ROOT, 'src/game', f), 'utf8').matchAll(/virtual:kit\/([\w-]+)/g)].map(m => m[1])))].sort();
+  for (const k of kits) { const f = join(ROOT, 'vendor/my-3d2dge/reference', k + '.lines.json'); if (existsSync(f)) out.push(f); }
+  return out;
+}
+/** the page's game-lines block's content: the lines files' lines, notes, max, names and briefs, then the engine's own lines
+ *  (engine: { id: line }, the page's engine's: registered(code).engineLines), every map sorted by id so a rebuild is
+ *  byte-identical; names always a list (52in1's check wants one); an id given two different lines is an error */
+export function gameLines(engine) {
+  const out = { version: 1, language: 'en', lines: {}, notes: {}, max: {}, names: [], brief: '' }, briefs = [];
+  for (const f of linesFiles()) {
+    const L = JSON.parse(readFileSync(f, 'utf8')), at = relative(ROOT, f);
+    for (const k of ['lines', 'notes', 'max']) for (const [id, v] of Object.entries(L[k] || {})) {
+      if (id in out[k] && JSON.stringify(out[k][id]) !== JSON.stringify(v)) throw new Error(`${at}: ${k} ${id} is given twice, differently`);
+      out[k][id] = v;
+    }
+    for (const n of L.names || []) if (!out.names.includes(n)) out.names.push(n);
+    if (L.brief) briefs.push(L.brief);
+  }
+  for (const [id, v] of Object.entries(engine || {})) { if (id in out.lines && JSON.stringify(out.lines[id]) !== JSON.stringify(v)) throw new Error(`engine line ${id} is given by a lines file too, differently`); out.lines[id] = v; }
+  const sorted = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  out.lines = sorted(out.lines); out.notes = sorted(out.notes); out.max = sorted(out.max);
+  out.brief = [...briefs, 'Lines with ids starting engine. are the engine\'s own words: its menus, settings, controls screen, save slots, notices and key names.'].join('\n\n');
+  for (const k of ['notes', 'max']) if (!Object.keys(out[k]).length) delete out[k];
+  out.names.sort();
+  return out;
+}
 
 /** the engine's reference slices as text ('virtual:kit/<file>'): an arcade cabinet's starter kit, read-only from
  *  vendor/my-3d2dge/reference (play/arcade.js runs it) */
@@ -102,16 +135,17 @@ export const hubTags = (h, moments = []) => [['hub:catalogue', '1'], ['hub:type'
   .map(([n, v]) => meta(n, v)).join('\n') + '\n';
 /** 52in1's session client, pasted into the page unmodified (the hub replaces only an unmodified copy: PLAN-52IN1.md SES-1) */
 export const SESSION_CLIENT = join(ROOT, 'vendor/52in1-hub/session.js');
-/** what the content registers of a kind ([{ id, ...spec }]), read from the bundle run headless as the tests run it (the
- *  engine, its modules and the mocap first; the game boots to its title with no screen): the moments' hub:moment tags */
-export function registered(code, kind) {
+/** what the page's bundle holds, read from it run headless as the tests run it (the engine, its modules and the mocap
+ *  first; the game boots to its title with no screen): { moments (the content's: their hub:moment tags), engineLines
+ *  (the page's engine's own lines, its core's and its loaded modules': the engine.* ids its game-lines block carries) } */
+export function registered(code) {
   const ctx = vm.createContext(vm.constants.DONT_CONTEXTIFY), quiet = () => {};
   Object.assign(ctx, { console: { log: quiet, info: quiet, warn: quiet, error: quiet }, __GTM_OPTIONS__: { hash: '#none', query: {} } });
   vm.runInContext(prelude(), ctx, { filename: 'prelude.js' }); vm.runInContext(readFileSync(ENGINE, 'utf8'), ctx, { filename: 'my-3d2dge.js' });
   for (const f of MODULES) vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   for (const f of MOCAP) { const src = readFileSync(f, 'utf8'); vm.runInContext(f.includes('/sets/') ? '(function (window) {\n' + src + '\n})(globalThis);' : src, ctx, { filename: f }); }
   vm.runInContext(code, ctx, { filename: 'game.js' });
-  const out = ctx.__gtm.motor.all(kind).map(s => ({ ...s }));
+  const out = { moments: ctx.__gtm.motor.all('moments').map(s => ({ ...s })), engineLines: JSON.parse(JSON.stringify(ctx.My3D2dge.lang.engineLines())) };
   if (ctx.My3D2dge.current && ctx.My3D2dge.current.dispose) ctx.My3D2dge.current.dispose();
   return out;
 }
@@ -120,13 +154,13 @@ const block = (rows, indent = '  ') => rows.map(r => indent + (Array.isArray(r) 
 export async function page() {
   const about = await import(pathToFileURL(join(ROOT, 'src/about.js')).href);
   const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-  const template = readFileSync(join(ROOT, 'src/index.template.html'), 'utf8'), code = await bundle();
+  const template = readFileSync(join(ROOT, 'src/index.template.html'), 'utf8'), code = await bundle(), inside = registered(code);
   const parts = {
     '{{VERSION}}': version, '{{BUILD}}': 'dev-build',
     '{{SOURCE_INFO}}': block(about.SOURCE_INFO), '{{ENGINE_SUMMARY}}': block(about.ENGINE_SUMMARY),
     '<!-- @session -->\n': '<script>\n' + readFileSync(SESSION_CLIENT, 'utf8') + '\n</script>\n',   // (the hub's session client, the page's first script: U4)
-    '<!-- @card -->\n': card(about.HUB), '<!-- @hub -->\n': hubTags(about.HUB, registered(code, 'moments')),
-    '<!-- @lines -->\n': '',   // (U6: the game-lines block)
+    '<!-- @card -->\n': card(about.HUB), '<!-- @hub -->\n': hubTags(about.HUB, inside.moments),
+    '<!-- @lines -->\n': blockHTML(gameLines(inside.engineLines)) + '\n',   // (the game-lines block: AI Hub Languages v1, after the session client)
     '<!-- @boot -->': bootSplash(about.GAME.title),
     '<!-- @engine -->': ['<script>\n' + sessionKeys(about.GAME.id) + esc(prelude()) + '\n</script>', ...[ENGINE, ...MODULES, ...MOCAP].map(f => '<script>\n' + esc(readFileSync(f, 'utf8')) + '\n</script>')].join('\n'),
     '<!-- @bundle -->': '<script>\n' + esc(code) + '\n</script>',

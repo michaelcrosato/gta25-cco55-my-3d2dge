@@ -153,6 +153,14 @@ then tick its box here.
   package; the release docs.
 - [ ] **U8 · Go live (the owner's):** with the owner's go-ahead, the new build into 52in1 by its own rules.
 
+Bigger than the phase, put here for the owner (none blocks U0-U8):
+- **More moments** (D58): `paramedic-run` (reach) and `vigilante` (stop) need a moment's set-up that reaches into their
+  jobs' stages (the patient aboard, the suspect's start), better done with small exports from those files; a stunt
+  jump (`loop-gap`) needs a stage of its own (the stunts are free-roam data; the one jump stage is a reel's). Each
+  adds a verb and the moment ids are kept for good once published.
+- **The campaign's boats** (`tools/bot-campaign.mjs`, carNear): it could pass over a boat left where no door is in
+  reach of the ground (a mission's boat left at sea), rather than spend a try on it.
+
 ## Read first
 
 1. This page. (`docs/handoff/m8-a2/README.md` is FAN-OUT A2's record, finished at M8; its probes are below.)
