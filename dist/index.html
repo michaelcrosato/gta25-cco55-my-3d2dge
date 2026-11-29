@@ -2199,6 +2199,8 @@
     "ui.menu.group.shot": "THE SHOT",
     "ui.menu.help": "HELP",
     "ui.menu.kept": "THAT ONE STAYS AS IT IS",
+    "ui.menu.language": "LANGUAGE",
+    "ui.menu.language.help": "The language the game's words are in: choosing one starts the game again in it",
     "ui.menu.layout": "BUTTON LAYOUT",
     "ui.menu.layout.help": "Every button, in your controller's symbols",
     "ui.menu.layout.row": "{button} {action}",
@@ -2936,6 +2938,8 @@
     "ui.menu.group.shot": "A heading on the rebind screen, over a page of buttons: the buttons that take the photo and change its look.",
     "ui.menu.help": "The title of the help screen, when the game gives no title.",
     "ui.menu.kept": "Said when the button pressed can't be used (the game keeps it as it is).",
+    "ui.menu.language": "A row of the title's menu and the settings' DISPLAY tab, and the title of the screen it opens: the languages the game can be played in.",
+    "ui.menu.language.help": "The tip for the LANGUAGE row: the game restarts in the language chosen.",
     "ui.menu.layout": "A settings row and a screen's title: every button and what it does, in the controller's symbols.",
     "ui.menu.layout.help": "The tip for the BUTTON LAYOUT row.",
     "ui.menu.layout.row": "One button on the button layout screen: {button} is the button's symbol, {action} what it does.",
@@ -18429,6 +18433,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     knobs: () => knobs,
     laneNear: () => laneNear,
     laneSpot: () => laneSpot,
+    languageRows: () => languageRows,
+    languageScreen: () => languageScreen,
     layoutScreen: () => layoutScreen,
     lightFor: () => lightFor,
     line: () => line,
@@ -36138,6 +36144,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "ui.menu.group.shot": "THE SHOT",
       "ui.menu.help": "HELP",
       "ui.menu.kept": "THAT ONE STAYS AS IT IS",
+      "ui.menu.language": "LANGUAGE",
+      "ui.menu.language.help": "The language the game's words are in: choosing one starts the game again in it",
       "ui.menu.layout": "BUTTON LAYOUT",
       "ui.menu.layout.help": "Every button, in your controller's symbols",
       "ui.menu.layout.row": "{button} {action}",
@@ -36257,6 +36265,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       "ui.menu.group.shot": "A heading on the rebind screen, over a page of buttons: the buttons that take the photo and change its look.",
       "ui.menu.help": "The title of the help screen, when the game gives no title.",
       "ui.menu.kept": "Said when the button pressed can't be used (the game keeps it as it is).",
+      "ui.menu.language": "A row of the title's menu and the settings' DISPLAY tab, and the title of the screen it opens: the languages the game can be played in.",
+      "ui.menu.language.help": "The tip for the LANGUAGE row: the game restarts in the language chosen.",
       "ui.menu.layout": "A settings row and a screen's title: every button and what it does, in the controller's symbols.",
       "ui.menu.layout.help": "The tip for the BUTTON LAYOUT row.",
       "ui.menu.layout.row": "One button on the button layout screen: {button} is the button's symbol, {action} what it does.",
@@ -36397,9 +36407,18 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     } }];
     return { id: o.id || "confirm", title: o.title, color: o.color || UI.accent, info: o.lines || [], w: o.w || 280, over: true, list: new List({ id: "confirm", items, color: o.color }) };
   }
+  function languageScreen(app2) {
+    const S11 = app2.ui.screens, L28 = E.lang, here = Math.max(0, L28.available.indexOf(L28.code));
+    const list = new List({ id: "language", sel: here, items: L28.available.map((c) => ({ label: L28.name(c), right: c === L28.code ? "•" : "", act: () => {
+      if (c === L28.code) S11.back();
+      else L28.choose(c);
+    } })) });
+    return { id: "language", title: T17("language"), w: 300, list };
+  }
+  var languageRows = (app2, open) => E.lang && E.lang.offer() ? [{ label: T17("language"), right: E.lang.name(E.lang.code), help: tip(T17("language.help")), act: open || (() => app2.ui.screens.open(languageScreen(app2))) }] : [];
   function settingsScreen(app2, o = {}) {
     const S11 = app2.ui.screens, game2 = app2.game, tabs = new Tabs({ tabs: SETTING_TABS.map((t) => ({ id: t.id, label: t.label })), i: o.tab || 0 });
-    const extra = { controls: [
+    const extra = { display: languageRows(app2), controls: [
       { label: T17("layout"), help: tip(T17("layout.help")), act: () => S11.open(layoutScreen(app2)) },
       ...REBIND.map(([ctx]) => ({ label: rebindWords(ctx).title, help: tip(rebindWords(ctx).help), act: () => S11.open(rebindScreen(app2, ctx)) }))
     ] };
@@ -65418,6 +65437,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             { label: T66("new_game"), act: () => play({ newGame: true }) },
             { label: T66("load"), disabled: !last, act: () => U2.open(slotsScreen(app2, { mode: "load", saves, onLoad: (slot3) => play({ load: slot3 }) })) },
             { label: T66("settings"), act: () => U2.open(settingsScreen(app2)) },
+            ...languageRows(app2),
+            // (LANGUAGE, while the page has two languages and the address names none: AI Hub Languages v1)
             { label: T66("extras"), act: () => U2.open(extras()) }
           ];
         };

@@ -3,7 +3,7 @@
 // newest save), NEW GAME (the prologue), LOAD (the slots), SETTINGS, EXTRAS (the Proving Ground, Credits & About, the
 // field guide). The attract mode follows TUNE.attractIdle seconds without input from any device, on the title or any
 // menu opened from it (not while a rebind waits for its button).
-import { E, def, expose, TUNE, FloorChunks, WorldClock, Weather, skyAt, flashScale, List, UI, settingsScreen, slotsScreen, guideScreen, compose, lines, str } from '../../motor/index.js';
+import { E, def, expose, TUNE, FloorChunks, WorldClock, Weather, skyAt, flashScale, List, UI, settingsScreen, slotsScreen, guideScreen, languageRows, compose, lines, str } from '../../motor/index.js';
 import { makeSaves } from '../save.js';
 import { lowtown, citySeed } from './lowtown.js';
 import { creditsScreen } from '../ui/credits.js';
@@ -57,6 +57,7 @@ def('scenes', 'title', {
           { label: T('new_game'), act: () => play({ newGame: true }) },
           { label: T('load'), disabled: !last, act: () => U.open(slotsScreen(app, { mode: 'load', saves, onLoad: slot => play({ load: slot }) })) },
           { label: T('settings'), act: () => U.open(settingsScreen(app)) },
+          ...languageRows(app),   // (LANGUAGE, while the page has two languages and the address names none: AI Hub Languages v1)
           { label: T('extras'), act: () => U.open(extras()) },
         ];
       };

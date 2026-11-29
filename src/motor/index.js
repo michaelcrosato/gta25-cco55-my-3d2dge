@@ -126,7 +126,7 @@ export { UIRecord, auditRecord } from './ui/record.js';
 export { Pen, List, Tabs, Cards, UI, ROW, PAGE } from './ui/tenfoot.js';
 export { Screens, drawScreen, wrapLines } from './ui/screens.js';
 export { defineSettings, setting, toggled, settingRows, resetSettings, flashScale, SETTING_TABS, DIFFICULTY, HOLDS } from './ui/settings.js';
-export { confirmScreen, settingsScreen, rebindScreen, layoutScreen, slotsScreen, guideScreen, docScreen, tabbedScreen, ACTION_LABELS, actionLabel, REBIND } from './ui/menus.js';
+export { confirmScreen, settingsScreen, languageScreen, languageRows, rebindScreen, layoutScreen, slotsScreen, guideScreen, docScreen, tabbedScreen, ACTION_LABELS, actionLabel, REBIND } from './ui/menus.js';
 export { mapPage } from './ui/map.js';
 export { Onboarding } from './ui/onboarding.js';
 import './actors/characters.js';

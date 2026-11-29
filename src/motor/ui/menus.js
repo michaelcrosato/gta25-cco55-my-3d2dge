@@ -11,6 +11,7 @@
 //   - guideScreen(app, o): a field guide, a page a topic (✕ opens one, left and right turn the pages).
 // Their words are lines (menus.lines.json, U6): Lines the pen draws, text only where the kit takes text (a row's tip,
 // which the screen wraps at its spaces); a game's words (titles, topics, a question's) may be text or Lines.
+import { E } from '../engine.js';
 import { UI, List, Tabs, Cards } from './tenfoot.js';
 import { drawScreen } from './screens.js';
 import { SETTING_TABS, settingRows, resetSettings } from './settings.js';
@@ -64,9 +65,21 @@ export function confirmScreen(S, o) {
 }
 
 /** the settings in five tabs; o: { tab (index), full (drawn over nothing: the title's) } */
+/** the Language menu (AI Hub Languages v1, Choosing the language; LNG-3): the languages the page has, each in its own
+ *  language (E.lang.name: Español latinoamericano, 繁體中文: a name, not a line), the one in use marked; a choice
+ *  restarts the game in it (E.lang.choose: kept under lang: and the page's path). The title and SETTINGS, DISPLAY offer
+ *  it while E.lang.offer(): two languages or more, and an address that names none (inside 52in1 the hub's own menu
+ *  is in charge: it names the language every time it opens the game) */
+export function languageScreen(app) {
+  const S = app.ui.screens, L = E.lang, here = Math.max(0, L.available.indexOf(L.code));
+  const list = new List({ id: 'language', sel: here, items: L.available.map(c => ({ label: L.name(c), right: c === L.code ? '•' : '', act: () => { if (c === L.code) S.back(); else L.choose(c); } })) });
+  return { id: 'language', title: T('language'), w: 300, list };
+}
+/** the Language menu's row (the title's and the settings' DISPLAY tab's), or none while it isn't offered */
+export const languageRows = (app, open) => (E.lang && E.lang.offer() ? [{ label: T('language'), right: E.lang.name(E.lang.code), help: tip(T('language.help')), act: open || (() => app.ui.screens.open(languageScreen(app))) }] : []);
 export function settingsScreen(app, o = {}) {
   const S = app.ui.screens, game = app.game, tabs = new Tabs({ tabs: SETTING_TABS.map(t => ({ id: t.id, label: t.label })), i: o.tab || 0 });
-  const extra = { controls: [{ label: T('layout'), help: tip(T('layout.help')), act: () => S.open(layoutScreen(app)) },
+  const extra = { display: languageRows(app), controls: [{ label: T('layout'), help: tip(T('layout.help')), act: () => S.open(layoutScreen(app)) },
     ...REBIND.map(([ctx]) => ({ label: rebindWords(ctx).title, help: tip(rebindWords(ctx).help), act: () => S.open(rebindScreen(app, ctx)) }))] };
   const lists = SETTING_TABS.map(t => new List({ id: 'settings-' + t.id, items: [...settingRows(game, t.keys), ...(extra[t.id] || []),
     { label: T('defaults'), help: tip(DEFAULTS_HELP[t.id]), act: () => S.open(confirmScreen(S, { title: T('defaults_q'), lines: DEFAULTS_HELP[t.id] ? [DEFAULTS_HELP[t.id]] : [], yes: T('defaults'), onYes: () => resetSettings(game, t.keys) })) }] }));
