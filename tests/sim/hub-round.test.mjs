@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGame } from '../harness.mjs';
+import { pad } from '../fixtures/pads.mjs';
 
 /** a stand-in for the hub's client in a session: it records what the game says; the test moves its clock and fires
  *  its events. rng(label): the client's own (FNV-1a of the label with the seed, mulberry32) */
@@ -28,8 +29,8 @@ function fakeHub({ seed = 777, mode = 'parallel', active = true } = {}) {
   return H;
 }
 const tick = () => new Promise(r => setTimeout(r, 0));
-async function inRound(H, query = {}) {
-  const g = await loadGame({ globals: { AIHub: H }, query });
+async function inRound(H, query = {}, pads = null) {
+  const g = await loadGame({ globals: { AIHub: H }, query, pads });
   await tick(); g.game.advance(.5);   // (the welcome, then the round's job dealt and the play scene entered)
   return g;
 }
@@ -176,4 +177,82 @@ test('a round never travels: on the step its job ends, a player standing in a br
   const d0 = snap().district; R.pass(); game.advance(1);
   assert.equal(H.count('result'), 1); assert.equal(snap().district, d0, 'still in the round\'s district'); assert.equal(gtm.career.R, R, 'still the round\'s career');
   game.dispose && game.dispose();
+});
+
+// what a round never shows (SES-3, SES-7): leaving is the hub's own (its PS button), the card is the hub's, and the
+// page stays the round's. Each case is played again off the hub, the same job by its deep link with ?dev=1, where
+// every one of them shows (QUIT THE JOB, QUIT TO TITLE, DEV MENU, photo mode, the dev menu, a hint): what a round
+// lacks, it lacks for being a round
+function momentHub(seed, moment) {
+  const H = fakeHub({ seed, mode: 'moments' });
+  H.connect = o => { H.calls.push(['connect', o]); return Promise.resolve(H.info = { mode: 'moments', moment, seed, me: 0, players: [{ id: 0, name: 'P1', color: '#f00' }], round: 1, limitMs: 25000 }); };
+  return H;
+}
+/** what the player can reach: the pause's BRIEF rows (their line ids), whether Create (B, or a pad's Create tapped)
+ *  opens photo mode, whether ` opens the dev menu, and the first-time hints shown so far (each is marked seen as it shows) */
+function reach(game, gtm, pads) {
+  const U = gtm.ui.screens, out = {};
+  game.input.press('Escape'); game.advance(1 / 60); game.input.release('Escape'); game.advance(1 / 60);
+  out.pause = U.top ? U.top.id : null;
+  out.rows = U.top && U.top.id === 'pause' ? U.top.show('brief').list.items.map(i => (i.label && i.label.line) || String(i.label)) : [];
+  U.closeAll(); game.advance(1 / 60);
+  game.input.press('KeyB'); game.advance(1 / 30); game.input.release('KeyB'); game.advance(1 / 60);
+  out.photoKey = gtm.photo.active; if (gtm.photo.active) gtm.photo.exit(); U.closeAll(); game.advance(1 / 60);
+  pads[0] = pad(0, { pressed: [8] }); game.advance(1 / 30); pads[0] = pad(0); game.advance(1 / 30);   // (Create, tapped: it counts as it is let go)
+  out.photoPad = gtm.photo.active; if (gtm.photo.active) gtm.photo.exit(); U.closeAll(); game.advance(1 / 60);
+  game.input.press('Backquote'); game.advance(1 / 30); game.input.release('Backquote'); game.advance(1 / 60);
+  out.dev = U.top ? U.top.id : null; U.closeAll(); game.advance(1 / 60);
+  out.hints = game.settings.spec('tipsSeen') ? [...game.settings.tipsSeen] : [];
+  return out;
+}
+const QUITS = ['pause.quit_job', 'pause.quit_title', 'dev.pause.menu'];
+test('in a round and in a moment, with ?dev=1: the pause has no QUIT THE JOB or QUIT TO TITLE (nor DEV MENU), Create opens no photo mode, ` no dev menu, and no first-time hint shows (SES-3, SES-7)', async () => {
+  for (const [what, H, link] of [['a round', fakeHub({ seed: 4242 }), null], ['a moment', momentHub(99, 'boom-gangs'), '#mission/moment_boom_gangs/moment'],
+    ['a moment at the wheel', momentHub(99, 'loop-lap'), '#mission/moment_loop_lap/moment']]) {
+    const pads = [pad(0)], { game, gtm } = await inRound(H, { dev: '1' }, pads), R = gtm.career.R;
+    assert.equal(!!gtm.crew.ped.seat, /wheel/.test(what), what + ': on foot, or at the wheel (Create is the vehicle controls\' there)');
+    const held = reach(game, gtm, pads);   // (in the countdown, the world held)
+    H.clock = 0; game.advance(1);
+    game.input.press('KeyD'); game.advance(4); game.input.release('KeyD');   // (walking a while: a hint's when, off the hub)
+    const live = reach(game, gtm, pads);   // (while it is played)
+    assert.equal(held.pause, null, `${what}: in the countdown the pause button opens nothing (the hub's card is on: no menus, ${held.pause})`);
+    assert.ok(live.rows.includes('pause.resume'), `${what}: while it runs the pause opens, with RESUME (${live.pause}: ${live.rows})`);
+    for (const [when, r] of [['in the countdown', held], ['while it runs', live]]) {
+      for (const q of QUITS) assert.ok(!r.rows.includes(q), `${what}, ${when}: no ${q} (the hub's own leave): ${r.rows}`);
+      assert.equal(r.photoKey, false, `${what}, ${when}: B opens no photo mode`); assert.equal(r.photoPad, false, `${what}, ${when}: nor the pad's Create`);
+      assert.equal(r.dev, null, `${what}, ${when}: \` opens no dev menu`);
+      assert.deepEqual(r.hints, [], `${what}, ${when}: no first-time hint`);
+    }
+    assert.equal(R.state, 'running', what + ': still its job'); assert.equal(H.count('fail'), 0); assert.equal(H.count('ready'), 1);
+    const route = link || `#mission/${R.id}/${R.stage.id}`; game.dispose && game.dispose();
+    // (the same job off the hub, with ?dev=1: each is there, so the round is what takes them away)
+    const P = [pad(0)], off = await loadGame({ hash: route, query: { dev: '1', seed: '1' }, pads: P }); off.game.advance(.5);
+    off.game.input.press('KeyD'); off.game.advance(4); off.game.input.release('KeyD');
+    const o = reach(off.game, off.gtm, P);
+    assert.ok(QUITS.every(q => o.rows.includes(q)), `${what} off the hub: QUIT THE JOB, QUIT TO TITLE and DEV MENU (${o.rows})`);
+    assert.equal(o.photoKey, true, what + ' off the hub: B opens photo mode'); assert.equal(o.photoPad, true, 'and the pad\'s Create');
+    assert.equal(o.dev, 'dev', what + ' off the hub: ` the dev menu'); assert.ok(o.hints.length > 0, what + ' off the hub: a first-time hint shows');
+    off.game.dispose && off.game.dispose();
+  }
+});
+
+// a round that can't be played here (SES-6): fail() once, and no ready(), so the hub counts the player as left; the
+// page stays on the round's own screen (no title, no free roam), and nothing more is sent
+test('a welcome naming an unknown moment, one naming an unknown mode, and a connect the hub rejects: fail() once, never ready(), the page kept (SES-6, SES-7)', async () => {
+  const welcome = info => H => { H.connect = o => { H.calls.push(['connect', o]); return Promise.resolve(H.info = { seed: 5, me: 0, players: [{ id: 0, name: 'P1', color: '#f00' }], round: 1, limitMs: 25000, ...info }); }; };
+  const cases = [['an unknown moment', welcome({ mode: 'moments', moment: 'no-such-moment' })], ['a moments welcome naming none', welcome({ mode: 'moments' })],
+    ['an unknown mode', welcome({ mode: 'ghost' })], ['a connect the hub rejects', H => { H.connect = o => { H.calls.push(['connect', o]); return Promise.reject(new Error('refused')); }; }]];
+  for (const [what, set] of cases) {
+    const H = fakeHub(); set(H);
+    const { game, snap } = await inRound(H);
+    game.advance(2); H.clock = -2000; game.advance(1); H.clock = 0; game.advance(5); await tick(); game.advance(2);
+    H.fire('time-up', { graceMs: 3000 }); game.advance(1); H.fire('end', { reason: 'void', standings: [] }); game.advance(1);
+    assert.equal(H.count('connect'), 1, what + ': connected once');
+    assert.equal(H.count('fail'), 1, `${what}: fail() once (${JSON.stringify(H.calls)})`);
+    assert.equal(typeof H.calls.find(c => c[0] === 'fail')[1], 'string', what + ': with its reason');
+    assert.equal(H.count('ready'), 0, what + ': never ready()');
+    assert.equal(H.count('result'), 0, what + ': no result'); assert.equal(H.progressed.length, 0, what + ': no progress');
+    assert.equal(snap().scene, 'session', what + ': the page stays the round\'s (no title, no free roam)');
+    game.dispose && game.dispose();
+  }
 });
