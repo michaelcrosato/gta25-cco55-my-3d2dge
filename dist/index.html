@@ -59682,7 +59682,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         mission: R9.active || R9.state === "passed" ? R9.id : null,
         state: R9.state,
         stage: R9.stage ? R9.stage.id : null,
-        objective: R9.objective ? R9.objective.text : null,
+        objective: R9.objective ? str(R9.objective.text) : null,
         hint: R9.objective && R9.objective.hint ? R9.objective.hint.kind : null,
         timer: R9.timer ? Math.ceil(R9.timer.left) : null,
         card: this.card ? this.card.id : null,

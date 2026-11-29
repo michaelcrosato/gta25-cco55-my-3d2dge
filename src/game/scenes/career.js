@@ -442,7 +442,7 @@ export class Career {
   /** for game.debug.snapshot() */
   debug() {
     const R = this.R;
-    return { mission: R.active || R.state === 'passed' ? R.id : null, state: R.state, stage: R.stage ? R.stage.id : null, objective: R.objective ? R.objective.text : null, hint: R.objective && R.objective.hint ? R.objective.hint.kind : null,
+    return { mission: R.active || R.state === 'passed' ? R.id : null, state: R.state, stage: R.stage ? R.stage.id : null, objective: R.objective ? str(R.objective.text) : null, hint: R.objective && R.objective.hint ? R.objective.hint.kind : null,
       timer: R.timer ? Math.ceil(R.timer.left) : null, card: this.card ? this.card.id : null, event: this.events.active ? this.events.R.id : null, completion: completion(this.save).pct, actors: R.actors ? R.actors.count : 0 };
   }
 }

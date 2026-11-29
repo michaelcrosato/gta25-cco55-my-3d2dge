@@ -41,7 +41,7 @@ try {
     const hoodColor = { palm: '#ff9ad8', neon: '#5af0ff', brick: '#ff9a5a', harbor: '#ffe05a' };
     for (const z of C.zones.filter(z => z.kind === 'hood')) {
       const [x0, y0, x1, y1] = z.rect; g.strokeStyle = hoodColor[z.hood] || '#fff'; g.globalAlpha = .7; g.strokeRect(x0 * T + 3, y0 * T + 3, (x1 - x0 + 1) * T - 6, (y1 - y0 + 1) * T - 6);
-      g.globalAlpha = .85; g.fillStyle = hoodColor[z.hood] || '#fff'; const h = C.hoods.find(h => h.id === z.hood); g.fillText(h.name.toUpperCase(), (x0 + x1 + 1) / 2 * T, (y0 + 4) * T + 40); g.globalAlpha = 1;
+      g.globalAlpha = .85; g.fillStyle = hoodColor[z.hood] || '#fff'; const h = C.hoods.find(h => h.id === z.hood); g.fillText(M.up(h.name), (x0 + x1 + 1) / 2 * T, (y0 + 4) * T + 40); g.globalAlpha = 1;
     }
     // points of interest: a pin and the name
     g.font = 'bold 26px monospace';

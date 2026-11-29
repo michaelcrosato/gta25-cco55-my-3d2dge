@@ -35,7 +35,7 @@ try {
     g.font = 'bold 14px monospace'; g.fillStyle = '#ffe066'; cols.forEach((k, i) => g.fillText(k.label, lw + i * cw + 8, 18));
     for (const [r, id] of ids.entries()) {
       const d = defs.find(q => q.id === id) || { name: id };
-      g.fillStyle = '#ffe066'; g.font = 'bold 15px monospace'; g.fillText(d.name.toUpperCase(), 8, head + r * ch + 24);
+      g.fillStyle = '#ffe066'; g.font = 'bold 15px monospace'; g.fillText((typeof d.name === 'string' ? d.name : window.__gtm.motor.str(d.name)).toUpperCase(), 8, head + r * ch + 24);
       g.fillStyle = '#c8c0e0'; g.font = '12px monospace';
       [`${id}`, `model ${d.model}${d.kit ? ' + ' + d.kit : ''}`, `${d.class}, ${d.role}`, ...(d.spec || '').split(', ')].forEach((t, i) => g.fillText(t, 8, head + r * ch + 46 + i * 16));
       for (const [i, k] of cols.entries()) {
