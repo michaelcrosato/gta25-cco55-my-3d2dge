@@ -31,7 +31,12 @@ try {
     ok(`${from}: boots to the title`, (await snap(page)).scene === 'title', JSON.stringify(await snap(page)));
     await page.keyboard.press('Enter'); await page.waitForTimeout(700);
     ok(`${from}: Enter starts play`, (await snap(page)).scene === 'play', JSON.stringify(await snap(page)));
-    const a = (await snap(page)).hero; await page.keyboard.down('KeyD'); await page.waitForTimeout(800); await page.keyboard.up('KeyD');
+    // (D held until the hero has walked, 3 s at most: by real time alone, 0.8 s, a busy machine's slow frames walked
+    // 16 units of the 20 once; the walk is the game's steps, not the clock's)
+    const a = (await snap(page)).hero, far = h => Math.hypot(h[0] - a[0], h[1] - a[1]) > 20;
+    await page.keyboard.down('KeyD');
+    for (let t = 0; t < 3000 && !far((await snap(page)).hero); t += 100) await page.waitForTimeout(100);
+    await page.keyboard.up('KeyD');
     const b = (await snap(page)).hero;
     ok(`${from}: the protagonist walks`, Math.hypot(b[0] - a[0], b[1] - a[1]) > 20, `${a} -> ${b}`);
     const p2 = await open('#play');
