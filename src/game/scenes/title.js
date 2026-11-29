@@ -3,7 +3,7 @@
 // newest save), NEW GAME (the prologue), LOAD (the slots), SETTINGS, EXTRAS (the Proving Ground, Credits & About, the
 // field guide). The attract mode follows TUNE.attractIdle seconds without input from any device, on the title or any
 // menu opened from it (not while a rebind waits for its button).
-import { E, def, expose, TUNE, FloorChunks, WorldClock, Weather, skyAt, flashScale, List, UI, settingsScreen, slotsScreen, guideScreen, languageRows, compose, lines, str } from '../../motor/index.js';
+import { E, def, expose, TUNE, FloorChunks, WorldClock, Weather, skyAt, flashScale, List, UI, settingsScreen, slotsScreen, guideScreen, languageRows, compose, lines, str, lineMore } from '../../motor/index.js';
 import { makeSaves } from '../save.js';
 import { lowtown, citySeed } from './lowtown.js';
 import { creditsScreen } from '../ui/credits.js';
@@ -15,20 +15,21 @@ const T = lines(LINES, 'title');   // (its words: title.lines.json, U6)
 const FLY = 70;   // (the fly-over's speed, u/s: a stroll down the avenues)
 let THEME = null;   // (the title's tune: the engine's music(), the one thing it still serves, PLAN.md 8.17; NEON DRIVE's genre)
 // the logo from the safe area's top down (MOTO a size smaller on a short screen), the line under it, and where the
-// menu starts below them
+// menu starts below them: each by the font's own lines (U6, P7: in a language whose letters the device's font draws,
+// taller, and MOTO two sizes smaller, so the menu still has room under it)
 function logo(P, top = P.safe[1] + 4) {
-  const y = top, moto = P.H >= 260 ? 5 : 4, motoY = y + 22, tagY = motoY + 7 * moto + 12;
-  return { y, moto, motoY, tagY, menu: tagY + 18 };
+  const m = lineMore(1), y = top, moto = (P.H >= 260 ? 5 : 4) - (m ? 2 : 0), motoY = y + 22 + lineMore(2), tagY = motoY + 7 * moto + lineMore(moto) + 12;
+  return { y, moto, motoY, tagY, menu: tagY + 18 + m };
 }
 /** the logo, GRAND THEFT over MOTO and the line under it, from y = top (the title's; the attract mode's title card) */
 export function drawLogo(P, top) {
   const cx = P.W / 2, Lg = logo(P, top), tag = T('tagline'), tw = P.width(tag), w = Math.max(tw, 150) + 28;
   // (the logo on a dark panel, the line under it darker still: the fly-over's neon signs, drawn there in the city,
   // never run into the words)
-  P.fill(cx - w / 2, Lg.y - 6, w, Lg.tagY + 13 - (Lg.y - 6), '#05030c', .82);
+  P.fill(cx - w / 2, Lg.y - 6, w, Lg.tagY + 13 + lineMore(1) - (Lg.y - 6), '#05030c', .82);
   P.title(T('grand_theft'), cx, Lg.y, { scale: 2, colors: ['#f4f0ff', '#b8b0d8'], align: 'center' });
   P.title(T('moto'), cx, Lg.motoY, { scale: Lg.moto, colors: ['#ffe066', '#ff7a2a', '#d0306a'], align: 'center', depth: 3, depthColor: '#2a0a2a' });
-  P.fill(cx - tw / 2 - 6, Lg.tagY - 3, tw + 12, 13, '#05030c', .5);
+  P.fill(cx - tw / 2 - 6, Lg.tagY - 3, tw + 12, 13 + lineMore(1), '#05030c', .5);
   P.text(tag, cx, Lg.tagY, UI.dim, { align: 'center' });
   return Lg;
 }

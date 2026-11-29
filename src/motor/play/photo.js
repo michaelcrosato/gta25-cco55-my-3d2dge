@@ -13,6 +13,7 @@ import { TUNE, knob } from '../core/tune.js';
 import { flashScale } from '../ui/settings.js';
 import { E } from '../engine.js';
 import { lines } from '../text/lines.js';
+import { lineMore } from '../text/measure.js';
 import LINES from './photo.lines.json' with { type: 'json' };
 const T = lines(LINES, 'photo');   // (its words: photo.lines.json, U6)
 
@@ -118,8 +119,8 @@ export class PhotoMode {
   legend(P) {
     if (!this.active) return;
     const k = flashScale(this.game); if (this.flash > 0 && k > 0) P.fill(0, 0, P.W, P.H, '#ffffff', Math.min(.8, this.flash * 3) * k);   // (Settings: SCREEN FLASHES, REDUCE MOTION)
-    const y = P.safe[3] - 12;
-    P.fill(P.W / 2 - 160, y - 4, 320, 15, '#05030c', .6);
+    const m = lineMore(1), y = P.safe[3] - 12 - m;   // (its band as tall as its words: U6 P7)
+    P.fill(P.W / 2 - 160, y - 4, 320, 15 + m, '#05030c', .6);
     P.prompt(T('legend'), P.W / 2, y, { align: 'center', color: '#f0ecff' });
     const look = this.lookNow.label;
     P.text(this.shots ? T('title_taken', { look, count: this.shots }) : T('title', { look }), P.W / 2, P.safe[1], '#ffe066', { align: 'center' });

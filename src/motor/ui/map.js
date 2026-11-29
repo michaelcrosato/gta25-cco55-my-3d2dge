@@ -8,6 +8,8 @@ import { E } from '../engine.js';
 import { UI } from './tenfoot.js';
 import { cityImage, drawBlip } from './radar.js';
 import { str, up, lines } from '../text/lines.js';
+import { lineMore, lineStep, lineTall, cutTo } from '../text/measure.js';
+import { chromeH } from './screens.js';
 import LINES from './map.lines.json' with { type: 'json' };
 
 const T = lines(LINES, 'map');   // (its words: map.lines.json, U6)
@@ -43,7 +45,9 @@ export function mapPage(app, o) {
     id: 'map', w: 9999,
     get legend() { return str(T('legend')); },   // (as text: a screen with tabs joins its page's legend to its own)
     enter() { const p = o.player && o.player(); st.cx = p ? p.x : C.w * TS / 2; st.cy = p ? p.y : C.h * TS / 2; st.mouse = false; },
-    bodyH: P => Math.max(80, P.safe[3] - P.safe[1] - 30 - 22 - 26 - 8 - (P.legendExtra || 0)),   // (the screen's legend on two lines: a line less)
+    // (the screen's legend on two lines: a line less; never under 80, or in a language whose lines are taller the room
+    // its chrome leaves at HUD size Huge, never under its two lines of words: the panel's legend clear of the map's foot)
+    bodyH: P => Math.max(lineMore(1) ? 2 * lineStep(1) + 4 : 80, P.safe[3] - P.safe[1] - chromeH(true) - 8 - (P.legendExtra || 0)),
     update(nav, mouse, dt) {
       if (st.cx === null) page.enter();
       let sound = null;
@@ -81,14 +85,37 @@ export function mapPage(app, o) {
       g.restore(); E.px.reset(g);
       P.rec.rect('map', x, y, w, h);
       const wc = toWorld(cx, cy), hood = wc && C.hoodAtPoint ? C.hoodAtPoint(wc[0], wc[1]) : null;
-      P.text(up(hood ? hood.name : T('lowtown')), x + 6, y + h - 12, UI.ink);
-      P.text(T('showing', { filter: filters[st.filter][1], zoom: Math.round(ZOOMS[st.z] * 100) }), x + w - 6, y + 4, UI.dim, { align: 'right' });
-      if (st.legend && o.legend) {
-        // (a map too short for the legend in one column, at HUD size Huge: in two or more, clear of the hood's name)
-        const rows = o.legend.slice(0, 8), per = Math.max(1, Math.min(rows.length, Math.floor((h - 30) / 12))), cols = Math.ceil(rows.length / per);
-        const cw = cols > 1 ? 28 + Math.max(...rows.map(r => P.width(up(r.label)))) : 128, lw = cw * cols, lh = Math.min(rows.length, per) * 12 + 10, lx = x + 6, ly = y + 6;
+      // (the map's words in its corners, mirrored in a right-to-left language: the hood's name at the foot's start, what it
+      // shows at the top's end, the legend at the top's start)
+      const m = lineMore(1), box = [x, x + w], showing = T('showing', { filter: filters[st.filter][1], zoom: Math.round(ZOOMS[st.z] * 100) }), sw = P.width(showing);
+      P.text(up(hood ? hood.name : T('lowtown')), x + 6, y + h - 12 - m, UI.ink, { box });
+      // (a map too short for the legend in one column, at HUD size Huge: in two or more, clear of the hood's name; a row the
+      // font's line, never under 12; in a language whose lines the device's font draws, a legend so wide it would reach
+      // what the map shows: under that line, where it still fits across the map, or else that line to the foot's end
+      // (English as it always was))
+      const RS = Math.max(12, lineStep(1) + 2), rows = st.legend && o.legend ? o.legend.slice(0, 8) : [], widest = Math.max(0, ...rows.map(r => P.width(up(r.label))));
+      const lay = top => { const per = Math.max(1, Math.min(rows.length, Math.floor((h - 30 - 2 * m - top) / RS))), cols = Math.ceil(rows.length / per), cw = cols > 1 || m ? 28 + widest : 128; return { per, cols, cw, lw: cw * cols }; };
+      let Lg = lay(0), ly = y + 6, sy = y + 4, rs = RS, cut = Infinity;
+      if (rows.length && m && Lg.lw + sw + 18 > w) { const top = lineStep(1) + 2, under = lay(top); if (under.lw <= w - 12) { Lg = under; ly += top; } else sy = y + h - 12 - m; }
+      // (and where even that is wider than the map, a map at HUD size Huge too short for its rows: as many columns as fit
+      // across it, rows a line of the font apart, a label cut to its column where still too wide; in the map where they
+      // fit, or else a box over the whole page while it is open, the tabs above the map and the map's own words under it)
+      let lh = null;
+      if (rows.length && m && Lg.lw > w - 12) {
+        const top = y - 26 - m, tall = y + h - 2 - top - 10; rs = lineTall(1) + 1;
+        let cols = Math.max(1, Math.min(rows.length, Math.floor((w - 12) / (28 + widest)))), per = Math.ceil(rows.length / cols);
+        while (per * rs > tall && cols < rows.length) per = Math.ceil(rows.length / ++cols);
+        const cw = Math.min(28 + widest, Math.floor((w - 12) / cols)); Lg = { per, cols, cw, lw: cw * cols }; cut = cw - 28;
+        if (per * rs + 10 > h - 12) { ly = top; lh = y + h - 2 - top; }
+      }
+      P.text(showing, x + w - 6, sy, UI.dim, { align: 'right', box });
+      if (rows.length) {
+        const { per, cw, lw } = Lg, lx = P.rtl ? x + w - 6 - lw : x + 6; lh = lh || Math.min(rows.length, per) * rs + 10;
         P.panel(lx, ly, lw, lh, { kind: 'legend' });
-        rows.forEach((r, i) => { const cx = lx + Math.floor(i / per) * cw, cy = ly + (i % per) * 12; drawBlip(g, cx + 10, cy + 10, r.shape, r.color); P.text(up(r.label), cx + 20, cy + 7, UI.ink); });
+        rows.forEach((r, i) => {   // (right to left: the first column at the right, each blip at its row's right)
+          const c = Math.floor(i / per), cx = P.rtl ? lx + lw - (c + 1) * cw : lx + c * cw, cy = ly + (i % per) * rs, col = [cx, cx + cw], label = up(r.label);
+          drawBlip(g, P.rtl ? cx + cw - 10 : cx + 10, cy + 10 + (m >> 1), r.shape, r.color); P.text(cut < Infinity ? cutTo(t => P.width(t), str(label), cut) : label, cx + 20, cy + 7, UI.ink, { box: col });
+        });
         E.px.reset(g);
       }
       return h;

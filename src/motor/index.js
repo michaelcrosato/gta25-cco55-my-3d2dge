@@ -123,8 +123,8 @@ export { drawPedHud, drawAimMarks, drawVehicleHud, drawSubtitle, hudLayout, foot
 export { Radar, drawWanted, cityImage, drawBlip, markerColor, MARKERS } from './ui/radar.js';
 export { UILayer, SAFE } from './ui/layer.js';
 export { UIRecord, auditRecord } from './ui/record.js';
-export { Pen, List, Tabs, Cards, UI, ROW, PAGE } from './ui/tenfoot.js';
-export { Screens, drawScreen, wrapLines } from './ui/screens.js';
+export { Pen, List, Tabs, Cards, UI, ROW, PAGE, rowH, cardMore, flipX, promptH } from './ui/tenfoot.js';
+export { Screens, drawScreen, wrapLines, chromeH } from './ui/screens.js';
 export { defineSettings, setting, toggled, settingRows, resetSettings, flashScale, SETTING_TABS, DIFFICULTY, HOLDS } from './ui/settings.js';
 export { confirmScreen, settingsScreen, languageScreen, languageRows, rebindScreen, layoutScreen, slotsScreen, guideScreen, docScreen, tabbedScreen, ACTION_LABELS, actionLabel, REBIND } from './ui/menus.js';
 export { mapPage } from './ui/map.js';
@@ -135,3 +135,4 @@ export { skyAt, indoorSky, BACKDROPS } from './render/sky.js';
 export { WeatherFX } from './render/weather-fx.js';
 export { createApp, wrapScenes, uiFrame } from './app.js';
 export { line, lines, isLine, lineKey, english, lineIds, linesBlock, loadLinesHeadless, str, up, fit, compareShown, fillEnglish, resolving, ID as LINE_ID } from './text/lines.js';   // (every word a line: PLAN-52IN1.md U6, D59)
+export { lineStep, lineTall, lineMore, lineDrop, cutTo, rtl } from './text/measure.js';   // (text laid out by the font, and its direction: U6 P7)

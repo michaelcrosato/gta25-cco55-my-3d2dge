@@ -5,6 +5,7 @@
 import { E } from '../engine.js';
 import { def, get } from '../core/registry.js';
 import { str, up, lines } from '../text/lines.js';
+import { lineTall, lineMore, lineDrop } from '../text/measure.js';
 import LINES from './glyphs.lines.json' with { type: 'json' };
 
 const T = lines(LINES, 'glyph');   // (its words: glyphs.lines.json, U6; the makers' printed names, OPTIONS, XBOX, stay as they print them)
@@ -21,23 +22,26 @@ function faceSprite(shape, color) {
   if (!s) sprites.set(k, s = E.sprite(PS_FACE[shape], { b: '#16141f', X: color }));
   return s;
 }
-/** a face button with a letter (Xbox, Nintendo, generic) */
+/** a face button with a letter (Xbox, Nintendo, generic); its letter in the disc where the engine draws the pixel
+ *  font lower, in a language whose lines are taller (lineDrop: U6 P7) */
 function letterDisc(g, x, y, letter, color) {
   E.px.disc(g, x + 4, y + 4, 4, '#16141f');
-  E.font.text(g, letter, x + 5, y + 1, color, { align: 'center' });
+  E.font.text(g, letter, x + 5, y + 1 - lineDrop(1), color, { align: 'center' });
   return 10;
 }
-/** a rounded pill with a label: L1, R2, OPTIONS, a keyboard key */
+/** a rounded pill with a label: L1, R2, OPTIONS, a keyboard key; in a language whose lines are taller (U6 P7) as tall as
+ *  its line, about the same middle: a word the device's font draws fills it, and the pixel font's letters, which the
+ *  engine draws that much lower, sit in its middle */
 function pill(g, x, y, label, fg = '#f4f0ff', bg = '#2c2840', edge = '#6c6490') {
-  const w = Math.max(9, E.font.width(label) + 6);
-  E.px.rect(g, x + 1, y, w - 2, 9, edge); E.px.rect(g, x, y + 1, w, 7, edge); E.px.rect(g, x + 1, y + 1, w - 2, 7, bg);
+  const w = Math.max(9, E.font.width(label) + 6), h = lineMore(1) ? lineTall(1) + 2 : 9; y -= (h - 9) >> 1;
+  E.px.rect(g, x + 1, y, w - 2, h, edge); E.px.rect(g, x, y + 1, w, h - 2, edge); E.px.rect(g, x + 1, y + 1, w - 2, h - 2, bg);
   E.font.text(g, label, x + Math.round(w / 2), y + 1, fg, { align: 'center' });
   return w + 1;
 }
 /** a stick: a ring with its letter (L, R), an arrow for a direction */
 function stickIcon(g, x, y, letter, dir) {
   E.px.disc(g, x + 4, y + 4, 4, '#6c6490'); E.px.disc(g, x + 4, y + 4, 3, '#2c2840');
-  E.font.text(g, dir ? { Up: '↑', Down: '↓', Left: '←', Right: '→' }[dir] : letter, x + 5, y + 1, '#f4f0ff', { align: 'center' });
+  E.font.text(g, dir ? { Up: '↑', Down: '↓', Left: '←', Right: '→' }[dir] : letter, x + 5, y + 1 - lineDrop(1), '#f4f0ff', { align: 'center' });   // (its letter in the ring: lineDrop, as a face button's)
   return 10;
 }
 /** the d-pad with one arm lit */

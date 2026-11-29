@@ -12,12 +12,14 @@
 // Their words are lines (menus.lines.json, U6): Lines the pen draws, text only where the kit takes text (a row's tip,
 // which the screen wraps at its spaces); a game's words (titles, topics, a question's) may be text or Lines.
 import { E } from '../engine.js';
-import { UI, List, Tabs, Cards } from './tenfoot.js';
-import { drawScreen } from './screens.js';
+import { UI, List, Tabs, Cards, pageCount } from './tenfoot.js';
+import { drawScreen, measureScreen, chromeH } from './screens.js';
 import { SETTING_TABS, settingRows, resetSettings } from './settings.js';
 import { deviceOf } from '../input/prompts.js';
 import { DAMAGED } from '../core/save.js';
 import { lines, str, up } from '../text/lines.js';
+import { wrapBy } from '../text/wrap.js';
+import { lineStep, lineMore } from '../text/measure.js';
 import LINES from './menus.lines.json' with { type: 'json' };
 const T = lines(LINES, 'ui.menu');   // (its words: menus.lines.json, U6)
 /** a row's tip: text (the screen wraps it at its spaces), in the player's language */
@@ -129,11 +131,11 @@ export function rebindScreen(app, ctx) {
       drawScreen(P, scr, !capture);
       if (said) P.text(said.text, P.W / 2, P.safe[1] + 4, said.color, { align: 'center' });
       if (capture) {
-        const w = 240, h = 52, x = Math.round(P.W / 2 - w / 2), y = Math.round(P.H / 2 - h / 2);
+        const m = lineMore(1), w = 240, h = 52 + 3 * m, x = Math.round(P.W / 2 - w / 2), y = Math.round(P.H / 2 - h / 2);   // (three lines: as tall as the font makes them)
         P.shade(.5); P.panel(x, y, w, h, { kind: 'capture' });
         P.text(T(capture.dev ? 'press_button' : 'press_key'), P.W / 2, y + 8, UI.dim, { align: 'center' });
-        P.text(actionLabel(capture.action, ctx), P.W / 2, y + 20, UI.accent, { align: 'center' });
-        P.legend(T(capture.dev ? 'legend.cancel_pad' : 'legend.cancel_keys'), P.W / 2, y + h - 13);
+        P.text(actionLabel(capture.action, ctx), P.W / 2, y + 20 + m, UI.accent, { align: 'center' });
+        P.legend(T(capture.dev ? 'legend.cancel_pad' : 'legend.cancel_keys'), P.W / 2, y + h - 13 - m);
         P.focus(x, y, w, h);
       }
     },
@@ -145,18 +147,20 @@ export function rebindScreen(app, ctx) {
 export function layoutScreen(app) {
   const tabs = new Tabs({ tabs: REBIND.map(([id, label]) => ({ id, label })) }), B = app.bindings;
   // (as tall as the screen allows, up to rows 14 apart, two columns; where that leaves rows nearer than 11, as many as
-  // fit and the rest on a page more, △ to turn: the glyphs had stood on one another, twelve to a column in 86, on foot)
+  // fit and the rest on a page more, △ to turn: the glyphs had stood on one another, twelve to a column in 86, on foot;
+  // each the font's line and more where its lines are taller)
   let page = 0, pages = 1, ctx0 = null;
-  const scr = { id: 'layout', title: T('layout'), w: 400, tabs, bodyH: P => Math.max(60, Math.min(12 * 14 + 8, P.safe[3] - P.safe[1] - 30 - 22 - 26 - 8 - (P.legendExtra || 0))),
-    get legend() { return pages > 1 ? T('legend.more', { page: String(page + 1), pages: String(pages) }) : T('legend.back'); },
+  const near = () => 11 + lineMore(1), far = () => 14 + lineMore(1);
+  const scr = { id: 'layout', title: T('layout'), w: 400, tabs, bodyH: P => Math.max(60, Math.min(12 * far() + 8, P.safe[3] - P.safe[1] - chromeH(true) - 8 - (P.legendExtra || 0))),
+    get legend() { return pages > 1 ? T('legend.more', { page: pageCount(page, pages) }) : T('legend.back'); },   // (the count as the pen writes it, one blank: as two, each isolated, a right-to-left line read 1/4 as 4/1)
     update(nav) { if (nav.secondary && pages > 1) { page = (page + 1) % pages; return 'move'; } return null; },
     body(P, x, y, w) {
       const ctx = tabs.current.id, acts = REBIND.find(r => r[0] === ctx)[2].flatMap(g => g[1]).filter(a => B.map[ctx] && B.map[ctx][a]), h = scr.bodyH(P);
       if (ctx !== ctx0) { ctx0 = ctx; page = 0; }
-      const fit = Math.max(1, Math.floor((h - 8) / 11)), cap = fit * 2;
+      const fit = Math.max(1, Math.floor((h - 8) / near())), cap = fit * 2;
       pages = Math.ceil(acts.length / cap); page = Math.min(page, pages - 1);
-      const shown = pages > 1 ? acts.slice(page * cap, (page + 1) * cap) : acts, per = pages > 1 ? fit : Math.ceil(acts.length / 2), step = Math.min(14, Math.floor((h - 8) / per)), colW = Math.floor(w / 2);
-      shown.forEach((a, i) => { const cx = x + 8 + Math.floor(i / per) * colW, cy = y + 4 + (i % per) * step; P.prompt(T('layout.row', { button: `{${ctx}:${a}}`, action: actionLabel(a, ctx) }), cx, cy, { color: UI.ink }); });
+      const shown = pages > 1 ? acts.slice(page * cap, (page + 1) * cap) : acts, per = pages > 1 ? fit : Math.ceil(acts.length / 2), step = Math.min(far(), Math.floor((h - 8) / per)), colW = Math.floor(w / 2);
+      shown.forEach((a, i) => { const cx = x + 8 + Math.floor(i / per) * colW, cy = y + 4 + (i % per) * step; P.prompt(T('layout.row', { button: `{${ctx}:${a}}`, action: actionLabel(a, ctx) }), cx, cy, { color: UI.ink, box: [x, x + w] }); });   // (right to left: the first column at the right)
       return h;
     } };
   return scr;
@@ -192,11 +196,27 @@ export function guideScreen(app, o) {
   return { id: o.id || 'guide', title: o.title || T('help'), w: 300, list, full: !!o.full };
 }
 function pageScreen(o, i) {
-  let k = i;
-  const n = o.topics.length, scr = {
-    id: 'guide-page', w: 380, legend: T('legend.pages'),
-    get title() { return up(o.topics[k].title); }, get info() { return o.topics[k].lines.flatMap((l, i) => (i ? ['', l] : [l])); }, paging: () => [k, n],
-    update(nav, mouse) { const d = nav.right || mouse.wheel > 0 || mouse.click ? 1 : nav.left || mouse.wheel < 0 ? -1 : 0; if (!d) return null; k = (k + d + n) % n; return 'move'; },
+  // (a topic the panel can't hold, a language's taller lines at HUD size Huge: in pages of its own, its lines whole and
+  // its paragraphs together where they fit (measureScreen), the guide's pages counted through: each topic's at this
+  // size, laid out as the page is drawn; in English a topic a page, as it always was)
+  let k = i, sub = 0, counts = null, at = '';
+  const n = o.topics.length, info = t => t.lines.flatMap((l, j) => (j ? ['', l] : [l])), legend = T('legend.pages');
+  const count = P => {
+    const { device, style } = deviceOf(P.input), key = [P.W, P.H, lineStep(1), str(o.topics[0].title), device, style].join(); if (key === at) return; at = key;   // (the size, the language, the buttons its lines show)
+    counts = o.topics.map(t => { const q = { id: 'guide-page', w: 380, legend, title: up(t.title), info: info(t), paging: () => [0, n] }; measureScreen(P, q); return q.infoPages; });
+  };
+  const pages = j => (counts ? counts[j] : 1);
+  const scr = {
+    id: 'guide-page', w: 380, legend,
+    get title() { return up(o.topics[k].title); }, get info() { return info(o.topics[k]); },
+    get infoPage() { return sub; }, set infoPage(v) { sub = v; },
+    paging: () => [o.topics.slice(0, k).reduce((a, t, j) => a + pages(j), 0) + sub, o.topics.reduce((a, t, j) => a + pages(j), 0)],
+    update(nav, mouse) {
+      const d = nav.right || mouse.wheel > 0 || mouse.click ? 1 : nav.left || mouse.wheel < 0 ? -1 : 0; if (!d) return null;
+      sub += d; if (sub >= pages(k)) { k = (k + 1) % n; sub = 0; } else if (sub < 0) { k = (k - 1 + n) % n; sub = pages(k) - 1; }
+      return 'move';
+    },
+    draw(P, U, live) { count(P); drawScreen(P, scr, live); },
   };
   return scr;
 }
@@ -206,7 +226,8 @@ function pageScreen(o, i) {
 export function docScreen(o) {
   let k = 0, laid = null;
   const layout = (P, w, h) => {
-    if (laid && laid.W === P.W && laid.H === P.H) return laid.pages;
+    const LH = lineStep(1);   // (a line: the font's)
+    if (laid && laid.W === P.W && laid.H === P.H && laid.LH === LH) return laid.pages;
     const lines = [], para = (text, color) => { const ls = wrapText(P, text, w); ls.forEach((l, i) => lines.push({ text: l, color, end: i === ls.length - 1 })); lines.push({ gap: 3 }); };
     for (const s of o.sections) {
       if (lines.length) lines.push({ gap: 6 });
@@ -218,18 +239,18 @@ export function docScreen(o) {
     // a heading or a row's label is kept with the line after it (one that would end a page starts the next), and a
     // paragraph's last line never starts a page alone (the line before it comes too)
     for (const l of lines) {
-      const lh = l.gap || 10, cur = pages[pages.length - 1];
+      const lh = l.gap || LH, cur = pages[pages.length - 1];
       if (y + lh > h && cur.length) {
         if (l.gap) continue;   // (a gap that would end a page is dropped: the next line starts the next page)
         const carry = [], prev = cur[cur.length - 1];
         if (l.end && cur.length > 1 && !prev.keep && !prev.gap) carry.push(cur.pop());
         while (cur.length > 1 && (cur[cur.length - 1].keep || cur[cur.length - 1].gap)) carry.unshift(cur.pop());
         while (carry.length && carry[0].gap) carry.shift();
-        pages.push(carry); y = carry.reduce((a, c) => a + (c.gap || 10), 0);
+        pages.push(carry); y = carry.reduce((a, c) => a + (c.gap || LH), 0);
       }
       pages[pages.length - 1].push(l); y += lh;
     }
-    laid = { W: P.W, H: P.H, pages }; return pages;
+    laid = { W: P.W, H: P.H, LH, pages }; return pages;
   };
   // (o.tapBack(): taps only, a kiosk's phone: a tap turns the page, and on the last one goes back)
   const last = () => k >= (laid ? laid.pages.length : 1) - 1;
@@ -237,10 +258,10 @@ export function docScreen(o) {
     id: o.id || 'doc', title: o.title, w: 9999, full: !!o.full,
     get legend() { return o.tapBack ? (last() ? T('legend.tap_back') : T('legend.tap_next')) : T('legend.pages'); },
     paging: () => [k, laid ? laid.pages.length : 1],
-    bodyH: P => Math.max(60, P.safe[3] - P.safe[1] - 30 - 26 - 8 - (P.legendExtra || 0)),
+    bodyH: P => Math.max(60, P.safe[3] - P.safe[1] - chromeH(false) - 8 - (P.legendExtra || 0)),
     body(P, x, y, w) {
-      const h = scr.bodyH(P), pages = layout(P, w - 24, h); k = Math.min(k, pages.length - 1); let yy = y;
-      for (const l of pages[k]) { if (l.gap) { yy += l.gap; continue; } P.text(l.text, x + 12, yy, l.color); yy += 10; }
+      const h = scr.bodyH(P), pages = layout(P, w - 24, h), box = [x, x + w]; k = Math.min(k, pages.length - 1); let yy = y;
+      for (const l of pages[k]) { if (l.gap) { yy += l.gap; continue; } P.text(l.text, x + 12, yy, l.color, { box }); yy += lineStep(1); }   // (in a right-to-left language from the page's right edge)
       return h;
     },
     update(nav, mouse) {
@@ -251,7 +272,7 @@ export function docScreen(o) {
   return scr;
 }
 // a paragraph (text or a Line) in lines that fit w UI pixels
-function wrapText(P, s, w) { const out = []; let line = ''; for (const word of str(s).split(' ')) { const t = line ? line + ' ' + word : word; if (P.width(t) > w && line) { out.push(line); line = word; } else line = t; } if (line) out.push(line); return out; }
+const wrapText = (P, s, w) => wrapBy(t => P.width(t), str(s), w);   // (text/wrap.js: a script written without spaces breaks between its words)
 
 /** a screen of tabs, each a page (a part of a screen: { list, cards, cardH, cardsH, info, body, bodyH, tips, legend, w,
  *  update(nav, mouse, dt), enter() }): the pause's MAP, BRIEF, STATS, SETTINGS and HELP. o: { id, title, color, tabs:

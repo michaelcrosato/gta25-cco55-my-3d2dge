@@ -4,9 +4,13 @@
 //   - six items a page at most;
 //   - no text under the UI layer's own scale (scale >= 1; the 3 x 5 font never reaches the UI layer);
 //   - every glyph token resolves to a button of the device in use, and none is drawn as plain text ('{interact}');
-//   - nothing (text, prompt, panel, card, focus) outside the 5% safe area.
+//   - nothing (text, prompt, panel, card, focus) outside the 5% safe area;
+//   - no two texts drawn over each other (what a panel drawn later hides aside): a language's lines laid out by its font;
+//   - each row's label at its row's start, a text laid at its box's start as far in from it, the tabs from the start:
+//     the left, and in a right-to-left language (--lang ar-XB) the right (U6 P7, record.js's auditDirection).
 // At 1920 x 1080 and 1280 x 720, a screenshot at each stop (--shots). Then the same walk by the keyboard alone, and a
-// walk by the mouse alone (hover, click, the wheel, a right click to go back). Exit 0 when every stop passed.
+// walk by the mouse alone (hover, click, the wheel, a right click to go back); the pad's and the keyboard's walks end in
+// the attract mode, its cards and a kiosk's menu (nothing pressed: any input leaves it). Exit 0 when every stop passed.
 // --hud 2: at a HUD size (1 Large, 2 Huge: 320 x 180 UI pixels at 720p and at 1080p's Huge, the tightest the layer gets).
 //   node tools/ui-audit.mjs [--page dist/index.html] [--sizes 1920x1080,1280x720] [--passes pad,keys,mouse] [--hud 0]
 //                           [--shots dir] [--report docs/ui-audit.md] [--verbose] [--ledger file.json] [--lang ar-XB [--latin]]
@@ -69,7 +73,7 @@ async function session(size, pass) {
   const S = {
     page, errors, stops, size, pass,
     /** a fresh load at a deep link (about:blank first: a new hash alone would not reload the page) */
-    async open(hash = '', query = '') { await page.goto('about:blank'); if (LANG) query = (query ? query + '&' : '?') + 'lang=' + LANG; await page.goto(pathToFileURL(PAGE).href + query + (hash ? '#' + hash : '')); await page.waitForFunction(() => window.__gtm && window.__gtm.ready, null, { timeout: 60000 }); if (HUD) await page.evaluate(n => window.__gtm.game.settings.set('hudSize', n), HUD); if (LATIN) await page.evaluate(hookFont); await page.waitForTimeout(900); if (pass === 'pad') await S.pad(PAD.right, 40); },
+    async open(hash = '', query = '', o = {}) { await page.goto('about:blank'); if (LANG) query = (query ? query + '&' : '?') + 'lang=' + LANG; await page.goto(pathToFileURL(PAGE).href + query + (hash ? '#' + hash : '')); await page.waitForFunction(() => window.__gtm && window.__gtm.ready, null, { timeout: 60000 }); if (HUD) await page.evaluate(n => window.__gtm.game.settings.set('hudSize', n), HUD); if (LATIN) await page.evaluate(hookFont); await page.waitForTimeout(900); if (pass === 'pad' && !o.still) await S.pad(PAD.right, 40); },   // (o.still: nothing pressed, the attract mode's: any input leaves it)
     async pad(b, ms = 70) { await page.evaluate(([i, on]) => { const q = window.__auditPad.buttons[i]; q.pressed = on; q.value = on ? 1 : 0; q.touched = on; }, [b, true]); await page.waitForTimeout(ms); await page.evaluate(i => { const q = window.__auditPad.buttons[i]; q.pressed = false; q.value = 0; q.touched = false; }, b); await page.waitForTimeout(90); },
     /** an action by the pass's device: pad buttons or keys */
     async act(a, n = 1) { for (let i = 0; i < n; i++) { if (pass === 'pad') await S.pad(PAD[a]); else { await page.keyboard.press(KEYS[a]); await page.waitForTimeout(110); } } },
@@ -77,7 +81,7 @@ async function session(size, pass) {
     record: () => page.evaluate(() => window.__gtm.ui.record()),
     gtm: (fn, a) => page.evaluate(fn, a),
     /** a stop: the frame checked (and its screen as expected), a screenshot */
-    async stop(name, screen) {
+    async stop(name, screen, o = {}) {   // (o.ledger false: a stop the English ledger doesn't hold, one walked since it was written)
       await page.waitForTimeout(260);
       const R = await S.record(), bad = auditRecord(R);
       if (screen !== undefined && R.screen !== screen) bad.unshift(`the screen is ${R.screen}, not ${screen}`);
@@ -87,7 +91,7 @@ async function session(size, pass) {
         for (const s of raw) bad.push(`not a line: "${s.slice(0, 70)}"`);
       }
       stops.push({ name, screen: R.screen, ok: !bad.length, bad, texts: R.texts.length, lists: R.lists.map(l => `${l.id} ${l.shown} (${l.page + 1}/${l.pages})`) });
-      if (LEDGER) ledger[`${pass} ${size.join('x')} ${name}`] = words(R);
+      if (LEDGER && o.ledger !== false) ledger[`${pass} ${size.join('x')} ${name}`] = words(R);
       if (VERBOSE || bad.length) console.log(`${bad.length ? 'FAIL' : 'ok  '} ${pass} ${size.join('x')} ${name}${bad.length ? ': ' + bad.join('; ') : ''}`);
       if (SHOTS) { const d = join(SHOTS, `${pass}-${size[0]}x${size[1]}`); mkdirSync(d, { recursive: true }); await page.screenshot({ path: join(d, name + '.png') }); }
       return R;
@@ -172,6 +176,27 @@ async function walkPlay(S) {
   await S.page.waitForTimeout(1500); await S.stop('wrecked', null);
   const down = await S.gtm(() => window.__gtm.game.debug.snapshot().down); if (down !== 'wrecked') S.stops.push({ name: 'wrecked (the card)', ok: false, bad: ['no WRECKED card: ' + down] });
 }
+/** the attract mode (PLAN.md 8.20), nothing pressed (any input leaves it): HOW TO PLAY (each of its pages, where it
+ *  turns them) and LOWTOWN'S MOST WANTED, each brought up next by the show's own director as it would come between two
+ *  reels, at a frame that shows PRESS ANY BUTTON (it blinks); and a kiosk's menu (?kiosk=1: a tap stays in the demo)
+ *  and its About, by the mouse. Not in the English ledger (U6's: written before these stops) */
+async function walkAttract(S) {
+  const card = id => S.gtm(id => { const D = window.__gtm.director; D.show.splice(D.i + 1, 0, { kind: 'card', id }); D._next(); }, id);
+  const shown = (after = 0) => S.page.waitForFunction(after => { const g = window.__gtm, s = g.game.debug.snapshot(), D = g.director, k = s.t * 1.4; return D && D.now && D.now.t >= after && Math.floor(k) % 2 === 0 && k % 1 < .25; }, after, { timeout: 8000, polling: 16 });   // (PRESS ANY BUTTON on, long enough for the stop's wait)
+  const begun = () => S.page.waitForFunction(() => window.__gtm.director && window.__gtm.director.now, null, { timeout: 30000 });
+  await S.open('attract', '', { still: true }); await begun();
+  await card('howto'); await shown(); await S.stop('attract-howto', null, { ledger: false });
+  await shown(await S.gtm(() => window.__gtm.motor.TUNE.attractCard / 2 + .1)); await S.stop('attract-howto-2', null, { ledger: false });   // (its second half: a page more where it turns them)
+  await card('wanted'); await shown(); await S.stop('attract-wanted', null, { ledger: false });
+  await S.open('attract', '?kiosk=1', { still: true }); await begun();
+  const [x, y, w, h] = await S.gtm(() => window.__gtm.kioskButton()); await S.clickBox({ x, y, w, h }); await S.stop('attract-kiosk', 'kiosk', { ledger: false });
+  for (let k = 0; ; k++) {   // (ABOUT, by its words as they read; the wheel brings it onto the page where the list pages)
+    const r = await S.gtm(() => { const g = window.__gtm, L = g.ui.screens.top.list, words = g.motor.str(L.items[3].label); return g.ui.record().lists[0].rows.find(q => q.label === words) || null; });
+    if (r) { await S.clickBox(r); break; }
+    if (k > 5) throw new Error('no ABOUT row on the kiosk\'s menu'); await S.wheel(100);
+  }
+  await S.stop('attract-kiosk-about', 'credits', { ledger: false });
+}
 /** the mouse alone: hover, click, the wheel, a right click back */
 async function walkMouse(S) {
   await S.open('');
@@ -202,7 +227,7 @@ async function main() {
   for (const size of SIZES) for (const pass of PASSES) {
     const S = await session(size, pass);
     try {
-      if (pass === 'mouse') await walkMouse(S); else { await walkTitle(S); await walkPlay(S); }
+      if (pass === 'mouse') await walkMouse(S); else { await walkTitle(S); await walkPlay(S); await walkAttract(S); }
     } catch (e) { S.stops.push({ name: 'walk', ok: false, bad: [String(e.message || e)] }); console.log(`FAIL ${pass} ${size.join('x')} the walk stopped: ${e.message}`); }
     if (S.errors.length) S.stops.push({ name: 'page errors', ok: false, bad: S.errors.slice(0, 5) });
     results.push({ size: size.join('x'), pass, stops: S.stops });

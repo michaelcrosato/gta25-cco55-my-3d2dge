@@ -8,6 +8,7 @@ import { E } from '../engine.js';
 import { TUNE, knob } from '../core/tune.js';
 import { PALETTE } from '../render/surface-paint.js';
 import { lines } from '../text/lines.js';
+import { lineDrop } from '../text/measure.js';
 import LINES from './radar.lines.json' with { type: 'json' };
 const NORTH = lines(LINES, 'hud')('north');   // (its one word: radar.lines.json, U6: the compass's north)
 
@@ -111,7 +112,7 @@ export class Radar {
     // the rim, and north on it
     g.strokeStyle = '#c8c0e8'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R + .5, 0, Math.PI * 2); g.stroke();
     const na = -Math.PI / 2 + rot, nx = cx + Math.cos(na) * (R + 1), ny = cy + Math.sin(na) * (R + 1);
-    E.px.disc(g, nx, ny, 6, '#05030c'); Pn.text(NORTH, nx + 1, ny - 3, '#ffe066', { align: 'center', outline: false });   // (the 5 x 7 font: never the tiny one, PLAN.md 8.18)
+    E.px.disc(g, nx, ny, 6, '#05030c'); Pn.text(NORTH, nx + 1, ny - 3 - lineDrop(1), '#ffe066', { align: 'center', outline: false });   // (the 5 x 7 font: never the tiny one, PLAN.md 8.18; in its disc where a language's taller lines draw it lower: lineDrop, U6 P7)
   }
 }
 // a blip pinned to the rim when it lies beyond it (pin: the ones worth chasing off the edge)

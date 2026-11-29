@@ -13,7 +13,7 @@
 // else says BEST WITH A CONTROLLER (at most every TUNE.attractTapNote s); a key or a controller (pressed, or newly
 // connected) opens the title and normal play. #attract starts here; #attract/<reel> plays that one reel over and over
 // (no cards: the reels' tests and tools/record-attract.mjs).
-import { E, def, all, get, expose, TUNE, knob, RNG, resetActorIds, Director, wokeBy, List, UI, settingRows, hudLayout, lines, str, up } from '../../motor/index.js';
+import { E, def, all, get, expose, TUNE, knob, RNG, resetActorIds, Director, wokeBy, List, UI, settingRows, hudLayout, lines, str, up, lineMore, lineTall } from '../../motor/index.js';
 import { PLAY } from './play.js';
 import { drawCard } from '../ui/attract-cards.js';
 import { creditsScreen } from '../ui/credits.js';
@@ -65,7 +65,7 @@ def('scenes', 'attract', {
     }
     // the kiosk's menu button, top right in the margin over the safe area (the HUD's weapon below it): [x, y, w, h] in
     // UI pixels (its hit box a little larger)
-    function menuRect() { const w = E.font.width(str(T('menu'))) + 18, s = L.safe; return [L.W - s[0] - w, Math.max(2, s[1] - 15), w, 13]; }
+    function menuRect() { const w = E.font.width(str(T('menu'))) + 18, s = L.safe, m = lineMore(1); return [L.W - s[0] - w, Math.max(2, s[1] - 15 - m), w, 13 + m]; }   // (as tall as its word: U6 P7)
     function leave(by) { leaving = by; U.closeAll(); game.input.consumeAll(); app.ui.layer.reset(); game.timeScale = 1; game.go('title', null, { fade: .15 }); }   // (timeScale: a reel's slow motion would stretch the fade out)
     function exposeAll() {
       expose('snapshot', () => ({ scene: 'attract', t: +t.toFixed(2), kiosk: !!app.kiosk, leaving, card, reel: D && D.now && D.now.kind === 'reel' ? D.now.id : null, seed, view: views.active,
@@ -111,34 +111,34 @@ def('scenes', 'attract', {
       draw(r) { if (built) play.draw(r); },
       hud(P) {
         if (built && !card) play.hud(P);
-        if (card) drawCard(P, card, { app, records });
         const cx = Math.round(P.W / 2), x0 = P.safe[0], y0 = P.safe[1], y1 = P.safe[3], g = P.g;
+        // PRESS ANY BUTTON at the foot of the screen, between the HUD's bars and a car's panel; on one too narrow for
+        // it there (a phone held upright), over the radar instead (drawn last; a card leaves its line clear)
+        const press = T(app.kiosk ? 'press_kiosk' : 'press'), H = hudLayout(P), half = P.width(press) / 2;
+        const py = cx - half >= H.sx0 + 100 && cx + half <= H.sx1 - 152 ? y1 - 10 - H.m : H.radar[1] - H.R - 16 - H.m;
+        if (card) drawCard(P, card, { app, records, t: D && D.now ? D.now.t : 0, press: [cx - half, py, cx + half, py + lineTall(1)] });
         if (fade > 0) P.fill(0, 0, P.W, P.H, '#05030c', fade / FADE);
         // the bug: the logo small and the DEMO badge, top left where the HUD's place and time would be (a card has its own)
         if (!card) {
-          const tw = P.width(T('bug')), bw = tw + 44;
-          P.fill(x0 - 3, y0 - 3, bw, 14, '#05030c', .6);
-          P.text(T('bug'), x0, y0, '#ffe066'); P.fill(x0 + tw + 6, y0 - 2, 31, 12, '#ff3a30'); P.text(T('demo'), x0 + tw + 22, y0, '#ffffff', { align: 'center' });
+          const tw = P.width(T('bug')), dw = Math.max(31, P.width(T('demo')) + 8), bw = tw + 13 + dw, m = lineMore(1);   // (as tall and wide as their words: U6 P7)
+          P.fill(x0 - 3, y0 - 3, bw, 14 + m, '#05030c', .6);
+          P.text(T('bug'), x0, y0, '#ffe066'); P.fill(x0 + tw + 6, y0 - 2, dw, 12 + m, '#ff3a30'); P.text(T('demo'), x0 + tw + 6 + Math.ceil(dw / 2), y0, '#ffffff', { align: 'center' });
         }
         // the caption: a reel's title (and what it shows), then each stage's
         const C = D && D.caption;
         if (C && !card) {   // (on a band of its own: over a lit sign it had blurred into the scene)
           const a = Math.min(1, C.t * 3, Math.max(0, (C.title ? 3.2 : 3.6) - C.t) * 2), y = Math.round(P.H * .3), sc = C.title ? 3 : 2, sub = C.sub ? up(C.sub) : '';
           if (a > 0) {
-            const w = Math.max(P.width(C.text, sc), sub ? P.width(sub) : 0) + 20, h = 7 * sc + (sub ? 20 : 0) + 10;
+            const ms = lineMore(sc), w = Math.max(P.width(C.text, sc), sub ? P.width(sub) : 0) + 20, h = 7 * sc + ms + (sub ? 20 + lineMore(1) : 0) + 10;   // (as tall as the font makes its lines: U6 P7)
             P.fill(cx - w / 2, y - 5, w, h, '#05030c', .72 * a);   // (dark enough that a billboard's neon behind it doesn't read through)
-            g.globalAlpha = a; P.text(C.text, cx, y, C.title ? '#ffe066' : UI.ink, { align: 'center', scale: sc }); if (sub) P.text(sub, cx, y + 7 * sc + 6, UI.dim, { align: 'center' }); g.globalAlpha = 1;
+            g.globalAlpha = a; P.text(C.text, cx, y, C.title ? '#ffe066' : UI.ink, { align: 'center', scale: sc }); if (sub) P.text(sub, cx, y + 7 * sc + ms + 6, UI.dim, { align: 'center' }); g.globalAlpha = 1;
           }
         }
-        // PRESS ANY BUTTON at the foot of the screen, between the HUD's bars and a car's panel; on one too narrow for
-        // it there (a phone held upright), over the radar instead
-        const press = T(app.kiosk ? 'press_kiosk' : 'press'), H = hudLayout(P), half = P.width(press) / 2;
-        const py = cx - half >= H.sx0 + 100 && cx + half <= H.sx1 - 152 ? y1 - 10 : H.radar[1] - H.R - 16;
         if (Math.floor(t * 1.4) % 2 === 0) P.text(press, cx, py, '#ffffff', { align: 'center' });
-        if (note) P.text(note.text, cx, py - 16, UI.cyan, { align: 'center' });
+        if (note) P.text(note.text, cx, py - 16 - H.m, UI.cyan, { align: 'center' });
         if (app.kiosk) {   // (the menu button, top right)
           const [x, y, w, h] = menuRect();
-          P.fill(x, y, w, h, '#1c1a34', .9); P.fill(x + 3, y + 3, 7, 1, UI.ink); P.fill(x + 3, y + 6, 7, 1, UI.ink); P.fill(x + 3, y + 9, 7, 1, UI.ink); P.text(T('menu'), x + 13, y + 3, UI.ink);
+          const b = y + (lineMore(1) >> 1); P.fill(x, y, w, h, '#1c1a34', .9); P.fill(x + 3, b + 3, 7, 1, UI.ink); P.fill(x + 3, b + 6, 7, 1, UI.ink); P.fill(x + 3, b + 9, 7, 1, UI.ink); P.text(T('menu'), x + 13, y + 3, UI.ink);   // (its bars by the middle of its word)
         }
       },
     };

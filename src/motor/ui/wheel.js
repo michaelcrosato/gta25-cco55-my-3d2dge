@@ -8,6 +8,7 @@
 import { E } from '../engine.js';
 import { knob } from '../core/tune.js';
 import { up, fit, lines } from '../text/lines.js';
+import { lineMore } from '../text/measure.js';
 import LINES from './wheel.lines.json' with { type: 'json' };
 
 const T = lines(LINES, 'wheel');   // (its words: wheel.lines.json, U6)
@@ -47,12 +48,12 @@ export class Wheel {
       E.px.disc(g, x, y, r + 2, on ? (it.color || '#ffe066') : '#3a3450');
       E.px.disc(g, x, y, r, it.disabled ? '#16121e' : on ? '#2e2440' : '#221c30');
       if (it.icon && !it.disabled) it.icon(g, x, y, r, on);
-      else { const l = up(it.short || it.label || ''), t = P.width(l) <= r * 2 - 4 ? l : fit(l, 3); P.text(t, x, y - 3, it.disabled ? '#4a4060' : '#e8e0ff', { align: 'center', outline: false }); }
+      else { const l = up(it.short || it.label || ''), t = P.width(l) <= r * 2 - 4 ? l : fit(l, 3); P.text(t, x, y - 3 - (lineMore(1) >> 1), it.disabled ? '#4a4060' : '#e8e0ff', { align: 'center', outline: false }); }
     }
-    const it = this.current;
-    if (this.title) P.text(this.title, cx, cy + 20, '#8a80a8', { align: 'center' });
+    const it = this.current, m = lineMore(1);   // (the middle's three lines apart by the font's: U6 P7)
+    if (this.title) P.text(this.title, cx, cy + 20 + m, '#8a80a8', { align: 'center' });
     if (it) {
-      P.text(up(it.label || ''), cx, cy - 12, it.disabled ? '#6a6080' : (it.color || '#ffe066'), { align: 'center' });
+      P.text(up(it.label || ''), cx, cy - 12 - m, it.disabled ? '#6a6080' : (it.color || '#ffe066'), { align: 'center' });
       if (it.sub) P.text(it.sub, cx, cy + 2, '#d8d0f0', { align: 'center' });
       else if (it.disabled) P.text(T('empty'), cx, cy + 2, '#6a6080', { align: 'center' });
     }

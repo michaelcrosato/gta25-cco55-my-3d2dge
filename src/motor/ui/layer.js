@@ -8,6 +8,7 @@
 //   tap } (a finger's tap is a click where it landed: the menus answer a phone's taps)
 import { E } from '../engine.js';
 import { UIRecord } from './record.js';
+import { rtl } from '../text/measure.js';
 
 /** the safe area's margin on each side, a share of the screen (PLAN.md 8.18: 5%) */
 export const SAFE = .05;
@@ -58,7 +59,7 @@ export class UILayer {
   frame(dt = 0) {
     this.t += dt; this.layout();
     const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, this.W, this.H); g._c = null;
-    this.rec.begin(this.W, this.H, this.safe);
+    this.rec.begin(this.W, this.H, this.safe, rtl() ? 'rtl' : 'ltr');   // (the direction: the audit's rule on rows' labels, U6 P7)
     return g;
   }
   /** the mouse in UI pixels (null before it has moved over the game), whether it moved, a click this step (a fresh left

@@ -17,7 +17,7 @@
 // the game, which plays on under them: each card is a model ({ id, title, color, body, items, back, confirm, auto }, the
 // bot's and the tools' handle) shown by cardScreen.
 import { E, all, get, BUS, TUNE, knob, MissionRuntime, AmbientEvents, MissionBot, Economy, CONFIRM_ABOVE, amountOf, completion, Collectibles, StuntJumps, Holdups,
-  RNG, roadsOf, clearIntent, List, UI, settingsScreen, slotsScreen, hudLayout, footWidth, drawSubtitle, wrapLines, setting, lines, str, up, lineKey, isLine, compareShown } from '../../motor/index.js';
+  RNG, roadsOf, clearIntent, List, UI, settingsScreen, slotsScreen, hudLayout, footWidth, drawSubtitle, wrapLines, setting, lines, str, up, lineKey, isLine, compareShown, lineStep, lineMore, cutTo } from '../../motor/index.js';
 import { makeSaves, blankSave, normalizeSave, PROTAGONISTS } from '../save.js';
 import LINES from './career.lines.json' with { type: 'json' };
 const T = lines(LINES, 'career');   // (its words: career.lines.json, U6)
@@ -426,16 +426,17 @@ export class Career {
     if (R.state === 'running' && R.objective && !this.card && !this.demo && o.objective !== false) {   // (on a band of its own: over a busy street it had blurred into the scene)
       // (a control named in it, '{interact} to hop on': drawn in the player's own glyphs)
       const tok = r => /\{[a-zA-Z]+(:[a-zA-Z]+)?\}/.test(r), wd = r => (tok(r) ? P.promptWidth(r) : P.width(r));
-      const rows = wrapLines(P, str(R.objective.text), fw - 14).slice(0, 2), bw = Math.min(fw, Math.max(...rows.map(wd)) + 14), y = o.high ? (o.tip && o.tip + 6 > cx - bw / 2 ? L.sy0 + 37 : L.sy0 + 24) : L.sy1 - 78;   // (o.tip: the right edge of the hint's box at the top left; at the top the band goes below it where they would meet)
-      P.fill(cx - bw / 2, y - 3, bw, rows.length * 10 + 5, '#05030c', .6);
-      rows.forEach((r, i) => (tok(r) ? P.prompt(r, cx, y + i * 10, { align: 'center', color: '#f0ecff' }) : P.text(r, cx, y + i * 10, '#f0ecff', { align: 'center' })));
+      const rows = wrapLines(P, str(R.objective.text), fw - 14).slice(0, 2), bw = Math.min(fw, Math.max(...rows.map(wd)) + 14), y = o.high ? (o.tip && o.tip + 6 > cx - bw / 2 ? L.sy0 + 37 + 2 * L.m : L.sy0 + 24 + L.m) : L.objective, LH = lineStep(1);   // (o.tip: the right edge of the hint's box at the top left; at the top the band goes below it where they would meet)   // (its lines the font's: U6 P7)
+      P.fill(cx - bw / 2, y - 3, bw, rows.length * LH + 5, '#05030c', .6);
+      rows.forEach((r, i) => (tok(r) ? P.prompt(r, cx, y + i * LH, { align: 'center', color: '#f0ecff' }) : P.text(r, cx, y + i * LH, '#f0ecff', { align: 'center' })));
     }
     if (R.timer && R.state === 'running' && !this.demo) { const s = Math.ceil(R.timer.left), txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; P.text(R.timer.label ? T('timer', { label: R.timer.label, time: txt }) : txt, L.timer[0], L.timer[1], s <= 10 && Math.floor(t * 3) % 2 ? '#ff5a4a' : '#ffe066', { align: 'right', scale: 2 }); }
-    if (R.course && R.state === 'running' && !this.demo) P.text(T('checkpoint', { n: String(R.checkpoint + 1 + R.lap * R.course.length), of: String(R.course.length * (R.laps || 1)) }), L.timer[0], L.timer[1] + (R.timer ? 18 : 0), '#5af0ff', { align: 'right' });
-    const Ls = R.lines || this.events.R.lines; if (Ls && Ls.list[Ls.i] && setting(this.app.game, 'subtitles', true)) drawSubtitle(P, str(Ls.name), Ls.color, str(Ls.list[Ls.i]), L.sy1 - 48);   // (the speaker and the line, in the player's language)
-    this.pops.forEach((q, i) => { const y = L.sy0 + 54 + i * 30, a = Math.min(1, q.t * 2), cash = isLine(q.line) ? q.line.line : '', big = cash === PLUS || cash === MINUS; P.g.globalAlpha = a; P.text(q.title, cx, y, q.color, { align: 'center' }); if (q.line) P.text(q.line, cx, y + 10, big ? (cash === MINUS ? '#ff8a5a' : '#7aff8a') : '#f0ecff', { align: 'center', scale: big ? 2 : 1 }); P.g.globalAlpha = 1; });   // (a sum of money, by its line: a big number)
-    const hp = this.holdups && this.holdups.progress(); if (hp) P.holdPrompt(T('holdup.prompt'), cx + 9, L.sy1 - 100, hp.t, { align: 'center', color: '#ff8a5a' });   // (the hold-up: the ring fills while the gun stays on them)
-    if (this.prompt && !this.card && !o.blocked) P.prompt(this.prompt.text, cx, L.sy1 - 10, { align: 'center', color: this.prompt.color });
+    if (R.course && R.state === 'running' && !this.demo) P.text(T('checkpoint', { n: String(R.checkpoint + 1 + R.lap * R.course.length), of: String(R.course.length * (R.laps || 1)) }), L.timer[0], L.timer[1] + (R.timer ? 18 + lineMore(2) : 0), '#5af0ff', { align: 'right' });
+    const Ls = R.lines || this.events.R.lines; if (Ls && Ls.list[Ls.i] && setting(this.app.game, 'subtitles', true)) drawSubtitle(P, str(Ls.name), Ls.color, str(Ls.list[Ls.i]), L.sub);   // (the speaker and the line, in the player's language)
+    const popH = 30 + lineMore(1) + lineMore(2);   // (a pop: its title's line and its sum's at scale 2)
+    this.pops.forEach((q, i) => { const y = L.sy0 + 54 + 2 * L.m + i * popH, a = Math.min(1, q.t * 2), cash = isLine(q.line) ? q.line.line : '', big = cash === PLUS || cash === MINUS; P.g.globalAlpha = a; P.text(q.title, cx, y, q.color, { align: 'center' }); if (q.line) P.text(q.line, cx, y + lineStep(1), big ? (cash === MINUS ? '#ff8a5a' : '#7aff8a') : '#f0ecff', { align: 'center', scale: big ? 2 : 1 }); P.g.globalAlpha = 1; });   // (a sum of money, by its line: a big number)
+    const hp = this.holdups && this.holdups.progress(); if (hp) P.holdPrompt(T('holdup.prompt'), cx + (P.rtl ? -9 : 9), L.hold, hp.t, { align: 'center', color: '#ff8a5a' });   // (the hold-up: the ring fills while the gun stays on them; the ring and its words centred together, the ring at the words' start: their right in a right-to-left language)
+    if (this.prompt && !this.card && !o.blocked) P.prompt(this.prompt.text, cx, L.prompt, { align: 'center', color: this.prompt.color });
   }
   /** the career's share of the sim hash */
   hash() { const S = this.save; return [...this.R.hash(), ...this.events.hash(), S.missions.done.length, S.collectibles.length, S.stunts.length, S.properties.length, ...(this.holdups ? this.holdups.hash() : [])]; }
@@ -468,38 +469,43 @@ function cardScreen(C, card) {
   if (card.style === 'phone') scr.draw = (P, U, live) => drawPhone(P, scr, card, C, live);
   return scr;
 }
-// the phone: a handset at the foot of the screen's right, one column of big rows with an icon each, its time at the top
+// the phone: a handset at the foot of the screen's right, one column of big rows with an icon each, its time at the top;
+// its lines the font's (U6, P7), and in a right-to-left language its rows mirrored: the icon at the right, the words
+// from the right, the time at the top right and the card's name at the top left
 function drawPhone(P, scr, card, C, live = true) {
   const rows = (card.body || []).flatMap(l => (card.wrap ? E.font.wrap(str(l), card.wrap, {}) : [l]));   // (a text's lines wrapped to the handset, in the player's language)
-  const list = scr.list, [, sy0, sx1, sy1] = P.safe, body = rows.length, fixed = 44 + body * 10 + (body ? 4 : 0) + 26 + 8;
+  const m = lineMore(1), LH = lineStep(1), list = scr.list, [, sy0, sx1, sy1] = P.safe, body = rows.length, fixed = 44 + m + body * LH + (body ? 4 : 0) + 26 + m + 8;
   // (six rows a page, as tall as the screen allows; at HUD size Large or Huge on 320 x 180 UI pixels, fewer a page: a row
-  // never under 20 for its label and its line under it, the frame inside the safe area)
-  const per = Math.max(2, Math.min(6, Math.floor((sy1 - sy0 - fixed) / 20))); if (list) list.per = per;
+  // never under 20 for its label and its line under it (and the more their lines need), the frame inside the safe area:
+  // one row a page where two would leave it, a language's taller lines at HUD size Huge)
+  const r0 = 20 + 2 * m, per = Math.max(1, Math.min(6, Math.floor((sy1 - sy0 - fixed) / r0))); if (list) list.per = per;
   const items = list ? list.items : [], page = list ? list.page : 0, pages = list ? list.pages : 1, shown = items.slice(page * per, page * per + per);
-  const RH = Math.max(20, Math.min(24, Math.floor((sy1 - sy0 - fixed) / per))), w = 188, h = fixed - 8 + per * RH, x = sx1 - w - 4, y = Math.max(sy0 + 4, sy1 - h - 4);
+  const RH = Math.max(r0, Math.min(r0 + 4, Math.floor((sy1 - sy0 - fixed) / per))), w = 188, h = fixed - 8 + per * RH, x = sx1 - w - 4, y = Math.max(sy0 + 4, sy1 - h - 4), box = [x, x + w];
   P.shade(.35);
   P.panel(x - 4, y - 4, w + 8, h + 8, { kind: 'phone', bg: ['#0c0a16', '#05030c'], border: '#4a4470' });
   P.fill(x + 4, y + 6, w - 8, h - 12, '#141026');
-  P.text(C.W.clock && C.W.clock.label ? C.W.clock.label() : '', x + 10, y + 10, UI.mute);
-  P.text(card.title, x + w - 10, y + 10, card.color || UI.cyan, { align: 'right' });
-  if (pages > 1) P.pages(page, pages, x + w / 2 + 12, y + 10);
-  let yy = y + 26;
-  for (const l of rows) { P.text(l, x + w / 2, yy, UI.dim, { align: 'center' }); yy += 10; }
+  const cw = P.text(C.W.clock && C.W.clock.label ? C.W.clock.label() : '', x + 10, y + 10, UI.mute, { box }).w;
+  // (the page count between the clock and the card's name, 6 clear of each; a name that leaves it no room is cut to)
+  const pw = P.pagesWidth(page, pages), room = w - 20 - cw - (pw ? pw + 12 : 6), title = P.width(card.title) > room ? cutTo(q => P.width(q), str(card.title), room) : card.title;
+  const tw = P.text(title, x + w - 10, y + 10, card.color || UI.cyan, { align: 'right', box }).w;
+  if (pages > 1) P.pages(page, pages, Math.max(x + 16 + cw + pw, Math.min(x + w / 2 + 12, x + w - 16 - tw)), y + 10, box);
+  let yy = y + 26 + m;
+  for (const l of rows) { P.text(l, x + w / 2, yy, UI.dim, { align: 'center' }); yy += LH; }
   if (body) yy += 4;
   if (list) {
     list.rows = [];
     shown.forEach((it, i) => {
       const k = page * per + i, on = k === list.sel, ry = yy + i * RH - (on ? 1 : 0), col = it.disabled ? UI.off : on ? UI.ink : UI.dim;
       if (on && live) P.focus(x + 6, ry - 1, w - 12, RH, card.color || UI.cyan);
-      phoneIcon(P, it.icon || 'dot', x + 12, ry + 4, it.disabled ? UI.off : it.color || card.color || UI.cyan);
-      P.text(it.label, x + 34, ry + 3, col);
+      phoneIcon(P, it.icon || 'dot', P.rtl ? x + w - 28 : x + 12, ry + 4 + (m >> 1), it.disabled ? UI.off : it.color || card.color || UI.cyan);
+      P.text(it.label, x + 34, ry + 3, col, { box });
       const sub = it.right !== undefined ? (it.sub ? T('phone.row', { right: it.right, sub: it.sub }) : it.right) : it.sub;
-      if (sub) P.text(sub, x + 34, ry + 13, it.disabled ? UI.off : UI.mute);
+      if (sub) P.text(sub, x + 34, ry + 13 + m, it.disabled ? UI.off : UI.mute, { box });
       list.rows.push({ i: k, x: x + 6, y: yy + i * RH, w: w - 12, h: RH });
     });
     P.rec.list(list.id, shown.length, page, pages, list.rows.map(r => ({ label: str(items[r.i].label), x: r.x, y: r.y, w: r.w, h: r.h })), live);
   }
-  P.legend(scr.legend, x + w / 2, y + h - 16);
+  P.legend(scr.legend, x + w / 2, y + h - 16 - m);
 }
 // a phone row's icon, 16 x 16, drawn by code
 function phoneIcon(P, kind, x, y, c) {

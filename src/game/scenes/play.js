@@ -28,7 +28,7 @@
 import { E, def, get, all, expose, BUS, RNG, TUNE, knob, FloorChunks, WorldClock, Weather, Drawbridge, Transit, Crossings, Arcade, skyAt, indoorSky, InteriorRun, drawBoxModel, carModel,
   Ped, Crew, Combat, CombatFX, Wheel, WeaponWheel, wheelPointer, drawPedHud, drawAimMarks, losClear, clearIntent, makeIntent,
   Fleet, VehicleFX, drawVehicle, drawTrain, drawVehicleHud, spawnFleet, boardingFor, inReach, exitFor, standable, boxDistance, stationLabel, modelOf, SpeedZoom, CityLife, AutoPlayer, roadsOf, flyer, aloft,
-  Radar, drawWanted, hudLayout, drawSubtitle, setting, toggled, flashScale, resetActorIds, DIFFICULTY, Onboarding, Radio, AudioDirector, SfxMap, Rumble, Haptics, PhotoMode, Overlays, devScreen, WEATHERS, lines, str, up } from '../../motor/index.js';
+  Radar, drawWanted, hudLayout, drawSubtitle, setting, toggled, flashScale, resetActorIds, DIFFICULTY, Onboarding, Radio, AudioDirector, SfxMap, Rumble, Haptics, PhotoMode, Overlays, devScreen, WEATHERS, lines, str, up, lineMore } from '../../motor/index.js';
 import { VIGNETTE_PROPS } from '../characters/vignette-props.js';
 import { Career } from './career.js';
 import { cityFor, citySeed } from './lowtown.js';
@@ -675,7 +675,7 @@ export const PLAY = {
         const L = hudLayout(P), ch = chOf(crew.active), t = game.real, cx = P.W / 2, vg = crew.vignette;
         const where = T('hud.where', { place: up(hoodName || T('lowtown')), time: clock.label(), view: up(views.name) });   // (the view's name: its Line, in the player's language)
         if (!demo && !cab) P.text(where, L.sx0, L.sy0, '#ffe066', { plate: true });   // (the attract mode's bug stands there; the plate: over the Glass Tower's sign it had not read)
-        if (!crew.switching && !down) tips.draw(P, L.sx0, L.sy0 + 12);
+        if (!crew.switching && !down) tips.draw(P, L.sx0, L.sy0 + 12 + L.m);   // (under the line, as far as the font makes it tall: U6 P7)
         if (!crew.switching && !cab) {   // (at the cabinet: its screen and the way back, the street's HUD off as a menu has it)
           drawPedHud(P, p, { color: ch.color, name: str(T('hud.cash', { name: ch.short, cash: String(crew.fund) })) });
           radar ||= new Radar(city, { turf: turfOf() }); radar.r = L.R;
@@ -690,20 +690,21 @@ export const PLAY = {
           : lcar ? [T('prompt.board_l', { station: up(rails.label(lcar.train.station)) }), '#7ab8ff']
           : rails && rails.riding(p) ? (p.onTrain.train.state === 'stop' ? [T('prompt.get_off', { station: up(rails.label(p.onTrain.train.station)) }), '#7ab8ff'] : [T('prompt.on_l'), '#7ab8ff'])
           : takedown ? [T('prompt.takedown'), '#ff8a5a'] : board ? [T(board.locked ? PROMPT.breakIn : PROMPT[board.kind], { vehicle: up(board.vehicle.def.name) }), '#ffe066'] : null;
-        if (prompt && !demo) P.prompt(prompt[0], cx, L.sy1 - 10, { align: 'center', color: prompt[1] });   // (the attract mode's PRESS ANY BUTTON stands there)
+        if (prompt && !demo) P.prompt(prompt[0], cx, L.prompt, { align: 'center', color: prompt[1] });   // (the attract mode's PRESS ANY BUTTON stands there)
         career.hud(P, { blocked: !!prompt || crew.switching, objective: !cab, high: !!stage.mode7, tip: !crew.switching && !down && tips.width(P) ? L.sx0 + tips.width(P) : 0 });
         weaponWheel.draw(P); switchWheel.draw(P);
-        if (vg && vg.line && vg.who === crew.active) subtitle(P, chOf(vg.who).short, chOf(vg.who).color, vg.line, L.sy1 - 46);
+        if (vg && vg.line && vg.who === crew.active) subtitle(P, chOf(vg.who).short, chOf(vg.who).color, vg.line, L.sub + 2);
         else if (pv && pv.driver === p && pv.radio && pv.radio !== 'off' && radio && setting(game, 'djChatter', true) && !(career.R.lines || career.events.R.lines)) {   // (the radio's words: its DJ, its ads, its callers)
-          const ln = radio.line(pv.radio, save.playtime), st = ln && get('stations', pv.radio); if (ln) subtitle(P, ln.name, st ? st.color : '#ffe066', ln.text, L.sy1 - 46);
+          const ln = radio.line(pv.radio, save.playtime), st = ln && get('stations', pv.radio); if (ln) subtitle(P, ln.name, st ? st.color : '#ffe066', ln.text, L.sub + 2);
         }
-        if (crew.switching) P.text(up(chOf(crew.seq.to).name), cx, L.sy1 - 30, chOf(crew.seq.to).color, { align: 'center', scale: 2 });
-        if (toast) P.text(toast.caps ? up(toast.text) : toast.text, cx, L.sy0 + 38, '#ffe066', { align: 'center' });
+        if (crew.switching) P.text(up(chOf(crew.seq.to).name), cx, L.sy1 - 30 - lineMore(2), chOf(crew.seq.to).color, { align: 'center', scale: 2 });
+        if (toast) P.text(toast.caps ? up(toast.text) : toast.text, cx, L.sy0 + 38 + 2 * L.m, '#ffe066', { align: 'center' });
         if (down && down.t > .6) {   // WRECKED and NABBED: the tint, the bands, the word, what it costs
           const D = DOWN[down.kind]; P.fill(0, 0, P.W, P.H, D.tint[0], D.tint[1]); P.fill(0, 0, P.W, L.sy0 + 8, '#05030c'); P.fill(0, L.sy1 - 8, P.W, P.H - L.sy1 + 8, '#05030c');
-          P.fill(0, P.H / 2 - 24, P.W, 50, '#05030c', .66);   // (a band behind the word and the bill: the street's own signs read through nothing)
+          const m3 = lineMore(3);   // (the word at scale 3 as tall as the font makes it, the bill under it)
+          P.fill(0, P.H / 2 - 24, P.W, 50 + m3 + lineMore(1), '#05030c', .66);   // (a band behind the word and the bill: the street's own signs read through nothing)
           P.text(D.text, cx, P.H / 2 - 16, D.color, { align: 'center', scale: 3 });
-          P.text(down.kind === 'nabbed' ? T('down.bail', { fee: String(TUNE.bailFee) }) : T('down.hospital', { fee: String(TUNE.hospitalFee) }), cx, P.H / 2 + 12, '#f0ecff', { align: 'center' });
+          P.text(down.kind === 'nabbed' ? T('down.bail', { fee: String(TUNE.bailFee) }) : T('down.hospital', { fee: String(TUNE.hospitalFee) }), cx, P.H / 2 + 12 + m3, '#f0ecff', { align: 'center' });
         }
         if (transit) { const k = transit.t / DOOR_FADE, a = k < 1 ? k : 2 - k; P.fill(0, 0, P.W, P.H, '#05030c', E.clamp(a, 0, 1)); }   // (a door's fade)
       },
