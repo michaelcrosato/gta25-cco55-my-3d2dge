@@ -18559,8 +18559,104 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var all = (kind) => [...REG.get(kind)?.values() || []];
   var kinds = () => [...REG.keys()];
 
+  // src/motor/text/lines.js
+  var ID = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/;
+  var REG2 = /* @__PURE__ */ new Map();
+  var MAX = /* @__PURE__ */ new Map();
+  var FROM = /* @__PURE__ */ new Map();
+  var isPlural = (v) => !!v && typeof v === "object" && !Array.isArray(v) && typeof v.other === "string" && Object.values(v).every((s) => typeof s === "string");
+  function line(id, vars) {
+    if (typeof id !== "string" || !ID.test(id)) throw new Error(`MOTOR: "${id}" is not a line id`);
+    return Object.freeze(vars ? { line: id, vars: Object.freeze({ ...vars }) } : { line: id });
+  }
+  var isLine = (x) => !!x && typeof x === "object" && typeof x.line === "string" && ID.test(x.line);
+  function lines(json, prefix, from = prefix) {
+    if (!ID.test(prefix)) throw new Error(`MOTOR: "${prefix}" is not a lines prefix`);
+    for (const [id, v] of Object.entries(json && json.lines || {})) {
+      if (!ID.test(id) || !id.startsWith(prefix + ".")) throw new Error(`MOTOR: ${from}: line "${id}" is not under "${prefix}."`);
+      if (!(typeof v === "string" && v !== "") && !isPlural(v)) throw new Error(`MOTOR: ${from}: line "${id}" is neither text nor plural forms with an other`);
+      if (REG2.has(id) && JSON.stringify(REG2.get(id)) !== JSON.stringify(v)) throw new Error(`MOTOR: line "${id}" is given by ${FROM.get(id)} and ${from}, differently`);
+      REG2.set(id, v);
+      FROM.set(id, from);
+    }
+    for (const [id, n] of Object.entries(json && json.max || {})) if (REG2.has(id)) MAX.set(id, n);
+    return (local, vars) => line(prefix + "." + local, vars);
+  }
+  var english = (id) => REG2.get(id);
+  var lineIds = () => [...REG2.keys()].sort();
+  function lineKey(x) {
+    if (!isLine(x)) return typeof x === "string" ? x : String(x);
+    if (!x.vars) return x.line;
+    const v = Object.keys(x.vars).sort().map((k) => [k, isLine(x.vars[k]) ? lineKey(x.vars[k]) : x.vars[k]]);
+    return x.line + "|" + JSON.stringify(v);
+  }
+  function linesBlock() {
+    const lines2 = {}, max = {};
+    for (const id of lineIds()) {
+      lines2[id] = REG2.get(id);
+      if (MAX.has(id)) max[id] = MAX.get(id);
+    }
+    return { version: 1, language: "en", lines: lines2, max };
+  }
+  function loadLinesHeadless(lang = null) {
+    if (typeof document !== "undefined" || !E.lang || !E.lang.load) return false;
+    E.lang.load({ lines: linesBlock(), lang: lang || null });
+    return true;
+  }
+  var depth = 0;
+  var resolving = () => depth > 0;
+  var TAGS = (s) => (String(s).match(/\{[^{}]*\}/g) || []).filter((t) => t.includes(":")).sort().join("");
+  function fillEnglish(id, vars = {}) {
+    let en = REG2.has(id) ? REG2.get(id) : void 0;
+    if (en === void 0) return String(id);
+    if (typeof en === "object") {
+      const n = typeof vars.count === "number" ? vars.count : 0;
+      en = n === 0 && en.zero || en[new Intl.PluralRules("en").select(n)] || en.other;
+    }
+    const nf = new Intl.NumberFormat("en");
+    return String(en).replace(/\{(\w+)\}/g, (tag, k) => Object.prototype.hasOwnProperty.call(vars, k) ? typeof vars[k] === "number" ? nf.format(vars[k]) : String(vars[k]) : tag);
+  }
+  function str(x) {
+    if (x === null || x === void 0) return "";
+    if (typeof x === "string") return x;
+    if (!isLine(x)) return String(x);
+    const vars = {};
+    if (x.vars) for (const [k, v] of Object.entries(x.vars)) vars[k] = isLine(v) ? str(v) : v;
+    const en = REG2.get(x.line);
+    let out;
+    depth++;
+    try {
+      out = E.t(x.line, vars, en);
+    } catch (e) {
+      out = null;
+    } finally {
+      depth--;
+    }
+    if (en === void 0) return typeof out === "string" && out ? out : x.line;
+    const english2 = fillEnglish(x.line, vars), open = (s) => (String(s).match(/\{\w+\}/g) || []).length;
+    if (typeof out !== "string" || !out.trim() || out === x.line || TAGS(out) !== TAGS(english2) || open(out) > open(english2)) return english2;
+    return out;
+  }
+  function up(x) {
+    return str(x).split(/(\{[^{}]*\})/).map((p, i) => i % 2 ? p : E.lang && E.lang.upper ? E.lang.upper(p) : p.toUpperCase()).join("");
+  }
+  var compareShown = (a, b) => E.lang && E.lang.compare ? E.lang.compare(str(a), str(b)) : str(a).localeCompare(str(b));
+  function fit(x, n) {
+    const s = str(x);
+    if (s.length <= n) return s;
+    const seg2 = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter(void 0, { granularity: "grapheme" }).segment(s)].map((g) => g.segment) : [...s];
+    let out = "", open = 0;
+    for (const g of seg2) {
+      const o = open + (g.match(/\u2068/g) || []).length - (g.match(/\u2069/g) || []).length;
+      if (out.length + g.length + Math.max(0, o) > n) break;
+      out += g;
+      open = o;
+    }
+    return out + "⁩".repeat(Math.max(0, open));
+  }
+
   // src/motor/core/schema.js
-  var is = (v, t) => t === "any" || (t === "array" ? Array.isArray(v) : t === "object" ? v !== null && typeof v === "object" && !Array.isArray(v) : typeof v === t);
+  var is = (v, t) => t === "any" || (t === "array" ? Array.isArray(v) : t === "object" ? v !== null && typeof v === "object" && !Array.isArray(v) : t === "string" ? typeof v === "string" || isLine(v) : typeof v === t);
   var copy = (v) => v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v;
   function shape(rules) {
     const norm = Object.entries(rules).map(([k, r7]) => [k, typeof r7 === "string" ? { type: r7 } : r7]);
@@ -18834,102 +18930,6 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     uiOpen: "screen",
     uiClose: "screen"
   };
-
-  // src/motor/text/lines.js
-  var ID = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/;
-  var REG2 = /* @__PURE__ */ new Map();
-  var MAX = /* @__PURE__ */ new Map();
-  var FROM = /* @__PURE__ */ new Map();
-  var isPlural = (v) => !!v && typeof v === "object" && !Array.isArray(v) && typeof v.other === "string" && Object.values(v).every((s) => typeof s === "string");
-  function line(id, vars) {
-    if (typeof id !== "string" || !ID.test(id)) throw new Error(`MOTOR: "${id}" is not a line id`);
-    return Object.freeze(vars ? { line: id, vars: Object.freeze({ ...vars }) } : { line: id });
-  }
-  var isLine = (x) => !!x && typeof x === "object" && typeof x.line === "string" && ID.test(x.line);
-  function lines(json, prefix, from = prefix) {
-    if (!ID.test(prefix)) throw new Error(`MOTOR: "${prefix}" is not a lines prefix`);
-    for (const [id, v] of Object.entries(json && json.lines || {})) {
-      if (!ID.test(id) || !id.startsWith(prefix + ".")) throw new Error(`MOTOR: ${from}: line "${id}" is not under "${prefix}."`);
-      if (!(typeof v === "string" && v !== "") && !isPlural(v)) throw new Error(`MOTOR: ${from}: line "${id}" is neither text nor plural forms with an other`);
-      if (REG2.has(id) && JSON.stringify(REG2.get(id)) !== JSON.stringify(v)) throw new Error(`MOTOR: line "${id}" is given by ${FROM.get(id)} and ${from}, differently`);
-      REG2.set(id, v);
-      FROM.set(id, from);
-    }
-    for (const [id, n] of Object.entries(json && json.max || {})) if (REG2.has(id)) MAX.set(id, n);
-    return (local, vars) => line(prefix + "." + local, vars);
-  }
-  var english = (id) => REG2.get(id);
-  var lineIds = () => [...REG2.keys()].sort();
-  function lineKey(x) {
-    if (!isLine(x)) return typeof x === "string" ? x : String(x);
-    if (!x.vars) return x.line;
-    const v = Object.keys(x.vars).sort().map((k) => [k, isLine(x.vars[k]) ? lineKey(x.vars[k]) : x.vars[k]]);
-    return x.line + "|" + JSON.stringify(v);
-  }
-  function linesBlock() {
-    const lines2 = {}, max = {};
-    for (const id of lineIds()) {
-      lines2[id] = REG2.get(id);
-      if (MAX.has(id)) max[id] = MAX.get(id);
-    }
-    return { version: 1, language: "en", lines: lines2, max };
-  }
-  function loadLinesHeadless(lang = null) {
-    if (typeof document !== "undefined" || !E.lang || !E.lang.load) return false;
-    E.lang.load({ lines: linesBlock(), lang: lang || null });
-    return true;
-  }
-  var depth = 0;
-  var resolving = () => depth > 0;
-  var TAGS = (s) => (String(s).match(/\{[^{}]*\}/g) || []).filter((t) => t.includes(":")).sort().join("");
-  function fillEnglish(id, vars = {}) {
-    let en = REG2.has(id) ? REG2.get(id) : void 0;
-    if (en === void 0) return String(id);
-    if (typeof en === "object") {
-      const n = typeof vars.count === "number" ? vars.count : 0;
-      en = n === 0 && en.zero || en[new Intl.PluralRules("en").select(n)] || en.other;
-    }
-    const nf = new Intl.NumberFormat("en");
-    return String(en).replace(/\{(\w+)\}/g, (tag, k) => Object.prototype.hasOwnProperty.call(vars, k) ? typeof vars[k] === "number" ? nf.format(vars[k]) : String(vars[k]) : tag);
-  }
-  function str(x) {
-    if (x === null || x === void 0) return "";
-    if (typeof x === "string") return x;
-    if (!isLine(x)) return String(x);
-    const vars = {};
-    if (x.vars) for (const [k, v] of Object.entries(x.vars)) vars[k] = isLine(v) ? str(v) : v;
-    const en = REG2.get(x.line);
-    let out;
-    depth++;
-    try {
-      out = E.t(x.line, vars, en);
-    } catch (e) {
-      out = null;
-    } finally {
-      depth--;
-    }
-    if (en === void 0) return typeof out === "string" && out ? out : x.line;
-    const english2 = fillEnglish(x.line, vars), open = (s) => (String(s).match(/\{\w+\}/g) || []).length;
-    if (typeof out !== "string" || !out.trim() || out === x.line || TAGS(out) !== TAGS(english2) || open(out) > open(english2)) return english2;
-    return out;
-  }
-  function up(x) {
-    return str(x).split(/(\{[^{}]*\})/).map((p, i) => i % 2 ? p : E.lang && E.lang.upper ? E.lang.upper(p) : p.toUpperCase()).join("");
-  }
-  var compareShown = (a, b) => E.lang && E.lang.compare ? E.lang.compare(str(a), str(b)) : str(a).localeCompare(str(b));
-  function fit(x, n) {
-    const s = str(x);
-    if (s.length <= n) return s;
-    const seg2 = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter(void 0, { granularity: "grapheme" }).segment(s)].map((g) => g.segment) : [...s];
-    let out = "", open = 0;
-    for (const g of seg2) {
-      const o = open + (g.match(/\u2068/g) || []).length - (g.match(/\u2069/g) || []).length;
-      if (out.length + g.length + Math.max(0, o) > n) break;
-      out += g;
-      open = o;
-    }
-    return out + "⁩".repeat(Math.max(0, open));
-  }
 
   // src/motor/core/tune.lines.json
   var tune_lines_default = {
