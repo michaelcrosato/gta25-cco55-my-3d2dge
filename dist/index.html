@@ -52506,13 +52506,18 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         this.cv.height = H24;
         this.g = this.cv.getContext("2d");
         this.g.imageSmoothingEnabled = false;
-        if (this.page && this.cv.style) {
-          const s = this.cv.style, cw = W31 * k / D3.dpr, ch = H24 * k / D3.dpr;
-          s.width = cw + "px";
-          s.height = ch + "px";
-          s.left = Math.floor((D3.w - W31 * k) / 2) / D3.dpr + "px";
-          s.top = Math.floor((D3.h - H24 * k) / 2) / D3.dpr + "px";
-        }
+      }
+      const b = this._box || (this._box = [0, 0, 0, 0]);
+      if (this.page && this.cv.style && (b[0] !== k || b[1] !== D3.w || b[2] !== D3.h || b[3] !== D3.dpr)) {
+        const s = this.cv.style, cw = W31 * k / D3.dpr, ch = H24 * k / D3.dpr;
+        b[0] = k;
+        b[1] = D3.w;
+        b[2] = D3.h;
+        b[3] = D3.dpr;
+        s.width = cw + "px";
+        s.height = ch + "px";
+        s.left = Math.floor((D3.w - W31 * k) / 2) / D3.dpr + "px";
+        s.top = Math.floor((D3.h - H24 * k) / 2) / D3.dpr + "px";
       }
       return this;
     }

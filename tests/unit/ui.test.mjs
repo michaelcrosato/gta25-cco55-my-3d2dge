@@ -11,6 +11,7 @@ const { Screens } = await import('../../src/motor/ui/screens.js');
 const { settingRows } = await import('../../src/motor/ui/settings.js');
 const { hudLayout, footWidth, mph } = await import('../../src/motor/ui/hud.js');
 const { confirmScreen, docScreen } = await import('../../src/motor/ui/menus.js');
+const { UILayer } = await import('../../src/motor/ui/layer.js');
 const { str } = await import('../../src/motor/text/lines.js');
 const { auditRecord } = await import('../../tools/ui-audit.mjs');
 
@@ -139,4 +140,19 @@ test('a document\'s pages: a heading or a row\'s label never ends a page, nor a 
     assert.equal(pages.flat().filter(t => heads.test(t)).length, 10, `${H}: every heading and label drawn, once`);
   }
   assert.ok(carried > 0, 'some page starts on a heading or a label');
+});
+
+test('the UI layer follows a resize: its box on the page again as the window, the scale or the device pixels change (CAT-4)', () => {
+  // a page's layer (its canvas a stand-in with a style), laid out at a screen: the game's canvas in device pixels, its
+  // scale and pixel ratio; what it lays out and its box on the page
+  const layer = () => { const L = new UILayer({ headless: true, settings: { hudSize: 0 }, screen: {} }); L.page = true; L.cv = { width: 0, height: 0, style: {}, getContext: () => ({}) }; return L; };
+  const at = (L, w, h, S, dpr) => { Object.assign(L.game.screen, { canvas: { width: w, height: h }, S, dpr }); L.layout(); const s = L.cv.style; return { W: L.W, H: L.H, k: L.k, box: [s.left, s.top, s.width, s.height].join(' ') }; };
+  const L = layer();
+  assert.deepEqual(at(L, 1920, 1080, 4, 1), { W: 480, H: 270, k: 4, box: '0px 0px 1920px 1080px' });
+  // (each step as a fresh page at that shape. A window halved, or the page zoomed to 200 %, keeps the UI's 480 x 270 at
+  // another scale: the box stayed the last one, the HUD drawn twice its size with its right and lower halves off the window)
+  for (const [w, h, S, dpr, box] of [[1600, 900, 3, 1, '0px 0px 1599px 900px'], [960, 540, 2, 1, '0px 0px 960px 540px'], [1920, 1080, 4, 1, '0px 0px 1920px 1080px'], [1920, 1080, 4.5, 2, '0px 0px 960px 540px'], [1920, 1080, 4, 1, '0px 0px 1920px 1080px']]) {
+    const now = at(L, w, h, S, dpr);
+    assert.deepEqual(now, at(layer(), w, h, S, dpr), `${w} x ${h} at ${dpr}: as a fresh page`); assert.equal(now.box, box, `${w} x ${h} at ${dpr}`);
+  }
 });
