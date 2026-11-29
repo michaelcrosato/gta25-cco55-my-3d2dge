@@ -9,7 +9,9 @@
 // walk by the mouse alone (hover, click, the wheel, a right click to go back). Exit 0 when every stop passed.
 // --hud 2: at a HUD size (1 Large, 2 Huge: 320 x 180 UI pixels at 720p and at 1080p's Huge, the tightest the layer gets).
 //   node tools/ui-audit.mjs [--page dist/index.html] [--sizes 1920x1080,1280x720] [--passes pad,keys,mouse] [--hud 0]
-//                           [--shots dir] [--report docs/ui-audit.md] [--verbose]
+//                           [--shots dir] [--report docs/ui-audit.md] [--verbose] [--ledger file.json]
+// --ledger: what each stop drew in words (each text and prompt with its width and scale, digits as #, sorted): the
+// English ledger U6 holds its words to while they move into lines (tests/e2e/en-ledger.mjs)
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -19,7 +21,8 @@ import { auditRecord } from '../src/motor/ui/record.js';
 
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; }, has = k => args.includes('--' + k);
 const PAGE = resolve(arg('page', join(ROOT, 'dist/index.html'))), SIZES = arg('sizes', '1920x1080,1280x720').split(',').map(s => s.split('x').map(Number));
-const PASSES = arg('passes', 'pad,keys,mouse').split(','), SHOTS = arg('shots', null), REPORT = arg('report', null), VERBOSE = has('verbose'), HUD = +arg('hud', 0);
+const PASSES = arg('passes', 'pad,keys,mouse').split(','), SHOTS = arg('shots', null), REPORT = arg('report', null), VERBOSE = has('verbose'), HUD = +arg('hud', 0), LEDGER = arg('ledger', null), ledger = {};
+const words = R => [...new Set([...R.texts.map(t => `${String(t.s).replace(/[0-9]/g, '#')} |${Math.round(t.w)}|${t.scale}|${t.font}`), ...R.prompts.map(p => `P ${String(p.s).replace(/[0-9]/g, '#')} |${Math.round(p.w)}`)])].sort();
 const EXE = process.env.PLAYWRIGHT_BROWSERS_PATH ? '/opt/pw-browsers/chromium' : undefined;
 
 // the pad: a DualSense on the standard mapping, its buttons pressed for a few steps at a time
@@ -59,6 +62,7 @@ async function session(size, pass) {
       const R = await S.record(), bad = auditRecord(R);
       if (screen !== undefined && R.screen !== screen) bad.unshift(`the screen is ${R.screen}, not ${screen}`);
       stops.push({ name, screen: R.screen, ok: !bad.length, bad, texts: R.texts.length, lists: R.lists.map(l => `${l.id} ${l.shown} (${l.page + 1}/${l.pages})`) });
+      if (LEDGER) ledger[`${pass} ${size.join('x')} ${name}`] = words(R);
       if (VERBOSE || bad.length) console.log(`${bad.length ? 'FAIL' : 'ok  '} ${pass} ${size.join('x')} ${name}${bad.length ? ': ' + bad.join('; ') : ''}`);
       if (SHOTS) { const d = join(SHOTS, `${pass}-${size[0]}x${size[1]}`); mkdirSync(d, { recursive: true }); await page.screenshot({ path: join(d, name + '.png') }); }
       return R;
@@ -187,6 +191,7 @@ async function main() {
     for (const s of (results[0] || { stops: [] }).stops) lines.push(`| ${s.name} | ${s.screen ?? '(the HUD)'} | ${(s.lists || []).join(', ') || '—'} |`);
     writeFileSync(REPORT, lines.join('\n') + '\n');
   }
+  if (LEDGER) writeFileSync(LEDGER, JSON.stringify(Object.fromEntries(Object.keys(ledger).sort().map(k => [k, ledger[k]])), null, 1) + '\n');
   console.log(`ui-audit: ${all.length - failed.length}/${all.length} stops pass`);
   process.exit(failed.length ? 1 : 0);
 }

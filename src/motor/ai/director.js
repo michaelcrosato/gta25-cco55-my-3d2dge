@@ -15,6 +15,7 @@ import { get } from '../core/registry.js';
 import { BUS } from '../core/bus.js';
 import { TUNE, knob } from '../core/tune.js';
 import { hash32 } from '../core/rng.js';
+import { lineKey } from '../text/lines.js';
 
 knob('Attract', 'attractStall', 'Watchdog: stalled after', 6, 2, 30, .5, 'Seconds without progress (the camera still, no op begun) before the director cuts to the next reel');
 knob('Attract', 'attractCard', 'A card shows for', 6, 2, 20, .5, 'Seconds an interstitial card (the title card, HOW TO PLAY, MOST WANTED) shows');
@@ -77,7 +78,7 @@ export class Director {
     }
     S.views.add(H.viewNow());   // (after the camera plan: the view this step shows)
     if (R.state === 'passed' || R.state === 'idle') { N.tail += dt; if (N.tail >= TUNE.attractTail) { S.ended[N.id] = (S.ended[N.id] || 0) + 1; this.log.push({ reel: N.id, seed: N.seed, why: 'end', t: +N.t.toFixed(1) }); this._next(); } return; }
-    if (R.state === 'failed') { this._cut('failed:' + R.failure); return; }
+    if (R.state === 'failed') { this._cut('failed:' + lineKey(R.failure)); return; }   // (a reason by its key, never its words: U6)
     // the watchdog: progress is the camera's focus moving, or a stage or an op begun
     const f = H.focus();
     if (!N.mark || Math.hypot(f[0] - N.mark[0], f[1] - N.mark[1]) > MOVED || R.stageIdx !== N.pStage || R.op !== N.pOp) { N.mark = [f[0], f[1]]; N.stall = 0; N.pStage = R.stageIdx; N.pOp = R.op; }

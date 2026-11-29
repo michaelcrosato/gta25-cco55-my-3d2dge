@@ -25,3 +25,17 @@ test('the arcade cabinet\'s lines are in it, and E.t shows them in English, not 
   const E = engineGlobal(); E.lang.load({ lines: block, lang: 'en' });   // (the block, as the page gives it)
   assert.equal(E.t('shooter.radio.sighted'), kit.lines['shooter.radio.sighted']);
 });
+test('every lines file is registered by the module it serves, and headless the engine shows them: in English, and in a test language when the address asks', async () => {
+  const { loadGame } = await import('../harness.mjs');
+  const { gtm, game } = await loadGame({ hash: '#title' }), M = gtm.motor;
+  const reg = new Set(M.lineIds()), files = Object.keys(block.lines).filter(id => !id.startsWith('engine.'));
+  assert.deepEqual(files.filter(id => !reg.has(id)), [], 'a lines file no module registers (an orphan)');
+  assert.deepEqual([...reg].filter(id => !(id in block.lines)), [], 'a registered line not in the page\'s block');
+  const t = id => gtm.motor.E.t(id);
+  assert.equal(t('shooter.radio.sighted'), kit.lines['shooter.radio.sighted'], 'headless, the line, not its id');
+  game.dispose && game.dispose();
+  const xa = await loadGame({ hash: '#title', query: { lang: 'en-XA' } }), s = xa.gtm.motor.E.t('shooter.radio.sighted');
+  assert.ok(s.startsWith('[') && s.endsWith(']') && s !== kit.lines['shooter.radio.sighted'], 'en-XA asked by ?lang=: ' + s);
+  xa.game.dispose && xa.game.dispose();
+  xa.gtm.motor.E.lang.load({ lines: block, lang: 'en' });   // (E.lang is the engine's: back to English for what runs after)
+});

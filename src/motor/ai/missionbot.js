@@ -18,6 +18,7 @@
 // is read (no RNG of its own).
 //   const B = new MissionBot({ city, roads, fleet, junctions });  each step: I = B.update(dt, ped, R, { t, pedsNear, wanted, police, inside })
 import { makeIntent, clearIntent } from '../sim/intent.js';
+import { lineKey } from '../text/lines.js';
 import { TUNE } from '../core/tune.js';
 import { AutoPlayer, pickable } from './autoplayer.js';
 import { Fighter, lineOfFire } from './fighter.js';
@@ -105,7 +106,7 @@ export class MissionBot {
     if (v && v.damage && v.damage.burning) return this._out(v);   // (a burning car: out)
     if (!v) { const f = this.fleet.near(p.x, p.y, 90).find(c => c.damage && c.damage.burning && !c.wrecked && Math.hypot(c.x - p.x, c.y - p.y) < 90); if (f) return this._away(f.x, f.y, p); }   // (and away from any car on fire before it goes up: the one just left too)
     const h = R.objective && R.objective.hint; if (!h) return this._idle(I, v);
-    const key = R.retries + ':' + R.stageIdx + ':' + h.kind + ':' + (h.target || h.targets || h.vehicle || h.what || '') + ':' + (R.objective.text || '');   // (a retry: all afresh)
+    const key = R.retries + ':' + R.stageIdx + ':' + h.kind + ':' + (h.target || h.targets || h.vehicle || h.what || '') + ':' + lineKey(R.objective.text || '');   // (its key: the line's id and values, never words in a language, U6)   // (a retry: all afresh)
     if (key !== this.key) { this.key = key; this.re = 0; this.si = 0; this.aimT = 0; this.dest = null; this.auto.goal = null; this.car = null; this.boardFor = null; this.tow = null; this.ramS = null; this.ramW = null; }
     // wanted on the way somewhere (a drop-off, a place to be), where the job doesn't ask for it (no timer running, the
     // stage not allowing the stars): lose them first, as a player would, and the objective after. (A fight, a chase, a

@@ -16055,6 +16055,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     Inventory: () => Inventory,
     Junctions: () => Junctions,
     LANES: () => LANES,
+    LINE_ID: () => ID,
     List: () => List,
     MARKERS: () => MARKERS,
     MOMENT_VERBS: () => VERBS,
@@ -16212,8 +16213,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     drawWanted: () => drawWanted,
     drawWeaponIcon: () => drawWeaponIcon,
     easeLook: () => easeLook,
+    english: () => english,
     exitFor: () => exitFor,
     expose: () => expose,
+    fillEnglish: () => fillEnglish,
+    fit: () => fit,
     flashScale: () => flashScale,
     flickLock: () => flickLock,
     flyer: () => flyer,
@@ -16232,6 +16236,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     inReach: () => inReach,
     indoorSky: () => indoorSky,
     installHandle: () => installHandle,
+    isLine: () => isLine,
     isOp: () => isOp,
     kinds: () => kinds,
     kioskWanted: () => kioskWanted,
@@ -16242,6 +16247,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     laneSpot: () => laneSpot,
     layoutScreen: () => layoutScreen,
     lightFor: () => lightFor,
+    line: () => line,
+    lineIds: () => lineIds,
+    lineKey: () => lineKey,
+    lines: () => lines,
+    linesBlock: () => linesBlock,
+    loadLinesHeadless: () => loadLinesHeadless,
     losClear: () => losClear,
     makeBody: () => makeBody,
     makeIntent: () => makeIntent,
@@ -16278,6 +16289,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     rebindScreen: () => rebindScreen,
     resetActorIds: () => resetActorIds,
     resetSettings: () => resetSettings,
+    resolving: () => resolving,
     roadsOf: () => roadsOf,
     route: () => route,
     sections: () => sections,
@@ -16295,6 +16307,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     standable: () => standable,
     stationLabel: () => stationLabel,
     stationTimeline: () => stationTimeline,
+    str: () => str,
     stretchOp: () => stretchOp,
     sustainedDps: () => sustainedDps,
     tabbedScreen: () => tabbedScreen,
@@ -16311,6 +16324,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     turnCircle: () => turnCircle,
     turnSpeed: () => turnSpeed,
     uiFrame: () => uiFrame,
+    up: () => up,
     validateCity: () => validateCity,
     validateInterior: () => validateInterior,
     vanParts: () => vanParts,
@@ -17283,9 +17297,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const g = E.ctx2d(cv), col = faceColor(t, shade2), tn = E.tones(col), Y3 = (z) => h - z;
     g.fillStyle = col;
     g.fillRect(0, 0, PERIOD, h);
-    const course5 = t.course || 8, line2 = t.line || E.shade(col, -0.3);
+    const course5 = t.course || 8, line3 = t.line || E.shade(col, -0.3);
     if ((t.face || "brick") === "brick") for (let z = course5, k = 0; z < h; z += course5, k++) {
-      g.fillStyle = line2;
+      g.fillStyle = line3;
       g.fillRect(0, Y3(z), PERIOD, 1);
       for (let x = k & 1 ? 4 : 12; x < PERIOD; x += 16) g.fillRect(x, Y3(z), 1, course5);
       g.fillStyle = tn.lt;
@@ -19576,22 +19590,22 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     _frontTop(r7, x, y, z, reach, dx = 0) {
       const W31 = this.world, map = W31 && W31.map;
       if (!map) return reach;
-      const v = r7.view, up = -v.bz, T33 = map.T;
-      if (!(up > 0)) return reach;
+      const v = r7.view, up2 = -v.bz, T33 = map.T;
+      if (!(up2 > 0)) return reach;
       if (this._maxH === null || this._maxMap !== map) {
         let m = 0;
         for (const t in map.types) m = Math.max(m, +map.types[t].h || 0);
         this._maxH = m;
         this._maxMap = map;
       }
-      const [sx, sy] = r7.w(x, y, z), X2 = sx + r7.ix + dx, Y3 = sy + r7.iy, k0 = Math.ceil(up * z / 2) + 1, k1 = Math.ceil((up * this._maxH + reach) / 2);
+      const [sx, sy] = r7.w(x, y, z), X2 = sx + r7.ix + dx, Y3 = sy + r7.iy, k0 = Math.ceil(up2 * z / 2) + 1, k1 = Math.ceil((up2 * this._maxH + reach) / 2);
       let best = reach;
       for (let k = k0; k <= k1; k++) {
         const p = v.toGround(X2, Y3 + 2 * k);
         if (!p) break;
         const cx6 = Math.floor(p[0] / T33), cy = Math.floor(p[1] / T33), id = map.cell(cx6, cy);
         if (id <= 0) continue;
-        const t = map.types[id], h = map.cutAt && map.cutAt(cx6, cy, v) ? t.cutH || 6 : t.h, c = 2 * k - up * h;
+        const t = map.types[id], h = map.cutAt && map.cutAt(cx6, cy, v) ? t.cutH || 6 : t.h, c = 2 * k - up2 * h;
         if (c <= 0 && !dx) return c;
         if (c < best) best = c;
       }
@@ -19602,22 +19616,22 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     _hidden(r7, x, y, z) {
       const W31 = this.world, map = W31 && W31.map;
       if (!map) return false;
-      const v = r7.view, up = -v.bz, T33 = map.T;
-      if (!(up > 0)) return false;
+      const v = r7.view, up2 = -v.bz, T33 = map.T;
+      if (!(up2 > 0)) return false;
       if (this._maxH === null || this._maxMap !== map) {
         let m = 0;
         for (const t in map.types) m = Math.max(m, +map.types[t].h || 0);
         this._maxH = m;
         this._maxMap = map;
       }
-      const [sx, sy] = r7.w(x, y, z), X2 = sx + r7.ix, Y3 = sy + r7.iy, k0 = Math.ceil(up * z / 2) + 1, k1 = Math.ceil(up * this._maxH / 2);
+      const [sx, sy] = r7.w(x, y, z), X2 = sx + r7.ix, Y3 = sy + r7.iy, k0 = Math.ceil(up2 * z / 2) + 1, k1 = Math.ceil(up2 * this._maxH / 2);
       for (let k = k0; k <= k1; k++) {
         const p = v.toGround(X2, Y3 + 2 * k);
         if (!p) return false;
         const cx6 = Math.floor(p[0] / T33), cy = Math.floor(p[1] / T33), id = map.cell(cx6, cy);
         if (id <= 0) continue;
         const t = map.types[id], h = map.cutAt && map.cutAt(cx6, cy, v) ? t.cutH || 6 : t.h;
-        if (2 * k <= up * h) return true;
+        if (2 * k <= up2 * h) return true;
       }
       return false;
     }
@@ -19736,7 +19750,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     // a crowd body: drawn into its own image every few frames (or when its size or the view changed), and that image put
     // where it stands in between (each actor's frames are staggered by its key's own phase, so the work spreads evenly)
-    _keptDraw(g, view, heading, key, sx, sy, k, draw, pose, far = false, yMax = Infinity, up = 1) {
+    _keptDraw(g, view, heading, key, sx, sy, k, draw, pose, far = false, yMax = Infinity, up2 = 1) {
       let K2 = this._kept.get(key);
       const every = k < SMALL ? TUNE.crowdEvery * 2 : far ? Math.round(TUNE.crowdEvery * 1.5) : TUNE.crowdEvery;
       if (!K2 || this.frameNo - K2.n >= every || Math.abs(K2.k - k) > K2.k * 0.12 || K2.view.id !== view.id || K2.heading !== heading) {
@@ -19782,11 +19796,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         K2.fresh = true;
       }
       const bb = K2.bb || [0, 0, K2.cv.width, K2.cv.height];
-      if (up > 1.001) {
+      if (up2 > 1.001) {
         if (!bb[2]) return;
         const sm = g.imageSmoothingEnabled;
         g.imageSmoothingEnabled = true;
-        g.drawImage(K2.cv, bb[0], bb[1], bb[2], bb[3], sx + (bb[0] - K2.ax) * up, sy + (bb[1] - K2.ay) * up, bb[2] * up, bb[3] * up);
+        g.drawImage(K2.cv, bb[0], bb[1], bb[2], bb[3], sx + (bb[0] - K2.ax) * up2, sy + (bb[1] - K2.ay) * up2, bb[2] * up2, bb[3] * up2);
         g.imageSmoothingEnabled = sm;
         return;
       }
@@ -21539,8 +21553,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var Train = class {
     /** line: a RailLine; o: { s (where its lead car starts), cars (how many), carLength, gap, width, height, accel, brake,
      *  top, dwell (0: TUNE's), id } */
-    constructor(line2, o = {}) {
-      this.line = line2;
+    constructor(line3, o = {}) {
+      this.line = line3;
       this.id = o.id || "train";
       this.s = o.s || 0;
       this.v = 0;
@@ -21558,7 +21572,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.top = o.top || 0;
       this.dwell = o.dwell || 0;
       this.leaving = 0;
-      this.cars = Array.from({ length: this.n }, (_, i) => ({ id: this.id + ":" + i, x: 0, y: 0, z: line2.z, heading: 0, hl: this.carLength / 2, hw: this.width / 2, height: this.height, train: this, index: i }));
+      this.cars = Array.from({ length: this.n }, (_, i) => ({ id: this.id + ":" + i, x: 0, y: 0, z: line3.z, heading: 0, hl: this.carLength / 2, hw: this.width / 2, height: this.height, train: this, index: i }));
       this._place();
     }
     /** the train's length, nose to tail */
@@ -21981,8 +21995,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
   var b0 = (id) => makeBody(id, 0, 0, 0);
   function rail(d, s) {
-    const line2 = new RailLine({ points: [[0, 0], [3e3, 0], [3e3, 60], [0, 60]], z: 0, stations: [{ name: "A", at: [900, 0] }, { name: "B", at: [2100, 0] }] });
-    const tr = new Train(line2, { ...d.handling, top: s.top, dwell: s.dwell, s: 400 }), m = { cls: "rail", stops: [], vmax: 0 };
+    const line3 = new RailLine({ points: [[0, 0], [3e3, 0], [3e3, 60], [0, 60]], z: 0, stations: [{ name: "A", at: [900, 0] }, { name: "B", at: [2100, 0] }] });
+    const tr = new Train(line3, { ...d.handling, top: s.top, dwell: s.dwell, s: 400 }), m = { cls: "rail", stops: [], vmax: 0 };
     let t = 0, wait = 0;
     for (; t < 90; t += DT) {
       const was = tr.state;
@@ -21990,8 +22004,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       m.vmax = Math.max(m.vmax, tr.v);
       if (tr.state === "stop") wait += DT;
       if (was === "run" && tr.state === "stop") {
-        const mid = tr.s - tr.span / 2, st = line2.stations.find((q) => q.name === tr.station), dd = st ? ((mid - st.s) % line2.length + line2.length) % line2.length : 999;
-        m.stops.push({ station: tr.station, off: st ? Math.min(dd, line2.length - dd) : 999 });
+        const mid = tr.s - tr.span / 2, st = line3.stations.find((q) => q.name === tr.station), dd = st ? ((mid - st.s) % line3.length + line3.length) % line3.length : 999;
+        m.stops.push({ station: tr.station, off: st ? Math.min(dd, line3.length - dd) : 999 });
       }
       if (was === "stop" && tr.state === "run") {
         (m.waits ||= []).push(wait);
@@ -22184,8 +22198,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     if (sep) return far === 1 ? -1 : far === -1 ? 1 : 0;
     if (outA !== outB) return outA ? pokesToward(A, B2, sg) ? 1 : -1 : pokesToward(B2, A, sg) ? -1 : 1;
-    const up = sg[2] > 0, ra = (ORDER[a.role] ?? 1) * (up ? -1 : 1), rb = (ORDER[b.role] ?? 1) * (up ? -1 : 1);
-    return ra !== rb ? ra < rb ? -1 : 1 : ia < ib !== up ? -1 : 1;
+    const up2 = sg[2] > 0, ra = (ORDER[a.role] ?? 1) * (up2 ? -1 : 1), rb = (ORDER[b.role] ?? 1) * (up2 ? -1 : 1);
+    return ra !== rb ? ra < rb ? -1 : 1 : ia < ib !== up2 ? -1 : 1;
   }
   function pokesToward(O, C27, sg) {
     let best = EPS, k = -1, plus = false;
@@ -22216,7 +22230,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         indeg[i]++;
       }
     }
-    const up = sg[2] > 0, prio = (i) => (ORDER[list[i].role] ?? 1) * (up ? -1 : 1) * 1e4 + (up ? -i : i);
+    const up2 = sg[2] > 0, prio = (i) => (ORDER[list[i].role] ?? 1) * (up2 ? -1 : 1) * 1e4 + (up2 ? -i : i);
     const done2 = new Uint8Array(n), order = [];
     for (let m = 0; m < n; m++) {
       let pick = -1;
@@ -22695,6 +22709,101 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
   }
 
+  // src/motor/text/lines.js
+  var ID = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/;
+  var REG2 = /* @__PURE__ */ new Map();
+  var MAX = /* @__PURE__ */ new Map();
+  var FROM = /* @__PURE__ */ new Map();
+  var isPlural = (v) => !!v && typeof v === "object" && !Array.isArray(v) && typeof v.other === "string" && Object.values(v).every((s) => typeof s === "string");
+  function line(id, vars) {
+    if (typeof id !== "string" || !ID.test(id)) throw new Error(`MOTOR: "${id}" is not a line id`);
+    return Object.freeze(vars ? { line: id, vars: Object.freeze({ ...vars }) } : { line: id });
+  }
+  var isLine = (x) => !!x && typeof x === "object" && typeof x.line === "string" && ID.test(x.line);
+  function lines(json, prefix, from = prefix) {
+    if (!ID.test(prefix)) throw new Error(`MOTOR: "${prefix}" is not a lines prefix`);
+    for (const [id, v] of Object.entries(json && json.lines || {})) {
+      if (!ID.test(id) || !id.startsWith(prefix + ".")) throw new Error(`MOTOR: ${from}: line "${id}" is not under "${prefix}."`);
+      if (!(typeof v === "string" && v !== "") && !isPlural(v)) throw new Error(`MOTOR: ${from}: line "${id}" is neither text nor plural forms with an other`);
+      if (REG2.has(id) && JSON.stringify(REG2.get(id)) !== JSON.stringify(v)) throw new Error(`MOTOR: line "${id}" is given by ${FROM.get(id)} and ${from}, differently`);
+      REG2.set(id, v);
+      FROM.set(id, from);
+    }
+    for (const [id, n] of Object.entries(json && json.max || {})) if (REG2.has(id)) MAX.set(id, n);
+    return (local, vars) => line(prefix + "." + local, vars);
+  }
+  var english = (id) => REG2.get(id);
+  var lineIds = () => [...REG2.keys()].sort();
+  function lineKey(x) {
+    if (!isLine(x)) return typeof x === "string" ? x : String(x);
+    if (!x.vars) return x.line;
+    const v = Object.keys(x.vars).sort().map((k) => [k, isLine(x.vars[k]) ? lineKey(x.vars[k]) : x.vars[k]]);
+    return x.line + "|" + JSON.stringify(v);
+  }
+  function linesBlock() {
+    const lines2 = {}, max = {};
+    for (const id of lineIds()) {
+      lines2[id] = REG2.get(id);
+      if (MAX.has(id)) max[id] = MAX.get(id);
+    }
+    return { version: 1, language: "en", lines: lines2, max };
+  }
+  function loadLinesHeadless(lang = null) {
+    if (typeof document !== "undefined" || !E.lang || !E.lang.load) return false;
+    E.lang.load({ lines: linesBlock(), lang: lang || null });
+    return true;
+  }
+  var depth = 0;
+  var resolving = () => depth > 0;
+  var TAGS = (s) => (String(s).match(/\{[^{}]*\}/g) || []).filter((t) => t.includes(":")).sort().join("");
+  function fillEnglish(id, vars = {}) {
+    let en = REG2.has(id) ? REG2.get(id) : void 0;
+    if (en === void 0) return String(id);
+    if (typeof en === "object") {
+      const n = typeof vars.count === "number" ? vars.count : 0;
+      en = n === 0 && en.zero || en[new Intl.PluralRules("en").select(n)] || en.other;
+    }
+    const nf = new Intl.NumberFormat("en");
+    return String(en).replace(/\{(\w+)\}/g, (tag, k) => Object.prototype.hasOwnProperty.call(vars, k) ? typeof vars[k] === "number" ? nf.format(vars[k]) : String(vars[k]) : tag);
+  }
+  function str(x) {
+    if (x === null || x === void 0) return "";
+    if (typeof x === "string") return x;
+    if (!isLine(x)) return String(x);
+    const vars = {};
+    if (x.vars) for (const [k, v] of Object.entries(x.vars)) vars[k] = isLine(v) ? str(v) : v;
+    const en = REG2.get(x.line);
+    let out;
+    depth++;
+    try {
+      out = E.t(x.line, vars, en);
+    } catch (e) {
+      out = null;
+    } finally {
+      depth--;
+    }
+    if (en === void 0) return typeof out === "string" && out ? out : x.line;
+    const english2 = fillEnglish(x.line, vars), open = (s) => (String(s).match(/\{\w+\}/g) || []).length;
+    if (typeof out !== "string" || !out.trim() || out === x.line || TAGS(out) !== TAGS(english2) || open(out) > open(english2)) return english2;
+    return out;
+  }
+  function up(x) {
+    return str(x).split(/(\{[^{}]*\})/).map((p, i) => i % 2 ? p : E.lang && E.lang.upper ? E.lang.upper(p) : p.toUpperCase()).join("");
+  }
+  function fit(x, n) {
+    const s = str(x);
+    if (s.length <= n) return s;
+    const seg = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter(void 0, { granularity: "grapheme" }).segment(s)].map((g) => g.segment) : [...s];
+    let out = "", open = 0;
+    for (const g of seg) {
+      const o = open + (g.match(/\u2068/g) || []).length - (g.match(/\u2069/g) || []).length;
+      if (out.length + g.length + Math.max(0, o) > n) break;
+      out += g;
+      open = o;
+    }
+    return out + "⁩".repeat(Math.max(0, open));
+  }
+
   // src/motor/ai/director.js
   knob("Attract", "attractStall", "Watchdog: stalled after", 6, 2, 30, 0.5, "Seconds without progress (the camera still, no op begun) before the director cuts to the next reel");
   knob("Attract", "attractCard", "A card shows for", 6, 2, 20, 0.5, "Seconds an interstitial card (the title card, HOW TO PLAY, MOST WANTED) shows");
@@ -22824,7 +22933,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         return;
       }
       if (R9.state === "failed") {
-        this._cut("failed:" + R9.failure);
+        this._cut("failed:" + lineKey(R9.failure));
         return;
       }
       const f = H24.focus();
@@ -23765,15 +23874,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var weaponModel = (id) => M[id] || null;
   function frame(bd) {
     const l10 = Math.hypot(bd[0], bd[1], bd[2]) || 1, a = [bd[0] / l10, bd[1] / l10, bd[2] / l10];
-    let up = [-a[0] * a[2], -a[1] * a[2], 1 - a[2] * a[2]], ul = Math.hypot(up[0], up[1], up[2]);
+    let up2 = [-a[0] * a[2], -a[1] * a[2], 1 - a[2] * a[2]], ul = Math.hypot(up2[0], up2[1], up2[2]);
     if (ul < 1e-3) {
-      up = [1, 0, 0];
+      up2 = [1, 0, 0];
       ul = 1;
     }
-    up = [up[0] / ul, up[1] / ul, up[2] / ul];
-    return { a, up, side: [a[1] * up[2] - a[2] * up[1], a[2] * up[0] - a[0] * up[2], a[0] * up[1] - a[1] * up[0]] };
+    up2 = [up2[0] / ul, up2[1] / ul, up2[2] / ul];
+    return { a, up: up2, side: [a[1] * up2[2] - a[2] * up2[1], a[2] * up2[0] - a[0] * up2[2], a[0] * up2[1] - a[1] * up2[0]] };
   }
-  var off = (F2, along2, up, side = 0) => [F2.a[0] * along2 + F2.up[0] * up + F2.side[0] * side, F2.a[1] * along2 + F2.up[1] * up + F2.side[1] * side, F2.a[2] * along2 + F2.up[2] * up + F2.side[2] * side];
+  var off = (F2, along2, up2, side = 0) => [F2.a[0] * along2 + F2.up[0] * up2 + F2.side[0] * side, F2.a[1] * along2 + F2.up[1] * up2 + F2.side[1] * side, F2.a[2] * along2 + F2.up[2] * up2 + F2.side[2] * side];
   function muzzleLocal(id, hand, bd) {
     const m = M[id];
     if (!m) return hand;
@@ -23814,8 +23923,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const m = M[id];
     if (!m) return;
     const J = api.J, hand = J.handR, F2 = frame(J.bladeDir), u = api.u, H24 = api.P(hand);
-    for (const [a, b, up, r0, r1, c, side = 0] of m.parts) {
-      const A = api.P(hand, ...off(F2, a, up, side)), B2 = api.P(hand, ...off(F2, b, up, side));
+    for (const [a, b, up2, r0, r1, c, side = 0] of m.parts) {
+      const A = api.P(hand, ...off(F2, a, up2, side)), B2 = api.P(hand, ...off(F2, b, up2, side));
       api.push((A[2] + B2[2]) / 2 + 0.03, () => capsule(api.g, A, B2, r0 * u, r1 * u, c, api.classic));
     }
     if (o.lit || o.flash) {
@@ -23844,8 +23953,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       a1 = Math.max(a1, p[0], p[1]);
     }
     const cx6 = x - (a0 + a1) / 2 * s;
-    for (const [a, b, up, r0, r1, c] of m.parts) {
-      const A = [cx6 + a * s, y - up * s], B2 = [cx6 + b * s, y - up * s], ra = r0 * s, rb = r1 * s;
+    for (const [a, b, up2, r0, r1, c] of m.parts) {
+      const A = [cx6 + a * s, y - up2 * s], B2 = [cx6 + b * s, y - up2 * s], ra = r0 * s, rb = r1 * s;
       if (o.color) {
         capsuleFlat(g, A, B2, ra, rb, o.color);
         continue;
@@ -24470,16 +24579,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** a rail line (o: RailLine's options) and trains on it (each { s, cars, id }) */
     addLine(o, trains = []) {
-      const line2 = new RailLine(o);
-      this.lines.push(line2);
-      this.addTrains(line2, trains);
-      return line2;
+      const line3 = new RailLine(o);
+      this.lines.push(line3);
+      this.addTrains(line3, trains);
+      return line3;
     }
     /** trains on a line (each Train's options: { s, cars, carLength, top, dwell, id }); their cars are boxes to Combat */
-    addTrains(line2, list) {
+    addTrains(line3, list) {
       const out = [];
       for (const t of list) {
-        const tr = new Train(line2, t);
+        const tr = new Train(line3, t);
         this.trains.push(tr);
         out.push(tr);
         for (const c of tr.cars) {
@@ -24922,25 +25031,25 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   function circleObb(v, x, y, r7) {
     const c = Math.cos(v.heading), s = Math.sin(v.heading), dx = x - v.x, dy = y - v.y, lx = dx * c + dy * s, ly = -dx * s + dy * c;
     const qx = E.clamp(lx, -v.hl, v.hl), qy = E.clamp(ly, -v.hw, v.hw), ex = lx - qx, ey = ly - qy, d = Math.hypot(ex, ey);
-    let nlx, nly, depth;
+    let nlx, nly, depth2;
     if (d > r7) return null;
     if (d > 1e-6) {
       nlx = ex / d;
       nly = ey / d;
-      depth = r7 - d;
+      depth2 = r7 - d;
     } else {
       const px = v.hl - Math.abs(lx), py = v.hw - Math.abs(ly);
       if (px < py) {
         nlx = Math.sign(lx) || 1;
         nly = 0;
-        depth = px + r7;
+        depth2 = px + r7;
       } else {
         nlx = 0;
         nly = Math.sign(ly) || 1;
-        depth = py + r7;
+        depth2 = py + r7;
       }
     }
-    return { nx: nlx * c - nly * s, ny: nlx * s + nly * c, depth };
+    return { nx: nlx * c - nly * s, ny: nlx * s + nly * c, depth: depth2 };
   }
   function obbOverlap(A, B2) {
     const ax = [[Math.cos(A.heading), Math.sin(A.heading)], [-Math.sin(A.heading), Math.cos(A.heading)]], bx = [[Math.cos(B2.heading), Math.sin(B2.heading)], [-Math.sin(B2.heading), Math.cos(B2.heading)]];
@@ -25728,9 +25837,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         }
         return I;
       }
-      const range = Math.max(40, spec.range * this._p("range")), line2 = this._lineTo(tgt);
-      if (d > range || line2 === "wall") return this._go(dt, I, tgt.x, tgt.y, true, "target");
-      if (line2 === "car") {
+      const range = Math.max(40, spec.range * this._p("range")), line3 = this._lineTo(tgt);
+      if (d > range || line3 === "wall") return this._go(dt, I, tgt.x, tgt.y, true, "target");
+      if (line3 === "car") {
         this.blockT += dt;
         return this.careful && this.blockT > 3 ? this._go(dt, I, tgt.x, tgt.y, true, "round") : this._aside(dt, I, tgt);
       }
@@ -25773,8 +25882,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (!(this._lineT > this.t && this._lineFor === tgt)) {
         this._lineT = this.t + 0.25;
         this._lineFor = tgt;
-        const line2 = lineOfFire(this.ped, tgt, this.map, this.fleet);
-        this._line = line2 !== "wall" && line2 !== "car" && this.careful && this._peopleIn(tgt) ? "car" : line2;
+        const line3 = lineOfFire(this.ped, tgt, this.map, this.fleet);
+        this._line = line3 !== "wall" && line3 !== "car" && this.careful && this._peopleIn(tgt) ? "car" : line3;
       }
       return this._line === true && this._spares(tgt) ? "car" : this._line;
     }
@@ -28353,10 +28462,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const mx = (st.rect[0] + st.rect[2] + 1) / 2 * T33, my = (st.rect[1] + st.rect[3] + 1) / 2 * T33;
         stations.push({ name: st.name, at: nearestOn(right, mx, my) }, { name: st.name, at: nearestOn(left3, mx, my) });
       }
-      const line2 = fleet.addLine({ points: loop, z: deck2.z, radius: g, stations }, []);
+      const line3 = fleet.addLine({ points: loop, z: deck2.z, radius: g, stations }, []);
       const n = R9.trains || 1;
-      for (let i = 0; i < n; i++) fleet.addTrains(line2, [{ ...d.handling, top: d.spec.top, dwell: d.spec.dwell, s: line2.length * i / n + 200, id: R9.def + "-" + i }]);
-      line2.def = d;
+      for (let i = 0; i < n; i++) fleet.addTrains(line3, [{ ...d.handling, top: d.spec.top, dwell: d.spec.dwell, s: line3.length * i / n + 200, id: R9.def + "-" + i }]);
+      line3.def = d;
       out.trains += n;
     }
     for (const A of spec.air) {
@@ -28955,15 +29064,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (!D.dest || Math.hypot(D.dest[0] - v.x, D.dest[1] - v.y) < 80) D.dest = this._away(v, P25);
         goal = D.dest;
       } else if (D.race) {
-        const line2 = D.race.map((q) => this._at(q)), c = line2[D.cp % line2.length];
+        const line3 = D.race.map((q) => this._at(q)), c = line3[D.cp % line3.length];
         if (within(c, v.x, v.y, v.z, 48) || this._there(e, c)) {
           D.cp++;
-          if (D.cp >= line2.length * (D.laps || 1) && D.finishedAt === null) {
+          if (D.cp >= line3.length * (D.laps || 1) && D.finishedAt === null) {
             D.finishedAt = this.R.t;
             D.done = true;
           }
         }
-        goal = D.done ? null : line2[D.cp % line2.length];
+        goal = D.done ? null : line3[D.cp % line3.length];
       } else if (D.route) {
         const pts2 = D.route.map((q) => this._at(q)), c = pts2[D.cp];
         if (c && (within(c, v.x, v.y, v.z, 40) || this._there(e, c))) {
@@ -29961,8 +30070,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** lines spoken: the subtitles (and live portraits, M9) a few seconds each; o: { name, color, portrait, per }. The op is
      *  marked lines: a 52in1 moment, opened straight into, passes its stretch's by (motor/hub/moments.js) */
-    say(lines, o = {}) {
-      const list = Array.isArray(lines) ? lines : [lines], per = o.per || 2.6;
+    say(lines2, o = {}) {
+      const list = Array.isArray(lines2) ? lines2 : [lines2], per = o.per || 2.6;
       return op((m) => m.R.lines ? void 0 : { value: true }, { lines: true, start: (m) => {
         m.R.lines = { list, i: 0, t: per, per, name: o.name || "", color: o.color || "#ffe066", portrait: o.portrait || null };
       } });
@@ -30203,13 +30312,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** the checkpoints of a course in order ([[x, y], ...] or { line, laps }): the race. Its value is the player's place
      *  (1: first; the racers tagged o.racers that finished ahead of it counted) */
     race(course5, o = {}) {
-      const line2 = (course5.line || course5).map((p) => this.at(p)), laps = course5.laps || 1, r7 = o.radius || 48;
+      const line3 = (course5.line || course5).map((p) => this.at(p)), laps = course5.laps || 1, r7 = o.radius || 48;
       let i = 0, lap = 0;
       return op((m) => {
-        const P25 = m.mover, c = line2[i];
+        const P25 = m.mover, c = line3[i];
         if (within(c, P25.x, P25.y, P25.z, r7)) {
           i++;
-          if (i >= line2.length) {
+          if (i >= line3.length) {
             lap++;
             i = 0;
             if (lap >= laps) return { value: o.racers ? m.R.actors.racePlace(o.racers) : 1 };
@@ -30219,13 +30328,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         }
         return void 0;
       }, {
-        nav: () => line2[i],
+        nav: () => line3[i],
         start: (m) => {
-          m.objective(o.text || "Race", { hint: { kind: "race", line: line2, laps } });
+          m.objective(o.text || "Race", { hint: { kind: "race", line: line3, laps } });
           m.R.lap = 0;
           m.R.checkpoint = 0;
           m.R.laps = laps;
-          m.R.course = line2;
+          m.R.course = line3;
         },
         end: (m) => {
           m.R.course = null;
@@ -31216,7 +31325,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (const r7 of C27.roads) {
         if (!inRect(r7.band) || r7.kind === "alley") continue;
         const ns = r7.axis === "y", a0 = ns ? r7.band[1] : r7.band[0], a1 = ns ? r7.band[3] : r7.band[2], across0 = (ns ? r7.band[0] : r7.band[1]) * T33, across1 = ((ns ? r7.band[2] : r7.band[3]) + 1) * T33, mid = (across0 + across1) / 2;
-        const line2 = (pos, w12, dashed, color) => {
+        const line3 = (pos, w12, dashed, color) => {
           g.fillStyle = color;
           for (let k = Math.max(a0, ns ? r0 : c0); k <= Math.min(a1, ns ? r1 : c1); k++) {
             if (busy(ns ? Math.floor(pos / T33) : k, ns ? k : Math.floor(pos / T33))) continue;
@@ -31228,14 +31337,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           }
         };
         if (r7.median) {
-          line2(mid - 3, 2, false, P25.yellow);
-          line2(mid + 3, 2, false, P25.yellow);
+          line3(mid - 3, 2, false, P25.yellow);
+          line3(mid + 3, 2, false, P25.yellow);
           const lane2 = (across1 - across0) / 4;
-          line2(across0 + lane2, 1.5, true, P25.white);
-          line2(across1 - lane2, 1.5, true, P25.white);
+          line3(across0 + lane2, 1.5, true, P25.white);
+          line3(across1 - lane2, 1.5, true, P25.white);
         } else if (r7.oneway) {
           const right = r7.axis === "y" ? -r7.oneway : r7.oneway, lane2 = mid - right * 10;
-          line2(mid + right * 11, 1, true, P25.white);
+          line3(mid + right * 11, 1, true, P25.white);
           g.fillStyle = P25.white;
           for (let k = a0 + 3; k <= a1 - 3; k += 7) {
             if (k < (ns ? r0 : c0) - 1 || k > (ns ? r1 : c1) + 1 || busy(ns ? Math.floor(lane2 / T33) : k, ns ? k : Math.floor(lane2 / T33))) continue;
@@ -31245,7 +31354,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
               ns ? g.fillRect(lane2 - w12, along2, w12 * 2, 1) : g.fillRect(along2, lane2 - w12, 1, w12 * 2);
             }
           }
-        } else line2(mid, 2, true, P25.yellow);
+        } else line3(mid, 2, true, P25.yellow);
       }
       g.fillStyle = P25.white;
       for (const w12 of C27.crosswalks) {
@@ -31924,7 +32033,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       r7.overlay((g) => {
         g.save();
         g.lineWidth = 1;
-        const line2 = (a, b, color) => {
+        const line3 = (a, b, color) => {
           if (!a || !b || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > r7.bw) return;
           g.strokeStyle = color;
           g.beginPath();
@@ -31939,22 +32048,22 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const [ax, ay, az = 0] = L28.a, [bx, by3, bz = 0] = L28.b;
           if (!near4(ax, ay) && !near4(bx, by3)) continue;
           const c = az > 10 || bz > 10 ? "#5af0ff" : "rgba(255,255,255,.7)", A = pt4(ax, ay, az + 1), B2 = pt4(bx, by3, bz + 1);
-          line2(A, B2, c);
+          line3(A, B2, c);
           const m = pt4(ax + (bx - ax) * 0.6, ay + (by3 - ay) * 0.6, az + (bz - az) * 0.6 + 1), dx = bx - ax, dy = by3 - ay, l10 = Math.hypot(dx, dy) || 1, k = 6 / l10;
-          if (m) for (const s of [1, -1]) line2(m, pt4(ax + (bx - ax) * 0.6 - dx * k - dy * k * s * 0.6, ay + (by3 - ay) * 0.6 - dy * k + dx * k * s * 0.6, az + 1), c);
+          if (m) for (const s of [1, -1]) line3(m, pt4(ax + (bx - ax) * 0.6 - dx * k - dy * k * s * 0.6, ay + (by3 - ay) * 0.6 - dy * k + dx * k * s * 0.6, az + 1), c);
         }
         if (F2.junctions && o.graph && o.graph.regions) for (const R9 of o.graph.regions) {
           const [x0, y0, x1, y1] = R9.box;
           if (!near4((x0 + x1) / 2, (y0 + y1) / 2)) continue;
           const J = o.junctions && o.junctions.regions.get(R9.id), held = J ? J.holders.size : 0, c = held ? "#ff5a4a" : "#ffe066", z = (R9.z || 0) + 1;
           const q = [pt4(x0, y0, z), pt4(x1, y0, z), pt4(x1, y1, z), pt4(x0, y1, z)];
-          for (let i = 0; i < 4; i++) line2(q[i], q[(i + 1) % 4], c);
+          for (let i = 0; i < 4; i++) line3(q[i], q[(i + 1) % 4], c);
           if (held) label2(pt4((x0 + x1) / 2, (y0 + y1) / 2, z), String(held), c);
         }
         if (F2.walks && o.walks) {
           for (const e of o.walks.edges) {
             const A = o.walks.nodes[e.a], B2 = o.walks.nodes[e.b];
-            if (near4(A.x, A.y)) line2(pt4(A.x, A.y, (A.z || 0) + 1), pt4(B2.x, B2.y, (B2.z || 0) + 1), "rgba(122,255,138,.55)");
+            if (near4(A.x, A.y)) line3(pt4(A.x, A.y, (A.z || 0) + 1), pt4(B2.x, B2.y, (B2.z || 0) + 1), "rgba(122,255,138,.55)");
           }
           g.fillStyle = "#7aff8a";
           for (const n of o.walks.nodes) if (near4(n.x, n.y)) {
@@ -31983,14 +32092,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
                 const w12 = v.toWorld(a * v.hl, b * v.hw);
                 return pt4(w12[0], w12[1], z);
               });
-              for (let i = 0; i < 4; i++) line2(q[i], q[(i + 1) % 4], "#ff5ac8");
+              for (let i = 0; i < 4; i++) line3(q[i], q[(i + 1) % 4], "#ff5ac8");
             }
           }
           if (o.bodies) {
             for (const p of o.bodies) if (!p.dead && near4(p.x, p.y)) {
               const r0 = p.r || 6, z = (p.z || 0) + 1, q = [];
               for (let k = 0; k <= 8; k++) q.push(pt4(p.x + Math.cos(k * Math.PI / 4) * r0, p.y + Math.sin(k * Math.PI / 4) * r0, z));
-              for (let k = 0; k < 8; k++) line2(q[k], q[k + 1], "#5ab0ff");
+              for (let k = 0; k < 8; k++) line3(q[k], q[k + 1], "#5ab0ff");
             }
           }
         }
@@ -32034,8 +32143,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       TEXTS.set(key, t);
       return t;
     }
-    const sc = Math.max(1, Math.round(o.scale || 1)), lines = o.wrap ? E.font.wrap(s, o.wrap, { scale: sc }) : String(s).split("\n");
-    const w12 = Math.max(0, ...lines.map((l10) => E.font.width(l10, { scale: sc }))), h = E.font.height(lines.length, { scale: sc }), pad = 1 + sc;
+    const sc = Math.max(1, Math.round(o.scale || 1)), lines2 = o.wrap ? E.font.wrap(s, o.wrap, { scale: sc }) : String(s).split("\n");
+    const w12 = Math.max(0, ...lines2.map((l10) => E.font.width(l10, { scale: sc }))), h = E.font.height(lines2.length, { scale: sc }), pad = 1 + sc;
     const ax = pad + (o.align === "center" ? Math.round(w12 / 2) : o.align === "right" ? w12 : 0), cv = E.mkCanvas(w12 + 2 * pad + 1, h + 2 * pad + 1), g = cv.getContext("2d");
     const r7 = E.font.text(g, s, ax, pad, color, o);
     t = { cv, ax, ay: pad, r: r7 };
@@ -32064,6 +32173,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** text at (x, y) (its top left; align 'center' or 'right' moves it); o: { scale, align, wrap, outline, shadow, plate
      *  (a dark plate behind it: true, or its colour) } */
     text(s, x, y, color = UI.ink, o = {}) {
+      s = str(s);
       const scale = o.scale || 1, t = textImage(String(s), color, { outline: o.outline === void 0 ? UI.outline : o.outline, shadow: o.shadow, scale, align: o.align, wrap: o.wrap }), r7 = t.r;
       const w12 = r7 ? r7.w : E.font.width(String(s), { scale }), h = r7 ? r7.h : 7 * scale, x0 = o.align === "center" ? x - w12 / 2 : o.align === "right" ? x - w12 : x;
       if (o.plate) {
@@ -32075,23 +32185,25 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return { w: w12, h };
     }
     width(s, scale = 1) {
-      return E.font.width(String(s), { scale });
+      return E.font.width(str(s), { scale });
     }
     /** big logo letters (E.font.title) */
     title(s, x, y, o = {}) {
+      s = str(s);
       E.font.title(this.g, s, x, y, o);
       const sc = o.scale || 2, w12 = E.font.width(s, { scale: sc });
       this.rec.text(s, Math.round(o.align === "center" ? x - w12 / 2 : x), y, w12, 7 * sc, sc, "title");
     }
     /** a prompt with glyph tokens ("{menu:confirm} SELECT"): the player's own buttons; o: { align, color } */
     prompt(s, x, y, o = {}) {
+      s = str(s);
       const w12 = drawPrompt(this.g, s, x, y, this.B, this.input, { align: o.align, color: o.color || UI.dim, shadow: o.shadow });
       const { device } = deviceOf(this.input), parts3 = parsePrompt(s, this.B, device), bad = parts3.filter((p) => p.text === "?").length;
       this.rec.prompt(s, Math.round(o.align === "center" ? x - w12 / 2 : o.align === "right" ? x - w12 : x), y - 2, w12, 11, bad);
       return w12;
     }
     promptWidth(s) {
-      return promptWidth(s, this.B, this.input);
+      return promptWidth(str(s), this.B, this.input);
     }
     /** a prompt with a hold ring before it: how far a held button has got (t, 0..1), filling clockwise from the top */
     holdPrompt(s, x, y, t, o = {}) {
@@ -32144,6 +32256,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** the button legend at the foot of a panel (centred); wider than w, on two lines (the first one a line above) */
     legend(s, cx6, y, w12 = Infinity) {
+      s = str(s);
       const o = { align: "center", color: UI.dim };
       if (this.promptWidth(s) <= w12) return this.prompt(s, cx6, y, o);
       const [a, b] = splitLegend(this, s);
@@ -32424,6 +32537,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
 
   // src/motor/ui/screens.js
+  var isText = (l10) => typeof l10 === "string" || isLine(l10);
   var SOUND = { move: "select", confirm: "confirm", back: "cancel", error: "bump" };
   var TAPS = ["up", "down", "left", "right", "confirm", "back", "tabPrev", "tabNext", "secondary", "tertiary", "close"];
   var Screens = class {
@@ -32534,7 +32648,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   function drawScreen(P25, s, live = true) {
     if (!s.full && s.shade !== false) P25.shade(0.62);
     const [sx0, sy0, sx1, sy1] = P25.safe, maxW = sx1 - sx0, w12 = Math.min(maxW, s.w || 320), x = Math.round(P25.W / 2 - w12 / 2);
-    const info = (s.info || []).flatMap((l10) => typeof l10 === "string" ? wrapLines(P25, l10, w12 - 24) : [l10]), lh = (l10) => typeof l10 === "string" || !l10.scale ? 10 : 10 * l10.scale + 4, infoH = info.reduce((a, l10) => a + lh(l10), 0);
+    const info = (s.info || []).flatMap((l10) => isText(l10) ? wrapLines(P25, str(l10), w12 - 24) : [l10]), lh = (l10) => typeof l10 === "string" || !l10.scale ? 10 : 10 * l10.scale + 4, infoH = info.reduce((a, l10) => a + lh(l10), 0);
     const legend = s.legend || (s.list || s.cards ? "{menu:confirm} SELECT   {menu:back} BACK" : "{menu:back} BACK"), legW = w12 - 16;
     P25.legendExtra = P25.promptWidth(legend) > legW ? LEGEND_LINE : 0;
     let cardsH = s.cards ? s.cardsH || 120 : 0;
@@ -32574,7 +32688,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       yy += 22;
     }
     for (const l10 of info) {
-      const t = typeof l10 === "string" ? l10 : l10.text, c = typeof l10 === "string" ? UI.dim : l10.color || UI.dim;
+      const t = isText(l10) ? str(l10) : str(l10.text), c = isText(l10) ? UI.dim : l10.color || UI.dim;
       if (TOKEN.test(t)) P25.prompt(t, P25.W / 2, yy, { align: "center", color: c });
       else P25.text(t, P25.W / 2, yy, c, { align: "center", scale: typeof l10 === "object" && l10.scale || 1 });
       yy += lh(l10);
@@ -32596,15 +32710,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
   function wrapWords(m, s, w12) {
     const out = [];
-    let line2 = "";
+    let line3 = "";
     for (const word of String(s).split(" ")) {
-      const t = line2 ? line2 + " " + word : word;
-      if (m(t) > w12 && line2) {
-        out.push(line2);
-        line2 = word;
-      } else line2 = t;
+      const t = line3 ? line3 + " " + word : word;
+      if (m(t) > w12 && line3) {
+        out.push(line3);
+        line3 = word;
+      } else line3 = t;
     }
-    if (line2) out.push(line2);
+    if (line3) out.push(line3);
     return out;
   }
 
@@ -32826,10 +32940,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           ctx0 = ctx;
           page = 0;
         }
-        const fit2 = Math.max(1, Math.floor((h - 8) / 11)), cap = fit2 * 2;
+        const fit3 = Math.max(1, Math.floor((h - 8) / 11)), cap = fit3 * 2;
         pages = Math.ceil(acts.length / cap);
         page = Math.min(page, pages - 1);
-        const shown = pages > 1 ? acts.slice(page * cap, (page + 1) * cap) : acts, per = pages > 1 ? fit2 : Math.ceil(acts.length / 2), step2 = Math.min(14, Math.floor((h - 8) / per)), colW = Math.floor(w12 / 2);
+        const shown = pages > 1 ? acts.slice(page * cap, (page + 1) * cap) : acts, per = pages > 1 ? fit3 : Math.ceil(acts.length / 2), step2 = Math.min(14, Math.floor((h - 8) / per)), colW = Math.floor(w12 / 2);
         shown.forEach((a, i) => {
           const cx6 = x + 8 + Math.floor(i / per) * colW, cy = y + 4 + i % per * step2;
           P25.prompt(`{${ctx}:${a}} ${actionLabel(a, ctx)}`, cx6, cy, { color: UI.ink });
@@ -32909,23 +33023,23 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     let k = 0, laid = null;
     const layout = (P25, w12, h) => {
       if (laid && laid.W === P25.W && laid.H === P25.H) return laid.pages;
-      const lines = [], para = (text, color) => {
+      const lines2 = [], para = (text, color) => {
         const ls = wrapText(P25, text, w12);
-        ls.forEach((l10, i) => lines.push({ text: l10, color, end: i === ls.length - 1 }));
-        lines.push({ gap: 3 });
+        ls.forEach((l10, i) => lines2.push({ text: l10, color, end: i === ls.length - 1 }));
+        lines2.push({ gap: 3 });
       };
       for (const s of o.sections) {
-        if (lines.length) lines.push({ gap: 6 });
-        lines.push({ text: s.title.toUpperCase(), color: UI.accent, head: true, keep: true });
+        if (lines2.length) lines2.push({ gap: 6 });
+        lines2.push({ text: s.title.toUpperCase(), color: UI.accent, head: true, keep: true });
         for (const [label2, text] of s.rows || []) {
-          lines.push({ text: label2.toUpperCase(), color: UI.cyan, keep: true });
+          lines2.push({ text: label2.toUpperCase(), color: UI.cyan, keep: true });
           para(text, UI.ink);
         }
         for (const t of s.lines || []) para(t, UI.dim);
       }
       const pages = [[]];
       let y = 0;
-      for (const l10 of lines) {
+      for (const l10 of lines2) {
         const lh = l10.gap || 10, cur = pages[pages.length - 1];
         if (y + lh > h && cur.length) {
           if (l10.gap) continue;
@@ -32982,15 +33096,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
   function wrapText(P25, s, w12) {
     const out = [];
-    let line2 = "";
+    let line3 = "";
     for (const word of String(s).split(" ")) {
-      const t = line2 ? line2 + " " + word : word;
-      if (P25.width(t) > w12 && line2) {
-        out.push(line2);
-        line2 = word;
-      } else line2 = t;
+      const t = line3 ? line3 + " " + word : word;
+      if (P25.width(t) > w12 && line3) {
+        out.push(line3);
+        line3 = word;
+      } else line3 = t;
     }
-    if (line2) out.push(line2);
+    if (line3) out.push(line3);
     return out;
   }
   function tabbedScreen(o) {
@@ -34024,7 +34138,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.nodes = [];
       this.edges = [];
       this._grid = /* @__PURE__ */ new Map();
-      const C27 = city, lines = [];
+      const C27 = city, lines2 = [];
       for (const r7 of C27.roads) for (const w12 of r7.walks) {
         const ns = r7.axis === "y", [x0, y0, x1, y1] = w12;
         let at = ns ? (x0 + x1 + 1) / 2 * T4 : (y0 + y1 + 1) / 2 * T4;
@@ -34032,10 +34146,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const wall5 = (c) => ns ? C27.map.cell(c, mid) !== 0 : C27.map.cell(mid, c) !== 0;
         if (wall5(outerLo) && !wall5(outerHi)) at = (outerHi + 0.5) * T4;
         else if (wall5(outerHi) && !wall5(outerLo)) at = (outerLo + 0.5) * T4;
-        lines.push({ road: r7, ns, at, from: (ns ? y0 : x0) * T4, to: ((ns ? y1 : x1) + 1) * T4, cuts: [] });
+        lines2.push({ road: r7, ns, at, from: (ns ? y0 : x0) * T4, to: ((ns ? y1 : x1) + 1) * T4, cuts: [] });
       }
-      for (const L28 of lines) {
-        for (const M2 of lines) if (M2.ns !== L28.ns && M2.at >= L28.from - 1 && M2.at <= L28.to + 1 && L28.at >= M2.from - 1 && L28.at <= M2.to + 1) L28.cuts.push({ s: M2.at, corner: true });
+      for (const L28 of lines2) {
+        for (const M2 of lines2) if (M2.ns !== L28.ns && M2.at >= L28.from - 1 && M2.at <= L28.to + 1 && L28.at >= M2.from - 1 && L28.at <= M2.to + 1) L28.cuts.push({ s: M2.at, corner: true });
         for (const p of C27.roads) {
           if (p === L28.road || p.axis === "y" === L28.ns) continue;
           const b = p.band, lo = (L28.ns ? b[1] : b[0]) * T4, hi = ((L28.ns ? b[3] : b[2]) + 1) * T4, acrossLo = (L28.ns ? b[0] : b[1]) * T4, acrossHi = ((L28.ns ? b[2] : b[3]) + 1) * T4;
@@ -34045,7 +34159,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         L28.cuts.push({ s: L28.from }, { s: L28.to });
         L28.cuts.sort((a, b) => a.s - b.s);
       }
-      for (const L28 of lines) {
+      for (const L28 of lines2) {
         let prev = null, inCross = null;
         for (const c of L28.cuts) {
           const x = L28.ns ? L28.at : c.s, y = L28.ns ? c.s : L28.at, n = this._node(x, y, !!c.corner);
@@ -37471,8 +37585,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           }
           return I;
         }
-        const up = g.z !== null && g.z !== void 0 && (g.land === null || g.land === void 0) && g.z > (gnd(g.x, g.y) ?? 0) + 20;
-        if (g.done || !up && d < near4 && v.speed < 8) {
+        const up2 = g.z !== null && g.z !== void 0 && (g.land === null || g.land === void 0) && g.z > (gnd(g.x, g.y) ?? 0) + 20;
+        if (g.done || !up2 && d < near4 && v.speed < 8) {
           if (g.foot || !g.stay) return this._exit(v);
           this.state = "arrived";
           return I;
@@ -37993,12 +38107,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           return I;
         }
       }
-      const range = TUNE.copRange * (this.post ? 1.4 : 1), line2 = this._lineTo(tgt);
-      if (d > range || line2 === "wall") {
+      const range = TUNE.copRange * (this.post ? 1.4 : 1), line3 = this._lineTo(tgt);
+      if (d > range || line3 === "wall") {
         this._go(dt, I, tgt.x, tgt.y, true, "player");
         return I;
       }
-      if (line2 === "car" && !(w12.car && w12.car.speed < 6 && d < 40)) return this._aside(dt, I, tgt);
+      if (line3 === "car" && !(w12.car && w12.car.speed < 6 && d < 40)) return this._aside(dt, I, tgt);
       I.move[0] = I.move[1] = 0;
       if (this.burst > 0) {
         this.burst -= dt;
@@ -38925,7 +39039,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }
       const h = R9.objective && R9.objective.hint;
       if (!h) return this._idle(I, v);
-      const key = R9.retries + ":" + R9.stageIdx + ":" + h.kind + ":" + (h.target || h.targets || h.vehicle || h.what || "") + ":" + (R9.objective.text || "");
+      const key = R9.retries + ":" + R9.stageIdx + ":" + h.kind + ":" + (h.target || h.targets || h.vehicle || h.what || "") + ":" + lineKey(R9.objective.text || "");
       if (key !== this.key) {
         this.key = key;
         this.re = 0;
@@ -42156,7 +42270,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   knob("World", "drawbridgeEvery", "Drawbridge lifts every", 3, 0.25, 24, 0.25, "Game hours between lifts (PLAN.md 9.1: every 3)");
   knob("World", "drawbridgeRaise", "Drawbridge lift time", 8, 2, 30, 0.5, "Seconds for the leaves to rise (and to come down)");
   knob("World", "drawbridgeUp", "Drawbridge held up", 20, 3, 120, 1, "Seconds the leaves stay up");
-  var MAX = 72 * Math.PI / 180;
+  var MAX2 = 72 * Math.PI / 180;
   var Drawbridge = class {
     /** b: a CityMap drawbridge ({ id, rect, axis, leaves: [{ rect, hinge }] }); city: its CityMap; o.wait: game hours to
      *  the first lift */
@@ -42181,7 +42295,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** the leaves' angle (radians, eased) */
     get angle() {
       const t = this.lift;
-      return MAX * t * t * (3 - 2 * t);
+      return MAX2 * t * t * (3 - 2 * t);
     }
     /** are the gates closed (a lift due and the span clearing, or anything but down)? */
     get closed() {
@@ -42510,7 +42624,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const names = Object.keys(shared2), make = new Function(...names, kit.source + "\nreturn scenes;");
       const scenes2 = this._kit(() => make(...names.map((k) => shared2[k])));
       const big = (g, s, y, c) => E6.font.title(g, s, game2.W / 2, y, { align: "center", scale: 2, colors: ["#ffffff", c, "#3a2a8a"] });
-      const line2 = (g, s, y, c = "#c8d0f0") => E6.font.text(g, s, game2.W / 2, y, c, { align: "center", shadow: "#05060c", outline: false });
+      const line3 = (g, s, y, c = "#c8d0f0") => E6.font.text(g, s, game2.W / 2, y, c, { align: "center", shadow: "#05060c", outline: false });
       scenes2.title = {
         view: "overhead",
         input: "SHMUP",
@@ -42528,8 +42642,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             g.fillStyle = "#07061a";
             g.fillRect(0, 0, game2.W, game2.H);
             big(g, kit.title, game2.H * 0.3, kit.color);
-            line2(g, "HI " + shared2.pad(me.best), game2.H * 0.5);
-            if ((game2.time * 2 | 0) % 2) line2(g, "INSERT COIN: ✕", game2.H * 0.65, "#ffe066");
+            line3(g, "HI " + shared2.pad(me.best), game2.H * 0.5);
+            if ((game2.time * 2 | 0) % 2) line3(g, "INSERT COIN: ✕", game2.H * 0.65, "#ffe066");
           });
         }
       };
@@ -42545,9 +42659,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             g.fillStyle = "#07061a";
             g.fillRect(0, 0, game2.W, game2.H);
             big(g, "GAME OVER", game2.H * 0.3, "#ff5a5a");
-            line2(g, "SCORE " + shared2.pad(me.last || 0), game2.H * 0.5);
-            line2(g, "HI " + shared2.pad(me.best), game2.H * 0.58);
-            line2(g, "✕: AGAIN", game2.H * 0.72, "#ffe066");
+            line3(g, "SCORE " + shared2.pad(me.last || 0), game2.H * 0.5);
+            line3(g, "HI " + shared2.pad(me.best), game2.H * 0.58);
+            line3(g, "✕: AGAIN", game2.H * 0.72, "#ffe066");
           });
         }
       };
@@ -42740,28 +42854,28 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const s = this.seq;
       if (!s) return null;
       s.t += dt;
-      const up = TUNE.switchUp, Hs = TUNE.switchHeight;
-      if (s.phase === "up" && s.t >= up) {
+      const up2 = TUNE.switchUp, Hs = TUNE.switchHeight;
+      if (s.phase === "up" && s.t >= up2) {
         s.phase = "pan";
-        s.t -= up;
+        s.t -= up2;
       }
       if (s.phase === "pan" && s.t >= s.panTime) {
         s.phase = "down";
         s.t -= s.panTime;
       }
-      if (s.phase === "down" && s.t >= up) {
+      if (s.phase === "down" && s.t >= up2) {
         this._arrive(s);
         return null;
       }
       if (s.phase === "up") {
-        const u2 = ease3(Math.min(1, s.t / up));
+        const u2 = ease3(Math.min(1, s.t / up2));
         return { phase: "up", x: s.x0, y: s.y0, H: s.H0 + (Hs - s.H0) * u2 };
       }
       if (s.phase === "pan") {
         const u2 = ease3(Math.min(1, s.t / s.panTime));
         return { phase: "pan", x: s.x0 + (s.x1 - s.x0) * u2, y: s.y0 + (s.y1 - s.y0) * u2, H: Hs };
       }
-      const u = ease3(Math.min(1, s.t / up));
+      const u = ease3(Math.min(1, s.t / up2));
       return { phase: "down", x: s.x1, y: s.y1, H: Hs + (s.H0 - Hs) * u };
     }
     _arrive(s) {
@@ -43219,8 +43333,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const bed = parseSong(compose("talk", base4 + 7, "bed"));
     const ads = st.ads || [], dj = st.djLines || [];
     if (st.genre === "talk") {
-      (st.talk || []).forEach((lines, i) => {
-        add({ kind: "talk", dur: TALK_TIME + lines.length * 2, song: bed, lines });
+      (st.talk || []).forEach((lines2, i) => {
+        add({ kind: "talk", dur: TALK_TIME + lines2.length * 2, song: bed, lines: lines2 });
         if (ads[i % Math.max(1, ads.length)] && i % 2 === 1) add({ kind: "ad", dur: AD_TIME, song: bed, ad: ads[i % ads.length] });
       });
       add({ kind: "jingle", dur: jdur, song: jingle, lines: [st.jingle || st.name] });
@@ -43257,9 +43371,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const a = this.at(id, t);
       if (!a) return null;
       const s = a.seg, T33 = this.timelines.get(id);
-      const ad = s.kind === "ad" ? this.ads[s.ad] : null, lines = ad ? ad.lines : s.lines || null;
-      if (!lines || !lines.length) return null;
-      const per = s.dur / lines.length, i = Math.min(lines.length - 1, Math.floor(a.offset / per)), raw = String(lines[i]);
+      const ad = s.kind === "ad" ? this.ads[s.ad] : null, lines2 = ad ? ad.lines : s.lines || null;
+      if (!lines2 || !lines2.length) return null;
+      const per = s.dur / lines2.length, i = Math.min(lines2.length - 1, Math.floor(a.offset / per)), raw = String(lines2[i]);
       const m = /^([A-Z][A-Z .']{1,20}):\s*(.*)$/.exec(raw);
       return { name: ad ? ad.name : m ? m[1] : s.kind === "dj" ? T33.dj : T33.name, text: m && !ad ? m[2] : raw, kind: s.kind, key: s.t0 + ":" + i };
     }
@@ -44878,8 +44992,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const L28 = hudLayout(P25);
     return Math.max(160, P25.W - 2 * (L28.sx0 + 2 * L28.R + 12));
   }
-  function drawSubtitle(P25, name, color, line2, y) {
-    const w12 = footWidth(P25), head = name ? String(name).toUpperCase() + ":" : "", words = String(line2).split(" "), rows = [];
+  function drawSubtitle(P25, name, color, line3, y) {
+    const w12 = footWidth(P25), head = name ? String(name).toUpperCase() + ":" : "", words = String(line3).split(" "), rows = [];
     let cur = head;
     for (const word of words) {
       const t = cur ? cur + " " + word : word;
@@ -45060,13 +45174,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         return { x: tap.x, y: tap.y, moved: true, click: true, down: false, up: true, wheel: wheel6, tap: true };
       }
       const I = this.game.input, down2 = !!(I && I.held && I.held.has("Mouse0"));
-      const click = down2 && !this._down, up = !down2 && this._down;
+      const click = down2 && !this._down, up2 = !down2 && this._down;
       this._down = down2;
       const wheel5 = this.wheel, p = this.pointer(), last = this._last;
       this.wheel = 0;
       const moved = !!p && (!last || Math.abs(p.x - last.x) + Math.abs(p.y - last.y) > 0.5);
       this._last = p;
-      return { x: p ? p.x : null, y: p ? p.y : null, moved, click, down: down2, up, wheel: wheel5 };
+      return { x: p ? p.x : null, y: p ? p.y : null, moved, click, down: down2, up: up2, wheel: wheel5 };
     }
     /** drop what the pointer left pending (a finger's tap, the wheel's notches, a button held down: not a fresh click)
      *  when a screen opens or the attract mode leaves: the input that woke the demo never acts on the title */
@@ -45454,6 +45568,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/motor/app.js
   function createApp({ game: game2, links: links2 }) {
+    loadLinesHeadless(links2.query.get("lang"));
     const views = new ViewManager(game2), bindings = Bindings.load(game2.input), activity = new Activity(game2.input);
     const seed = +(links2.query.get("seed") || 1) >>> 0;
     RNG.seed(seed);
@@ -45704,8 +45819,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["kwik-lux-harbor", "the Harbor Kwik-Lux"]
   ].map(([id, name]) => ({ id, name }));
   var CARS = ["cortez", "retiree", "brute", "saint", "zephyr", "hauler"];
-  var MAX2 = 4;
-  var count = (m) => Math.min(MAX2, 1 + m.level);
+  var MAX3 = 4;
+  var count = (m) => Math.min(MAX3, 1 + m.level);
   var cars = (m, k) => m.level === 3 && k >= 2 ? 2 : 1;
   var CELL2 = 16;
   var FUEL = 45;
@@ -45883,14 +45998,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }, *run(m) {
         yield m.say(["Engine 9, you're on. Calls coming in."], CHIEF);
       } },
-      ...Array.from({ length: MAX2 }, (_, k) => fireStage(k))
+      ...Array.from({ length: MAX3 }, (_, k) => fireStage(k))
     ]
   });
 
   // src/game/activities/job-lcourier.js
   var BOSS = { name: "Overhead Express", color: "#7ab8ff" };
-  var MAX3 = 4;
-  var count2 = (m) => Math.min(MAX3, 1 + m.level);
+  var MAX4 = 4;
+  var count2 = (m) => Math.min(MAX4, 1 + m.level);
   var SLACK2 = [0, 1.7, 1.45, 1.25];
   var GRACE2 = [0, 25, 18, 10];
   var RUNNERS = ["office", "tourist", "jogger", "retiree"];
@@ -45986,7 +46101,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }, *run(m) {
         yield m.say([`Overhead Express. ${count2(m)} parcels on the round.`, "Up the stairs, on the L, off at the stop."], BOSS);
       } },
-      ...Array.from({ length: MAX3 }, (_, k) => parcelStage(k))
+      ...Array.from({ length: MAX4 }, (_, k) => parcelStage(k))
     ]
   });
 
@@ -46018,9 +46133,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const q = m.lane(id);
     return [Math.round(q.x), Math.round(q.y)];
   };
-  var fit = (v) => !!v && !v.wrecked && !(v.damage && v.damage.burning) && (!v.damage || v.damage.share > 0.5);
+  var fit2 = (v) => !!v && !v.wrecked && !(v.damage && v.damage.burning) && (!v.damage || v.damage.share > 0.5);
   function ride3(m) {
-    if (inLimo(m) && fit(m.vehicle)) {
+    if (inLimo(m) && fit2(m.vehicle)) {
       const b2 = m.one("ride");
       if (b2 === m.vehicle) return b2;
       if (b2) m.remove(b2);
@@ -46028,7 +46143,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     if (inLimo(m)) m.remove(m.vehicle);
     let b = m.one("ride");
-    if (!b || !fit(b) || m.dist(b) > 240) {
+    if (!b || !fit2(b) || m.dist(b) > 240) {
       if (b) m.remove(b);
       const q = m.lane([CURB2[0] * 16, CURB2[1] * 16]);
       m.clearSpot([q.x, q.y], 40);
@@ -46148,8 +46263,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["car-wash", "the Palm Car Wash"],
     ["kwik-lux-harbor", "the Harbor Kwik-Lux"]
   ].map(([id, name]) => ({ id, name }));
-  var MAX4 = 5;
-  var count3 = (m) => Math.min(MAX4, 2 + m.level);
+  var MAX5 = 5;
+  var count3 = (m) => Math.min(MAX5, 2 + m.level);
   var SLACK4 = [0, 2.6, 2.3, 2];
   var GRACE4 = [0, 25, 20, 22];
   function clock4(m, at) {
@@ -46242,7 +46357,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }, *run(m) {
         yield m.say([`Lowtown Express. ${count3(m)} parcels in your box.`, "The clock starts when you see the address. Go."], BOSS3);
       } },
-      ...Array.from({ length: MAX4 }, (_, k) => dropStage(k))
+      ...Array.from({ length: MAX5 }, (_, k) => dropStage(k))
     ]
   });
 
@@ -46264,8 +46379,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["kwik-lux-harbor", "the Harbor Kwik-Lux"],
     ["lead-farm", "Lead Farm"]
   ].map(([id, name]) => ({ id, name }));
-  var MAX5 = 4;
-  var count4 = (m) => Math.min(MAX5, 1 + m.level);
+  var MAX6 = 4;
+  var count4 = (m) => Math.min(MAX6, 1 + m.level);
   var SLACK5 = [0, 3.2, 2.9, 2.7];
   var GRACE5 = [0, 34, 31, 29];
   var clock5 = (m, at) => Math.round(GRACE5[m.level] + (m.eta(at) ?? m.dist(at) * 1.4 / 150) * SLACK5[m.level]);
@@ -46382,7 +46497,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }, *run(m) {
         yield m.say([`Lowtown General. ${count4(m)} calls coming in.`, "Each one has a clock. So does the ride back."], BOSS4);
       } },
-      ...Array.from({ length: MAX5 }, (_, k) => callStage(k))
+      ...Array.from({ length: MAX6 }, (_, k) => callStage(k))
     ]
   });
 
@@ -46403,7 +46518,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   ].map(([id, name]) => ({ id, name }));
   var RUNS = [["greasy-spoke", "crush-hour"], ["lead-farm", "car-wash"], ["palm-park", "kwik-lux-harbor"], ["spray-pray", "hotel-marquee"]];
   var KINDS = [null, ["smash", "smash"], ["smash", "smash", "chase"], ["smash", "chase", "smash", "chase"]];
-  var MAX6 = 4;
+  var MAX7 = 4;
   var count5 = (m) => KINDS[m.level].length;
   var FILM = [0, 5, 6, 7];
   var R5 = 80;
@@ -46517,7 +46632,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }, *run(m) {
         yield m.say([`Channel 6 News. ${count5(m)} stories on the board.`, "Hold the shot steady. Below the clouds."], DESK2);
       } },
-      ...Array.from({ length: MAX6 }, (_, k) => storyStage(k))
+      ...Array.from({ length: MAX7 }, (_, k) => storyStage(k))
     ]
   });
 
@@ -46537,8 +46652,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["kwik-lux-palm", "the Kwik-Lux on Lantern Lane"]
   ].map(([id, name]) => ({ id, name }));
   var CARS2 = ["cortez", "zephyr", "saint"];
-  var MAX7 = 4;
-  var count6 = (m) => Math.min(MAX7, 1 + m.level);
+  var MAX8 = 4;
+  var count6 = (m) => Math.min(MAX8, 1 + m.level);
   var SLACK7 = [0, 3.8, 3.4, 3.4];
   var GRACE7 = [0, 50, 44, 48];
   var clock7 = (m, at, from = null) => Math.round(GRACE7[m.level] + (m.eta(at, from) ?? Math.hypot(at[0] - (from ? from.x : m.mover.x), at[1] - (from ? from.y : m.mover.y)) * 1.4 / 150) * SLACK7[m.level]);
@@ -46647,15 +46762,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }, *run(m) {
         yield m.say([`Hook & Line. ${count6(m)} tickets in the book.`, "Back the hook up to a bumper, then haul it in."], BOSS5);
       } },
-      ...Array.from({ length: MAX7 }, (_, k) => ticketStage(k))
+      ...Array.from({ length: MAX8 }, (_, k) => ticketStage(k))
     ]
   });
 
   // src/game/activities/job-vigilante.js
   var MPD = { name: "Dispatch", color: "#5a8aff" };
   var POLICE = ["cruiser", "fedsedan", "rhino"];
-  var MAX8 = 4;
-  var count7 = (m) => Math.min(MAX8, 1 + m.level);
+  var MAX9 = 4;
+  var count7 = (m) => Math.min(MAX9, 1 + m.level);
   var CARS3 = [null, ["cortez", "retiree"], ["brute", "saint", "cortez"], ["zephyr", "brute", "saint", "zephyr"]];
   var STYLE = [null, "calm", "fast", "fast"];
   var NAMES2 = { cortez: "Cortez", retiree: "Retiree wagon", brute: "Brute", saint: "Saint", zephyr: "Zephyr GT" };
@@ -46829,7 +46944,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }, *run(m) {
         yield m.first([onDuty(m), m.say(["Dispatch to the new unit: we're short tonight.", "Joyriders in stolen cars out there. Stop them."], MPD)]);
       } },
-      ...Array.from({ length: MAX8 }, (_, k) => perpStage(k))
+      ...Array.from({ length: MAX9 }, (_, k) => perpStage(k))
     ]
   });
 
@@ -47131,12 +47246,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var lane = (m, p, h = W4) => m.lane([p[0], p[1]], h);
   var pt = (q) => [Math.round(q.x), Math.round(q.y)];
   var course = (m) => LAP2.map(([x, y, h]) => pt(lane(m, [x, y], h)));
-  var racerLine = (line2) => [...Array.from({ length: LAPS }, () => line2).flat(), COOL];
-  function standings(m, line2) {
-    const n = line2.length * LAPS, passed = /* @__PURE__ */ new Map();
+  var racerLine = (line3) => [...Array.from({ length: LAPS }, () => line3).flat(), COOL];
+  function standings(m, line3) {
+    const n = line3.length * LAPS, passed = /* @__PURE__ */ new Map();
     return Object.assign(m.waitUntil((mm) => {
       for (const v of mm.tagged("racer")) {
-        const k = passed.get(v) || 0, c = line2[k % line2.length];
+        const k = passed.get(v) || 0, c = line3[k % line3.length];
         if (k >= n) continue;
         if (Math.hypot(c[0] - v.x, c[1] - v.y) < 48 && (c[2] === void 0 || Math.abs((v.z || 0) - c[2]) < 24)) passed.set(v, k + 1);
       }
@@ -47221,16 +47336,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           m.failIf((mm) => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, "a false start");
           yield m.say(["Once round. Watch the pillars under the Loop.", "3...", "2...", "1..."], { ...MC, per: 1.2 });
           m.data.go = true;
-          const line2 = course(m);
+          const line3 = course(m);
           RACERS.forEach((r7, i) => {
             const g = m.one("grid" + i);
             if (!g) return;
             const at = { x: g.x, y: g.y, heading: g.heading };
             m.remove(g);
-            m.spawn.vehicle(r7.def, at, { tag: "racer", heading: at.heading, color: r7.color, driver: r7.driver, drive: { race: racerLine(line2), laps: 1 } });
+            m.spawn.vehicle(r7.def, at, { tag: "racer", heading: at.heading, color: r7.color, driver: r7.driver, drive: { race: racerLine(line3), laps: 1 } });
           });
-          const S11 = standings(m, line2);
-          yield m.first([blindEye2(m), S11, m.parallel([m.say(["GO!"], MC), m.race({ line: line2, laps: LAPS }, { text: "Harbor Hustle: once round the Harborfront. Podium or bust" })])]);
+          const S11 = standings(m, line3);
+          yield m.first([blindEye2(m), S11, m.parallel([m.say(["GO!"], MC), m.race({ line: line3, laps: LAPS }, { text: "Harbor Hustle: once round the Harborfront. Podium or bust" })])]);
           m.data.place = 1 + S11.ahead();
           m.data.clean = m.vehicle && m.vehicle.damage ? m.vehicle.damage.share : 0;
           m.failIf((mm) => mm.data.place > 3, "off the podium");
@@ -47433,12 +47548,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var deck = (m, p, h) => m.lane([p[0], p[1]], h, DECK);
   var pt2 = (q) => [Math.round(q.x), Math.round(q.y), DECK];
   var course2 = (m) => LAP3.map(([x, y, h]) => pt2(deck(m, [x, y], h)));
-  var racerLine2 = (line2) => [...Array.from({ length: LAPS2 }, () => line2).flat(), COOL2];
-  function standings2(m, line2) {
-    const n = line2.length * LAPS2, passed = /* @__PURE__ */ new Map();
+  var racerLine2 = (line3) => [...Array.from({ length: LAPS2 }, () => line3).flat(), COOL2];
+  function standings2(m, line3) {
+    const n = line3.length * LAPS2, passed = /* @__PURE__ */ new Map();
     return Object.assign(m.waitUntil((mm) => {
       for (const v of mm.tagged("racer")) {
-        const k = passed.get(v) || 0, c = line2[k % line2.length];
+        const k = passed.get(v) || 0, c = line3[k % line3.length];
         if (k >= n) continue;
         if (Math.hypot(c[0] - v.x, c[1] - v.y) < 48 && (c[2] === void 0 || Math.abs((v.z || 0) - c[2]) < 24)) passed.set(v, k + 1);
       }
@@ -47523,16 +47638,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           m.failIf((mm) => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, "a false start");
           yield m.say(["Twice round, clockwise. Mind the traffic up there.", "3...", "2...", "1..."], { ...MC4, per: 1.2 });
           m.data.go = true;
-          const line2 = course2(m);
+          const line3 = course2(m);
           RACERS2.forEach((r7, i) => {
             const g = m.one("grid" + i);
             if (!g) return;
             const at = { x: g.x, y: g.y, z: DECK, heading: g.heading };
             m.remove(g);
-            m.spawn.vehicle(r7.def, at, { tag: "racer", heading: at.heading, color: r7.color, driver: r7.driver, drive: { race: racerLine2(line2), laps: 1 } });
+            m.spawn.vehicle(r7.def, at, { tag: "racer", heading: at.heading, color: r7.color, driver: r7.driver, drive: { race: racerLine2(line3), laps: 1 } });
           });
-          const S11 = standings2(m, line2);
-          yield m.first([blindEye5(m), S11, m.parallel([m.say(["GO!"], MC4), m.race({ line: line2, laps: LAPS2 }, { text: "Loop Sprint: twice round the Loop. Podium or bust" })])]);
+          const S11 = standings2(m, line3);
+          yield m.first([blindEye5(m), S11, m.parallel([m.say(["GO!"], MC4), m.race({ line: line3, laps: LAPS2 }, { text: "Loop Sprint: twice round the Loop. Podium or bust" })])]);
           m.data.place = 1 + S11.ahead();
           m.data.clean = m.vehicle && m.vehicle.damage ? m.vehicle.damage.share : 0;
           m.failIf((mm) => mm.data.place > 3, "off the podium");
@@ -47546,7 +47661,108 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   // kit:starter-30-shooter
   var starter_30_shooter_default = "/* =====================================================================================\n * SLICE 3  SHOOTER  (vertical shoot-'em-up: Raiden, 1943, Strikers 1945; then a horizontal one: Gradius, R-Type). @modules arcade dualsense\n * A tall \"tate\" screen (240 x 320) scrolls up over farmland, a river town and an air base where a flying fortress waits.\n * 'overhead' maps world x/y to screen pixels; the 272 px world pans a little with the ship. z only orders the drawing:\n * ground 0-3, air shadows 4, clouds 5-6, aircraft 8-12, air blasts 14, ship bullets 20; foe bullets over every panel.\n * PS1 LOOK: real alpha and additive light (px.blend), never dither; altitude shadows, one-point perspective buildings.\n * HUD on top, radio calls in a see-through box at the bottom edge. KEYS: arrows or WASD fly, Space / Z / J fires (held:\n * autofire; a tap: a burst), X / K bombs. A PAD: the stick or d-pad, ✕ or R2 fire, ○ or L2 bomb; it rumbles at a hit, a\n * bomb and a boss's fall. A DUALSENSE (the dualsense module): the light bar blue in play, red while the ship is down, a\n * flash for a bomb, blinking at the boss's warning (its siren from the controller's speaker); R2 buzzes like a vulcan,\n * L2 clicks while there is a bomb (stage 2: a lit power) to take. TOUCH: a thumb anywhere on the screen steers\n * (input.steer = 'drag', input.drag()), the ship going 1.5x as far as the thumb (DRAG: one swipe crosses the screen); with\n * Touch assists on (input.assist) it fires by itself, with them off a FIRE button shows; BOMB shows while there is a bomb\n * (stage 2: the button names the lit power, and shows while one is lit). The arcade frame's continue and table go on a tap\n * or a flick (the stick off while they hold play).\n * ANY SCREEN: res [240, 320] with expand. The map is WW wide; a wider screen (landscape, a desktop) shows the valley going\n * on beyond it (2b) and the playfield is the whole screen (span()): the ship flies edge to edge and the waves spread to\n * match (air() maps their x). W x H are the screen's, read each step. game.go('shooter', { at: 30 }) starts at the boss.\n * STAGE 2 (11; #shooter/horizontal, and after the fortress): a horizontal stage (Gradius, R-Type) at [320, 240]: rock\n * above and below, capsules that light a power bar (the bomb key takes the lit power), options that follow the ship's\n * past path, a mid-boss looping an E.Path, the core battleship. THE ARCADE FRAME (10; the arcade module): the last ship\n * lost brings a continue (confirm or a tap takes it, cancel or a flick lets it go); a score that makes the table brings\n * initials on a letter wheel; then the table (confirm, a tap or a flick: the title).\n * ===================================================================================== */\nconst SHOOT = (() => {\n  const WW = 272, MAP_H = 84 * 16, SCROLL = 32, PERSP = .0042, D = Math.PI / 2, INTRO = 3.2;   // world width (the playfield), stage length, scroll px/s, building perspective, stage card seconds\n  const DRAG = 1.5;   // how far the ship goes for a thumb's move on a touch screen (2/3 of the screen's width crosses it)\n  let W = 240, H = 320;   // the screen (at least 240 x 320): set from game.W, game.H every step\n\n  /* ---- 1. PS1 LIGHT: px.blend draws with real alpha ('normal') or additive light ('add') ---- */\n  // a round glow baked once per size and color: 4 nested discs (visible steps)\n  const STAMPS = new Map();\n  function glow(g, x, y, R, color, a = 1) {\n    R = Math.max(2, Math.round(R)); let c = STAMPS.get(R + color);\n    if (!c) { c = E.mkCanvas(R * 2 + 1, R * 2 + 1); const cg = E.ctx2d(c); cg.globalAlpha = .3; for (let k = 4; k > 0; k--) px.disc(cg, R, R, R * k / 4, color); STAMPS.set(R + color, c); }\n    if (a > 0) px.blend(g, a, 'add', () => g.drawImage(c, Math.round(x) - R, Math.round(y) - R));\n  }\n  const tint = (g, src, color) => { g.clearRect(0, 0, src.width, src.height); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; px.rect(g, 0, 0, src.width, src.height, color); g.globalCompositeOperation = 'source-over'; };   // a solid silhouette of src\n  function ring(g, x, y, R, w, color) {   // a pixel ring: per row, the spans between two circles\n    x = Math.round(x); y = Math.round(y); px.col(g, color);\n    for (let dy = -Math.floor(R); dy <= R; dy++) { const o = Math.floor(Math.sqrt(R * R - dy * dy)), i = Math.abs(dy) < R - w ? Math.floor(Math.sqrt((R - w) ** 2 - dy * dy)) : -1;\n      if (i < 0) g.fillRect(x - o, y + dy, o * 2 + 1, 1); else { g.fillRect(x - o, y + dy, o - i, 1); g.fillRect(x + i + 1, y + dy, o - i, 1); } }\n  }\n\n  /* ---- 2. THE GROUND: one painting baked through a TileMap floorTex; every color is a function of the world point ----\n   * (no tiles, so nothing seams). A sine river, bridges wherever a road crosses it, noise-bent borders, muted colors. */\n  const BASE_Y = 372, TOWN_Y = 760, STREETS = [470, 650], RIVER = y => 136 + 160 * Math.sin(TAU * (y - 560) / 680);\n  const warp = (x, y, k) => (E.noise2(x * .06, y * .06) - .5) * k, pmod = (a, n) => ((a % n) + n) % n;   // (pmod: the valley goes on left of x 0)\n  // distance past the river bank and the road edge (< 0 inside)\n  const river = (x, y) => y < BASE_Y + 12 ? 99 : Math.abs(x - RIVER(y)) / Math.hypot(1, 1.48 * Math.cos(TAU * (y - 560) / 680)) - 14 - 3 * Math.sin(y * .02) + warp(x, y, 5);\n  const road = (x, y) => Math.min(Math.abs(x - 136) - 10, y > BASE_Y && y < TOWN_Y ? Math.min(...STREETS.map(s => Math.abs(y - s) - 8)) : 99);\n  const isField = (x, y) => y > TOWN_Y + warp(x, y, 30) && E.noise2(x * .011 + 7, y * .011) > .5 && river(x, y) > 10 && road(x, y) > 8;\n  const forest = (x, y) => y > BASE_Y + 20 && E.noise2(x * .02 + 40, y * .02) > .6;\n  const C = {}, TUFT = ['1.1', '.1.', '.2.'], PARK = [[100, 262], [172, 262], [96, 176], [176, 176]];   // [r, g, b] palette; a 'v' grass tuft; parked jets\n  for (const [k, v] of Object.entries({ grass: '#26442d #305236 #3c5f3e #4b7148 #6a8e5e', water: '#1b4264 #24587e #3a7a96 #c4dee4', bank: '#6a5e46 #837456', road: '#3e3f46 #46474e #c2a24a #8a8986',\n    walk: '#7a7873 #6a6863', deck: '#8a857a #c4beb0 #152e46', hedge: '#1e3623 #2b482f', gravel: '#69634f #5a5446', tarmac: '#3b3c43 #c49c3c', slab: '#77787e #707177 #7c7d83 #55565d #86878d #626369',\n    crops: '#a08848 #8a7440 #5a7640 #4c6636 #6c5038 #5a4230 #76688e #645880' })) C[k] = v.split(' ').map(E.hex);\n  const SLAB = { stones: C.slab.slice(0, 3), mortar: C.slab[3], hi: C.slab[4], lo: C.slab[5], speck: C.slab[1] };\n  function grass(x, y) {   // patches, clumps, a 1 px tuft in each 7 px cell\n    const n = E.noise2(x * .045, y * .045) * .7 + E.noise2(x * .21, y * .21) * .3 - (forest(x, y) ? .22 : 0), cx = Math.floor(x / 7), cy = Math.floor(y / 7), h = E.hash2(cx, cy);\n    const m = h > .4 && n > .28 && (TUFT[Math.floor(y) - cy * 7 - 1 - Math.floor(h * 70) % 3] || '')[Math.floor(x) - cx * 7 - 1 - Math.floor(h * 30) % 3];\n    return m === '1' ? C.grass[4] : m === '2' ? C.grass[0] : C.grass[n > .62 ? 3 : n > .45 ? 2 : n > .28 ? 1 : 0];\n  }\n  function field(x, y) {   // patchwork plots with hedges, each with its own crop and rows\n    const u = x + warp(x, y, 10), v = y + warp(y, x, 10), fx = Math.floor(u / 54), fy = Math.floor(v / 46), k = E.hash2(fx, fy + 99);\n    return u - fx * 54 < 3 || v - fy * 46 < 3 ? C.hedge[E.noise2(x * .4, y * .4) > .5 ? 1 : 0] : C.crops[Math.floor(k * 4) * 2 + (Math.floor(k > .5 ? u : v) % 4 ? 0 : 1)];\n  }\n  function base(x, y) {   // concrete slabs, oil stains, a taxiway, parking boxes\n    const d = Math.abs(x - 136), c = E.tex.flagstone(x, y, SLAB, 32);\n    if (d < 13) return d < 1 && y % 16 < 9 ? C.tarmac[1] : d > 11.5 ? C.road[3] : C.tarmac[0];\n    return PARK.some(([a, b]) => Math.floor(Math.max(Math.abs(x - a), Math.abs(y - b))) === 14) ? C.tarmac[1] : E.noise2(x * .04 + 3, y * .04) > .66 ? c.map(v => v * .85) : c;\n  }\n  function paint(x, y) {   // the ground's color at a world point, before the baked shadows (ground adds them)\n    const rv = river(x, y), rd = road(x, y), edge = BASE_Y + warp(x, 0, 16), n = s => E.noise2(x * s, y * s) > .5 ? 0 : 1;\n    const dash = (Math.abs(x - 136) < 1 && y % 14 < 7 && road(x + 20, y) > 0) || (STREETS.some(s => Math.abs(y - s) < 1) && pmod(x, 14) < 7 && Math.abs(x - 136) > 10);\n    return (y < edge ? base(x, y) : y < edge + 5 ? C.gravel[n(.5)]\n      : rd < 0 ? (rv < 3 ? C.deck[rd > -2 ? 1 : 0] : rd > -1 ? C.road[3] : dash ? C.road[2] : C.road[n(.3)])   // bridge deck, road\n      : rv < 0 ? (road(x - 3, y - 4) < 0 ? C.deck[2] : rv > -2 ? C.water[3] : rv > -6 || Math.sin(x * .3 + y * .12 + Math.sin(y * .05) * 2) > .93 ? C.water[2] : C.water[n(.05)])   // water\n      : rv < 5 ? C.bank[n(.3)] : y < TOWN_Y && rd < 3 ? C.walk[pmod(x, 6) < 1 || y % 6 < 1 ? 1 : 0] : isField(x, y) ? field(x, y) : grass(x, y));\n  }\n  const ground = (x, y) => shade(x, y, paint(x, y));\n  const SUN = [.5, .65];   // shadow length per unit of height (sun up-left)\n  function shade(x, y, c) {   // baked shadows: boxes swept along the sun, round canopies\n    for (const o of BAND[Math.floor(y / 32)] || []) if (o.z ? Math.max((x - o.x - o.w) / SUN[0], (y - o.y - o.d) / SUN[1], 0) <= Math.min((x - o.x) / SUN[0], (y - o.y) / SUN[1], o.z)\n      : ((x - o.x - 6 * o.sh) / (9 * o.sh)) ** 2 + ((y - o.y + 4 * o.sh) / (5 * o.sh)) ** 2 < 1) return [c[0] * .5, c[1] * .56, c[2] * .7];\n    return c;\n  }\n\n  /* ---- 3. BUILDINGS AND PROPS: the air base by hand, town and farm lots from a seeded random walk ---- */\n  const LOTS = [[8, 30, 60, 44, 28, 'hangar'], [204, 30, 60, 44, 28, 'hangar'], [10, 200, 52, 40, 22, 'hangar'], [210, 200, 52, 40, 22, 'hangar'],\n    [186, 300, 22, 22, 50, 'tower'], [38, 110, 34, 26, 12, 'flat'], [200, 110, 34, 26, 12, 'flat']];   // [x, y, width, depth, height, style]\n  const near = (b, x, y, w, d, m) => x < b[0] + b[2] + m && x + w + m > b[0] && y < b[1] + b[3] + m && y + d + m > b[1];\n  for (let i = 0, rnd = E.rng(11); i < 90; i++) {\n    const y = BASE_Y + 14 + rnd() * (MAP_H - BASE_Y - 50), town = y < TOWN_Y, w = 22 + rnd() * 12 | 0, d = 18 + rnd() * 10 | 0, x = rnd() * (WW - w), z = town ? 14 + rnd() * 14 | 0 : 12;\n    if ((town || rnd() < .1) && !isField(x + w / 2, y + d / 2) && !LOTS.some(b => near(b, x, y, w, d, 5)) && [0, .5, 1].every(u => [0, .5, 1].every(v => river(x + u * w, y + v * d) > 5 && road(x + u * w, y + v * d) > 4)))\n      LOTS.push([x, y, w, d, z, town && rnd() < .3 ? 'flat' : 'roof']);\n  }\n  const ROOF = ['#9a4a38', '#4e5f7a', '#3c6a66', '#a07c3c', '#7a4a5a'], WALL = ['#b8a88c', '#9a9088', '#a89478'];\n  const BLDS = LOTS.map(([x, y, w, d, z, style], i) => ({ x, y, w, d, z, style, roof: E.tones({ hangar: '#5e7a6a', tower: '#74767e', flat: '#74767e' }[style] || ROOF[i % 5]), wall: E.tones(/roof|flat/.test(style) ? WALL[i % 3] : '#8a8e94') }));\n  const PROPS = [], TINT = { tree: '#3b6a44', pine: '#2c5446', bush: '#3c6a42', fence: '#8a6a48' };\n  for (let i = 0, rnd = E.rng(5); i < 1600; i++) {\n    const x = rnd() * WW, y = BASE_Y + 16 + rnd() * (MAP_H - BASE_Y), k = rnd(), s = Math.round(7 + rnd() * 3) / 10, name = forest(x, y) ? (k < .65 ? 'tree' : 'pine') : ['tree', 'bush', 'rock', 'flowers'][Math.floor(k * 80)];\n    if (name && river(x, y) > 6 && road(x, y) > 5 && !isField(x, y) && !LOTS.some(b => near(b, x - 6, y - 10, 12, 12, 2))) PROPS.push({ name, x, y, s: /tree|pine/.test(name) ? s : .9, sh: /tree|pine/.test(name) ? s : name === 'bush' ? .45 : 0 });\n  }\n  for (let y = 24; y < BASE_Y; y += 56) PROPS.push({ name: 'lamp', x: 119, y, s: .7 }, { name: 'lamp', x: 153, y, s: .7 });\n  for (let x = 6; x < WW; x += 15) if (Math.abs(x - 136) > 20) PROPS.push({ name: 'fence', x, y: BASE_Y + 4, s: .9 });\n  PROPS.sort((a, b) => a.y - b.y);\n  // shapes (docs/ASSETS.md), on a seed of their own (the props stay as they were): hay in the fields from the asset store,\n  // cut into the page's 'shooter' set (src/assets/sets/shooter.js: none without it); carts parked by the farm road from the\n  // core library\n  const DRESS = [], STRAW = { a: '#c8a456 thatch' };   // (the kit's straw came pink at this size)\n  if (E.addAssets((window.ASSETS || {}).shooter || { set: 'shooter' }).shapes.length) for (let i = 0, rnd = E.rng(23); i < 500 && DRESS.length < 24; i++) {\n    const x = 10 + rnd() * (WW - 20), y = TOWN_Y + 30 + rnd() * (MAP_H - TOWN_Y - 60), a = rnd() < .5 ? 0 : D, id = rnd() < .5 ? 'shooter:hay-bale' : 'shooter:hay-bale-bundled';\n    if ([-10, 0, 10].every(d => isField(x + d, y) && isField(x, y + d)) && !DRESS.some(p => Math.hypot(p.x - x, p.y - y) < 36)) DRESS.push({ id, x, y, o: { facing: a, scale: .6, mats: STRAW } });\n  }\n  for (const [x, y, a] of [[116, 880, D], [157, 1046, -D], [116, 1196, D]]) if (river(x, y) > 12 && !isField(x, y)) DRESS.push({ id: 'cart', x, y, o: { facing: a, scale: .8 } });\n  DRESS.sort((a, b) => a.y - b.y);\n  const BAND = [];   // shadow casters per 32 px band\n  for (const o of [...BLDS, ...PROPS.filter(p => p.sh)]) for (let b = Math.floor((o.y - 14) / 32); b <= (o.y + (o.d || 0) + (o.z || 0) * SUN[1] + 14) / 32; b++) (BAND[b] = BAND[b] || []).push(o);\n  const map = new E.TileMap({ rows: Array(MAP_H / 16).fill('.'.repeat(WW / 16)), floorTex: ground, ao: 0, shimmer: false });\n\n  /* ---- 2b. BEYOND THE PLAYFIELD: a screen wider than WW sees the valley go on to each side, painted by the same functions\n   * (no baked shadows), baked as strips of rows when they come into view and a few ahead each step (a whole side at once\n   * would stall the start), with trees of its own. A curtain dims it (draw): the game is played in the middle ---- */\n  const EDGE = 512, STRIP = 8, edges = [0, 1].map(() => ({ cv: E.mkCanvas(EDGE, MAP_H), done: new Int16Array(MAP_H / STRIP) }));   // done: columns baked per strip\n  function bakeStrip(side, k, w) {   // side 0: x in [-w, 0), side 1: [WW, WW + w); columns already baked are kept\n    const e = edges[side], from = e.done[k]; if (from >= w) return false;\n    const n = w - from, g = E.ctx2d(e.cv), im = g.createImageData(n, STRIP), d = im.data;\n    for (let row = 0; row < STRIP; row++) for (let i = 0; i < n; i++) {\n      const col = from + i, x = side ? WW + col + .5 : -col - .5, c = paint(x, k * STRIP + row + .5), o = (row * n + (side ? i : n - 1 - i)) * 4;\n      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;\n    }\n    g.putImageData(im, side ? from : EDGE - w, k * STRIP); e.done[k] = w; return true;\n  }\n  function edgeStep(r) {   // bake what shows now, then up to two strips ahead\n    const w = Math.min(EDGE, Math.ceil((r.W - WW) / 2) + 4); if (w <= 4) return 0;\n    const k0 = Math.max(0, Math.floor((scroll - 2) / STRIP)), k1 = Math.min(MAP_H / STRIP - 1, Math.floor((scroll + r.H + 2) / STRIP));\n    for (let k = k0; k <= k1; k++) for (const side of [0, 1]) bakeStrip(side, k, w);\n    let ahead = 2; for (let k = k0 - 1; k >= 0 && ahead > 0; k--) for (const side of [0, 1]) if (bakeStrip(side, k, w)) ahead--;\n    return w;\n  }\n  const EDGE_PROPS = [];   // trees, bushes and rocks out there (their own seed: the playfield's are kept as they were)\n  for (let i = 0, rnd = E.rng(6); i < 6000; i++) {\n    const side = rnd() < .5, x = side ? WW + 4 + rnd() * EDGE : -4 - rnd() * EDGE, y = BASE_Y + 16 + rnd() * (MAP_H - BASE_Y), k = rnd(), s = Math.round(7 + rnd() * 3) / 10;\n    const name = forest(x, y) ? (k < .65 ? 'tree' : 'pine') : ['tree', 'bush', 'rock', 'flowers'][Math.floor(k * 80)];\n    if (name && river(x, y) > 6 && road(x, y) > 5 && !isField(x, y)) EDGE_PROPS.push({ name, x, y, s: /tree|pine/.test(name) ? s : .9 });\n  }\n  EDGE_PROPS.sort((a, b) => a.y - b.y);\n  function building(g, r, b) {   // one-point perspective: height z pushes a point out from the screen center\n    const vx = r.bw / 2, vy = r.bh * .55, Pt = (x, y, z) => { const [a, c] = r.w(x, y), k = 1 + z * PERSP; return [vx + (a - vx) * k, vy + (c - vy) * k]; };\n    const { x, y, w, d, z, roof: R, wall: Q, style } = b, x1 = x + w, y1 = y + d, L2 = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k)];\n    // only walls facing the screen center show, shaded by side\n    for (const [ax, ay, bx, by, t, show] of [[x, y, x1, y, 'lt', Pt(x, y, 0)[1] > vy], [x, y, x, y1, 'base', Pt(x, y, 0)[0] > vx], [x, y1, x1, y1, 'sh', Pt(x, y1, 0)[1] < vy], [x1, y, x1, y1, 'deep', Pt(x1, y, 0)[0] < vx]]) if (show) {\n      const P = (s, h) => Pt(lerp(ax, bx, s), lerp(ay, by, s), h), len = Math.hypot(bx - ax, by - ay); px.poly(g, [P(0, 0), P(1, 0), P(1, z), P(0, z)], Q[t]);\n      if (style === 'hangar') { if (t === 'sh') px.poly(g, [P(.12, 0), P(.88, 0), P(.88, z * .7), P(.12, z * .7)], '#1c2026'); }\n      else for (let h = 4; h < z - 5; h += 9) for (let s = 3 / len; s < 1 - 5 / len; s += 6 / len) px.poly(g, [P(s, h), P(s + 3 / len, h), P(s + 3 / len, h + 4), P(s, h + 4)], style === 'tower' && h > z - 16 ? '#6ac0e0' : t === 'lt' ? '#56708a' : '#26303c');\n    }\n    const A = Pt(x, y, z), B = Pt(x1, y, z), Cc = Pt(x1, y1, z), Dd = Pt(x, y1, z);\n    if (style === 'roof') {   // gable roof along the long side\n      const h = z + Math.min(w, d) * .35, along = w >= d, m0 = along ? Pt(x, y + d / 2, h) : Pt(x + w / 2, y, h), m1 = along ? Pt(x1, y + d / 2, h) : Pt(x + w / 2, y1, h);\n      if (along) { px.poly(g, [A, m0, Dd], Q.base); px.poly(g, [B, m1, Cc], Q.deep); } else { px.poly(g, [A, m0, B], Q.lt); px.poly(g, [Dd, m1, Cc], Q.sh); }\n      (along ? [[A, B], [Dd, Cc]] : [[A, Dd], [B, Cc]]).forEach(([e0, e1], i) => { px.poly(g, [e0, e1, m1, m0], i ? R.deep : R.lt); for (const k of [.35, .7]) px.line(g, ...L2(e0, m0, k), ...L2(e1, m1, k), i ? R.sh : R.base); px.line(g, ...e0, ...e1, '#1c1418'); });\n      px.line(g, ...m0, ...m1, R.hi);\n    } else if (style === 'hangar') {   // barrel vault: six strips from lit to dark, ribs\n      const Y = k => y + d * k / 6, Z = k => z + Math.sin(Math.PI * k / 6) * d * .3, arc = xx => [0, 1, 2, 3, 4, 5, 6].map(k => Pt(xx, Y(k), Z(k)));\n      px.poly(g, arc(x), Q.base); px.poly(g, arc(x1), Q.deep);\n      for (let k = 0; k < 6; k++) px.poly(g, [Pt(x, Y(k), Z(k)), Pt(x1, Y(k), Z(k)), Pt(x1, Y(k + 1), Z(k + 1)), Pt(x, Y(k + 1), Z(k + 1))], R[['hi', 'lt', 'base', 'base', 'sh', 'deep'][k]]);\n      for (let s = 10; s < w; s += 12) arc(x + s).reduce((p, q) => (px.line(g, ...p, ...q, R.sh), q));\n    } else {   // flat roof: parapet, deck, vents\n      px.poly(g, [A, B, Cc, Dd], R.lt); px.poly(g, [Pt(x + 2, y + 2, z), Pt(x1 - 2, y + 2, z), Pt(x1 - 2, y1 - 2, z), Pt(x + 2, y1 - 2, z)], R.sh);\n      for (const [u, v] of [[.25, .3], [.6, .55]]) { const q = Pt(x + w * u, y + d * v, z); px.rect(g, q[0], q[1], 5, 4, R.deep); px.rect(g, q[0], q[1], 5, 1, R.hi); }\n    }\n  }\n\n  /* ---- 4. CRAFT: vector art in a local frame (u = right, v = forward), so anything can turn and bank ----\n   * Parts are SVG-like polygons 'key u,v u,v ...' (the right half, mirrored), painted back to front in the palette key's\n   * E.tones, the sunlit half lighter; 'key/1' lifts a tone. 'line' = seams, 'mark' = roundels u,v,radius ('mark/dark'\n   * picks the color), 'sheen' = a gloss streak added as light, 'fire' = nozzles. Flat tone clusters, never dither. */\n  const art = s => s.split('|').map(p => { const [k, ...q] = p.trim().split(' '), [key, lift] = k.split('/'); return [key, q.map(c => c.split(',').map(Number)), isNaN(lift) ? lift : +lift]; });\n  const TONE = ['deep', 'sh', 'base', 'lt', 'hi'], frame = (x, y, a, s = 1) => { const c = Math.cos(a), n = Math.sin(a); return (u, v) => [x + (v * c - u * n) * s, y + (v * n + u * c) * s]; };\n  // bank (-1..1) rolls the craft: the dipping half shortens and turns a tone darker, the rising one widens, and raised\n  // parts (canopy, gloss: du) slide toward the dip as the fuselage turns its flank up\n  const roll = (bank, s) => s * (1 - Math.abs(bank) * .25) * (1 - s * bank * .3);\n  function sym(g, P, a, pts, tone, bank = 0, lift = 0, du = 0) {\n    const lit = Math.sin(a) > Math.cos(a) ? 1 : -1;\n    for (const s of [-1, 1]) px.poly(g, pts.map(([u, v]) => P(u * roll(bank, s) + du, v)), tone[TONE[clamp((s === lit ? 3 : 1) + lift - (s * bank > .25), 0, 4)]]);\n  }\n  function plane(g, x, y, a, bank, parts, pal, s, up = 0) {   // up > 0 lifts every tone (the boss's hit flash)\n    const P = frame(x, y, a, s), both = [roll(bank, -1), roll(bank, 1)];\n    for (const [key, pts, lift = 0] of parts) {\n      if (key === 'line') { for (const m of both) pts.reduce((p, q) => (px.line(g, ...P(p[0] * m, p[1]), ...P(q[0] * m, q[1]), E.tones(pal.hull).deep), q)); }\n      else if (key === 'fire') { if (!pal.off) for (const [u, v] of pts) for (const m of u ? both : [0]) { const f = 1.5 + Math.sin(game.real * 53 + u * 3 + x) * .8, q = P(u * m, v - f), c = P(u * m, v - .4); px.disc(g, q[0], q[1], 1.6 * s, '#ff7a2a'); px.disc(g, c[0], c[1], 1.1 * s, '#fff0b0'); } }\n      else if (key === 'mark') { const T = E.tones(pal[lift] || pal.trim); for (const [u, v, rr] of pts) for (const m of u ? both : [0]) { const q = P(u * m, v); px.disc(g, q[0], q[1], rr * s, T.deep); px.disc(g, q[0], q[1], rr * s * .5, T.hi); } }\n      else if (key === 'sheen') { const m = both[Math.sin(a) > Math.cos(a) ? 1 : 0]; px.blend(g, .3, 'add', () => px.poly(g, pts.map(([u, v]) => P(u * m + bank, v)), '#fff0e0')); }\n      else sym(g, P, a, pts, E.tones(pal[key]), bank, lift + up, key === 'glass' ? bank * 1.6 : 0);\n    }\n  }\n  const nozzles = (parts, x, y, a, s) => { const P = frame(x, y, a, s), out = []; for (const [key, pts] of parts) if (key === 'fire') for (const [u, v] of pts) for (const m of u ? [-1, 1] : [0]) out.push(P(u * m, v - 2)); return out; };\n  const PLAYER = art(`fire 3.8,-14.5|wing 2.5,-7 7.5,-13 7.5,-15.5 2.5,-13.5|wing 3,5 12.5,-4 13,-8.5 3,-7|wing/1 3,5 12.5,-4 12.6,-5.3 3,3.6|trim 9.5,-2.2 12.5,-4 13,-8.5 10,-7.8\n    |dark 2.6,-2 5.2,-3 5.2,-14.5 2.6,-14.5|hull 0,17 1.6,13 3.2,6 3.4,-11 2.2,-14.5 0,-14.5|sheen .4,14 1.2,12 2,5 2,-11 .6,-13|trim 0,2.5 3.3,2.5 3.35,-.5 0,-.5|glass 0,11 1.4,9 1.5,4.5 0,3.5\n    |mark 8.5,-4.8,1.6|line 1.6,13 .9,4 1.4,-12|line 5,-9 10.5,-5.5`);\n  const JET = art(`fire 0,-11|wing 1.2,-6 5,-10.5 5,-12 1.2,-10.5|wing 1.8,4 10,-5 10,-7.5 1.8,-3|wing/1 1.8,4 10,-5 10,-5.8 1.8,3|trim 7.8,-3.4 10,-5 10,-7.5 8,-6|mark 6.2,-2.8,1.3\n    |dark 2,2 3.2,1.5 3.2,-5 2,-5|hull 0,11 1.5,7.5 2.3,2 2.4,-8 1.3,-11 0,-11|sheen .3,9.5 1,7.2 1.4,2 1.4,-8 .5,-10|glass 0,8 1.1,6 1.1,2.5 0,1.5`);\n  const JET2 = art(`fire 2.2,-11.5|wing 1.5,-7 6,-9 6.5,-12.5 1.5,-11.5|hull/1 6.1,5 7.3,5 7.3,-3 6.1,-3|trim 6.1,6 7.3,6 7.3,4.6 6.1,4.6|wing 2,6 8,1 11,-4 11,-6.5 2,-4|wing/1 2,6 8,1 8.5,0 2,4.8\n    |trim 9,-3 11,-4 11,-6.5 9,-5.5|mark 6.8,-2.6,1.4|dark 3.2,-4 4.6,-4 5,-11 3.6,-11|hull 0,12 1.8,8 3.2,2 3.4,-9 2.2,-11.5 0,-11.5|sheen .4,10.5 1.2,8 2,2 2,-9 .6,-10.5|glass 0,8.5 1.3,6.5 1.3,3 0,2`);\n  const HELI = art(`hull 0,-6 1.6,-6 1.1,-19 0,-19|wing/-1 0,-16 5,-18 5,-20.5 0,-20.5|mark/star 0,-12,1.6|dark 3.5,2.5 10,1.5 10,-2 3.5,-2|trim 8,5.5 11,5.5 11,-4 8,-4|mark/dark 9.5,4.6,1.2|line 8,1 11,1\n    |hull 0,12 3.8,10 5.2,4 5,-5 2.4,-8 0,-8|dark 4,1 5.3,1 5.1,-4 4,-4|sheen .5,10.5 2,9 2.8,3 2.4,-5 .6,-6.5|glass 0,11.5 2.8,9.5 3.2,6.5 0,6|glass/-1 0,5 3,4.5 3,2 0,1.5|line 0,-8 4.8,-5`);\n  const BOMBER = art(`fire 9.5,-10 17.5,-9|wing 1.5,-14 11,-18 11,-21 1.5,-20|wing 3.5,6 26,-2 26,-7 3.5,-5|wing/1 3.5,6 26,-2 26,-3 3.5,5|trim 23,-1.6 26,-2 26,-7 23,-6.6|dark 8,8 11,8 11,-9 8,-9\n    |dark 16,6 19,6 19,-8 16,-8|mark 21.5,-3.2,2|hull 0,20 3,16 4.6,6 4,-16 1.6,-21 0,-21|sheen .5,18 2,15 2.8,6 2.4,-16 .6,-19|glass 0,17 2,14.5 2,11 0,10|glass 0,-19 1,-19 1,-21.5 0,-21.5\n    |mark/glass 0,3,2.2|line 4.5,2 0,1|line 4.2,-8 0,-9|line 11,2 16,1`);\n  const BOSS = art(`fire 8,-50 18,-48|dark 4,-32 24,-32 24,-50 4,-50|wing/1 6,-45 11,-45 11,-51 6,-51|wing/1 15,-43 21,-43 21,-49 15,-49|wing 14,20 38,8 40,-18 34,-26 14,-30|wing/1 14,20 38,8 38.5,5 14,15\n    |dark 27,1 35,-2 35,-4 27,-1|dark 27,-5 35,-8 35,-10 27,-7|dark 27,-11 35,-14 35,-16 27,-13|hull 0,56 7,50 15,32 24,20 26,-32 17,-42 0,-46|wing/-1 20,16 26,12 26,-28 20,-31|hull/1 0,44 8,36 12,16 12,-26 0,-34\n    |trim 12,12 20,17 20,13 12,7|trim 12,-4 20,1 20,-3 12,-9|dark 4,-16 9,-16 9,-24 4,-24|dark 3,42 6,42 6,57 3,57|glass 0,32 6,28 6,22 0,20|sheen 1,42 5,37 8,18 8,-24 4,-30 1,-28\n    |sheen 10,36 14,30 16,20 16,-28 14,-30 14,16 11,30|line 7,50 12,16 12,-26|line 26,-28 0,-28|line 14,20 14,-30|mark/dark 31,-19,4.5`);\n  const POD = art('fire 0,-20|wing 0,20 6,16 8,-14 5,-20 0,-20|dark 0,12 4,10 4,-10 0,-12|trim 0,18 5,15 5.5,12 0,14|sheen 4.5,15 6,14 7,-12 5.5,-13|line 6,16 8,-14');\n  const PAL = { player: { hull: '#e8e4ee', wing: '#c83a30', trim: '#2f58d0', glass: '#5ab0f0', dark: '#4a4e5e' }, jet: { hull: '#b8c2d0', wing: '#4f6a98', trim: '#f0a030', glass: '#e05030', dark: '#34384a' },\n    jet2: { hull: '#d8743a', wing: '#9a3a2a', trim: '#f0c040', glass: '#58c0f0', dark: '#3e2a26' }, heli: { hull: '#8e8c5a', wing: '#5e6444', dark: '#2e322a', trim: '#c8a040', glass: '#58c8f0', star: '#d8402e' },   // saturated, to pop off clouds\n    bomber: { hull: '#8e909e', wing: '#6a7088', trim: '#d84a3a', glass: '#58d8e8', dark: '#3a3c48' },\n    boss: { hull: '#7a2638', wing: '#56627c', dark: '#2e3042', trim: '#d8a040', glass: '#8af0ff' }, dead: { hull: '#3a302e', wing: '#2e2a2c', dark: '#1e1a1c', trim: '#4a3a30', glass: '#2a2020', off: true } };\n  PAL.parked = { ...PAL.jet, off: true };   // engines off\n  function turret(g, x, y, aim, kick = 0, color = '#5a6078') {   // twin barrels under a dome\n    const Q = frame(x, y, aim), T = E.tones(color); for (const s of [-2, 2]) px.line(g, ...Q(s, 2), ...Q(s, 14 - kick * 4), '#22202a', 2);\n    px.disc(g, x, y, 6, T.deep); px.disc(g, x - .6, y - .6, 5, T.base); px.disc(g, x - 2, y - 2, 1.8, T.hi);\n  }\n  function tank(g, x, y, f) {   // tread links roll as it drives\n    const P = frame(x, y, f.a), Q = frame(x, y, f.aim), B = E.tones('#a08a58'), K = E.tones('#3a3630'), [cx, cy] = Q(0, -1);\n    for (const s of [-1, 1]) { px.poly(g, [P(s * 5, 11), P(s * 9, 11), P(s * 9, -11), P(s * 5, -11)], K.sh); for (let v = -10 + f.odo % 3; v < 11; v += 3) px.line(g, ...P(s * 5, v), ...P(s * 9, v), K.deep); }\n    sym(g, P, f.a, [[0, 11], [5.5, 10], [5.5, -10], [0, -11]], B); sym(g, P, f.a, [[0, -6], [4, -6], [4, -10], [0, -10]], B, 0, -1);\n    px.line(g, ...Q(0, 3), ...Q(0, 17 - f.kick * 4), K.base, 3); px.line(g, ...Q(-1, 5), ...Q(-1, 16 - f.kick * 4), K.lt);\n    px.disc(g, cx, cy, 6.5, B.deep); px.disc(g, cx - .6, cy - .6, 5.5, B.base); px.disc(g, cx - 2, cy - 2, 2, B.hi); px.disc(g, cx + 1.5, cy + 1, 1.5, B.sh);\n  }\n  function gun(g, x, y, f) {   // sandbag ring, pad, turret\n    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, bx = x + Math.cos(a) * 11, by = y + Math.sin(a) * 11; px.disc(g, bx, by, 3, '#5e5440'); px.disc(g, bx - .7, by - .7, 2.2, '#a8966c'); }\n    px.disc(g, x, y, 8.5, '#55565d'); turret(g, x, y, f.aim, f.kick, '#8e5a4a');\n  }\n  function rotor(g, x, y, t) {   // a see-through blur disc, a lit tip ring, two grey blades edged dark\n    px.blend(g, .25, 'normal', () => px.disc(g, x, y, 22, '#0c1014')); px.blend(g, .6, 'add', () => ring(g, x, y, 22, 1, '#8a98a8'));\n    for (const q of [0, D]) { const b = t * 24 + q, c = Math.cos(b) * 22, n = Math.sin(b) * 22; for (const [col, w] of [['#23272e', 2], ['#9aa4ae', 1]]) px.line(g, x - c, y - n, x + c, y + n, col, w); }\n  }\n  // the fortress is one r.actor (up to ~250 px); its frame turns and shrinks the falling wreck\n  const wingGuns = (x, y, f) => [-1, 1].map(s => frame(x, y, D + f.spin, 1.3 * f.scale)(s * 31, -19));\n  function paintBoss(g, x, y, f) {\n    const s = 1.3 * f.scale, P = frame(x, y, D + f.spin, s), up = f.flash > 0 ? 1 : 0, guns = !f.dying;\n    for (const p of f.parts.slice(0, 2)) {   // swinging gun pods; a dead pod stays as a burnt shell\n      const q = P(p.s * 46, -4); px.line(g, ...P(p.s * 20, 0), ...q, '#2c2e3a', 6 * f.scale); px.line(g, ...P(p.s * 20, 1), ...q, '#5a6078', 2);\n      plane(g, q[0], q[1], D + f.spin + Math.sin(f.t * .9 + p.s) * .2, 0, POD, p.hp > 0 ? PAL.boss : PAL.dead, s, up); if (p.hp > 0 && guns) turret(g, q[0], q[1] + 4, p.aim, p.kick);\n    }\n    plane(g, x, y, D + f.spin, 0, BOSS, PAL.boss, s, up); if (guns) { turret(g, ...P(0, 34), f.aim, 0, '#6a3040'); for (const q of wingGuns(x, y, f)) turret(g, ...q, f.aim, f.kick, '#56627c'); }\n    px.disc(g, x, y, 9 * f.scale, '#140c14'); px.disc(g, x, y, 7 * f.scale, '#3a0c10');\n  }\n  function bossLayers(r, f) {   // anchored 50 px low: the actor box has more room above\n    const alt = 120 * f.scale ** 3, art = (g, x, y) => paintBoss(g, x, y - 50, f);   // the falling wreck's shadow slides in under it\n    r.actor(f.x + alt * SUN[0], f.y + alt * SUN[1] + 50, 4, art, { flash: '#0c0a14', flashMix: 1, alpha: .45, outline: false });\n    r.actor(f.x, f.y + 50, 7, art);\n    r.queue(f.x, f.y, 7.5, g => {   // additive light: the pulsing core, the engines\n      const [x, y] = r.w(f.x, f.y), core = f.parts[2], p = 5 + Math.sin(game.real * (core.hp < core.max / 2 ? 16 : 7)) * 1.5;\n      if (!f.dying || Math.random() < .5) { glow(g, x, y, 16, '#ff4a2a', .6); px.disc(g, x, y, p, '#ff5a30'); px.disc(g, x - 1, y - 1, p * .5, '#fff0c0'); }\n      for (const q of nozzles(BOSS, x, y, D + f.spin, 1.3 * f.scale)) glow(g, q[0], q[1], 10, '#ff8030', .9);\n      // telegraphs: a glow swells and a ring closes in on each charging gun (in its bullets' color); the wing guns light their lines of fire\n      if (!f.dying) for (const o of [...f.parts, f]) if (o.chg > 0 && !(o.hp <= 0)) {\n        const u = 1 - o.chg / o.chg0, big = o === f.parts[2], c = o === f ? '#3a7aff' : big ? '#ff8a30' : '#ff4a9a';\n        for (const [cx, cy] of o === f ? wingGuns(x, y, f) : [r.w(o.x, o.y + (big ? 0 : 10))]) {\n          glow(g, cx, cy, 3 + u * (big ? 20 : 8), c, u); px.blend(g, u, 'add', () => ring(g, cx, cy, 2 + (1 - u) * (big ? 44 : 18), 1, c));\n          if (o !== f) continue;   // the wing guns' 2 px sight lines cross on the ship (a lock-on ring there) and blink just before the shot\n          const [sx, sy] = r.w(ship.x, ship.y), a = Math.atan2(sy - cy, sx - cx);\n          if (u < .6 || game.real * 16 % 2 < 1) px.blend(g, .2 + u * .6, 'add', () => { px.line(g, cx, cy, cx + Math.cos(a) * 330, cy + Math.sin(a) * 330, c, 2); ring(g, sx, sy, 7, 1, '#9ac8ff'); });\n        }\n      }\n    });\n  }\n\n  /* ---- 5. EXPLOSIONS: a white-hot flash, ground light, a shockwave, lumpy fire puffs cooling along a ramp, engine sparks,\n   * debris and late smoke. A chain passes shake: 0, freeze: false. Air blasts scroll along. */\n  const FIRE = ['#fffbe6', '#ffe27a', '#ffb040', '#f07028', '#9a3a28', '#4a3432'];\n  const add = o => fx.length < 500 && fx.push(Object.assign({ t: 0, vx: 0, vy: 0, delay: 0 }, o));\n  function boom(x, y, size = 1, o = {}) {\n    const air = !!o.air, R = E.rand, z = air ? 14 : 3;\n    add({ k: 'flash', x, y, r: 12 * size, life: .16, air }); add({ k: 'light', x, y, r: 26 * size, life: .5 + .1 * size, air });\n    add({ k: 'ring', x, y, r: 28 * size, life: .45, air });\n    for (let i = 0; i < 5 + 4 * size; i++) { const a = R(0, TAU), c = Math.cos(a), n = Math.sin(a), sp = R(10, 55) * size; add({ k: 'fire', x: x + c * 3 * size, y: y + n * 3 * size, vx: c * sp, vy: n * sp, r: R(5, 8) * Math.sqrt(size) * (i ? 1 : 1.6), life: R(.45, .8), delay: i * .03, lump: R(0, TAU), air }); }\n    P.bits(x, y, z, 3 + 3 * size | 0, ['#3a3032', '#c8b8a0', '#ff9030']); P.sparks(x, y, z, 4 + 4 * size | 0); game.after(.3, () => P.smoke(x, y, z, 1 + size | 0, { size: 4 * Math.sqrt(size) }));\n    if (o.sound !== false) A.sfx(size >= 1.8 ? 'boom' : 'explode', { vol: .45 });\n    game.shake(o.shake ?? Math.min(4, 1.2 * size)); if (o.freeze !== false && size >= 2) { game.freeze(.05); game.flash('#fff0d0', .1, .3); }   // big kills: hit-stop, screen flash\n  }\n  function drawFx(g, r, layer) {   // layer 0: ground light, 1: ground blasts, 2: air blasts\n    for (const kind of layer ? ['fire', 'ring', 'flash'] : ['light']) for (const p of fx) {\n      const u = (p.t - p.delay) / p.life, [x, y] = r.w(p.x, p.y), R = p.r;\n      if (p.k !== kind || u < 0 || (layer && (layer === 2) !== !!p.air)) continue;\n      if (kind === 'light') glow(g, x, y, R, '#ff7a30', (1 - u) * .75);\n      else if (kind === 'fire') {   // a lumpy puff (rim, body, lit cap, hot core) cooling to soot\n        const i = Math.min(5, Math.floor(u * 8)), s = R * (u < .2 ? .4 + u * 3 : 1 + (u - .2) * .35), lx = x + Math.cos(p.lump) * s * .6, ly = y + Math.sin(p.lump) * s * .6, rim = FIRE[Math.min(5, i + 2)];\n        px.blend(g, u > .4 ? (1 - u) / .6 : 1, 'normal', () => { px.disc(g, x, y, s, rim); px.disc(g, lx, ly, s * .7, rim); px.disc(g, x - s * .2, y - s * .2, s * .75, FIRE[i]); px.disc(g, x - s * .4, y - s * .4, s * .35, FIRE[Math.max(0, i - 1)]); });\n        if (u < .45) px.blend(g, 1 - u * 2, 'add', () => px.disc(g, x - s * .35, y - s * .35, s * .45, '#fff0c0'));\n      } else if (kind === 'ring') px.blend(g, (1 - u) * .9, 'add', () => ring(g, x, y, 2 + R * E.ease.outQuad(u), Math.max(1, 4 * (1 - u)), '#ffd890'));\n      else {   // a white-hot disc and a star glint\n        const k = R * 1.8 * (1 - u); px.blend(g, 1 - u, 'add', () => { px.disc(g, x, y, R * (.6 + u), '#fff6e0'); px.line(g, x - k, y, x + k, y, '#fff0c0'); px.line(g, x, y - k, x, y + k, '#fff0c0'); });\n        glow(g, x, y, R * 2, '#ffc070', 1 - u);\n      }\n    }\n  }\n  const crater0 = (x, y, r, burn) => ({ x, y, r, burn, t: 0, shape: Array.from({ length: 12 }, () => E.rand(.8, 1.2)) });\n  function crater(g, r, c) {   // scorch halo, lit rim, dark pit\n    const [x, y] = r.w(c.x, c.y), P = (s, d = 0) => c.shape.map((q, i) => [x + d + Math.cos(i * TAU / 12) * q * c.r * s, y + d + Math.sin(i * TAU / 12) * q * c.r * s]);\n    px.blend(g, .5, 'normal', () => px.poly(g, P(1.8), '#1c140e')); px.poly(g, P(1.05), '#6e5c48'); px.poly(g, P(.85, .6), '#3a2c22'); px.poly(g, P(.6, -.6), '#120c08');\n  }\n  // bullets by team: a shape per kind, each with an additive halo\n  const ORB = E.sprite(['.kkkk.', 'kmppmk', 'kpwwpk', 'kpwwpk', 'kmppmk', '.kkkk.'], { k: '#40082a', m: '#ff2a8a', p: '#ff9ad0', w: '#ffffff' });\n  const BIG = E.sprite(['..kkkk..', '.kmmmmk.', 'kmppppmk', 'kmpwwpmk', 'kmpwwpmk', 'kmppppmk', '.kmmmmk.', '..kkkk..'], { k: '#4a1206', m: '#ff6a1a', p: '#ffc050', w: '#ffffff' });\n  function bullets(g, r, team) {\n    for (const b of shots.list) if (b.team === team) {\n      const [x, y] = r.w(b.x, b.y), s = Math.hypot(b.vx, b.vy) || 1, dx = b.vx / s, dy = b.vy / s, L = (k, c, w) => px.line(g, x - dx * k, y - dy * k, x + dx * 2, y + dy * 2, c, w);\n      if (team === 'ship') { glow(g, x, y, 5, '#ffa040', .5); L(10, '#ff8a20', 3); L(8, '#fff8d0'); }   // vulcan tracer\n      else if (b.art === 'needle') { glow(g, x, y, 6, '#3a7aff', .6); L(7, '#2a4ae8', 3); L(6, '#e8f6ff'); }   // aimed needle\n      else { const n = b.art === 'big' ? 4 : 3; glow(g, x, y, n * 2 + 2, n > 3 ? '#ff6a1a' : '#ff2a8a', .5); px.sprite(g, n > 3 ? BIG : ORB, x - n, y - n); }\n    }\n  }\n\n  /* ---- 6. STATE, WAVES AND UNITS ---- */\n  let ship, foes, items, craters, fx, clouds, shots, scroll, t, wave, lives, bombs, score, power, boss, won, fireT, warnT, bombT = 0;\n  // THE CONTROLS' EXTRAS, both stages. The touch buttons as the moment needs them: FIRE only on a touch screen with Touch\n  // assists off (with them on it fires by itself), the bomb button only where it acts (label: its word, null its own);\n  // none while the arcade frame holds play\n  const buttons = (bombOn, label) => { const I = game.input; I.touchSet('fire', null, !ending && I.lastDevice === 'touch' && !I.assist); I.touchSet('bomb', label, !ending && bombOn); };\n  // the stage card's help: the keys or buttons ({key:fire}), on a touch screen the drag and the buttons it has (n: the stage)\n  const how = n => 'shooter.stage' + n + (!touch() ? '.keys' : game.input.assist ? '.touch' : '.touch_fire');\n  // a DualSense's extras (the dualsense module; nothing without one): the light bar says how the ship is, R2 buzzes like a\n  // vulcan while there is play, L2 clicks while there is a bomb (or a lit power) to take; sent when they change\n  let ds = null, dsKey = '';\n  const dsOn = () => { ds = E.DualSense ? E.DualSense.attach(game, { light: true, triggers: true, speaker: true }) : null; dsKey = ''; };\n  const dsOff = () => { if (ds) ds.clear(); dsKey = ''; };\n  const pad5 = (light, take) => {\n    const k = (ending ? '' : light) + (take && !ending); if (!ds || k === dsKey) return; dsKey = k;\n    ds.light(ending ? '#3050ff' : light); ds.trigger('right', ending ? null : { pulse: [.1, 25, .35] }); ds.trigger('left', take && !ending ? { weapon: [.3, .6, .7] } : null);\n  };\n  const sfx = (name, o) => ds ? ds.speaker(name, o) : A.sfx(name, o);   // (from the controller's speaker where the player has it on)\n  const STATS = { jet: [3, 9, 100, 1.1], jet2: [6, 10, 150, 1.3], heli: [16, 13, 300, 1.5], bomber: [80, 26, 2000, 2.4], tank: [10, 10, 500, 1.3], gun: [14, 10, 400, 1.3], parked: [4, 10, 200, 1.1] };   // hp, hit radius, points, blast\n  const ART = { jet: [JET, 'jet', 1.15, 40], jet2: [JET2, 'jet2', 1.15, 40], heli: [HELI, 'heli', 1.3, 30, 12], bomber: [BOMBER, 'bomber', 1.5, 64, 18], parked: [JET, 'parked', 1.3] };   // parts, palette, scale, altitude (shadow offset), nose gun (v)\n  const muzzle = f => frame(f.x, f.y, f.a, f.art[2])(0, f.art[4]), TELL = .4;   // heli, bomber guns glow TELL s before a volley\n  const unit = (kind, x, y, o) => { const [hp, r, pts, size] = STATS[kind]; return foes.push(Object.assign({ kind, x, y, vx: 0, vy: 0, a: D, aim: D, hp, r, pts, size, t: 0, flash: -1, fire: .6 + Math.random(), bank: 0, odo: 0, kick: 0, n: 0, art: ART[kind], air: !/tank|gun|parked/.test(kind) }, o)); };\n  // the PLAYFIELD: the map's width, or the whole screen where it is wider (the camera then rests on the map's middle)\n  const span = () => { const e = Math.max(0, (W - WW) / 2); return [-e, WW + e]; };\n  const air = (kind, x, sy, o) => { const [a, b] = span(); return unit(kind, a + x * (b - a) / WW, scroll + sy, o); };   // x in map units, spread across the playfield; sy from the screen's top\n  // jets fly in single file on the leader's path (the 34 px gaps hold through the turn) and loop back up (turn = rad/s, a U\n  // 240 / turn px wide) or dive straight; helicopters hover and aim\n  const swoop = (n, x, turn, w = .7) => { for (let i = 0; i < n; i++) air('jet', x, -14 - i * 34, { sp: 120, turn, wait: w + i * 34 / 120, turned: 0 }); };\n  const pincer = (n, turn) => { swoop(n, 28, -turn); swoop(n, 244, turn, 1.05); };   // each file loops in its own half, the right one a beat later\n  const dive = xs => xs.forEach((x, i) => air('jet2', x, -14 - i * 26, { sp: 105, turn: 0, wait: 99, turned: 0 })), helis = xs => xs.forEach((x, i) => air('heli', x, -24 - i * 12, { hover: 60 + i % 2 * 30, stay: 5 }));\n  const TIMELINE = [[3.5, () => swoop(6, 40, -2.2)], [5, () => swoop(6, 232, 2.2)], [6.5, () => helis([70, 200])], [8, () => dive([60, 212, 136, 90, 180])],   // wave 1 waits for the stage card and the first call\n    [9.5, () => air('bomber', 136, -40, { drop: 'P' })], [11.5, () => pincer(5, 2.6)], [14, () => helis([50, 222])],   // the helis flank the bomber's lane\n    [16.5, () => dive([40, 100, 170, 230, 70, 200])], [18.5, () => air('bomber', 90, -40, { drop: 'B' })], [21, () => pincer(6, 2.8)],\n    [23.5, () => helis([80, 190, 136])], [25.5, () => air('bomber', 190, -40, { drop: 'P' })], [27.5, () => dive([50, 110, 160, 220, 136, 80, 190])]];\n  const GROUND = [['tank', 131, 1250, D], ['tank', 141, 1120, -D], ['tank', 131, 960, D], ['gun', 90, 1030], ['gun', 222, 870], ['tank', 141, 820, -D], ['tank', 40, 470, 0], ['tank', 232, 650, Math.PI],\n    ['tank', 131, 560, D], ['tank', 141, 420, -D], ['gun', 70, 160], ['gun', 202, 160], ['gun', 100, 340], ['gun', 172, 342], ...PARK.map(([x, y]) => ['parked', x, y, -D])];\n  const CLOUDS = [[3, 96, 60], [8, 72, 48], [21, 120, 70]].map(([seed, w, h]) => {   // painted once (puffs never stack alpha), plus a shadow copy\n    const c = E.mkCanvas(w, h), g = E.ctx2d(c), rnd = E.rng(seed), puffs = Array.from({ length: 16 }, () => { const a = rnd() * TAU, d = Math.sqrt(rnd()); return [w / 2 + Math.cos(a) * d * w * .3, h / 2 + Math.sin(a) * d * h * .24, h * (.3 - d * .14)]; });\n    for (const [ox, oy, k, col] of [[.15, .2, 1, '#8a98bc'], [0, 0, .92, '#dde5f0'], [-.3, -.35, .5, '#ffffff']]) for (const [x, y, r] of puffs) px.disc(g, x + ox * r, y + oy * r, r * k, col);   // underside, body, sunlit tops\n    const s = E.mkCanvas(w, h); tint(E.ctx2d(s), c, '#0a1420'); return { c, s, w, h };\n  });\n  function reset(at) {\n    scroll = Math.max(0, MAP_H - H - SCROLL * at); t = at; wave = 0; while (wave < TIMELINE.length && TIMELINE[wave][0] < at) wave++;\n    ship = { kind: 'player', art: [PLAYER, 'player', 1.2, 40], a: -D, x: WW / 2, y: scroll + H - 86, r: 2.5, inv: 0, respawn: 0, bank: 0, gun: 0, burst: 0 };   // no 'dead' field: E.Bullets skips those\n    foes = []; items = []; craters = []; fx = []; shots = shots || new E.Bullets(game, { plane: 'ground', max: 1200 }); shots.clear();\n    for (const [kind, x, y, a] of GROUND) unit(kind, x, y, { a: a ?? D, aim: a ?? D });\n    clouds = [0, 1, 2, 3, 4, 5, 6].map(i => ({ x: cloudX(), y: i * 70 - 80, art: CLOUDS[i % 3], high: i > 3 }));\n    lives = 2; bombs = 3; score = 0; power = 1; boss = null; won = 0; fireT = 0; warnT = 0; cab.start(1); ending = null; radio(PILOT, E.t('shooter.name.eagle'), E.t('shooter.radio.sighted'), { point: true, aim: .9, expr: 'smile' });\n  }\n  const cloudX = () => { const m = Math.max(0, (W - WW) / 2); return E.rand(-30 - m, WW - 60 + m); };   // across the whole screen\n  const shoot = (x, y, vels, art = 'orb') => shots.burst({ x, y, z: 20, r: art === 'big' ? 3 : 2, life: 7, team: 'foe', art }, vels);\n  // score pops rise 14 px on screen and blink out in .6 s\n  const pop = (x, y, n, big = n >= 1000) => { score += n; P.add({ kind: 'text', x, y, vy: -24 - (scroll > 0 ? SCROLL : 0), max: .6, text: '' + n, color: big ? '#ffd040' : '#fff', scale: big ? 2 : 1 }); };\n  function kill(f) {\n    f.gone = true; pop(f.x, f.y - 10, f.pts); boom(f.x, f.y, f.size, { air: f.air, sound: !/jet/.test(f.kind) || Math.random() < .5 });\n    if (!f.air) craters.push(crater0(f.x, f.y, f.kind === 'parked' ? 10 : 8, 5)); if (f.drop) items.push({ type: f.drop, x: f.x, y: f.y, t: 0, r: 8 });\n  }\n  function hitShip() {   // not while out or shielded: a hit-stop, a .4 s spin-out (see draw), then the blast\n    if (ship.respawn > 0 || ship.inv > 0) return; ship.respawn = 2; lives--; power = Math.max(1, power - 1); shots.clear('foe'); game.input.rumble(.8, .35);\n    game.freeze(.06); game.after(.4, () => boom(ship.x, ship.y, 2, { air: true }));\n    if (!talk.open) radio(PILOT, E.t('shooter.name.eagle'), E.t('shooter.radio.hit'), { expr: 'wince' }, { upright: true });   // face-on, not bowed\n  }\n  function bomb() {   // a carpet of blasts sweeps up the screen and scorches it\n    bombs--; ship.inv = Math.max(ship.inv, 2); shots.clear('foe'); game.flash('#fff0d0', .4, .8); game.shake(5); A.sfx('boom'); game.input.rumble(1, .5); bombT = .4;\n    for (let i = 0; i < 9; i++) game.after(i * .06, () => { const [a, b] = span(), x = E.rand(a + 24, b - 24), y = scroll + H - 50 - i * 30; boom(x, y, 1.5, { sound: i % 4 === 0, shake: 0, freeze: false }); if (i % 2) craters.push(crater0(x, y, 6, 2)); });\n    for (const f of foes) if (f.seen) f.hp -= 40; if (boss && !boss.dying) for (const p of boss.parts) if (p.hp > 0) p.hp -= 30;\n  }\n  // every boss attack is telegraphed: the gun charges (drawn in bossLayers), then fires\n  const charge = (o, secs, fire) => { o.chg = o.chg0 = secs; o.shot = fire; };\n  function bossFire(f) {   // pods: aimed fans; core: rings, then a needle spiral; wing guns: needles down their line of fire\n    const [L, R, core] = f.parts, rage = L.hp <= 0 && R.hp <= 0, pat = E.pattern; f.fire = rage ? .09 : .12; f.n++;\n    for (const p of [L, R]) if (p.hp > 0 && f.n % 10 === (p.s > 0 ? 6 : 1)) charge(p, .45, () => { p.kick = 1; shoot(p.x, p.y + 10, pat.spread(p.aim, 5, .5, 110)); });\n    if (f.n % 18 === 1) { A.sfx('charge', { vol: .3 }); charge(core, 1, () => { game.shake(2); add({ k: 'flash', x: core.x, y: core.y, r: 14, life: .15, air: true }); shoot(core.x, core.y, pat.ring(20, 75, f.t), 'big'); }); }\n    if (rage || core.hp < core.max * .6) shoot(core.x, core.y, [pat.dir(f.t * 2.2, 85), pat.dir(f.t * 2.2 + Math.PI, 85)], 'needle');\n    if (f.n % 16 === 8) charge(f, .5, () => { f.kick = 1; for (const [x, y] of wingGuns(f.x, f.y, f)) shoot(x, y, [pat.dir(E.angleTo({ x, y }, ship), 130)], 'needle'); });\n  }\n  function bossStep(f, dt) {\n    const P0 = frame(f.x, f.y, D + f.spin, 1.3 * f.scale), [L, R, core] = f.parts;\n    for (const p of [L, R]) { [p.x, p.y] = P0(p.s * 46, -4); p.aim = E.approachAng(p.aim, E.angleTo(p, ship), 2 * dt); p.kick = Math.max(0, p.kick - dt * 4); }\n    [core.x, core.y] = P0(0, 4); f.trail = approach(f.trail, core.hp / core.max, dt * .3); f.aim = E.approachAng(f.aim, E.angleTo(f, ship), 2 * dt);\n    if (f.dying) {   // the wreck spins and shrinks (falls) in chain blasts\n      const u = 1 - f.dying / 3.4; f.scale = 1 - u * .45; f.spin += dt * u * .8; f.y += 12 * dt;\n      if (Math.random() < dt * 8) boom(f.x + E.rand(-50, 50) * f.scale, f.y + E.rand(-55, 55) * f.scale, E.rand(.5, 1.2), { air: true, sound: Math.random() < .35, shake: 0, freeze: false });\n      game.shake(dt * 20);\n      if ((f.dying -= dt) > 0) return;\n      f.gone = true; boss = null; won = t; best('shooter', score); A.music('victory'); game.after(2.8, () => {   // a dip (anticipation), then the fists pump; zoomed out so they show\n        const mood = { pose: 'crouch', expr: 'smile' }; radio(PILOT, E.t('shooter.name.eagle'), E.t('shooter.radio.down'), mood, { zoom: 2.3, headY: .62 }); game.after(.2, () => mood.pose = 'cheer');\n      }); game.after(7, () => game.go('shooter-horizontal', { score, lives }, { fade: 'white' }));   // the crash; on to stage 2\n      boom(f.x, f.y, 4); game.input.rumble(1, .9); for (let i = 0; i < 8; i++) game.after(i * .06, () => boom(f.x + E.rand(-45, 45), f.y + E.rand(-40, 40), 2, { sound: false, shake: 0, freeze: false }));\n      add({ k: 'ring', x: f.x, y: f.y, r: 170, life: 1 }); game.flash('#fff4e0', 1.1, 1); game.shake(8); craters.push(crater0(f.x, f.y, 24, 14), crater0(f.x - 34, f.y + 18, 10, 8)); return;\n    }\n    f.x = WW / 2 + Math.sin(f.t * .5) * 44; f.y += (f.y - scroll < 112 ? 40 : 0) * dt;\n    // damage states: a dead pod burns, a hurt hull smokes\n    for (const p of [L, R]) if (p.hp <= 0 && Math.random() < dt * 10) P[Math.random() < .5 ? 'fire' : 'smoke'](p.x + E.rand(-6, 6), p.y + E.rand(-8, 8), 14, 1, { size: 3 });\n    if (core.hp < core.max * .6 && Math.random() < dt * 8) P.smoke(f.x + E.rand(-30, 30), f.y + E.rand(-40, 10), 14, 1, { size: 4 });\n    for (const p of f.parts) if (p.hp <= 0 && !p.done) {\n      p.done = true; pop(p.x, p.y, p.pts);\n      if (p.s) { game.shake(4); game.freeze(.06); game.input.rumble(.6, .25); for (let i = 0; i < 4; i++) game.after(i * .1, () => boom(p.x + E.rand(-10, 10), p.y + E.rand(-14, 14), 1.3, { air: true, shake: 0 })); } else { f.dying = 3.4; A.music(null); shots.clear('foe'); }\n    }\n    for (const o of [f, ...f.parts]) if (o.chg > 0 && (o.chg -= dt) <= 0 && !(o.hp <= 0) && ship.respawn <= 0) o.shot();   // a charge ran out: fire\n    if (f.fire <= 0 && f.y - scroll > 60 && ship.respawn <= 0 && !talk.open) bossFire(f);   // no new attack under a radio call\n    if (Math.abs(ship.x - f.x) < 36 && Math.abs(ship.y - f.y) < 50) hitShip();\n  }\n\n  /* ---- 7. UPDATE ---- */\n  function update(dt) {\n    W = game.W; H = game.H; bombT -= dt;\n    buttons(bombs > 0, null);\n    pad5(ship.respawn > 0 ? '#ff3030' : warnT > 0 ? (Math.floor(warnT * 5) % 2 ? '#ff2020' : '#400000') : bombT > 0 ? '#ffe0a0' : '#3a6aff', bombs > 0);\n    if (frameStep(dt)) return;   // (the arcade frame: the continue, the initials, the table)\n    const over = Math.max(0, scroll + H - MAP_H);   // a window grown taller mid-stage: keep the map's foot on the screen's bottom\n    if (over) { scroll -= over; for (const o of [ship, ...items, ...shots.list, ...foes.filter(f => f.air)]) o.y -= over; }\n    const inp = game.input, move = Math.min(scroll, SCROLL * dt);\n    t += dt; scroll -= move;\n    for (const o of [ship, ...items, ...shots.list, ...foes.filter(f => f.air)]) o.y -= move;   // flyers move with the camera\n    for (const p of fx) { p.t += dt; if (p.air) p.y -= move; if (p.t < p.delay) continue; const k = Math.exp(-3 * dt); p.vx *= k; p.vy *= k; p.x += p.vx * dt; p.y += p.vy * dt; }\n    E.prune(fx, p => p.t > p.delay + p.life);\n    talk.update(dt);   // radio chatter (not modal)\n    while (wave < TIMELINE.length && t >= TIMELINE[wave][0]) TIMELINE[wave++][1]();\n    // the fortress: a warning, and HQ's call (zoomed out and turned so the raised fist stays in frame; a low camera clears the brim)\n    if (scroll <= 0 && warnT === 0 && !won) { warnT = 3.4; A.music(null); radio(HQ, E.t('shooter.name.hq'), E.t('shooter.radio.fortress'), { point: true, aim: .6, expr: 'angry' }, { pitch: 4, zoom: 2, turn: .7 }); for (let i = 0; i < 4; i++) game.after(i * .75, () => sfx({ wave: 'square', freq: 'A5', to: 'D5', dur: .45, vol: .25 })); }\n    if (warnT > 0 && (warnT -= dt) <= 0) {   // the boss: a core and two gun pods\n      boss = { kind: 'boss', x: WW / 2, y: scroll - 90, t: 0, flash: -1, fire: 2, n: 0, aim: D, kick: 0, trail: 1, air: true, scale: 1, spin: 0, dying: 0, parts: [-1, 1, 0].map(s => ({ s, hp: s ? 90 : 380, r: s ? 15 : 30, aim: D, kick: 0, pts: s ? 5000 : 50000 })) };\n      boss.parts.forEach(p => Object.assign(p, { boss, x: boss.x, y: boss.y, max: p.hp })); foes.push(boss); A.music('boss');\n    }\n    if (ship.respawn > 0) { if (ship.respawn > 1.6) P.fire(ship.x, ship.y, 12, 1, { size: 3 }); if ((ship.respawn -= dt) <= 0) { if (lives < 0) { ship.respawn = 1.5; lost(score, () => { lives = 2; bombs = 3; Object.assign(ship, { x: WW / 2, y: scroll + H - 86, inv: 2.5, respawn: 0 }); }); return; } Object.assign(ship, { x: WW / 2, y: scroll + H - 86, inv: 2.5, respawn: 0 }); } }\n    else {\n      const d = inp.drag(), mv = d ? [clamp(d[0] / (125 * dt), -1, 1), clamp(d[1] / (125 * dt), -1, 1)] : inp.move(); ship.inv -= dt; ship.gun -= dt; ship.bank = approach(ship.bank, mv[0], 5 * dt);   // a thumb steers one to one\n      const [fa, fb] = span(); ship.x = clamp(ship.x + (d ? d[0] * DRAG : mv[0] * 125 * dt), fa + 10, fb - 10); ship.y = clamp(ship.y + (d ? d[1] * DRAG : mv[1] * 125 * dt), scroll + 30, scroll + H - 20);\n      if (inp.pressed('fire')) ship.burst = .5;\n      if ((inp.down('fire') || inp.assist || (ship.burst -= dt) > 0) && (fireT -= dt) <= 0) {   // more guns, a wider fan per power level; on a touch screen it fires by itself (Touch assists)\n        fireT = .07; ship.gun = .035; A.sfx('shoot', { vol: .2 });\n        for (const [dx, da] of [[-5, 0], [5, 0], [-10, -.08], [10, .08], [-13, -.2], [13, .2], [-4, -.34], [4, .34]].slice(0, power * 2)) shots.fire({ x: ship.x + dx, y: ship.y - 16, z: 20, vx: Math.sin(da) * 440, vy: -Math.cos(da) * 440, r: 3, life: .9, team: 'ship' });\n      }\n      if (inp.pressed('bomb') && bombs > 0) bomb();\n    }\n    for (const f of foes) {\n      f.t += dt; f.flash -= dt; f.fire -= dt; f.kick = Math.max(0, f.kick - dt * 4);\n      if (f.kind === 'boss') { bossStep(f, dt); continue; }\n      const sy = f.y - scroll, seen = f.seen = sy > -8 && sy < H + 8 && f.x > span()[0] - 8 && f.x < span()[1] + 8, aim = E.angleTo(f, ship);\n      if (/jet/.test(f.kind)) {   // the jet rolls in a moment before the turn (anticipation), loops 218 degrees (the files peel apart), rolls out\n        if (f.t > f.wait && f.turned < 3.8) { f.a += f.turn * dt; f.turned += Math.abs(f.turn) * dt; }\n        f.bank = approach(f.bank, f.t > f.wait - .25 && f.turned < 3.8 ? Math.sign(f.turn) : 0, 4 * dt); f.vx = Math.cos(f.a) * f.sp; f.vy = Math.sin(f.a) * f.sp;\n      }\n      else if (f.kind === 'heli') { f.vy = approach(f.vy, f.t > f.stay ? 60 : sy < f.hover ? 70 : 0, 90 * dt); f.a = E.approachAng(f.a, aim, 2 * dt); }\n      else if (f.kind === 'bomber') f.vy = 14;\n      else if (seen && f.kind !== 'parked') {\n        f.aim = E.approachAng(f.aim, aim, 1.8 * dt);\n        if (f.kind === 'tank') { f.vx = Math.cos(f.a) * 18; f.vy = Math.sin(f.a) * 18; f.odo += 18 * dt; }\n      }\n      f.x += f.vx * dt; f.y += f.vy * dt;\n      if (f.fire <= 0 && seen && sy < H - 70 && t > INTRO && ship.respawn <= 0 && f.kind !== 'parked' && !won && !boss?.dying) {   // silent once the fortress falls\n        if (/jet/.test(f.kind)) { f.fire = 99; for (let i = 0; i < (f.kind === 'jet2' ? 3 : 1); i++) game.after(i * .1, () => f.gone || shoot(f.x, f.y, [E.pattern.dir(E.angleTo(f, ship), 150)], 'needle')); }   // an aimed needle, or a stream of three\n        else if (f.art?.[4]) {   // heli, bomber: the nose gun flashes and the craft recoils\n          const heli = f.kind === 'heli', m = muzzle(f); f.fire = heli ? 1.3 : 1.1; f.kick = 1; add({ k: 'flash', x: m[0], y: m[1], r: heli ? 4 : 6, life: .1, air: true });\n          shoot(m[0], m[1], heli ? (f.n++ % 2 ? E.pattern.ring(10, 80, f.t) : E.pattern.spread(aim, 5, .7, 105)) : E.pattern.spread(D + Math.sin(f.t) * .4, 9, 2.2, 80), heli ? 'orb' : 'big');\n        }\n        else { f.fire = f.kind === 'gun' ? 1.5 : 2.2; f.kick = 1; const m = frame(f.x, f.y, f.aim)(0, 16); add({ k: 'flash', x: m[0], y: m[1], r: 4, life: .08 }); shoot(m[0], m[1], E.pattern.spread(f.aim, f.kind === 'gun' ? 3 : 1, .25, 100)); }\n      }\n      if (f.air && ship.respawn <= 0 && E.overlap(f, ship)) { hitShip(); if (f.kind !== 'bomber') f.hp = 0; }\n      if (sy > H + 40 || (f.air && (sy < -90 && f.t > 4 || f.x < span()[0] - 40 || f.x > span()[1] + 40))) f.gone = true;\n    }\n    shots.update(dt);\n    const targets = foes.filter(f => f.seen).concat(boss && !boss.dying && boss.y > scroll ? boss.parts.filter(p => p.hp > 0) : []);\n    shots.hit(targets, (b, f) => {   // flash, spark; boss hits land on its parts\n      f.hp -= b.dmg; const o = f.boss || f; if (o.flash < -.06) o.flash = .05; P.sparks(b.x, b.y, 14, 1, -D); add({ k: 'flash', x: b.x, y: b.y - 2, r: 3, life: .06, air: true }); if (Math.random() < .15) A.sfx('hit', { vol: .15 });\n    }, 'ship');\n    for (const f of foes) if (f.hp <= 0 && !f.gone && f.kind !== 'boss') kill(f);\n    if (ship.respawn <= 0) shots.hit([ship], hitShip, 'foe');   // the shield soaks up bullets\n    for (const c of craters) {   // wrecks smoulder\n      c.t += dt; if (c.t < c.burn && Math.random() < dt * 5) P.smoke(c.x, c.y, 2, 1, { size: 3 + c.r * .15 });\n      if (c.t < c.burn * .6 && Math.random() < dt * (c.r > 20 ? 20 : 4)) P.fire(c.x + E.rand(-.5, .5) * c.r, c.y + E.rand(-.4, .4) * c.r, 2, 1, { size: 3, speed: 5 });\n    }\n    for (const it of items) {\n      it.t += dt; it.y += 22 * dt; it.x += Math.sin(it.t * 2) * 30 * dt; if (it.y > scroll + H + 10) it.gone = true;\n      if (ship.respawn <= 0 && E.overlap(it, { x: ship.x, y: ship.y, r: 10 })) { it.gone = true; A.sfx('powerup'); P.glints(it.x, it.y, 14, 8); if (it.type === 'P' && power < 4) power++; else if (it.type === 'B' && bombs < 5) bombs++; else score += 1000; }\n    }\n    E.prune(foes, f => f.gone); E.prune(items, i => i.gone); E.prune(craters, c => c.y > scroll + H + 40);\n    for (const c of clouds) if ((c.y += (c.high ? 80 : 44) * (move ? 1 : .5) * dt) > H + 30) Object.assign(c, { y: -c.art.h - 20 - E.rand(0, 60), x: cloudX() });\n    // live portraits: the speaker acts out its line; the pilot winces while shot down\n    for (const rig of [PILOT, HQ]) rig.update(dt, { x: 0, y: 0, hurt: rig === PILOT && ship.respawn > 0, ...(talk.open && rig.mood) });\n    // a screen narrower than the playfield pans with the ship, a wider one centres it; whole pixels, no lag: no shimmer\n    game.focus(W / 2 + Math.round((WW - W) / 2 + (ship.x / WW - .5) * Math.max(0, WW - W)), Math.round(scroll) + H / 2, 0);\n  }\n\n  /* ---- 8. DRAW ---- */\n  function craft(r, f, z, o) {   // r.actor adds outline, rim light, hit flash; a gun's kick rocks the craft back 2 px\n    const [parts, pal, s, alt] = f.art || [], k = (f.kick || 0) * 2, fn = parts ? (g, x, y) => plane(g, x - Math.cos(f.a) * k, y - Math.sin(f.a) * k, f.a, f.bank, parts, PAL[pal], s) : (g, x, y) => (f.kind === 'tank' ? tank : gun)(g, x, y, f);\n    // the altitude shadow (a depth cue since 1943): hull and wings as one see-through silhouette, offset along the sun\n    if (alt) { const sil = f.art.sil ??= parts.filter(p => /hull|wing/.test(p[0])); r.actor(f.x + alt * SUN[0], f.y + alt * SUN[1], 4, (g, x, y) => plane(g, x, y, f.a, f.bank, sil, PAL.dead, s), { flash: '#04080e', flashMix: 1, alpha: .75, outline: false }); }\n    r.actor(f.x, f.y, z, fn, o);\n    if (parts && !PAL[pal].off) r.queue(f.x, f.y, z + .2, g => { for (const q of nozzles(parts, ...r.w(f.x, f.y), f.a, s)) glow(g, q[0], q[1], 3 + 3 * s, '#ff8030', .7); });\n    if (f.kind === 'heli') r.queue(f.x, f.y, z + .3, g => {   // the tail rotor turns edge-on (a blade that grows and shrinks), then the main rotor\n      const [x, y] = r.w(f.x, f.y), T = frame(x, y, f.a, 1.3), c = Math.cos(f.t * 37) * 3.5; px.line(g, ...T(3, -23 - c), ...T(3, -23 + c), '#9aa4ae'); rotor(g, x, y, f.t);\n    });\n    if (f.art?.[4] && f.fire > 0 && f.fire < TELL && t > INTRO) r.queue(f.x, f.y, z + .4, g => {   // the fire tell: like the boss guns, a glow swells and a ring closes in (bullet color)\n      const u = 1 - f.fire / TELL, [x, y] = r.w(...muzzle(f)), c = f.kind === 'heli' ? '#ff4a9a' : '#ff8a30';\n      glow(g, x, y, 2 + u * 6, c, u); px.blend(g, u, 'add', () => ring(g, x, y, 2 + (1 - u) * 12, 1, c));\n    });\n  }\n  function draw(r) {\n    W = r.W; H = r.H;\n    map.drawFloor(r);\n    const ew = edgeStep(r), [lx] = r.w(0, 0), [rx] = r.w(WW, 0);   // 2b: the valley beyond the playfield, its trees\n    if (ew) { const [, ty] = r.w(0, 0); for (const [side, x] of [[0, lx - EDGE], [1, rx]]) r.ctx.drawImage(edges[side].cv, Math.round(x), Math.round(ty));\n      for (const p of EDGE_PROPS) if (p.y > scroll - 4 && p.y < scroll + H + 44 && p.x > -ew - 16 && p.x < WW + ew + 16) r.prop(p.name, p.x, p.y, 0, { size: p.s, color: TINT[p.name] }); }\n    r.decal(g => {   // craters; glints drifting downstream make the river flow\n      for (const c of craters) crater(g, r, c);\n      px.blend(g, .5, 'normal', () => { for (let i = 0; i < 30; i++) { const y = scroll - 10 + (i * 53 + game.time * 22) % (H + 20), x = RIVER(y) + (i * 29 % 21) - 10; if (river(x, y) < -4) px.rect(g, ...r.w(x, y), 2 + i % 3, 1, '#a8d4e8'); } });\n    });\n    for (const b of BLDS) if (b.y < scroll + H + 20 && b.y + b.d > scroll - 30) r.queue(b.x + b.w / 2, b.y + b.d, 1, g => building(g, r, b));\n    for (const p of PROPS) if (p.y > scroll - 4 && p.y < scroll + H + 44) r.prop(p.name, p.x, p.y, 0, { size: p.s, color: TINT[p.name] });\n    for (const p of DRESS) if (p.y > scroll - 10 && p.y < scroll + H + 50) r.shape(p.id, p.x, p.y, 0, p.o);\n    for (const c of clouds) {   // two solid parallax layers under the planes, and their shadows\n      const x = c.x, y = scroll + c.y;\n      r.queue(x, y, 1.6, g => px.blend(g, .25, 'normal', () => g.drawImage(c.art.s, ...r.w(x + 26, y + 36).map(Math.round))));\n      r.queue(x, y, c.high ? 6 : 5, g => g.drawImage(c.art.c, ...r.w(x, y).map(Math.round)));\n    }\n    [2.9, 3, 14].forEach((z, i) => r.queue(0, scroll, z, g => drawFx(g, r, i)));\n    for (const f of foes) if (f.kind === 'boss') bossLayers(r, f); else craft(r, f, f.air ? (f.kind === 'bomber' ? 8 : 10) : 2, { flash: f.flash > 0 && '#ffffff' });\n    for (const it of items) r.queue(it.x, it.y, 18, g => {   // a capsule spinning (width = cos)\n      const [x, y] = r.w(it.x, it.y), w = Math.abs(Math.cos(it.t * 5)) * 6 + 1, c = E.tones(it.type === 'P' ? '#e8482e' : '#3ab04a');\n      glow(g, x, y, 12, c.lt, .6); px.ell(g, x, y, w + 1, 7, '#1a0a10'); px.ell(g, x, y, w, 6, c.base); px.ell(g, x - w * .3, y - 2, w * .5, 3, c.hi);\n    });\n    if (ship.respawn <= 0) {   // muzzle flashes; wingtip vapor in a hard bank; a pulsing shield while invulnerable\n      craft(r, ship, 12);\n      r.queue(ship.x, ship.y, 12.5, g => { const [x, y] = r.w(ship.x, ship.y), vapor = Math.abs(ship.bank) - .4; if (ship.gun > 0) for (const d of [-5, 5]) { glow(g, x + d, y - 21, 8, '#ffc050'); px.rect(g, x + d - 1, y - 25, 3, 7, '#fff8d0'); }\n        if (vapor > 0) for (const s of [-1, 1]) { const q = frame(x, y, -D, 1.2)(12.8 * roll(ship.bank, s), -6); px.blend(g, vapor, 'add', () => px.line(g, q[0], q[1], q[0] - ship.bank * 4, q[1] + 11, '#c8dcff')); }\n        if (ship.inv > 0) px.blend(g, .5 + Math.sin(game.real * 20) * .25, 'add', () => ring(g, x, y, 22, 2, '#58b8ff')); });\n    } else if (ship.respawn > 1.6) { const u = (2 - ship.respawn) / .4;   // spinning out: turns, rolls and drops (the shadow slides in), flickering red\n      craft(r, { ...ship, a: u * u * 4 - D, bank: Math.sin(u * 12), art: [PLAYER, 'player', 1.2 - u * .5, 40 - u * 40] }, 12, { flash: game.real * 20 % 2 < 1 && '#ff6a40' });\n    }\n    r.queue(0, scroll, 20, g => bullets(g, r, 'ship'));\n    r.overlay(hud); talk.draw(r); r.overlay(g => bullets(g, r, 'foe'));   // never hidden by a panel\n    frameDraw(r);\n  }\n\n  /* ---- 9. HUD: see-through windows (E.ui.box alpha) on top, led by the pilot's live portrait. Radio chatter (Star Fox 64):\n   * talk.say(line, { portrait: rig, auto, modal: false, alpha }). */\n  const LIFE = E.sprite(['....w....', '...wbw...', '...www...', '.r.www.r.', 'rrrwwwrrr', 'rr.www.rr', '...w.w...', '...o.o...'], { w: '#e8e4ee', b: '#5ab0f0', r: '#c83a30', o: '#ff9a30' });\n  const BOMBI = E.sprite(['.kkk.', 'kwyyk', 'kyyyk', 'krrrk', 'kyyyk', '.kyk.', 'kk.kk'], { k: '#2a1a0a', y: '#f0c040', w: '#fff8d0', r: '#d8402a' }), pad = n => String(n).padStart(7, '0');\n  const PILOT = new E.Humanoid({ size: 1.3, weapon: null, hair: 'spiky', face: { eyes: 'big', bangs: .8 }, colors: { hair: '#e0a040', cloth: '#c83a30', trim: '#2f58d0', skin: '#f0c8a0' } });\n  const HQ = new E.Humanoid({ size: 1.3, weapon: null, build: 'bulky', hair: 'bald', hat: { style: 'cap', color: '#4a5a3a' }, colors: { skin: '#d8a880', cloth: '#4a5a3a', trim: '#e8c060' } });\n  const BLUE = ['#3a4c98', '#0a0e2a'], RED = ['#8a2a36', '#1c060c'], GOLD = '#e8c870';\n  const talk = new E.Dialog(game, { lines: 2, border: GOLD });\n  // radio calls: a see-through box on the bottom edge (Star Fox 64), clear of the lanes where enemies enter. The speaker's live\n  // close-up acts out the line: mood is its rig.update state (a pose, expr), cam its portrait framing; the mouth moves while it types\n  const radio = (rig, name, line, mood, cam) => {\n    PILOT.mood = HQ.mood = null; rig.mood = mood; talk.bg = rig === HQ ? RED : BLUE;\n    talk.say(line, { name, auto: 2.5, modal: false, alpha: .7, portrait: rig, portraitOpts: { zoom: 3, turn: .4, upright: false, ...cam } });\n  };\n  const txt = (g, s, x, y, c, o) => E.font.text(g, s, x, y, c, Object.assign({ shadow: '#05060c', outline: false }, o));\n  function hud(g) {\n    const mid = W / 2, win = (x, y, w, h, bg) => E.ui.box(g, x, y, w, h, { bg, border: GOLD, alpha: .8 });\n    const band = (y, h, c) => { px.blend(g, .6, 'normal', () => px.rect(g, 0, y, W, h, c)); for (const yy of [y, y + h - 1]) px.rect(g, 0, yy, W, 1, GOLD); };   // see-through band, gold rules\n    // pilot portrait; score, lives, bombs\n    PILOT.drawPortrait(g, 4, 4, 21, { zoom: 2.2, turn: .4, upright: false, bg: ship.respawn > 0 ? RED : BLUE, border: GOLD });\n    win(27, 2, 74, 25, BLUE); txt(g, E.t('shooter.hud.player'), 31, 5, '#ffd36a'); txt(g, pad(score), 46, 5, '#fff', { gradient: ['#ffffff', '#9ac0ff'] });\n    for (let i = 0; i < lives; i++) px.sprite(g, LIFE, 31 + i * 10, 16); for (let i = 0; i < bombs; i++) px.sprite(g, BOMBI, 94 - i * 7, 17);\n    // hi-score; lit power chevrons run hot\n    const R = Math.min(W, cornerX());   // (clear of the corner's menu button)\n    win(R - 76, 2, 74, 25, RED); txt(g, E.t('shooter.hud.hi'), R - 72, 5, '#ff9a7a'); txt(g, pad(Math.max(score, E.store.get('best:shooter', 0))), R - 55, 5, '#fff', { gradient: ['#ffffff', '#ffc8a0'] });\n    txt(g, E.t(power < 4 ? 'shooter.hud.pow' : 'shooter.hud.max'), R - 72, 17, '#ffd36a');\n    for (let i = 0; i < 4; i++) { const x = R - 48 + i * 10, on = i < power; px.poly(g, [[x, 16], [x + 5, 16], [x + 9, 20], [x + 5, 24], [x, 24], [x + 4, 20]], on ? ['#ffd040', '#ffa030', '#ff6a30', '#ff3a5a'][i] : '#5a6494'); px.line(g, x + 1, 16, x + 5, 16, on ? '#fff4c0' : '#9aa4d0'); }\n    if (boss) {   // a pale damage trail drains after the health\n      const f = boss.parts[2].hp / boss.parts[2].max, w = Math.round(118 * f), o = Math.round(mid) - 120; win(o + 44, 30, 152, 13, RED); txt(g, E.t('shooter.hud.boss'), o + 48, 33, '#ff9a8a');\n      E.ui.bar(g, o + 72, 34, 120, 6, boss.trail, '#ffe8b0', { border: '#140b12', bg: '#2a0a12' }); px.rect(g, o + 73, 35, w, 4, boss.flash > 0 ? '#ff8a90' : '#e8404a'); px.rect(g, o + 73, 35, w, 1, '#ff9aa0');\n    }\n    if (t < INTRO) {   // stage card above the radio call; nobody fires until it clears\n      band(40, 62, '#080a1c'); E.font.title(g, E.t('shooter.stage1'), mid, 46, { align: 'center', scale: 3 });\n      txt(g, E.t('shooter.stage1.name'), mid, 74, '#fff', { align: 'center', gradient: ['#ffffff', '#b8f0c0'] }); txt(g, E.t(how(1)), mid, 87, '#c8d0f0', { align: 'center' });   // the player's own keys ({key:fire})\n    }\n    if (warnT > 0) {\n      band(60, 62, '#2a0406');\n      E.font.title(g, E.t('shooter.warning'), mid, 75, { align: 'center', scale: 3, colors: ['#ffffff', Math.floor(warnT * 5) % 2 ? '#ff8a7a' : '#ffe0d0', '#e0202a'], depthColor: '#3a0808' }); txt(g, E.t('shooter.warning.huge'), mid, 101, '#ffd0c0', { align: 'center' });\n    }\n    if (won && t - won > 2.2) { win(Math.round(mid) - 108, 64, 216, 52, BLUE); E.font.title(g, E.t('shooter.clear'), mid, 70, { align: 'center', scale: 3 }); txt(g, E.t('shooter.clear.score', { score: pad(score) }), mid, 98, '#fff', { align: 'center', gradient: ['#ffffff', '#ffe08a'] }); }\n  }\n  /* ---- 10. THE ARCADE FRAME (the arcade module): a continue when the last ship is lost, initials on a letter wheel for a\n   * score that makes the table, the table, then the title. Both stages share it; the HUD stays the slice's own ---- */\n  const cab = new E.Arcade(game, { id: 'shooter', hud: false });\n  let ending = null, endT = 0, te = null;   // null in play; 'cont', 'entry' or 'table' at the end; te: the touch stick's state while the frame holds play\n  // while the frame holds play the touch stick is off (a drag steers from anywhere, so no flick would be a swipe): a flick\n  // lets the continue go and leaves the table; back on after\n  const held = on => { const I = game.input; if (on && te === null) { te = I.touchEnabled; I.touchEnabled = false; } else if (!on && te !== null) { I.touchEnabled = te; te = null; } };\n  const endGame = s => { if (cab.qualifies(s)) { ending = 'entry'; cab.enter(s, '', () => { ending = 'table'; endT = 0; }); } else { ending = 'table'; endT = 0; } A.music(null); };\n  const lost = (s, revive) => { best('shooter', s); ending = 'cont'; cab.continue(9, yes => { if (yes) { ending = null; revive(); } else endGame(s); }); };\n  // a step of the frame: true while it holds play (the continue, the wheel, the table: a press or 8 s go to the title)\n  function frameStep(dt) {\n    cab.update(dt); held(!!ending); if (!ending) return false;\n    if (ending === 'table') { const I = game.input; endT += dt; if (endT > 8 || (endT > 1 && (I.pressed('confirm') || I.pressed('start') || I.clicked() || I.swipe(true)))) game.go('title'); }\n    return !!ending && !(ending === 'cont' && !cab.continuing && !cab.entry);\n  }\n  function frameDraw(r) {\n    if (ending === 'table') { r.overlay(g => { px.blend(g, .8, 'normal', () => px.rect(g, 0, 0, r.W, r.H, '#05060c')); }); cab.drawTable(r, '', Math.max(16, Math.round(r.H / 2 - 82)), E.t('shooter.table')); }\n    else cab.draw(r);\n  }\n\n  /* ---- 11. THE HORIZONTAL STAGE (Gradius, R-Type; #shooter/horizontal, and after the fortress): a band 240 high scrolls\n   * right over a crystal cavern, rock above and below (a taller screen shows more rock). Capsules light the power bar's\n   * slots in turn (SPEED, MISSILE, DOUBLE, LASER, OPTION, SHIELD); the bomb key (POWER on a touch screen) takes the lit\n   * one. Options follow the ship's past path and fire as it does. A mid-boss loops on an E.Path while the scroll waits;\n   * the core battleship waits at the end behind three walls ---- */\n  const HS = (() => {\n    // stage 2's own tune (the step sequencer's format): E minor, driving, arpeggios under a saw lead\n    const CAVERN = { bpm: 152, steps: 4, tracks: [\n      { wave: 'saw', vol: .08, notes: 'E5 . E5 . G5 . E5 . A5 - G5 . E5 . D5 . | E5 . E5 . G5 . B5 . A5 - - . G5 . F#5 . | C5 . C5 . E5 . C5 . D5 - E5 . F#5 . G5 . | F#5 - - . E5 . D5 . E5 - - - - . . .' },\n      { wave: 'square', vol: .06, notes: 'E4 G4 B4 G4 E4 G4 B4 G4 E4 G4 B4 G4 E4 G4 B4 G4 | E4 G4 B4 G4 E4 G4 B4 G4 D4 F#4 A4 F#4 D4 F#4 A4 F#4 | C4 E4 G4 E4 C4 E4 G4 E4 D4 F#4 A4 F#4 D4 F#4 A4 F#4 | B3 D#4 F#4 D#4 B3 D#4 F#4 D#4 E4 G4 B4 G4 E4 G4 B4 G4' },\n      { wave: 'triangle', vol: .3, notes: 'E2 E3 E2 E3 E2 E3 E2 E3 E2 E3 E2 E3 E2 E3 E2 E3 | E2 E3 E2 E3 E2 E3 E2 E3 D2 D3 D2 D3 D2 D3 D2 D3 | C2 C3 C2 C3 C2 C3 C2 C3 D2 D3 D2 D3 D2 D3 D2 D3 | B1 B2 B1 B2 B1 B2 B1 B2 E2 E3 E2 E3 E2 E3 E2 E3' },\n      { wave: 'drums', vol: .14, notes: 'k . h . s . h k k . h . s . h h' }] };\n    const BAND = 240, RATE = 34, BOSS_X = 3820, BAR = ['SPEED', 'MISSILE', 'DOUBLE', 'LASER', 'OPTION', 'SHIELD'], TRAIL = 12;\n    let s, foes, caps, mis, trail, w = 320, h = 240, Y0 = 0;\n    const sm = (a, b, x) => clamp((x - a) / (b - a), 0, 1), on = (x, a, b) => sm(a, a + 160, x) * (1 - sm(b - 160, b, x));\n    // the rock's edges in the band: open space, volcanic peaks below (500 to 1800), the open plain where the mid-boss waits,\n    // the cavern (2300 to 3750: rock above and below, never closer than 70 apart), open space for the core\n    const lowY = x => BAND + 30 - on(x, 500, 1800) * (50 + 50 * E.noise2(x * .006, 3) + 14 * E.noise2(x * .03, 7)) - on(x, 2300, 3750) * (54 + 36 * E.noise2(x * .009, 11) + 8 * E.noise2(x * .04, 2));\n    const highY = x => -30 + on(x, 2300, 3750) * (56 + 38 * E.noise2(x * .008, 5) + 8 * E.noise2(x * .05, 9)) + on(x, 900, 1500) * 30 * E.noise2(x * .02, 13);\n    const rock = (x, y, r = 3) => y - r < highY(x) || y + r > lowY(x);\n    const speed = () => 85 + s.speed * 28;\n    const foe = (kind, x, y, o) => foes.push(Object.assign({ kind, x, y, vx: 0, vy: 0, a: Math.PI, bank: 0, t: 0, hp: 1, r: 6, pts: 100, flash: 0, fire: 1 + Math.random(), air: true }, o));\n    // the waves, by how far the camera has come: spinners in sixes (a capsule for the whole six), jets in a V, carriers\n    // that drop a capsule, guns on the rock; the mid-boss; the core\n    const fans = (n, y, loop) => { const g = { left: n }; for (let i = 0; i < n; i++) foe('fan', s.x + w + 12 + i * 18, y, { group: g, y0: y, d: -i * 18, path: loop ? new E.Path([[w + 20, y], [w * .45, y], [w * .25, y + (y < 120 ? 50 : -50)], [w * .45, y + (y < 120 ? 90 : -90)], [w * .7, y + (y < 120 ? 50 : -50)], [-30, y + (y < 120 ? 30 : -30)]], { smooth: 'catmull' }) : null, pts: 100 }); };\n    const rush = (n, y) => { for (let i = 0; i < n; i++) foe('jet', s.x + w + 20 + Math.abs(i - (n - 1) / 2) * 22, y + (i - (n - 1) / 2) * 16, { vx: -150, hp: 2, r: 7, pts: 150, art: [JET, 'jet', .9] }); };\n    const carrier = y => foe('carrier', s.x + w + 40, y, { vx: -30, hp: 12, r: 16, pts: 1000, cap: true, art: [BOMBER, 'bomber', .9], fire: 1.5 });\n    const guns = xs => { for (const [x, up] of xs) { const y = up ? highY(x) + 6 : lowY(x) - 6; if (y > -10 && y < BAND + 10) foe('gun', x, y, { air: false, hp: 3, r: 7, pts: 300, up, aim: up ? Math.PI / 2 : -Math.PI / 2, fire: 2 }); } };\n    const WAVES = [[20, () => fans(6, 70)], [240, () => fans(6, 170)], [420, () => rush(5, 120)], [560, () => { fans(6, 80, true); guns([[820, 0], [990, 0]]); }],\n      [760, () => carrier(90)], [950, () => { fans(6, 60); guns([[1180, 0], [1300, 1], [1420, 0]]); }], [1150, () => rush(5, 100)], [1330, () => fans(6, 110, true)], [1500, () => { carrier(70); guns([[1700, 0]]); }],\n      [1650, () => fans(6, 150)], [1900, () => mid()], [2300, () => fans(6, 120)], [2420, () => guns([[2620, 0], [2700, 1], [2860, 0], [2980, 1], [3120, 0], [3260, 1], [3420, 0], [3560, 1]])],\n      [2600, () => rush(4, 120)], [2850, () => carrier(120)], [3100, () => fans(6, 120, true)], [3350, () => rush(5, 120)], [3550, () => fans(6, 110)], [BOSS_X - 20, () => core()]];\n    // the mid-boss: a cruiser looping a figure eight (a closed Catmull path on the screen) while the scroll waits\n    function mid() {\n      s.lock = true; A.music('boss');\n      foe('mid', s.x + w + 60, 120, { hp: 70, max: 70, r: 22, pts: 10000, art: [BOMBER, 'bomber', 2], path: new E.Path([[.78, .3], [.62, .5], [.78, .72], [.9, .5]].map(([u, v]) => [u * w, v * BAND]), { closed: true, smooth: 'catmull' }), d: 0, enter: 1.6, fire: 1.4, n: 0, leave: 28 });\n      radio(PILOT, E.t('shooter.name.eagle'), E.t('shooter.radio.cruiser'), { point: true, expr: 'angry' });\n    }\n    // the core: a battleship at the screen's right edge, its core behind three walls (each shot away), guns above and below\n    function core() {\n      s.lock = true; A.music(null); s.warn = 3;\n      game.after(3, () => { A.music('boss'); foe('core', s.x + w + 80, 120, { hp: 40, max: 40, r: 12, pts: 50000, walls: [8, 8, 8], enter: 2.5, fire: 2, n: 0, trail: 1 }); });\n    }\n    function begin(d) {\n      s = { x: 0, t: 0, lock: false, wave: 0, score: (d && d.score) || 0, lives: d && d.lives !== undefined ? d.lives : 2, warn: 0, won: 0, ship: { x: 60, y: 120, inv: 2, dead: 0, bank: 0, gun: 0, cool: 0 }, speed: 0, missile: false, weapon: 'shot', options: 0, shield: 0, cursor: -1, mcool: 0, boss: null };\n      foes = []; caps = []; mis = []; trail = Array.from({ length: TRAIL * 4 + 1 }, () => [60, 120]); fx = []; shots = shots || new E.Bullets(game, { plane: 'ground', max: 1200 }); shots.clear();\n      cab.start(1); ending = null; game.after(.5, () => radio(PILOT, E.t('shooter.name.eagle'), E.t('shooter.radio.caverns'), { point: true, aim: .9, expr: 'smile' }));\n    }\n    const powerOff = () => Object.assign(s, { speed: 0, missile: false, weapon: 'shot', options: 0, shield: 0, cursor: -1 });\n    function hit() {   // the ship lost: every power with it (Gradius), back in from the left a moment later\n      const p = s.ship; if (p.dead > 0 || p.inv > 0) return;\n      if (s.shield > 0) { s.shield--; p.inv = .25; A.sfx('bump'); P.sparks(p.x + 10, p.y, 14, 6); if (!s.bot) game.input.rumble(.3, .12); return; }\n      p.dead = 1.6; s.lives--; boom(p.x, p.y, 1.6, { air: true }); powerOff(); shots.clear('foe'); if (!s.bot) game.input.rumble(.8, .35);\n    }\n    function take() {   // the bomb key: the lit slot's power\n      const k = BAR[s.cursor]; if (!k) return;\n      if (k === 'SPEED' && s.speed < 4) s.speed++; else if (k === 'MISSILE' && !s.missile) s.missile = true; else if (k === 'DOUBLE') s.weapon = 'double'; else if (k === 'LASER') s.weapon = 'laser';\n      else if (k === 'OPTION' && s.options < 4) s.options++; else if (k === 'SHIELD') s.shield = 4; else return;\n      s.cursor = -1; A.sfx('powerup'); P.glints(s.ship.x, s.ship.y, 14, 10);\n    }\n    const optAt = i => trail[Math.min(trail.length - 1, (i + 1) * TRAIL)];\n    function fire(x, y) {   // one volley from the ship or an option\n      if (s.weapon === 'laser') shots.fire({ x: x + 10, y, z: 20, vx: 560, vy: 0, r: 4, life: .8, team: 'laser', pierce: true, dmg: 1 });\n      else shots.fire({ x: x + 10, y, z: 20, vx: 400, vy: 0, r: 3, life: .9, team: 'ship' });\n      if (s.weapon === 'double') shots.fire({ x: x + 6, y: y - 3, z: 20, vx: 290, vy: -290, r: 3, life: .8, team: 'ship' });\n    }\n    function update(dt) {\n      w = game.W; h = game.H; Y0 = Math.round((h - BAND) / 2);\n      buttons(s.cursor >= 0, s.cursor >= 0 ? E.lang.upper(E.t('shooter.power.' + BAR[s.cursor].toLowerCase())) : E.t('shooter.touch.power'));   // (it names the power it takes)\n      pad5(s.ship.dead > 0 ? '#ff3030' : s.warn > 0 ? (Math.floor(s.warn * 5) % 2 ? '#ff2020' : '#400000') : '#3a6aff', s.cursor >= 0);\n      if (frameStep(dt)) return;\n      const I = game.input, p = s.ship, move = s.lock ? 0 : RATE * dt;\n      s.t += dt; s.x += move; talk.update(dt);\n      for (const o of [p, ...foes.filter(f => f.air), ...caps, ...mis.filter(m => !m.slide), ...shots.list]) o.x += move;   // flyers keep up with the camera\n      for (const q of trail) q[0] += move;\n      for (const f of fx) { f.t += dt; if (f.air) f.x += move; if (f.t < f.delay) continue; const k = Math.exp(-3 * dt); f.vx *= k; f.vy *= k; f.x += f.vx * dt; f.y += f.vy * dt; }\n      E.prune(fx, f => f.t > f.delay + f.life);\n      while (s.wave < WAVES.length && s.x >= WAVES[s.wave][0]) WAVES[s.wave++][1]();\n      if (s.warn > 0) s.warn -= dt;\n      // the ship: eight ways at its speed, inside the band and clear of the rock; fire held (or by itself on a touch screen)\n      if (p.dead > 0) { if ((p.dead -= dt) <= 0) { if (s.lives < 0) { lost(s.score, () => { s.lives = 2; p.dead = 0; Object.assign(p, { x: s.x + 60, y: 120, inv: 2.5 }); }); p.dead = 1e9; } else Object.assign(p, { x: s.x + 60, y: (highY(s.x + 60) + lowY(s.x + 60)) / 2, inv: 2.5 }); } }\n      else if (s.won === 0) {\n        const bot = s.bot && botMove(), d = bot ? null : I.drag(), mv = bot || (d ? [clamp(d[0] / (speed() * dt), -1, 1), clamp(d[1] / (speed() * dt), -1, 1)] : I.move()), sp = speed();\n        p.inv -= dt; p.gun -= dt; p.bank = approach(p.bank, mv[1], 5 * dt);\n        p.x = clamp(p.x + (d ? d[0] * DRAG : mv[0] * sp * dt), s.x + 12, s.x + w - 24); p.y = clamp(p.y + (d ? d[1] * DRAG : mv[1] * sp * dt), 8, BAND - 8);\n        if (Math.hypot(mv[0], mv[1]) > .1 || move) trail.unshift([p.x, p.y]), trail.pop();   // the options follow where the ship has been\n        if ((p.cool -= dt) <= 0 && (s.bot || I.down('fire') || I.assist)) { p.cool = s.weapon === 'laser' ? .16 : .1; p.gun = .035; A.sfx('shoot', { vol: .18 }); fire(p.x, p.y); for (let i = 0; i < s.options; i++) fire(...optAt(i)); }\n        if (s.missile && (s.mcool -= dt) <= 0) { s.mcool = .7; for (const [x, y] of [[p.x, p.y], ...Array.from({ length: s.options }, (_, i) => optAt(i))]) mis.push({ x, y: y + 4, vx: 110, vy: 110 }); }\n        if (s.bot ? botTake() : I.pressed('bomb')) take();\n        if (rock(p.x, p.y) || rock(p.x + 8, p.y, 2)) hit();\n      }\n      for (const m of mis) { m.x += m.vx * dt; m.y += m.vy * dt; const fl = lowY(m.x); if (m.y > fl - 3) { if (fl - 3 < m.y - 6) m.gone = true; else { m.y = fl - 3; m.vy = 0; m.vx = 130; m.slide = true; } } else if (m.slide) m.y = fl - 3; if (m.x > s.x + w + 10 || rock(m.x, m.y - 4, 1)) m.gone = true; }\n      // the foes\n      for (const f of foes) {\n        f.t += dt; f.flash -= dt; f.fire -= dt;\n        const aim = Math.atan2(p.y - f.y, p.x - f.x), seen = f.x < s.x + w + 8 && f.x > s.x - 30;\n        if (f.kind === 'fan') { if (f.path) { f.d += 120 * dt; if (f.d >= 0) { const q = f.path.at(f.d); f.x = s.x + q.x; f.y = q.y; } if (f.d > f.path.length) f.gone = true; } else { f.x -= 95 * dt; f.y = f.y0 + Math.sin(f.t * 3.2 + f.d * .05) * 34; } }\n        else if (f.kind === 'jet') { f.x += f.vx * dt; if (f.fire <= 0 && seen && f.x > p.x + 40) { f.fire = 9; shoot(f.x, f.y, [E.pattern.dir(aim, 140)], 'needle'); } }\n        else if (f.kind === 'carrier') { f.x += f.vx * dt; f.y += Math.sin(f.t) * 14 * dt; if (f.fire <= 0 && seen) { f.fire = 1.6; shoot(f.x - 10, f.y, E.pattern.spread(aim, 5, .8, 95), 'big'); } }\n        else if (f.kind === 'gun') { f.aim = E.approachAng(f.aim, aim, 2 * dt); if (f.fire <= 0 && seen && p.dead <= 0) { f.fire = 1.8; f.kick = 1; shoot(f.x, f.y, E.pattern.spread(f.aim, 2, .2, 100)); } f.kick = Math.max(0, (f.kick || 0) - dt * 4); }\n        else if (f.kind === 'mid') {   // in, then round its figure eight, firing aimed fans and needle bursts; it leaves after a while\n          if (f.enter > 0) { f.enter -= dt; f.x = approach(f.x, s.x + w * .78, 120 * dt); f.y = approach(f.y, BAND * .3, 60 * dt); }\n          else { f.d += 70 * dt; const q = f.path.at(f.d); f.x = s.x + q.x; f.y = q.y; f.a = Math.PI + Math.sin(f.t * 2) * .15; if ((f.leave -= dt) <= 0) { f.gone = true; s.lock = false; A.music(CAVERN); } }\n          if (f.fire <= 0 && f.enter <= 0 && p.dead <= 0) { f.n++; f.fire = 1.1; if (f.n % 3) shoot(f.x - 30, f.y, E.pattern.spread(aim, 7, 1, 100)); else for (let i = 0; i < 4; i++) game.after(i * .1, () => f.gone || shoot(f.x - 30, f.y, [E.pattern.dir(aim, 160)], 'needle')); }\n        }\n        else if (f.kind === 'core') {   // in from the right; then up and down after the ship; its guns fire lines of needles, the core rings once its walls are down\n          if (f.enter > 0) { f.enter -= dt; f.x = approach(f.x, s.x + w - 70, 70 * dt); }\n          else { f.x = s.x + w - 70; f.y = approach(f.y, clamp(p.y, 50, BAND - 50), 30 * dt); }\n          f.trail = approach(f.trail, f.hp / f.max, dt * .3);\n          if (f.fire <= 0 && f.enter <= 0 && p.dead <= 0) {\n            f.n++; f.fire = f.walls.some(v => v > 0) ? 1.3 : .9; f.kick = 1;\n            for (const dy of [-34, 34]) for (let i = 0; i < 3; i++) game.after(i * .08, () => f.gone || shoot(f.x - 40, f.y + dy, [[-200, 0]], 'needle'));\n            if (!f.walls.some(v => v > 0) || f.n % 3 === 0) shoot(f.x - 10, f.y, E.pattern.ring(14, 70, f.t), 'big');\n          }\n          f.kick = Math.max(0, (f.kick || 0) - dt * 3);\n        }\n        if (f.kind !== 'core' && f.kind !== 'mid' && (f.x < s.x - 40 || f.y < -40 || f.y > BAND + 40)) f.gone = true;\n        if (f.air && p.dead <= 0 && Math.hypot(f.x - p.x, f.y - p.y) < f.r + 3) { hit(); if (f.kind === 'fan' || f.kind === 'jet') f.hp = 0; }\n      }\n      shots.update(dt);\n      for (const b of shots.list) if (rock(b.x, b.y, 0)) b.dead = true;   // the rock stops every shot\n      const targets = foes.filter(f => f.hp > 0 && f.x < s.x + w + 4 && (f.kind !== 'core' || f.enter <= 0));\n      const hurt = (b, f) => {   // the core takes hits on its walls first, front to back\n        if (f.kind === 'core') { const i = f.walls.findIndex(v => v > 0); if (i >= 0) { f.walls[i] -= b.dmg || 1; P.sparks(b.x, b.y, 14, 4, Math.PI); if (f.walls[i] <= 0) { boom(f.x - 30 + i * 6, f.y, 1, { air: true }); s.score += 500; } return; } }\n        f.hp -= b.dmg || 1; f.flash = .05; P.sparks(b.x, b.y, 14, 2, Math.PI);\n      };\n      shots.hit(targets.map(f => f.kind === 'core' ? Object.assign(f, { r: f.walls.some(v => v > 0) ? 26 : 12 }) : f), hurt, 'ship');\n      shots.hit(targets, hurt, 'laser');\n      for (const m of mis) for (const f of targets) if (!m.gone && Math.hypot(m.x - f.x, m.y - f.y) < f.r + 3) { m.gone = true; hurt({ x: m.x, y: m.y, dmg: 2 }, f); boom(m.x, m.y, .5, { sound: false, shake: 0, freeze: false }); }\n      for (const f of foes) if (f.hp <= 0 && !f.gone) {\n        f.gone = true; s.score += f.pts; P.add({ kind: 'text', x: f.x, y: f.y - 10, vx: RATE, vy: -24, max: .6, text: '' + f.pts, color: f.pts >= 1000 ? '#ffd040' : '#fff', scale: f.pts >= 1000 ? 2 : 1 });\n        boom(f.x, f.y, f.kind === 'core' ? 4 : f.kind === 'mid' ? 3 : f.kind === 'carrier' ? 2 : .9, { air: f.air });\n        if (f.cap || (f.group && --f.group.left === 0)) caps.push({ x: f.x, y: f.y, t: 0 });\n        if (f.kind === 'mid') { s.lock = false; A.music(CAVERN); caps.push({ x: f.x - 10, y: f.y - 10, t: 0 }, { x: f.x + 10, y: f.y + 10, t: 0 }); }\n        if (f.kind === 'core') { s.won = s.t; shots.clear('foe'); A.music('victory'); if (!s.bot) game.input.rumble(1, .8); for (let i = 0; i < 8; i++) game.after(i * .12, () => boom(f.x + E.rand(-50, 50), f.y + E.rand(-40, 40), 2, { air: true, sound: i % 3 === 0, shake: 0, freeze: false })); game.flash('#fff4e0', 1, 1); game.after(2.5, () => radio(PILOT, E.t('shooter.name.eagle'), E.t('shooter.radio.core'), { pose: 'cheer', expr: 'smile' })); game.after(6, () => endGame(s.score)); }\n      }\n      for (const f of foes) if (f.group && f.gone && f.hp > 0 && f.group.left > 0) f.group.left = -1;   // one got away: no capsule for that six\n      if (p.dead <= 0) shots.hit([p], hit, 'foe');\n      for (const c of caps) { c.t += dt; c.x -= 20 * dt; if (p.dead <= 0 && Math.hypot(c.x - p.x, c.y - p.y) < 12) { c.gone = true; s.cursor = (s.cursor + 1) % BAR.length; A.sfx('pickup'); s.score += 500; } if (c.x < s.x - 20) c.gone = true; }\n      E.prune(foes, f => f.gone); E.prune(caps, c => c.gone); E.prune(mis, m => m.gone);\n      PILOT.update(dt, { x: 0, y: 0, hurt: p.dead > 0, ...(talk.open && PILOT.mood) });\n      game.focus(Math.round(s.x + w / 2), BAND / 2, 0);\n    }\n    // the demo's pilot (tools/kits-test.mjs plays the stage to its boss with it): of nine ways (and staying), the one with\n    // least danger over the next half second (the rock, foe bullets and foes where they will be), drawn to a third of the\n    // way across at the height of the nearest foe ahead\n    function botMove() {\n      const p = s.ship, sp = speed(), ahead = foes.filter(f => f.x > p.x + 20 && f.x < s.x + w).sort((a, b) => Math.abs(a.y - p.y) - Math.abs(b.y - p.y))[0];\n      const gx = p.x + 40, mid0 = (highY(gx) + lowY(gx)) / 2, ty = clamp(ahead ? ahead.y : mid0, highY(gx) + 14, lowY(gx) - 14);\n      let best = [0, 0], bs = Infinity;\n      for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [.7, -.7], [-.7, .7], [-.7, -.7]]) {\n        let danger = 0;\n        for (const k of [.08, .16, .25, .35, .5]) {\n          const x = p.x + (dx * sp + RATE) * k, y = clamp(p.y + dy * sp * k, 8, BAND - 8);\n          if (rock(x, y, 8) || rock(x + 10, y, 6)) danger += 80 / k;\n          for (const b of shots.list) if (b.team === 'foe') { const d = Math.hypot(b.x + (b.vx + RATE) * k - x, b.y + b.vy * k - y); if (d < 12) danger += (12 - d) * 8 / k; }\n          for (const f of foes) if (f.air) { const d = Math.hypot(f.x + (f.kind === 'jet' ? f.vx : 0) * k - x, f.y - y) - f.r; if (d < 10) danger += (10 - d) * 6 / k; }\n        }\n        const x = p.x + dx * sp * .3, y = p.y + dy * sp * .3, sc = danger + Math.abs(x - (s.x + w * .3)) * .03 + Math.abs(y - ty) * .05;\n        if (sc < bs) { bs = sc; best = [dx, dy]; }\n      }\n      return best;\n    }\n    const botTake = () => { const k = BAR[s.cursor]; return (k === 'SPEED' && s.speed < 2) || (k === 'MISSILE' && !s.missile) || (k === 'DOUBLE' && s.weapon === 'shot') || (k === 'OPTION' && s.options < 4) || (k === 'SHIELD' && !s.shield); };\n    function draw(r) {\n      w = r.W; h = r.H; Y0 = Math.round((h - BAND) / 2);\n      const p = s.ship, x0 = s.x, top = -Y0 - 2, bot = BAND + Y0 + 2;\n      r.sky(['#05040e', '#0c0a24', '#1a1238', '#2a1840']);\n      r.decal(g => {   // far stars (two speeds), a nebula band, then the rock: strata, crystal glints, lava on the peaks\n        const [ox, oy] = r.w(x0, 0);\n        for (let i = 0; i < 90; i++) { const k = i % 3 ? .15 : .35, sx = ((i * 97 - x0 * k) % w + w) % w, sy = (i * 61) % (h + 20) - 10; px.dot(g, sx, sy, i % 7 ? '#6a6aa0' : '#ffffff'); }\n        for (let i = 0; i < 6; i++) glow(g, ((i * 140 - x0 * .08) % (w + 200) + w + 200) % (w + 200) - 100, oy + 60 + (i % 3) * 50, 50 + (i % 2) * 20, i % 2 ? '#6a3aa0' : '#2a4a9a', .2);\n        for (let sx = 0; sx < w; sx += 2) {\n          const x = x0 + sx, hi = highY(x), lo = lowY(x), cave = on(x, 2300, 3750);\n          if (hi > top) { const y1 = Math.round(oy + hi); px.rect(g, sx, 0, 2, y1, cave ? '#2a2440' : '#3a2a2a'); px.rect(g, sx, y1 - 10, 2, 7, cave ? '#3a3260' : '#4a3430'); px.rect(g, sx, y1 - 3, 2, 3, cave ? '#7a6ab0' : '#8a6a5a'); if (cave && E.hash2(Math.floor(x / 6), 1) < .12) { px.rect(g, sx, y1 - 1, 2, 4, '#8af0ff'); px.dot(g, sx, y1 + 3, '#ffffff'); } }\n          if (lo < bot) {\n            const y0 = Math.round(oy + lo), lava = !cave && E.noise2(x * .006, 3) > .62;\n            px.rect(g, sx, y0, 2, h - y0, cave ? '#2a2440' : '#3a2a2a'); px.rect(g, sx, y0 + 3, 2, 8, cave ? '#3a3260' : '#4a3430'); px.rect(g, sx, y0, 2, 3, lava ? '#ff8a3a' : cave ? '#7a6ab0' : '#8a6a5a');\n            if (lava) px.blend(g, .4, 'add', () => px.rect(g, sx, y0 - 3, 2, 4, '#ff6a20'));\n            for (let k = 0; k < 3; k++) { const yy = y0 + 14 + k * 16 + (E.hash2(Math.floor(x / 8), k) * 6 | 0); if (yy < h) px.rect(g, sx, yy, 2, 1, cave ? '#1e1a32' : '#2a1e1e'); }\n            if (cave && E.hash2(Math.floor(x / 6), 2) < .12) { px.rect(g, sx, y0 - 3, 2, 4, '#8af0ff'); px.dot(g, sx, y0 - 4, '#ffffff'); }\n          }\n        }\n      });\n      for (const f of foes) {   // craft by r.actor (outline, rim, hit flash); guns on the rock\n        if (f.kind === 'fan') r.actor(f.x, f.y, 10, (g, x, y) => { const a = f.t * 8; for (let i = 0; i < 3; i++) { const b = a + i * TAU / 3; px.poly(g, [[x, y], [x + Math.cos(b) * 7, y + Math.sin(b) * 7], [x + Math.cos(b + .7) * 5, y + Math.sin(b + .7) * 5]], i ? '#4a8aff' : '#8ab8ff'); } px.disc(g, x, y, 2.5, '#ffe040'); px.dot(g, x - 1, y - 1, '#ffffff'); }, { flash: f.flash > 0 && '#ffffff' });\n        else if (f.kind === 'gun') r.actor(f.x, f.y, 2, (g, x, y) => { px.rect(g, x - 8, f.up ? y - 6 : y + 2, 16, 4, '#4a4a5a'); turret(g, x, y, f.aim, f.kick, '#8e5a4a'); }, { flash: f.flash > 0 && '#ffffff' });\n        else if (f.kind === 'core') r.actor(f.x, f.y, 9, (g, x, y) => {   // the battleship, nose to the left; its walls; the core, pulsing\n          plane(g, x + 8, y, Math.PI, 0, BOSS, PAL.boss, .95, f.flash > 0 ? 1 : 0);\n          f.walls.forEach((v, i) => { if (v > 0) { px.rect(g, x - 34 + i * 7, y - 12, 4, 24, ['#5a6a9a', '#7a8ab8', '#9aaad8'][i]); px.rect(g, x - 34 + i * 7, y - 12, 1, 24, '#d8e0ff'); } });\n          const q = 5 + Math.sin(game.real * (f.walls.some(v => v > 0) ? 6 : 14)) * 1.5; px.disc(g, x - 10, y, q + 2, '#2a0a10'); px.disc(g, x - 10, y, q, '#40a0ff'); px.disc(g, x - 11, y - 1, q * .5, '#e0f4ff');\n        }, { flash: f.flash > 0 && '#ffffff' });\n        else craft(r, f, 10, { flash: f.flash > 0 && '#ffffff' });\n      }\n      for (const c of caps) r.queue(c.x, c.y, 18, g => { const [x, y] = r.w(c.x, c.y), k = Math.abs(Math.cos(c.t * 5)) * 6 + 1; glow(g, x, y, 12, '#ff8a6a', .6); px.ell(g, x, y, k + 1, 7, '#1a0a10'); px.ell(g, x, y, k, 6, '#e8482e'); px.ell(g, x - k * .3, y - 2, k * .5, 3, '#ffb8a0'); });\n      for (const m of mis) r.queue(m.x, m.y, 18, g => { const [x, y] = r.w(m.x, m.y); px.line(g, x - 4, y - (m.slide ? 0 : 4), x, y, '#c8c8d0', 2); glow(g, x - 5, y - (m.slide ? 0 : 5), 4, '#ff8a30', .7); });\n      if (p.dead <= 0) {   // the ship nose right, banking as it climbs and dives; its options; the shield's glow in front\n        for (let i = s.options - 1; i >= 0; i--) { const [ox, oy] = optAt(i); r.queue(ox, oy, 11, g => { const [x, y] = r.w(ox, oy), q = 4 + Math.sin(game.real * 12 + i) * .8; glow(g, x, y, 10, '#ff6a20', .7); px.disc(g, x, y, q, '#ff8a30'); px.disc(g, x - 1, y - 1, q * .5, '#fff0c0'); }); }\n        r.actor(p.x, p.y, 12, (g, x, y) => plane(g, x, y, 0, -p.bank * .8, PLAYER, PAL.player, .85), { flash: p.inv > 0 && game.real * 16 % 2 < 1 && '#9ac8ff' });\n        r.queue(p.x, p.y, 12.5, g => { const [x, y] = r.w(p.x, p.y); if (p.gun > 0) { glow(g, x + 15, y, 7, '#ffc050'); } if (s.shield > 0) px.blend(g, .35 + s.shield * .1, 'add', () => ring(g, x + 6, y, 14, 2, '#58b8ff')); });\n      }\n      [2.9, 3, 14].forEach((z, i) => r.queue(0, 0, z, g => drawFx(g, r, i)));\n      r.queue(0, 0, 20, g => {   // the ship's tracers and laser beams\n        bullets(g, r, 'ship');\n        for (const b of shots.list) if (b.team === 'laser') { const [x, y] = r.w(b.x, b.y); glow(g, x - 8, y, 6, '#40e0ff', .5); px.line(g, x - 22, y, x + 2, y, '#40c8ff', 3); px.line(g, x - 20, y, x + 2, y, '#e8ffff'); }\n      });\n      r.overlay(g => hudH(g, r)); talk.draw(r); r.overlay(g => bullets(g, r, 'foe'));\n      frameDraw(r);\n    }\n    function hudH(g, r) {   // the vertical stage's windows (pilot, score and lives; HI), the power bar along the foot, the boss's health\n      const W2 = r.W, H2 = r.H, mid0 = W2 / 2, win = (x, y, ww, hh, bg) => E.ui.box(g, x, y, ww, hh, { bg, border: GOLD, alpha: .8 });\n      PILOT.drawPortrait(g, 4, 4, 21, { zoom: 2.2, turn: .4, upright: false, bg: s.ship.dead > 0 ? RED : BLUE, border: GOLD });\n      win(27, 2, 74, 25, BLUE); txt(g, E.t('shooter.hud.player'), 31, 5, '#ffd36a'); txt(g, pad(s.score), 46, 5, '#fff', { gradient: ['#ffffff', '#9ac0ff'] });\n      for (let i = 0; i < s.lives; i++) px.sprite(g, LIFE, 31 + i * 10, 16);\n      const R = Math.min(W2, cornerX()); win(R - 76, 2, 74, 25, RED); txt(g, E.t('shooter.hud.hi'), R - 72, 5, '#ff9a7a'); txt(g, pad(Math.max(s.score, cab.hi, E.store.get('best:shooter', 0))), R - 55, 5, '#fff', { gradient: ['#ffffff', '#ffc8a0'] });\n      txt(g, E.t(s.options ? 'shooter.hud.speed_options' : 'shooter.hud.speed', { speed: s.speed + 1, options: s.options }), R - 72, 17, '#ffd36a', { font: 'tiny' });\n      const bw = Math.min(50, Math.floor((W2 - 16) / 6)), bx = Math.round(mid0 - bw * 3), by = H2 - 16 - (touch() ? 70 : 0);\n      BAR.forEach((k, i) => {   // the lit slot blinks; a power you hold is drawn dim\n        const lit = i === s.cursor, had = (k === 'SPEED' && s.speed >= 4) || (k === 'MISSILE' && s.missile) || (k === 'DOUBLE' && s.weapon === 'double') || (k === 'LASER' && s.weapon === 'laser') || (k === 'OPTION' && s.options >= 4) || (k === 'SHIELD' && s.shield > 0);\n        E.ui.box(g, bx + i * bw, by, bw - 2, 12, { bg: lit ? (game.real * 6 % 2 < 1 ? ['#ff8a30', '#a03a10'] : ['#ffd040', '#c86a10']) : BLUE, border: GOLD, alpha: lit ? 1 : .8 });\n        const word = E.t('shooter.power.' + k.toLowerCase()), font = E.font.width(word) <= bw - 6 ? 'normal' : 'tiny';   // (the normal font where the slot is wide enough: a TV, landscape)\n        txt(g, word, bx + i * bw + bw / 2 - 1, by + (font === 'tiny' ? 4 : 3), lit ? '#1a0a00' : had ? '#7a84b0' : '#ffffff', { align: 'center', font, shadow: lit ? false : '#05060c' });\n      });\n      const f = foes.find(o => o.kind === 'core' || o.kind === 'mid');\n      if (f) { const o = Math.round(mid0) - 120, k = f.hp / f.max; win(o + 44, 30, 152, 13, RED); txt(g, E.t(f.kind === 'mid' ? 'shooter.hud.cruiser' : 'shooter.hud.core'), o + 48, 33, '#ff9a8a'); E.ui.bar(g, o + 96, 34, 96, 6, k, '#e8404a', { border: '#140b12', bg: '#2a0a12' }); }\n      if (s.t < INTRO) { px.blend(g, .6, 'normal', () => px.rect(g, 0, 50, W2, 62, '#080a1c')); E.font.title(g, E.t('shooter.stage2'), mid0, 56, { align: 'center', scale: 3 }); txt(g, E.t('shooter.stage2.name'), mid0, 84, '#fff', { align: 'center', gradient: ['#ffffff', '#b8e8ff'] }); txt(g, E.t(how(2)), mid0, 97, '#c8d0f0', { align: 'center' }); }\n      if (s.warn > 0) { px.blend(g, .6, 'normal', () => px.rect(g, 0, 70, W2, 50, '#2a0406')); E.font.title(g, E.t('shooter.warning'), mid0, 80, { align: 'center', scale: 3, colors: ['#ffffff', Math.floor(s.warn * 5) % 2 ? '#ff8a7a' : '#ffe0d0', '#e0202a'], depthColor: '#3a0808' }); }\n      if (s.won && s.t - s.won > 2 && !ending) { win(Math.round(mid0) - 108, 64, 216, 52, BLUE); E.font.title(g, E.t('shooter.clear'), mid0, 70, { align: 'center', scale: 3 }); txt(g, E.t('shooter.clear.score', { score: pad(s.score) }), mid0, 98, '#fff', { align: 'center', gradient: ['#ffffff', '#ffe08a'] }); }\n    }\n    const scene = { view: 'overhead', views: ['overhead'], input: 'SHMUP', res: [320, 240], expand: true, pausable: true, touch: ['bomb', 'fire'], propSize: 1, camera: { zoom: false },\n      enter(d) { begin(d); w = game.W; h = game.H; game.resetCamera(); Object.assign(game.cam, { bounds: null, room: null, smooth: 0 }); A.music(CAVERN); L.enabled = false; if (gpu) gpu.enabled = false; dsOn(); game.input.steer = 'drag'; },\n      exit() { game.cam.smooth = .18; held(false); dsOff(); game.input.steer = 'stick'; game.input.touchSet('bomb', null); game.input.touchSet('fire', null); }, update, draw,\n      state: () => ({ x: Math.round(s.x), ship: [Math.round(s.ship.x - s.x), Math.round(s.ship.y)], score: s.score, lives: s.lives, power: [s.speed, s.missile, s.weapon, s.options, s.shield, s.cursor], boss: !!foes.find(f => f.kind === 'core'), won: !!s.won, ending, table: cab.table() }),\n      end(score) { s.score = score; s.lives = -1; s.ship.dead = 1e9; ending = 'cont'; endGame(score); },   // for tests: the end, now\n      wheel: () => cab.entry && cab.wheel,   // for tests: where the letter wheel is (its taps)\n      /** the proof: the stage's first 600 steps flown by a weave and held fire; a hash of the run */\n      run: (n = 600) => proof('shooter-horizontal', n, (i, k) => { if (!i) k.hold('fire'); walk(i, k, ['up', 'right', 'down', 'left'], 80); if (i % 200 === 150) k.tap('bomb'); }, () => [s.x, s.ship.x, s.ship.y, s.score, s.lives, s.cursor, foes.map(f => [Math.round(f.x), Math.round(f.y), f.hp])]),\n      /** the bot (kits-test, by way of the shooter's): the stage flown by the demo pilot to its boss, and on until the core\n       *  falls, the lives run out or until seconds pass; how far it came */\n      bot(until = 400) {\n        const was = Math.random; Math.random = E.rng(5);\n        try {\n          game.time = 0; game.go('shooter-horizontal', null, { fade: 0 }); game.advance(1 / 120); s.bot = true;\n          let boss = false, t = 0; for (; t < until && !s.won && s.lives >= 0 && !ending; t += 1 / 120) { game.advance(1 / 120); boss = boss || !!foes.find(f => f.kind === 'core'); }\n          return { x: Math.round(s.x), boss, won: !!s.won, lives: s.lives, score: s.score, seconds: Math.round(t), power: [s.speed, s.missile, s.weapon, s.options] };\n        } finally { Math.random = was; s.bot = false; }\n      } };\n    return scene;\n  })();\n  scenes['shooter-horizontal'] = HS;\n\n  return { view: 'overhead', views: ['overhead'], input: 'SHMUP', res: [240, 320], pausable: true, touch: ['bomb', 'fire'], propSize: 1,\n    camera: { zoom: false },   // the playfield is the whole screen: zooming in would hide bullets and push the ship off the bottom\n    enter(d) {   // the camera is shared: set it here, restore on exit\n      if (d && d.part === 'horizontal') { game.go('shooter-horizontal', null, { fade: 0 }); return; }   // #shooter/horizontal\n      W = game.W; H = game.H; reset((d && d.at) || 0); game.resetCamera(); Object.assign(game.cam, { bounds: null, room: null, smooth: 0 }); A.music('adventure'); L.enabled = false; if (gpu) gpu.enabled = false;\n      dsOn(); game.input.steer = 'drag';   // a thumb anywhere steers (buttons(): FIRE only with Touch assists off)\n    },\n    exit() { game.cam.smooth = .18; held(false); dsOff(); game.input.steer = 'stick'; game.input.touchSet('fire', null); }, update, draw,\n    state: () => ({ ship, span: span(), score }),   // for tests (span: the playfield's left and right ends)\n    /** the proof: firing all the way over the farmland, weaving, one bomb; then the horizontal stage's; a hash of each run */\n    run: (n = 600) => proof('shooter', n, (i, k) => { if (!i) k.hold('fire'); walk(i, k, ['left', 'up', 'right', 'down'], 75); if (i === 300) k.tap('bomb'); },\n      () => [ship.x, ship.y, lives, bombs, score, power, wave, foes.map(f => [f.x, f.y, f.hp])]) + '-' + HS.run(n),\n    /** the bot (tools/kits-test.mjs): the horizontal stage flown by its demo pilot to its boss (HS.bot) */\n    bot: () => HS.bot(),\n    /** for tests: the end of the vertical stage, now, with score (the continue when cont, else the initials) */\n    end(sc, cont) { score = sc; lives = -1; ship.respawn = 1.5; if (cont) lost(sc, () => { lives = 2; Object.assign(ship, { x: WW / 2, y: scroll + H - 86, inv: 2.5, respawn: 0 }); }); else { ending = 'cont'; endGame(sc); } } };\n})();\nscenes.shooter = SHOOT;\n";
 
+  // kit:starter-30-shooter.lines
+  var starter_30_shooter_default2 = {
+    lines: {
+      "shooter.name.eagle": "EAGLE 1",
+      "shooter.name.hq": "HQ",
+      "shooter.radio.sighted": "Fortress sighted over the valley. Weapons free!",
+      "shooter.radio.hit": "I'm hit! Coming back around!",
+      "shooter.radio.down": "Target down. Heading home!",
+      "shooter.radio.fortress": "A flying fortress! Shoot off its gun pods first!",
+      "shooter.radio.cruiser": "A cruiser! Hit it while it turns!",
+      "shooter.radio.caverns": "Into the caverns! Grab the capsules and power up!",
+      "shooter.radio.core": "Core destroyed. Mission complete!",
+      "shooter.hud.player": "1P",
+      "shooter.hud.hi": "HI",
+      "shooter.hud.pow": "POW",
+      "shooter.hud.max": "MAX",
+      "shooter.hud.boss": "BOSS",
+      "shooter.stage1": "STAGE 1",
+      "shooter.stage1.name": "EMERALD VALLEY",
+      "shooter.stage1.keys": "{key:fire} shot     {key:bomb} bomb",
+      "shooter.stage1.touch": "DRAG to fly, AUTO-FIRE     {key:bomb} bomb",
+      "shooter.stage1.touch_fire": "DRAG to fly     {key:fire} shot     {key:bomb} bomb",
+      "shooter.warning": "WARNING",
+      "shooter.warning.huge": "A HUGE ENEMY APPROACHES",
+      "shooter.clear": "STAGE CLEAR",
+      "shooter.clear.score": "SCORE  {score}",
+      "shooter.table": "SHOOTER HIGH SCORES",
+      "shooter.stage2": "STAGE 2",
+      "shooter.stage2.name": "CRYSTAL CAVERNS",
+      "shooter.stage2.keys": "{key:fire} shot   {key:bomb} power up",
+      "shooter.stage2.touch": "DRAG to fly, {key:bomb} takes the lit slot",
+      "shooter.stage2.touch_fire": "DRAG to fly, {key:fire} shot, {key:bomb} takes the lit slot",
+      "shooter.touch.power": "POWER",
+      "shooter.hud.speed": "SPD {speed}",
+      "shooter.hud.speed_options": "SPD {speed}  OPT {options}",
+      "shooter.power.speed": "SPEED",
+      "shooter.power.missile": "MISSILE",
+      "shooter.power.double": "DOUBLE",
+      "shooter.power.laser": "LASER",
+      "shooter.power.option": "OPTION",
+      "shooter.power.shield": "SHIELD",
+      "shooter.hud.cruiser": "CRUISER",
+      "shooter.hud.core": "CORE"
+    },
+    notes: {
+      "shooter.name.eagle": "The player's call sign on the radio (the pilot of the player's plane): shown as the speaker's name over a radio call.",
+      "shooter.name.hq": "Headquarters, the commander who calls the player on the radio: the speaker's name over the call.",
+      "shooter.radio.sighted": "The pilot, on the radio, as the first stage starts.",
+      "shooter.radio.hit": "The pilot, on the radio, when the player's plane is shot down.",
+      "shooter.radio.down": "The pilot, on the radio, when the first stage's boss (a flying fortress) falls.",
+      "shooter.radio.fortress": "HQ to the pilot as the boss appears: its gun pods are the guns on its wings.",
+      "shooter.radio.cruiser": "The pilot, as the second stage's mid-boss (a flying cruiser that loops) appears.",
+      "shooter.radio.caverns": "The pilot, as the second stage starts: capsules are pick-ups that light the power bar.",
+      "shooter.radio.core": "The pilot, when the last boss's core is destroyed: the end of the game.",
+      "shooter.hud.player": "Player one, beside the score.",
+      "shooter.hud.hi": "The high score, beside it.",
+      "shooter.hud.pow": "Power: the weapon's level (chevrons follow it).",
+      "shooter.hud.max": "The weapon at its highest power (in place of POW).",
+      "shooter.hud.boss": "Over the boss's health bar.",
+      "shooter.stage1.keys": "The stage card's key help: {key:fire} shoots, {key:bomb} drops a bomb (the keys or buttons). Two hints five spaces apart.",
+      "shooter.stage1.touch": "The same on a touch screen with Touch assists on: a finger dragged anywhere flies the plane, which fires by itself; {key:bomb} is the bomb button's word.",
+      "shooter.stage1.touch_fire": "The same on a touch screen with Touch assists off: a finger dragged anywhere flies the plane; {key:fire} and {key:bomb} are the fire and bomb buttons' words.",
+      "shooter.clear.score": "{score} is the score, seven digits with leading zeros.",
+      "shooter.table": "The title of the shooter's high-score table.",
+      "shooter.stage2.keys": "Stage 2's key help: {key:fire} shoots, {key:bomb} takes the power lit on the power bar.",
+      "shooter.stage2.touch": "Stage 2 on a touch screen with Touch assists on: dragging flies (it fires by itself); {key:bomb} is the button that takes the lit slot of the power bar (it reads POWER, or the power's name).",
+      "shooter.stage2.touch_fire": "Stage 2 on a touch screen with Touch assists off: dragging flies, {key:fire} is the fire button, {key:bomb} the button that takes the lit slot.",
+      "shooter.touch.power": "The touch button that takes the lit power (stage 2): one short word in capitals.",
+      "shooter.hud.speed": "SPD: the ship's speed level, {speed} 1 to 5.",
+      "shooter.hud.speed_options": "The speed level and OPT, the number of options (drones that follow the ship and fire with it).",
+      "shooter.power.speed": "The power bar's slots (Gradius): each lit in turn by capsules and taken with the bomb key. Speed: the ship faster.",
+      "shooter.power.missile": "A power: missiles that drop and slide along the rock.",
+      "shooter.power.double": "A power: a second shot fired up at an angle.",
+      "shooter.power.laser": "A power: a laser beam in place of the shot.",
+      "shooter.power.option": "A power: an option, a drone that follows the ship's path and fires as it does.",
+      "shooter.power.shield": "A power: a shield in front of the ship.",
+      "shooter.hud.cruiser": "Over the mid-boss's health bar (a flying cruiser).",
+      "shooter.hud.core": "Over the last boss's health bar (the core of a battleship)."
+    },
+    max: {
+      "shooter.hud.player": 2,
+      "shooter.hud.hi": 2,
+      "shooter.hud.pow": 3,
+      "shooter.hud.max": 3,
+      "shooter.hud.boss": 4,
+      "shooter.hud.cruiser": 8,
+      "shooter.hud.core": 8,
+      "shooter.power.speed": 11,
+      "shooter.power.missile": 11,
+      "shooter.power.double": 11,
+      "shooter.power.laser": 11,
+      "shooter.power.option": 11,
+      "shooter.power.shield": 11
+    },
+    names: [
+      "EAGLE 1"
+    ],
+    brief: "The shooter: an arcade shoot-'em-up in two stages, a vertical one over farmland (Emerald Valley) and a horizontal one through crystal caves (Crystal Caverns). Its screen words are short arcade capitals on a small screen; the radio calls are short, urgent, military-radio sentences between the player's pilot (call sign EAGLE 1; the player, man or woman unstated) and HQ (a gruff commander). The place names are descriptive and may be translated. The power bar's words (SPEED, MISSILE...) come from Gradius."
+  };
+
   // src/game/arcade/chrome-raiders.js
+  lines(starter_30_shooter_default2, "shooter", "the shooter kit");
   def("arcadeKits", "shooter", { title: "CHROME RAIDERS", source: starter_30_shooter_default, scene: "shooter", res: [240, 320], color: "#5af0ff" });
 
   // src/game/characters/crew.js
@@ -49212,9 +49428,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       map.paintFloor = painter(map);
       map.lamps = [];
       for (let k = 0; k * P6 < N7; k++) for (let s = 2; s < N7; s += 4) for (const off2 of [0.6, 8.4]) {
-        const line2 = (k * P6 + off2) * T13, along2 = s * T13 + 8;
+        const line3 = (k * P6 + off2) * T13, along2 = s * T13 + 8;
         if (band(s) === "road") continue;
-        map.lamps.push([along2, line2], [line2, along2]);
+        map.lamps.push([along2, line3], [line3, along2]);
       }
       map.addSolids(map.lamps.map(([x, y]) => ({ x, y, z: 0, top: 44, hx: 1.5, hy: 1.5 })));
       const K2 = Math.floor((N7 - 9) / P6), a = K2 >= 3 ? 1 : 0, b = K2 >= 3 ? K2 - 1 : K2, at = (k) => (k * P6 + 4.5) * T13, lo = at(a), hi = at(b), mid = at(Math.min(b, a + 2)), mid1 = at(Math.min(b, a + 1));
@@ -51373,14 +51589,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const v = mm.one("gull");
         return !v || v.wrecked || v.sinking > 0 || v.sunk;
       }, "the Gull went down");
-      const up = m.waitUntil((mm) => {
+      const up2 = m.waitUntil((mm) => {
         if (flying2(mm.one("gull")) && !mm.data.up) {
           mm.data.up = true;
           heat(mm, 4);
         }
         return false;
       });
-      yield m.first([up, m.sequence([
+      yield m.first([up2, m.sequence([
         m.say(["Off the water, along the shore, Bilge's boat off the point. Hold on to that bag, Viv."], DEX3),
         Object.assign(
           m.waitUntil((mm) => {
@@ -51620,7 +51836,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           m.data.clearT = 0;
         },
         *run(m) {
-          const line2 = course3(m), P0 = [m.mover.x, m.mover.y];
+          const line3 = course3(m), P0 = [m.mover.x, m.mover.y];
           m.data.go = false;
           m.failIf((mm) => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, "a jump start: no blessing");
           yield m.first([m.sequence([m.say(["Gentlemen. Try to keep up."], COMMODORE), m.say(["Lord, guide these wheels downhill.", "Three...", "Two...", "One..."], { ...FENDER2, per: 1.2 })]), keepClear(m)]);
@@ -51630,10 +51846,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             if (!g) return;
             const at = { x: g.x, y: g.y, heading: g.heading };
             m.remove(g);
-            m.spawn.vehicle("zephyr", [at.x, at.y], { tag: "racer", heading: at.heading, color: r8.color, driver: "yacht-grunt", gang: "yacht", drive: { race: line2, laps: 1, style: "race" } });
+            m.spawn.vehicle("zephyr", [at.x, at.y], { tag: "racer", heading: at.heading, color: r8.color, driver: "yacht-grunt", gang: "yacht", drive: { race: line3, laps: 1, style: "race" } });
           });
           const t0 = m.elapsed;
-          const r7 = yield m.first([m.parallel([m.say(["GO!"], FENDER2), m.race({ line: line2, laps: 1 }, { racers: "racer", text: "High Mass: down Cathedral Hill to the marina. First across the line" })]), blessed(m)]);
+          const r7 = yield m.first([m.parallel([m.say(["GO!"], FENDER2), m.race({ line: line3, laps: 1 }, { racers: "racer", text: "High Mass: down Cathedral Hill to the marina. First across the line" })]), blessed(m)]);
           const place = r7.value[1];
           m.data.lap = m.elapsed - t0;
           m.data.health = m.vehicle ? m.vehicle.damage.share : 0;
@@ -52637,7 +52853,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   });
 
   // src/game/missions/h4-big-withdrawal.js
-  var ID = "heist_big_withdrawal";
+  var ID2 = "heist_big_withdrawal";
   var DECK3 = 64;
   var VIV8 = { name: "Viv", color: "#3ad0c8" };
   var DEX5 = { name: "Dex", color: "#ff5a4a" };
@@ -52881,8 +53097,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       let out = false;
       m.objective("Take out the guards", { hint });
       yield m.parallel([m.say(["Everybody down! This is a withdrawal!"], VIV8), m.waitUntil((mm) => {
-        const up = guardsUp(mm);
-        if (!up) {
+        const up2 = guardsUp(mm);
+        if (!up2) {
           if (!out) {
             out = true;
             mm.objective("Back in: take out the guards", { hint: back2 });
@@ -52893,10 +53109,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           out = false;
           mm.objective("Take out the guards", { hint });
         }
-        if (!up.length) return true;
+        if (!up2.length) return true;
         const P25 = mm.player;
-        let g = up[0], gd = 1e9;
-        for (const q of up) {
+        let g = up2[0], gd = 1e9;
+        for (const q of up2) {
           const d = Math.hypot(q.x - P25.x, q.y - P25.y);
           if (d < gd) {
             gd = d;
@@ -53162,7 +53378,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       ]);
     }
   };
-  defMission(ID, {
+  defMission(ID2, {
     title: "The Big Withdrawal",
     giver: { at: "safehouse" },
     tier: 4,
@@ -53645,7 +53861,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       yield m.say(["The Gnomes take a cut for their strike fund. They'll hide the Duster after."], DEX7);
     }
   };
-  var line = {
+  var line2 = {
     id: "line",
     setup(m) {
       night5(m);
@@ -53707,12 +53923,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const P0 = [m.player.x, m.player.y], hint = { kind: "goto", at: P0, radius: 600, spray: [P0[0], P0[1] - 60], reach: 640 };
       m.objective("Put the night watch down", { hint });
       yield m.parallel([m.say(["Lights are on, cameras off. Hello, boys."], VIV11), m.waitUntil((mm) => {
-        const up = guardsUp2(mm);
-        if (!up) return false;
-        if (!up.length) return true;
+        const up2 = guardsUp2(mm);
+        if (!up2) return false;
+        if (!up2.length) return true;
         const P25 = mm.player;
-        let g = up[0], gd = 1e9;
-        for (const q of up) {
+        let g = up2[0], gd = 1e9;
+        for (const q of up2) {
           const d = Math.hypot(q.x - P25.x, q.y - P25.y);
           if (d < gd) {
             gd = d;
@@ -53801,7 +54017,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         return !!d && d.damage.share > 0.95;
       } }
     ],
-    stages: [plan3, line, turbines, payroll]
+    stages: [plan3, line2, turbines, payroll]
   });
 
   // src/game/missions/im1-holy-scrap.js
@@ -55242,7 +55458,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           grid2(m);
         },
         *run(m) {
-          const line2 = course4(m);
+          const line3 = course4(m);
           const P0 = [m.mover.x, m.mover.y];
           m.data.go = false;
           m.failIf((mm) => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, "a jump start: no blessing");
@@ -55253,10 +55469,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             if (!g) return;
             const at = { x: g.x, y: g.y, heading: g.heading };
             m.remove(g);
-            m.spawn.vehicle(r8.def, [at.x, at.y], { tag: "racer", heading: at.heading, color: r8.color, driver: r8.driver, drive: { race: line2, laps: 1, style: "race" } });
+            m.spawn.vehicle(r8.def, [at.x, at.y], { tag: "racer", heading: at.heading, color: r8.color, driver: r8.driver, drive: { race: line3, laps: 1, style: "race" } });
           });
           const t0 = m.elapsed;
-          const r7 = yield m.first([m.parallel([m.say(["GO!"], FENDER4), m.race({ line: line2, laps: 1 }, { racers: "racer", text: "The Drag Mass: up the ramp, twice round the Loop, the line under the L. First across it" })]), blessed3(m)]);
+          const r7 = yield m.first([m.parallel([m.say(["GO!"], FENDER4), m.race({ line: line3, laps: 1 }, { racers: "racer", text: "The Drag Mass: up the ramp, twice round the Loop, the line under the L. First across it" })]), blessed3(m)]);
           const place = r7.value[1];
           m.data.lap = m.elapsed - t0;
           m.data.health = m.vehicle ? m.vehicle.damage.share : 0;
@@ -55887,8 +56103,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }, 240);
   job("bench_race", "RACE", "race", function* (m) {
     yield m.enter("car");
-    const line2 = [m.lane([320, 504], Math.PI), m.lane([136, 320], -Math.PI / 2), m.lane([320, 136], 0), m.lane([504, 320], Math.PI / 2)].map((q) => [q.x, q.y]);
-    yield m.race(line2, { text: "Round the block: the checkpoints in turn" });
+    const line3 = [m.lane([320, 504], Math.PI), m.lane([136, 320], -Math.PI / 2), m.lane([320, 136], 0), m.lane([504, 320], Math.PI / 2)].map((q) => [q.x, q.y]);
+    yield m.race(line3, { text: "Round the block: the checkpoints in turn" });
   }, (m) => {
     car3(m, "zephyr");
   });
@@ -56117,8 +56333,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           trains = [];
           for (const p of park2(defs)) {
             if (classOf(p.d) === "rail") {
-              const [[ax, ay], [bx]] = map.track, line2 = new RailLine({ points: [[ax, ay], [bx, ay], [bx, ay + 2], [ax, ay + 2]], z: 0 });
-              const tr = new Train(line2, { ...p.d.handling, s: (ax + bx) / 2 + (p.d.handling.cars || 2) * ((p.d.handling.carLength || 84) + 6) / 2 - ax, id: p.d.id });
+              const [[ax, ay], [bx]] = map.track, line3 = new RailLine({ points: [[ax, ay], [bx, ay], [bx, ay + 2], [ax, ay + 2]], z: 0 });
+              const tr = new Train(line3, { ...p.d.handling, s: (ax + bx) / 2 + (p.d.handling.cars || 2) * ((p.d.handling.carLength || 84) + 6) / 2 - ax, id: p.d.id });
               trains.push({ tr, d: p.d });
               shown.push({ d: p.d, x: p.at[0], y: p.at[1], z: 0, train: tr });
               continue;
@@ -56169,15 +56385,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (sheet) return [];
           const s = shown[sel];
           if (!s) return ["GARAGE: NO VEHICLES"];
-          const d = s.d, m = modelOf(d), lines = [
+          const d = s.d, m = modelOf(d), lines2 = [
             `${d.name.toUpperCase()}  (${d.id})  ${classOf(d).toUpperCase()}  ${d.role.toUpperCase()}  MODEL ${m.name.toUpperCase()}${d.kit ? " + " + d.kit.toUpperCase() : ""}  ${sel + 1}/${shown.length}`,
             `SPEC ${Object.entries(d.spec).map(([k, v]) => k + " " + v).join("  ")}  HEALTH ${d.health}  SEATS ${d.seats || m.seats.length}`
           ];
           if (bench) {
             const b = bench.find((q) => q.id === d.id);
-            if (b) lines.push(b.checks.map((c) => (c.ok ? "" : "!") + c.check + " " + c.value).join("  "));
+            if (b) lines2.push(b.checks.map((c) => (c.ok ? "" : "!") + c.check + " " + c.value).join("  "));
           }
-          return lines;
+          return lines2;
         },
         snapshot() {
           const s = shown[sel];
@@ -56217,7 +56433,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var STATS = ["driving", "shooting", "stamina", "stealth", "strength"];
   var GANGS2 = ["saints", "rats", "gnomes", "monks", "volts", "velvet", "yacht"];
   var num = (v, d, lo = -Infinity, hi = Infinity) => typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
-  var str = (v, d) => typeof v === "string" ? v : d;
+  var str2 = (v, d) => typeof v === "string" ? v : d;
   var arr = (v, f = (x) => x) => Array.isArray(v) ? v.map(f).filter((x) => x !== void 0) : [];
   var obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
   function blankProtagonist() {
@@ -56254,10 +56470,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const weapons = ["fists", ...arr(q.weapons, (w12) => typeof w12 === "string" && w12 !== "fists" ? w12 : void 0)];
     return {
       pos,
-      map: str(q.map, b.map),
+      map: str2(q.map, b.map),
       outfit: num(q.outfit, 0, 0, 15) | 0,
       weapons,
-      current: str(q.current, "fists"),
+      current: str2(q.current, "fists"),
       ammo: Object.fromEntries(Object.entries(obj(q.ammo)).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [k, Math.max(0, v | 0)])),
       // (outfit: a character's own count checks it on load: a recipe adds looks)
       health: num(q.health, 100, 0, 100),
@@ -56272,13 +56488,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       ...b,
       schema: SCHEMA2,
       game: GAME_ID,
-      slot: str(d.slot, b.slot),
-      label: str(d.label, b.label),
-      district: str(d.district, b.district),
+      slot: str2(d.slot, b.slot),
+      label: str2(d.label, b.label),
+      district: str2(d.district, b.district),
       playtime: num(d.playtime, 0, 0),
       gameDay: num(d.gameDay, 0, 0) | 0,
       clock: num(d.clock, b.clock, 0, 24),
-      weather: str(d.weather, b.weather),
+      weather: str2(d.weather, b.weather),
       active: PROTAGONISTS.includes(d.active) ? d.active : b.active,
       protagonists: Object.fromEntries(PROTAGONISTS.map((k) => [k, normProtagonist(p[k])])),
       crewFund: num(d.crewFund, b.crewFund, 0) | 0,
@@ -56638,8 +56854,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return this.R.actors && this.R.active && this.R.actors.intentFor(v) || this.events.R.actors && this.events.active && this.events.R.actors.intentFor(v) || null;
     }
     /** a big-number pop: a title and a line, a few seconds */
-    pop(title, line2, color = "#ffe066") {
-      this.pops.push({ title, line: line2, color, t: 2.6 });
+    pop(title, line3, color = "#ffe066") {
+      this.pops.push({ title, line: line3, color, t: 2.6 });
       if (this.pops.length > 3) this.pops.shift();
     }
     // ---- the run's ends
@@ -57928,8 +58144,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         endMission: () => {
         }
       };
-      const subtitle = (P25, name, color, line2, y) => {
-        if (setting(game2, "subtitles", true)) drawSubtitle(P25, name, color, line2, y);
+      const subtitle = (P25, name, color, line3, y) => {
+        if (setting(game2, "subtitles", true)) drawSubtitle(P25, name, color, line3, y);
       };
       let gps = null;
       function gpsRoute(v) {
@@ -59411,9 +59627,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           wheel5.draw(P25);
         },
         hud() {
-          const spec = me.inv.spec(), rd = me.inv.rounds(), lines = [`${spec.name.toUpperCase()}  ${rd ? rd.mag + "/" + rd.total : ""}  KILLS ${combat.kills}  FIRE ${combat.fire ? combat.fire.count : 0}`];
-          if (bench) for (const b of bench) lines.push(`${b.weapon.toUpperCase().padEnd(10)} ${b.dps.toFixed(1).padStart(6)} DPS  SPEC ${b.spec.toFixed(1).padStart(6)}  ${(b.ratio * 100).toFixed(0)}%`);
-          return lines;
+          const spec = me.inv.spec(), rd = me.inv.rounds(), lines2 = [`${spec.name.toUpperCase()}  ${rd ? rd.mag + "/" + rd.total : ""}  KILLS ${combat.kills}  FIRE ${combat.fire ? combat.fire.count : 0}`];
+          if (bench) for (const b of bench) lines2.push(`${b.weapon.toUpperCase().padEnd(10)} ${b.dps.toFixed(1).padStart(6)} DPS  SPEC ${b.spec.toFixed(1).padStart(6)}  ${(b.ratio * 100).toFixed(0)}%`);
+          return lines2;
         },
         snapshot() {
           return { me: [me.x, me.y, me.z].map(Math.round), weapon: me.inv.current, kills: combat.kills, dummies: dummies.filter((d) => !d.dead).length };
@@ -60333,7 +60549,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             rec.frames++;
           }
           zone.draw(r7);
-          const d = stage2.depth, title = get("provingZones", id).title.toUpperCase(), lines = [
+          const d = stage2.depth, title = get("provingZones", id).title.toUpperCase(), lines2 = [
             `${title}  ${views.active.toUpperCase()}`,
             zone.uiHud ? `DRAW ${hud.draw.toFixed(1)}  UPD ${hud.update.toFixed(1)}  ITEMS ${d ? d.stats.items : st.items}` : `DRAW ${hud.draw.toFixed(1)} MS  UPDATE ${hud.update.toFixed(2)} MS  ${d ? `QUADS ${d.stats.quads}  ITEMS ${d.stats.items}` : `ITEMS ${st.items}`}`,
             // (the city zones' box is narrower)
@@ -60343,8 +60559,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             selftest.result = zone.selftest(selftest) || null;
             selftest.frame++;
           }
-          if (selftest) lines.push(selftest.result ? `SELF-TEST ${selftest.result.ok ? "PASSED" : "FAILED"}` : `SELF-TEST RUNNING (${selftest.frame})`);
-          const side = !!zone.uiHud, maxW = side ? Math.round(r7.bw * 0.44) : r7.bw - 8, rows = side ? lines.flatMap((s, i) => E.font.wrap(s, maxW - 8, {}).map((t) => [t, i])) : lines.map((s, i) => [s, i]);
+          if (selftest) lines2.push(selftest.result ? `SELF-TEST ${selftest.result.ok ? "PASSED" : "FAILED"}` : `SELF-TEST RUNNING (${selftest.frame})`);
+          const side = !!zone.uiHud, maxW = side ? Math.round(r7.bw * 0.44) : r7.bw - 8, rows = side ? lines2.flatMap((s, i) => E.font.wrap(s, maxW - 8, {}).map((t) => [t, i])) : lines2.map((s, i) => [s, i]);
           const bw = Math.min(maxW, Math.max(side ? 120 : 220, ...rows.map(([s]) => E.font.width(s) + 8))), bh = rows.length * 9 + 6, bx = side ? Math.round((r7.bw - bw) / 2) : 4, by3 = side ? r7.bh - bh - Math.round(r7.bh * 0.13) : 4;
           r7.overlay((g) => {
             E.ui.box(g, bx, by3, bw, bh, { alpha: 0.75 });

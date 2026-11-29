@@ -2565,3 +2565,36 @@ and where it landed.
   in `tests/sim/hub-round.test.mjs`, and 52in1's harness in moments at 1 and 2 players and with the host leaving in
   `npm test`; `test:full` plays every moment once through the harness and on seeds 1-3 through the mission bot.
 - **Answered:** the plan's calls, with the moment shape and the list above. **Landed in:** U5.
+
+## D59 · 2026-11-29 · U6: every word a line, resolved where it is drawn
+- **Asked:** `PLAN-52IN1.md` U6, section 3.4, LNG-1 to LNG-7 (AI Hub Languages v1, *Building*).
+- **Decided** (from a read-only design pass: five maps of the engine's language API, MOTOR's drawing, the content's
+  and MOTOR's words and the saves; three designs judged and merged, kept in the session's notes):
+  - **The rule:** the simulation holds ids, values and Lines (`{ line, vars }`, frozen plain data from MOTOR's
+    `src/motor/text/lines.js`), never translated text; a Line becomes text only where it is drawn (MOTOR's pen and
+    screens call `str()`) or sent to the hub, through `E.t` with its English as the fallback. The mission bot and the
+    attract director key on `lineKey()` (a string's key is the string, a Line's its id and values), so a language can
+    never steer the simulation; `tests/sim/lang-hash.test.mjs` plays the bot's scenarios in the three test languages
+    against the English hash ledger.
+  - **Where the words live:** a `*.lines.json` beside each module that shows them (`{ lines, notes, max, names, brief }`),
+    imported and registered by it (`lines(json, prefix)` returns `T(local, vars)`); the build writes the page's
+    `game-lines` block from the same files, the kits' files and the page's engine's own 260 lines. Headless, MOTOR loads
+    the registry into the engine itself, in the language `?lang=` asks.
+  - **The Critical rule** lives in `str()`: an empty, broken or missing translation, a dropped tag or a blank left open
+    shows the English (MOTOR's own filler, which a test holds equal to `E.t`'s English); an id no file gives shows the id.
+  - **Tags:** MOTOR's prompt tokens (`{onFoot:interact}`) pass through `E.t` and the test languages untouched (the engine
+    leaves anything in braces), and MOTOR draws them as glyphs; lines move to the spec's `{key:<context>_<action>}` by the
+    end of U6, which MOTOR's prompt parser learns.
+  - **Developer text** (the Proving Ground, the dev menu and overlays, the tuning knobs, the Source Information and
+    engine analysis) goes under `dev.` ids, which the translation step skips; the knobs register theirs from their
+    own declarations.
+  - **Kept out of the lines:** fields never drawn (a vehicle's `about`, the crew's `bio`, `role` and `outfitNames`, the
+    street names), validators, logs and thrown errors, and the hub's own tags (it translates its card itself). The L
+    stations keep their English names as identities (the transit compares them) and show a line.
+  - **Open calls taken as recommended:** the engine's boot and failure words that are not lines are reported in
+    FEEDBACK-FOR-ENGINE rather than patched; the engine's 260 lines are all merged (pruning them waits on LNG-7's
+    measure); shop signs and billboards become lines, their brands in `names`; right to left mirrors text boxes,
+    menus, prompts, subtitles, the phone and the map legend, never the world or the HUD's places.
+  - **English stays as it was:** the English ledger (`tests/e2e/en-ledger.mjs`: every word the UI audit's pad walk draws,
+    with its width and scale) and the hash ledger (`tests/sim/hash-ledger.test.mjs`) are held through every step.
+- **Answered:** the plan's calls, and the design's open questions as above. **Landed in:** U6.

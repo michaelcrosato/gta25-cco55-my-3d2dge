@@ -10,6 +10,7 @@
 //   - Tabs: L1/R1 (Q/E) between them, the mouse on their labels;
 //   - Cards: big cards in a grid, six a page at most (stats, save slots).
 import { E } from '../engine.js';
+import { str } from '../text/lines.js';
 import { drawPrompt, promptWidth, parsePrompt, deviceOf } from '../input/prompts.js';
 
 /** the kit's colours */
@@ -46,6 +47,7 @@ export class Pen {
   /** text at (x, y) (its top left; align 'center' or 'right' moves it); o: { scale, align, wrap, outline, shadow, plate
    *  (a dark plate behind it: true, or its colour) } */
   text(s, x, y, color = UI.ink, o = {}) {
+    s = str(s);   // (a Line in the player's language: U6)
     const scale = o.scale || 1, t = textImage(String(s), color, { outline: o.outline === undefined ? UI.outline : o.outline, shadow: o.shadow, scale, align: o.align, wrap: o.wrap }), r = t.r;
     const w = r ? r.w : E.font.width(String(s), { scale }), h = r ? r.h : 7 * scale, x0 = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
     if (o.plate) { this.g.fillStyle = o.plate === true ? 'rgba(5,3,12,.55)' : o.plate; this.g.fillRect(Math.round(x0) - 3, Math.round(y) - 2, Math.round(w) + 6, Math.round(h) + 4); }
@@ -53,17 +55,18 @@ export class Pen {
     this.rec.text(String(s), Math.round(x0), y, w, h, scale, 'normal');
     return { w, h };
   }
-  width(s, scale = 1) { return E.font.width(String(s), { scale }); }
+  width(s, scale = 1) { return E.font.width(str(s), { scale }); }
   /** big logo letters (E.font.title) */
-  title(s, x, y, o = {}) { E.font.title(this.g, s, x, y, o); const sc = o.scale || 2, w = E.font.width(s, { scale: sc }); this.rec.text(s, Math.round(o.align === 'center' ? x - w / 2 : x), y, w, 7 * sc, sc, 'title'); }
+  title(s, x, y, o = {}) { s = str(s); E.font.title(this.g, s, x, y, o); const sc = o.scale || 2, w = E.font.width(s, { scale: sc }); this.rec.text(s, Math.round(o.align === 'center' ? x - w / 2 : x), y, w, 7 * sc, sc, 'title'); }
   /** a prompt with glyph tokens ("{menu:confirm} SELECT"): the player's own buttons; o: { align, color } */
   prompt(s, x, y, o = {}) {
+    s = str(s);
     const w = drawPrompt(this.g, s, x, y, this.B, this.input, { align: o.align, color: o.color || UI.dim, shadow: o.shadow });
     const { device } = deviceOf(this.input), parts = parsePrompt(s, this.B, device), bad = parts.filter(p => p.text === '?').length;
     this.rec.prompt(s, Math.round(o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x), y - 2, w, 11, bad);
     return w;
   }
-  promptWidth(s) { return promptWidth(s, this.B, this.input); }
+  promptWidth(s) { return promptWidth(str(s), this.B, this.input); }
   /** a prompt with a hold ring before it: how far a held button has got (t, 0..1), filling clockwise from the top */
   holdPrompt(s, x, y, t, o = {}) {
     const w = this.promptWidth(s), x0 = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x, cx = Math.round(x0 - 10), cy = y + 3, g = this.g, f = Math.max(0, Math.min(1, t));
@@ -86,7 +89,7 @@ export class Pen {
   }
   /** the button legend at the foot of a panel (centred); wider than w, on two lines (the first one a line above) */
   legend(s, cx, y, w = Infinity) {
-    const o = { align: 'center', color: UI.dim };
+    s = str(s); const o = { align: 'center', color: UI.dim };
     if (this.promptWidth(s) <= w) return this.prompt(s, cx, y, o);
     const [a, b] = splitLegend(this, s); this.prompt(a, cx, y - LEGEND_LINE, o); return this.prompt(b, cx, y, o);
   }

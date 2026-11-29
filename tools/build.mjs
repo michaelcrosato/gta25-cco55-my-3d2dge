@@ -84,7 +84,10 @@ const kitPlugin = () => ({
   name: 'kit',
   setup(b) {
     b.onResolve({ filter: /^virtual:kit\// }, a => ({ path: a.path.slice('virtual:kit/'.length), namespace: 'kit' }));
-    b.onLoad({ filter: /.*/, namespace: 'kit' }, a => ({ contents: 'export default ' + JSON.stringify(readFileSync(join(ROOT, 'vendor/my-3d2dge/reference', a.path + '.js'), 'utf8')) + ';', loader: 'js' }));
+    // (a kit's slice as text; its lines, 'virtual:kit/<file>.lines', as their JSON: the content registers them, U6)
+    b.onLoad({ filter: /.*/, namespace: 'kit' }, a => (a.path.endsWith('.lines')
+      ? { contents: readFileSync(join(ROOT, 'vendor/my-3d2dge/reference', a.path + '.json'), 'utf8'), loader: 'json' }
+      : { contents: 'export default ' + JSON.stringify(readFileSync(join(ROOT, 'vendor/my-3d2dge/reference', a.path + '.js'), 'utf8')) + ';', loader: 'js' }));
   },
 });
 

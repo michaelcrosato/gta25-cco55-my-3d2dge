@@ -1,0 +1,107 @@
+// MOTOR's lines (AI Hub Languages v1; PLAN-52IN1.md 3.4, LNG-1; D59): every word a player reads is a line, an id with
+// its English, kept in a *.lines.json beside the module that shows it ({ lines, notes, max, names, brief }). The module
+// imports its file and registers it: `const T = lines(L, 'mission.h1')`, then T('call.1') is the Line
+// { line: 'mission.h1.call.1', vars } it shows. A Line is plain, frozen data (the simulation may hold it: a save, a
+// copy, a hash never see a sentence); it becomes text only where it is drawn or sent (str(), U6's resolver), through
+// E.t, with its English as the fallback. The build writes the page's game-lines block from the same files and the
+// engine's own lines (tools/build.mjs); headless, MOTOR loads the registry into the engine itself (createApp).
+//   import L from './h1-getaway.lines.json';  const T = lines(L, 'mission.h1');  m.say([T('call.1'), T('call.2')])
+import { E } from '../engine.js';
+
+/** an id as the hub's spec gives it */
+export const ID = /^[a-z0-9_]+(\.[a-z0-9_]+)*$/;
+const REG = new Map(), MAX = new Map(), FROM = new Map();
+const isPlural = v => !!v && typeof v === 'object' && !Array.isArray(v) && typeof v.other === 'string' && Object.values(v).every(s => typeof s === 'string');
+
+/** a line to show: { line: id, vars } (frozen; vars may hold numbers, strings or other Lines) */
+export function line(id, vars) {
+  if (typeof id !== 'string' || !ID.test(id)) throw new Error(`MOTOR: "${id}" is not a line id`);
+  return Object.freeze(vars ? { line: id, vars: Object.freeze({ ...vars }) } : { line: id });
+}
+/** a Line, frozen or cloned (a save's, a copy's) */
+export const isLine = x => !!x && typeof x === 'object' && typeof x.line === 'string' && ID.test(x.line);
+/** register a module's lines file (its imported JSON) under its prefix (every id in it starts with prefix + '.'); returns
+ *  T(local, vars): the Line prefix.local. An id given twice with other words, a bad id or a line that is neither text nor
+ *  plural forms with an other, throws as the module loads */
+export function lines(json, prefix, from = prefix) {
+  if (!ID.test(prefix)) throw new Error(`MOTOR: "${prefix}" is not a lines prefix`);
+  for (const [id, v] of Object.entries((json && json.lines) || {})) {
+    if (!ID.test(id) || !id.startsWith(prefix + '.')) throw new Error(`MOTOR: ${from}: line "${id}" is not under "${prefix}."`);
+    if (!(typeof v === 'string' && v !== '') && !isPlural(v)) throw new Error(`MOTOR: ${from}: line "${id}" is neither text nor plural forms with an other`);
+    if (REG.has(id) && JSON.stringify(REG.get(id)) !== JSON.stringify(v)) throw new Error(`MOTOR: line "${id}" is given by ${FROM.get(id)} and ${from}, differently`);
+    REG.set(id, v); FROM.set(id, from);
+  }
+  for (const [id, n] of Object.entries((json && json.max) || {})) if (REG.has(id)) MAX.set(id, n);
+  return (local, vars) => line(prefix + '.' + local, vars);
+}
+/** a line's English (the registry's), or undefined */
+export const english = id => REG.get(id);
+/** every registered id, sorted */
+export const lineIds = () => [...REG.keys()].sort();
+/** a stable key for what is shown: a string as it is; a Line as its id and its values (nested Lines by their ids) */
+export function lineKey(x) {
+  if (!isLine(x)) return typeof x === 'string' ? x : String(x);
+  if (!x.vars) return x.line;
+  const v = Object.keys(x.vars).sort().map(k => [k, isLine(x.vars[k]) ? lineKey(x.vars[k]) : x.vars[k]]);
+  return x.line + '|' + JSON.stringify(v);
+}
+/** the registry as a game-lines object ({ version, language, lines, max }), ids sorted: what MOTOR loads into the engine
+ *  headless (the page's block, written by the build, carries the notes, names and brief too) */
+export function linesBlock() {
+  const lines = {}, max = {};
+  for (const id of lineIds()) { lines[id] = REG.get(id); if (MAX.has(id)) max[id] = MAX.get(id); }
+  return { version: 1, language: 'en', lines, max };
+}
+/** headless (no page to read a block from), the registry into the engine, in the language the address asks (?lang=):
+ *  the same E.t a page has, its test languages included */
+export function loadLinesHeadless(lang = null) {
+  if (typeof document !== 'undefined' || !E.lang || !E.lang.load) return false;
+  E.lang.load({ lines: linesBlock(), lang: lang || null });
+  return true;
+}
+
+// ---- the resolver (P3): a Line becomes text only here, where it is drawn or sent
+let depth = 0;
+/** inside str(): the engine's {key:action} tags are left for MOTOR's prompt drawing (E.lang.control answers null) */
+export const resolving = () => depth > 0;
+const TAGS = s => (String(s).match(/\{[^{}]*\}/g) || []).filter(t => t.includes(':')).sort().join('\u0001');
+/** the English of a line, its blanks filled (Intl 'en', the English plural rules), its tags kept: the Critical fallback */
+export function fillEnglish(id, vars = {}) {
+  let en = REG.has(id) ? REG.get(id) : undefined;
+  if (en === undefined) return String(id);
+  if (typeof en === 'object') { const n = typeof vars.count === 'number' ? vars.count : 0; en = (n === 0 && en.zero) || en[new Intl.PluralRules('en').select(n)] || en.other; }
+  const nf = new Intl.NumberFormat('en');
+  return String(en).replace(/\{(\w+)\}/g, (tag, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? (typeof vars[k] === 'number' ? nf.format(vars[k]) : String(vars[k])) : tag));
+}
+/** what x shows, in the player's language: a string as it is, a number as written, a Line through E.t with its English
+ *  as the fallback (its nested Lines first). Critical (AI Hub Languages v1): an empty result, a tag the English keeps
+ *  but the result lost, or a blank the English fills left open, shows the English */
+export function str(x) {
+  if (x === null || x === undefined) return '';
+  if (typeof x === 'string') return x;
+  if (!isLine(x)) return String(x);
+  const vars = {};
+  if (x.vars) for (const [k, v] of Object.entries(x.vars)) vars[k] = isLine(v) ? str(v) : v;
+  const en = REG.get(x.line);
+  let out;
+  depth++;
+  try { out = E.t(x.line, vars, en); } catch (e) { out = null; } finally { depth--; }
+  if (en === undefined) return typeof out === 'string' && out ? out : x.line;
+  const english = fillEnglish(x.line, vars), open = s => (String(s).match(/\{\w+\}/g) || []).length;
+  if (typeof out !== 'string' || !out.trim() || out === x.line || TAGS(out) !== TAGS(english) || open(out) > open(english)) return english;
+  return out;
+}
+/** capitals in the player's language, outside {tags} (a tag names an action, never a word) */
+export function up(x) { return str(x).split(/(\{[^{}]*\})/).map((p, i) => (i % 2 ? p : (E.lang && E.lang.upper ? E.lang.upper(p) : p.toUpperCase()))).join(''); }
+/** at most n UTF-16 units, cut at a whole letter, never inside a bidi isolate left open (the hub's 24- and 16-unit labels) */
+export function fit(x, n) {
+  const s = str(x); if (s.length <= n) return s;
+  const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map(g => g.segment) : [...s];
+  let out = '', open = 0;
+  for (const g of seg) {   // (each letter whole; what it leaves open closed within n)
+    const o = open + (g.match(/\u2068/g) || []).length - (g.match(/\u2069/g) || []).length;
+    if (out.length + g.length + Math.max(0, o) > n) break;
+    out += g; open = o;
+  }
+  return out + '\u2069'.repeat(Math.max(0, open));
+}

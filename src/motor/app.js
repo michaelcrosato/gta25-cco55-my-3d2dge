@@ -17,8 +17,10 @@ import { Screens } from './ui/screens.js';
 import { Pen } from './ui/tenfoot.js';
 import { defineSettings } from './ui/settings.js';
 import { dualSenseFor } from './input/hub-dualsense.js';
+import { loadLinesHeadless } from './text/lines.js';
 
 export function createApp({ game, links }) {
+  loadLinesHeadless(links.query.get('lang'));   // (headless, the lines into the engine in the language asked: a page reads its own block)
   const views = new ViewManager(game), bindings = Bindings.load(game.input), activity = new Activity(game.input);
   const seed = +(links.query.get('seed') || 1) >>> 0;
   RNG.seed(seed); syncMouseButtons(game);

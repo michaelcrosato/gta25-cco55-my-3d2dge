@@ -12,6 +12,9 @@
 // and the list), draw(P) (all of it, its own way), enter(), exit() }.
 //   const S = new Screens({ app, layer });  S.open(screen) · S.back() · S.closeAll() · each step S.update(dt) · each frame S.draw(P)
 import { BUS } from '../core/bus.js';
+import { str, isLine } from '../text/lines.js';
+/** a line of words: text, or a Line to show in the player's language (U6) */
+const isText = l => typeof l === 'string' || isLine(l);
 import { UI, ROW, LEGEND_LINE } from './tenfoot.js';
 
 const SOUND = { move: 'select', confirm: 'confirm', back: 'cancel', error: 'bump' };
@@ -69,7 +72,7 @@ export class Screens {
 export function drawScreen(P, s, live = true) {
   if (!s.full && s.shade !== false) P.shade(.62);
   const [sx0, sy0, sx1, sy1] = P.safe, maxW = sx1 - sx0, w = Math.min(maxW, s.w || 320), x = Math.round(P.W / 2 - w / 2);
-  const info = (s.info || []).flatMap(l => (typeof l === 'string' ? wrapLines(P, l, w - 24) : [l])), lh = l => (typeof l === 'string' || !l.scale ? 10 : 10 * l.scale + 4), infoH = info.reduce((a, l) => a + lh(l), 0);
+  const info = (s.info || []).flatMap(l => (isText(l) ? wrapLines(P, str(l), w - 24) : [l])), lh = l => (typeof l === 'string' || !l.scale ? 10 : 10 * l.scale + 4), infoH = info.reduce((a, l) => a + lh(l), 0);
   // (the legend wider than the panel: two lines, and the panel a line taller; a body that fills the screen reads
   // P.legendExtra to leave it room)
   const legend = s.legend || (s.list || s.cards ? '{menu:confirm} SELECT   {menu:back} BACK' : '{menu:back} BACK'), legW = w - 16; P.legendExtra = P.promptWidth(legend) > legW ? LEGEND_LINE : 0;
@@ -98,7 +101,7 @@ export function drawScreen(P, s, live = true) {
   let yy = y + (s.title ? 30 : 8);
   if (s.tabs) { s.tabs.draw(P, P.W / 2, yy); yy += 22; }
   for (const l of info) {   // (a line with glyph tokens shows the player's own buttons; { text, color, scale }: a big one)
-    const t = typeof l === 'string' ? l : l.text, c = typeof l === 'string' ? UI.dim : l.color || UI.dim;
+    const t = isText(l) ? str(l) : str(l.text), c = isText(l) ? UI.dim : l.color || UI.dim;
     if (TOKEN.test(t)) P.prompt(t, P.W / 2, yy, { align: 'center', color: c }); else P.text(t, P.W / 2, yy, c, { align: 'center', scale: (typeof l === 'object' && l.scale) || 1 });
     yy += lh(l);
   }
