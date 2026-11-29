@@ -2524,6 +2524,8 @@ and where it landed.
   `latency=150&jitter=50&loss=5`, and the host leaving: every check passes). The catalogue gate's owed `hub:session`
   is gone.
 - **Answered:** the plan's calls; the howto as above. **Landed in:** U4.
+- **Amended** after U4's review: the howto (and `hub:controls`) now say `mouse or L2+right stick to aim` (79): a session
+  starts on the default scheme, MODERN, where the right stick turns the camera and aims only while L2 is held.
 
 ## D58 · 2026-11-29 · U5: moments, ten stretches of the game, each played as it is
 - **Asked:** `PLAN-52IN1.md` U5: SES-8 and SES-9 for moments (AI Hub Session Protocol v1, *Moments*): at least eight

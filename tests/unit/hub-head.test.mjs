@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from '../../tools/build.mjs';
 import { HUB } from '../../src/about.js';
+import { engineGlobal } from '../harness.mjs';
 
 const html = await page(), cat = readFileSync(new URL('../../vendor/52in1-hub/catalogue.md', import.meta.url), 'utf8');
 const ticks = s => [...s.matchAll(/`([^`]+)`/g)].map(m => m[1]);
@@ -48,4 +49,13 @@ test('52in1\'s client is pasted byte for byte as the first script, right after <
   assert.equal(html.indexOf('<script'), at + '<meta charset="utf-8">\n'.length, 'the first script');
   const body = html.slice(at + open.length, html.indexOf('\n</script>', at + open.length));
   assert.ok(body === client, 'unmodified: ' + body.length + ' of ' + client.length + ' bytes alike');
+});
+test('the card and the controls name the pad\'s aim as the default scheme binds it (a session starts on the defaults: its storage is empty)', async () => {
+  engineGlobal(); const { SCHEMES, DEFAULT_SCHEME } = await import('../../src/motor/input/bindings.js');
+  const S = SCHEMES[DEFAULT_SCHEME], held = S.stickAim && S.stickAim.onFoot, NAMES = ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2'];
+  const pad = held ? S.map.onFoot[held].find(c => /^Pad\d+$/.test(c)) : null, button = pad ? NAMES[+pad.slice(3)] : null;
+  for (const [what, text] of [['hub:session-howto', HUB.session.howto], ['hub:controls', HUB.controls]]) {
+    if (button) assert.ok(text.includes(button + '+right stick to aim'), `${what}: the right stick aims only with ${button} held: "${text}"`);
+    else assert.ok(text.includes('right stick to aim'), what);
+  }
 });
