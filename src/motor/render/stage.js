@@ -37,7 +37,9 @@ knob('Camera', 'freeTurn', 'Free camera turn', 180, 45, 360, 15, 'Degrees a seco
 knob('Camera', 'freeTilt', 'Free camera tilt', 40, 10, 120, 5, 'Degrees a second the free camera tilts with the stick pushed all the way up or down');
 knob('Graphics', 'lightRes', 'Light field coarseness', 2, 1, 4, 1, 'ISO lighting works the light out every n buffer pixels and scales it up smoothly (GTM-PATCH 7): 1 is per pixel, 2 a quarter of the work');
 
-const CROWD = { outline: false, rim: false }, XRAY = { xray: true };
+// (XRAY: the hidden part's tint without a ring round it, as the game was drawn: my-3D2dge v0.108's default
+// r.xrayOutline drew one, the body tinted and copied five more times a frame, about 3% of the ISO gate: U1, D54)
+const CROWD = { outline: false, rim: false }, XRAY = { xray: { outline: null } };
 const SMALL = .7;   // a crowd body drawn smaller than this (its view's scale): redrawn half as often
 const FAR_BODY = 160;   // (world units, |dx| + |dy| from the focus: a crowd body farther off redraws two thirds as often)
 const KEPT_MAX = 60;   // a kept shape whose reach is more pixels than this on screen (near a depth view's camera) is drawn, not kept

@@ -18791,7 +18791,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   knob("Camera", "freeTilt", "Free camera tilt", 40, 10, 120, 5, "Degrees a second the free camera tilts with the stick pushed all the way up or down");
   knob("Graphics", "lightRes", "Light field coarseness", 2, 1, 4, 1, "ISO lighting works the light out every n buffer pixels and scales it up smoothly (GTM-PATCH 7): 1 is per pixel, 2 a quarter of the work");
   var CROWD = { outline: false, rim: false };
-  var XRAY = { xray: true };
+  var XRAY = { xray: { outline: null } };
   var SMALL = 0.7;
   var FAR_BODY = 160;
   var KEPT_MAX = 60;

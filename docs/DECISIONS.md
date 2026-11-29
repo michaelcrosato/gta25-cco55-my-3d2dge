@@ -2422,7 +2422,11 @@ and where it landed.
     headless loader (`MODULES` in `tools/build.mjs`). `engine/modules/dualsense.js` is vendored for U3.
   - **The look kept first:** the city's maps keep the wall light the game was drawn with
     (`light: E.V3.norm([-.6, -.8, 0])`; v0.57.0 made the default view-relative); a Humanoid rig gets a seed from its
-    PedRig's phase, so its blinks never draw from `Math.random` (v0.89.0's own stream).
+    PedRig's phase, so its blinks never draw from `Math.random` (v0.89.0's own stream). Amended 2026-11-29 (U1's
+    perf gate): the player's x-ray in ISO keeps its tint without a ring round it (`XRAY = { xray: { outline: null } }`
+    in `src/motor/render/stage.js`): v0.108's default `r.xrayOutline` drew one unasked, the body tinted and copied five
+    more times a frame (about 3% of the ISO gate, 10.42 ms against its 10.4); the hidden part's 45% see-through tint
+    (v0.108's, for the checker) stays: it costs the same.
   - **Pad timing:** MOTOR reads the pads through patch 4's raw state, so v0.107.0's quarter-second hold on Create and
     v0.87.0's Options-under-Create rule don't reach its controls; U2 puts the hub's chord rule into MOTOR's bindings.
 - **Proved** by `tests/unit/engine-patches.test.mjs` (16 tests, moved to the public names: `isFront`,

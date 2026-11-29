@@ -120,3 +120,17 @@ test('a glow\'s halo is cut where the wall in front of it tops out (ISO): hidden
   // and _hidden (a wet street's reflection asks it) agrees with the point's own column
   for (const [d, v] of [hid, cut, clear]) assert.equal(st._hidden(r, 20 * T - d, 22 * T - d, 6), v <= 0, `at ${d}: hidden ${v <= 0}`);
 });
+test('the player\'s x-ray in ISO is the hidden part\'s tint alone, no ring round it: my-3D2dge v0.108\'s default r.xrayOutline copied the body five more times a frame, 3% of the ISO gate (U1, D54)', async () => {
+  const { Stage } = await import('../../src/motor/render/stage.js');
+  const game = new E.Game({ view: 'iso', draw: true, res: 'ps1' });   // (headless, drawn on the engine's stand-in canvases)
+  const st = Object.create(Stage.prototype); Object.defineProperty(st, 'depth', { value: null }); st.focus = null;
+  const onto = { tint: 0, ring: 0 };
+  game.start({ update() {}, draw(r) {
+    st.r = r; r._xG.drawImage = () => { onto.tint++; }; r._xoG.drawImage = () => { onto.ring++; };   // (the x-ray's layers: the hidden part's tint, the ring round it)
+    const [x, y] = r.view.toGround(r.ix + r.bw / 2, r.iy + r.bh / 2);
+    st.actor(x, y, 0, (g, ox, oy) => { g.fillStyle = '#ff0000'; g.fillRect(ox - 4, oy - 20, 8, 20); }, { xray: true });   // (as the play scene draws the player)
+  } });
+  game.advance(1 / 60);
+  assert.ok(onto.tint > 0, 'the x-ray is on: the hidden part is tinted');
+  assert.equal(onto.ring, 0, 'and nothing is drawn into the ring\'s layer');
+});
