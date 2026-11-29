@@ -135,3 +135,28 @@ test('after the hub\'s end the game takes no input and its sound stops: the scre
   assert.equal(game.scene.pausable, false, 'the engine\'s auto-pause has nothing to open'); assert.equal(game.scene.openPause('focus'), false, 'nor the pause');
   game.dispose && game.dispose();
 });
+
+test('a Rampage finished reports its time beside its count (finishers rank first, quickest first); one ended early reports the seconds its clock had left', async () => {
+  // finished (the bot, Boom Gangs on this seed): { time, score }, the time the hub's
+  const H = fakeHub({ seed: 7 }), { game, gtm } = await inRound(H, { bot: '1' }), R = gtm.career.R;
+  let ms = 0; H.time = () => ms; for (let t = 0; t < 150 && !H.count('result'); t += .25) { game.advance(.25); ms += 250; }
+  const res = H.calls.find(c => c[0] === 'result')[1];
+  assert.equal(R.id, 'mayhem_boom_gangs'); assert.equal(res.score, R.data.need, 'it finished');
+  assert.ok(res.time > 0 && res.time <= ms, 'with its time, so the quickest ranks first: ' + JSON.stringify(res));
+  game.dispose && game.dispose();
+  // the hub's time-up while its clock still runs: no time, and the seconds it had left
+  const I = fakeHub({ seed: 7 }), b = await inRound(I); I.clock = 0; b.game.advance(12); I.fire('time-up', { graceMs: 3000 });
+  const r2 = I.calls.find(c => c[0] === 'result')[1];
+  assert.equal(r2.time, undefined, 'no time: it did not finish'); assert.ok(r2.stats['Seconds left'] > 90, 'the seconds its clock had left: ' + JSON.stringify(r2.stats));
+  b.game.dispose && b.game.dispose();
+});
+test('a Rampage\'s last kill counts when the player goes down in the same step (the job fails before its count is read)', async () => {
+  const H = fakeHub({ seed: 1 }), { game, gtm } = await inRound(H), R = gtm.career.R;   // (Zap Rats on this seed)
+  H.clock = 0; game.advance(7);
+  assert.equal(R.id, 'mayhem_zap_rats'); assert.equal(R.data.count, 0);
+  const rat = R.m.tagged('rat').find(a => !a.dead); rat.vitals.health = 0; rat.vitals.dead = true; gtm.crew.ped.vitals.health = 0; gtm.crew.ped.vitals.dead = true;   // (a zap and a hit in one step)
+  game.advance(1 / 60);
+  assert.equal(R.state, 'failed'); const res = H.calls.find(c => c[0] === 'result');
+  assert.ok(res, 'reported'); assert.equal(res[1].score, 1, 'the rat counted: ' + JSON.stringify(res[1]));
+  game.dispose && game.dispose();
+});

@@ -55,7 +55,8 @@ function rampage(id, S) {
       *run(m) {
         yield m.say(S.lines, SKULL);
         const T = m.timer(S.secs, { label: `${S.label} 0/${S.need}` });
-        const count = Object.assign(m.waitUntil(mm => { const n = Math.min(S.need, S.count(mm)); mm.data.count = n; T.label = `${S.label} ${n}/${S.need}`; return n >= S.need; }), {
+        // (the count and the clock's seconds left kept each step: what a 52in1 round reports, however it ends)
+        const count = Object.assign(m.waitUntil(mm => { const n = Math.min(S.need, S.count(mm)); mm.data.count = n; mm.data.left = T.left; T.label = `${S.label} ${n}/${S.need}`; return n >= S.need; }), {
           nav: mm => { const P = mm.mover; let b = null, bd = 1e9; for (const a of mm.tagged(S.tag)) { if (a.dead || a.wrecked || (a.damage && a.damage.burning)) continue; const d = Math.hypot(a.x - P.x, a.y - P.y); if (d < bd) { bd = d; b = a; } } return b; },
           start: mm => { mm.objective(S.text, { hint: { kind: 'kill', targets: S.tag } }); for (const a of mm.tagged(S.tag)) mm.marker(a, { color: '#ff3a3a', ring: false }); },
         });

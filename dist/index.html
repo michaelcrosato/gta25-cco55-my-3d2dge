@@ -46517,6 +46517,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const count8 = Object.assign(m.waitUntil((mm) => {
             const n = Math.min(S11.need, S11.count(mm));
             mm.data.count = n;
+            mm.data.left = T33.left;
             T33.label = `${S11.label} ${n}/${S11.need}`;
             return n >= S11.need;
           }), {
@@ -59868,6 +59869,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   // src/game/rounds/rampage.js
   var mayhems = () => all("activities").filter((a) => a.kind === "mayhem").map((a) => a.id).sort();
   var counted = (R9) => R9 && R9.data || {};
+  var countOf2 = (R9) => {
+    const d = counted(R9), S11 = R9 && RAMPAGES[R9.id], live = S11 && R9.m ? Math.min(S11.need, S11.count(R9.m)) : 0;
+    return Math.max(d.count || 0, live);
+  };
   def("rounds", "rampage", {
     mode: "parallel",
     pick: (rng) => {
@@ -59875,12 +59880,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return { route: ["mission", ids[Math.min(ids.length - 1, Math.floor(rng() * ids.length))], "rampage"], level: 1 };
     },
     progress: (R9) => {
-      const d = counted(R9), n = d.count || 0;
+      const d = counted(R9), n = countOf2(R9);
       return { score: n, label: d.label ? `${d.label} ${n}/${d.need}` : String(n) };
     },
-    result: (R9) => {
-      const d = counted(R9);
-      return { score: d.count || 0, stats: d.label ? { [d.label.slice(0, 16)]: d.count || 0, "Seconds left": Math.max(0, Math.round(d.left || 0)) } : {} };
+    // (finished: its time beside its count, so the finishers rank first, the quickest first; AI Hub Session Protocol v1)
+    result: (R9, o = {}) => {
+      const d = counted(R9), n = countOf2(R9), done2 = !!d.need && n >= d.need && !o.timeUp && o.time > 0;
+      return { ...done2 ? { time: Math.round(o.time) } : {}, score: n, stats: d.label ? { [d.label.slice(0, 16)]: n, "Seconds left": Math.max(0, Math.round(d.left || 0)) } : {} };
     }
   });
 
