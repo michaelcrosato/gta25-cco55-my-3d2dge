@@ -21911,6 +21911,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.ended = null;
       this.left = [];
       this.reported = null;
+      this.failed = null;
       this._ready = false;
       this._off = [];
       this.onTimeUp = null;
@@ -21955,9 +21956,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     rng(label2) {
       return this.hub.rng(label2);
     }
-    /** the game has loaded and the round can start: once, with no key press (the players answer the hub's card) */
+    /** the game has loaded and the round can start: once, with no key press (the players answer the hub's card); never
+     *  after a fail */
     ready() {
-      if (!this._ready) {
+      if (!this._ready && !this.failed) {
         this._ready = true;
         this.hub.ready();
       }
@@ -21970,9 +21972,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     get playing() {
       return this.time() >= 0 && !this.ended;
     }
-    /** the round is over for this copy: reported, or ended by the hub */
+    /** the round is over for this copy: reported, ended by the hub, or failed (this browser can't run it) */
     get over() {
-      return !!this.reported || !!this.ended;
+      return !!this.reported || !!this.ended || !!this.failed;
     }
     /** the player's standing (higher is ahead), with a short label for the hub's scoreboard */
     progress(score, label2) {
@@ -21980,14 +21982,18 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** the player's round is over: once ({ score } or { time }, or { won, time } in a moment; stats, awards) */
     result(o) {
-      if (this.reported || this.ended) return false;
+      if (this.over) return false;
       this.reported = o;
       this.hub.result(o);
       return true;
     }
-    /** this browser can't run the game */
+    /** this browser can't run the game: once (the hub counts it as the player leaving, or voids a shared world's round),
+     *  and nothing is sent after it; nothing once the hub's end has come either (the end is a round's last message) */
     fail(message) {
-      this.hub.fail(String(message));
+      if (this.failed || this.ended) return false;
+      this.failed = { message: String(message) };
+      this.hub.fail(this.failed.message);
+      return true;
     }
     dispose() {
       for (const f of this._off) if (typeof f === "function") f();

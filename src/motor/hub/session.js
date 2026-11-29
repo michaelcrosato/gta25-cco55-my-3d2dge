@@ -3,8 +3,8 @@
 // over it, generic (no city or job of the game's in it): it connects with the online modes the game offers, hands the
 // game the round's welcome (its mode, its moment, its seed), says whether play has begun (the hub's clock: negative in
 // the countdown), and reports through the client, which sends progress about once a second and one result, and nothing
-// after the end. Outside a session (no AIHub, AIHub.active false, or connect() answering null) none of this runs, and the
-// game is as it was.
+// after the end, nor after a fail (once: this browser can't run the game). Outside a session (no AIHub, AIHub.active
+// false, or connect() answering null) none of this runs, and the game is as it was.
 //   const S = HubSession.open({ modes: ['parallel', 'moments'], seats: [1, 4] });
 //   if (S && await S.connect()) { RNG.seed(S.seed); ...set the round up...; S.ready(); each step: if (S.playing) ...; S.progress(n, 'label'); S.result({ score }) }
 
@@ -18,7 +18,7 @@ export class HubSession {
   /** hub: the client (window.AIHub); o: { modes (the online modes the game offers), seats ([min, max]) } */
   constructor(hub, o = {}) {
     this.hub = hub; this.modes = o.modes || ['parallel']; this.seats = o.seats || [1, 4];
-    this.info = null; this.timeUp = null; this.ended = null; this.left = []; this.reported = null; this._ready = false; this._off = [];
+    this.info = null; this.timeUp = null; this.ended = null; this.left = []; this.reported = null; this.failed = null; this._ready = false; this._off = [];
     /** called on the hub's time-up ({ graceMs }) and its end ({ reason, standings }): the game's to set */
     this.onTimeUp = null; this.onEnd = null;
   }
@@ -42,20 +42,22 @@ export class HubSession {
   get seed() { return ((this.info && this.info.seed) >>> 0) || 1; }
   /** a generator of numbers in [0, 1), the same on every copy for the same label (a moment's set-up draws from it) */
   rng(label) { return this.hub.rng(label); }
-  /** the game has loaded and the round can start: once, with no key press (the players answer the hub's card) */
-  ready() { if (!this._ready) { this._ready = true; this.hub.ready(); } }
+  /** the game has loaded and the round can start: once, with no key press (the players answer the hub's card); never
+   *  after a fail */
+  ready() { if (!this._ready && !this.failed) { this._ready = true; this.hub.ready(); } }
   /** milliseconds since play began: negative in the countdown, -Infinity before the start */
   time() { return this.hub.time(); }
   /** play has begun and the round isn't over: the world steps only then */
   get playing() { return this.time() >= 0 && !this.ended; }
-  /** the round is over for this copy: reported, or ended by the hub */
-  get over() { return !!this.reported || !!this.ended; }
+  /** the round is over for this copy: reported, ended by the hub, or failed (this browser can't run it) */
+  get over() { return !!this.reported || !!this.ended || !!this.failed; }
   /** the player's standing (higher is ahead), with a short label for the hub's scoreboard */
   progress(score, label) { if (!this.over && Number.isFinite(score)) this.hub.progress(label == null ? { score } : { score, label: String(label) }); }
   /** the player's round is over: once ({ score } or { time }, or { won, time } in a moment; stats, awards) */
-  result(o) { if (this.reported || this.ended) return false; this.reported = o; this.hub.result(o); return true; }
-  /** this browser can't run the game */
-  fail(message) { this.hub.fail(String(message)); }
+  result(o) { if (this.over) return false; this.reported = o; this.hub.result(o); return true; }
+  /** this browser can't run the game: once (the hub counts it as the player leaving, or voids a shared world's round),
+   *  and nothing is sent after it; nothing once the hub's end has come either (the end is a round's last message) */
+  fail(message) { if (this.failed || this.ended) return false; this.failed = { message: String(message) }; this.hub.fail(this.failed.message); return true; }
   dispose() { for (const f of this._off) if (typeof f === 'function') f(); this._off = []; }
 }
 
