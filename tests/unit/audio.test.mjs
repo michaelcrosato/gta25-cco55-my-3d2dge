@@ -49,6 +49,23 @@ test('the radio: each station a timeline, the same per seed; where it has got to
   assert.equal(R1.line('crash', mid), null, 'a song: no words');
   const call = R1.line('talk', 12), L = R1.timelines.get('talk'); assert.equal(L.segs[0].kind, 'talk'); assert.equal(call.name, 'CALLER', 'a caller named by their line'); assert.equal(call.text, 'My mailbox moved.');
 });
+test('a line with its speaker, { who, say } (each a Line or text): who in the subtitle\'s name slot, say as the line (U6)', async () => {
+  const { line } = await import('../../src/motor/text/lines.js');
+  const HOST = line('test.radio.host'), SAY = line('test.radio.say');
+  const R = new Radio({ seed: 3, ads: { y: { name: 'KWIK-LUX', lines: [{ who: 'CLERK', say: 'Open.' }, 'NOTE: as it is.'] } }, stations: [
+    { id: 'talk', name: 'TALK', dj: 'Phil', genre: 'talk', seed: 1210, talk: [[{ who: HOST, say: SAY }, { who: 'CALLER', say: 'Hi.' }, { say: 'Said by the station.' }, 'PHIL: Text names its own.'], ['PHIL: Next.']], ads: ['y'], jingle: 'TALK.' },
+    { id: 'dj', name: 'DJ FM', dj: 'Static', genre: 'synth-punk', seed: 101, songs: [{ title: 'A' }], djLines: [{ who: line('test.radio.station'), say: SAY }], jingle: 'DJ!' }] });
+  const T = R.timelines.get('talk').segs[0], at = i => R.line('talk', T.t0 + (i + .5) * T.dur / 4);
+  assert.deepEqual([at(0).name, at(0).text], [HOST, SAY], 'Lines, as they are (drawn where the subtitle draws them)');
+  assert.deepEqual([at(1).name, at(1).text], ['CALLER', 'Hi.'], 'text');
+  assert.deepEqual([at(2).name, at(2).text], ['TALK', 'Said by the station.'], 'no who: the station\'s');
+  assert.deepEqual([at(3).name, at(3).text], ['PHIL', 'Text names its own.'], 'the "NAME: " text form kept');
+  const dj = R.timelines.get('dj').segs.find(s => s.kind === 'dj'), d = R.line('dj', dj.t0 + 1);
+  assert.deepEqual([d.name, d.text], [line('test.radio.station'), SAY], 'a DJ\'s line in another\'s name');
+  const ad = R.timelines.get('talk').segs.find(s => s.kind === 'ad'), a0 = R.line('talk', ad.t0 + 1), a1 = R.line('talk', ad.t0 + ad.dur - 1);
+  assert.deepEqual([a0.name, a0.text], ['CLERK', 'Open.'], 'an ad\'s line with its speaker');
+  assert.deepEqual([a1.name, a1.text], ['KWIK-LUX', 'NOTE: as it is.'], 'an ad\'s text, its sponsor\'s as it is');
+});
 
 /** a stand-in context: nodes that remember when they start and stop */
 function fakeContext() {

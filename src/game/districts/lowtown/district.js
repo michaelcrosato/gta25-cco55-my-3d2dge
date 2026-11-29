@@ -42,7 +42,7 @@ defNamed('districts', 'lowtown', {
       ramps: [{ at: [32, 78], dir: 'W', length: 16 }, { at: [128, 78], dir: 'E', length: 14 }, { at: [32, 102], dir: 'W', length: 16 }, { at: [128, 102], dir: 'E', length: 14 }] },
     { id: 'loop-gap', kind: 'road', z: 64, width: 4, lanes: 2, path: [[29, 91], [16, 91]], pillarEvery: 4, openEnd: true },
     // (a station's name is its identity, which the transit, the trains and the bot compare; its label, a Line, is what
-    // the game shows: scenes/lowtown.js stopLabel(city, name))
+    // the game shows: MOTOR's Transit gives it by the name, label(name), to the L's prompts and the L Courier's stops)
     { id: 'L', kind: 'rail', z: 112, width: 3, lanes: 2, path: [[80, 3], [80, 150]], pillarEvery: 4,
       stations: [{ name: 'Palm', label: T('station.palm'), rect: [76, 12, 84, 23] }, { name: 'Neon Mile', label: T('station.neon_mile'), rect: [76, 38, 84, 49] },
         { name: 'Brickyard', label: T('station.brickyard'), rect: [76, 86, 84, 97] }, { name: 'Harbor', label: T('station.harbor'), rect: [76, 136, 84, 147] }] },

@@ -1,6 +1,9 @@
 {
   "lines": {
-    "game.economy.ammo": "{weapon} ammo x{n}",
+    "game.economy.ammo": {
+      "one": "{weapon} ammo x{count}",
+      "other": "{weapon} ammo x{count}"
+    },
     "game.economy.completion.arcade": "Arcade high scores",
     "game.economy.completion.jobs": "Jobs at level 3",
     "game.economy.completion.mayhem": "MAYHEM",
@@ -49,7 +52,7 @@
     "game.economy.shop.threads": "Threads"
   },
   "notes": {
-    "game.economy.ammo": "A thing for sale on the gun shop's card: a box of rounds for a gun. {weapon} is the gun's name, {n} the number of rounds.",
+    "game.economy.ammo": "A thing for sale on the gun shop's card: a box of rounds for a gun. {weapon} is the gun's name, {count} the number of rounds in the box (x36: 36 rounds).",
     "game.economy.completion.arcade": "A row of the completion checklist (the pause menu's STATS): the arcade games' high scores beaten.",
     "game.economy.completion.jobs": "A row of the completion checklist (the pause menu's STATS): the side jobs done up to their level 3.",
     "game.economy.completion.mayhem": "A row of the completion checklist (the pause menu's STATS): the MAYHEM challenges done (rampages against the clock; the name in capitals).",

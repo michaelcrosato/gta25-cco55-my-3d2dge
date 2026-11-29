@@ -21,6 +21,8 @@ import { loadGame } from '../tests/harness.mjs';
 const TRIES = 3;   // (an item that fails is tried again, after the rest: three times in all)
 const STALL = 120;   // (seconds at the wheel within 40 u before a rescue: rescue())
 
+/** the completion checklist as the report prints it (M: the game's MOTOR): each row with its label as text (a Line) */
+export const checklist = (M, save) => M.completion(save).items.map(q => ({ ...q, label: M.str(q.label) }));
 /** one campaign: { pct, tenths, items (the checklist), steps: [{ what, id, ok, secs, why, fails }], secs (game time), fund,
  *  errors }. prep(gtm, save): a probe's, once the new game is up; only: ids to play (the rest passed over); onStep(t, g):
  *  a probe's, each step */
@@ -330,9 +332,9 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
     const away = elsewhere(); if (away && cross(away)) continue;   // (nothing left here: over a bridge to what's left there)
     break;   // (nothing left that might still go)
   }
-  const c = M.completion(S()), fund = gtm.crew.fund, errors = [...R().errors.map(e => String(e.err && e.err.message || e.err)), ...gtm.BUS.errors.map(e => String(e.err && e.err.message || e.err))];
+  const c = M.completion(S()), items = checklist(M, S()), fund = gtm.crew.fund, errors = [...R().errors.map(e => String(e.err && e.err.message || e.err)), ...gtm.BUS.errors.map(e => String(e.err && e.err.message || e.err))];
   game.dispose && game.dispose();
-  return { pct: c.pct, tenths: c.tenths, items: c.items, steps, secs: Math.round(t), fund, errors, rescues };
+  return { pct: c.pct, tenths: c.tenths, items, steps, secs: Math.round(t), fund, errors, rescues };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

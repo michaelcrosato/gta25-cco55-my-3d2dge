@@ -16,10 +16,10 @@
     "district.lowtown.district.name": "The name of a district of the city of Motopolis: Lowtown (the city's old downtown: neon, palms, brick and docks). On the HUD, the map, the phone's cab service and the save slots.",
     "district.lowtown.district.sign.bridge_closed": "A sign across the closed west bridge to Ironside. The Lawn Gnomes (a gang of retirees, in a union) are on strike, so the bridge is shut. Decoration the player reads in passing.",
     "district.lowtown.district.sign.causeway_closed": "A board on the sea wall where the Loop Causeway (the bridge to Glass Heights) is shut. Decoration the player reads in passing.",
-    "district.lowtown.district.station.brickyard": "A station of the L (Lowtown's elevated train), named for the neighbourhood it serves: on the prompts to go up to its platform, to board a train and to get off.",
-    "district.lowtown.district.station.harbor": "A station of the L (Lowtown's elevated train), named for the neighbourhood it serves: on the prompts to go up to its platform, to board a train and to get off.",
-    "district.lowtown.district.station.neon_mile": "A station of the L (Lowtown's elevated train), named for the neighbourhood it serves: on the prompts to go up to its platform, to board a train and to get off.",
-    "district.lowtown.district.station.palm": "A station of the L (Lowtown's elevated train), named for the neighbourhood it serves: on the prompts to go up to its platform, to board a train and to get off."
+    "district.lowtown.district.station.brickyard": "A station of the L (Lowtown's elevated train), named for the neighbourhood it serves: on the prompts to go up to its platform, to board a train and to get off, and as a stop in the L Courier job.",
+    "district.lowtown.district.station.harbor": "A station of the L (Lowtown's elevated train), named for the neighbourhood it serves: on the prompts to go up to its platform, to board a train and to get off, and as a stop in the L Courier job.",
+    "district.lowtown.district.station.neon_mile": "A station of the L (Lowtown's elevated train), named for the neighbourhood it serves: on the prompts to go up to its platform, to board a train and to get off, and as a stop in the L Courier job.",
+    "district.lowtown.district.station.palm": "A station of the L (Lowtown's elevated train), named for the neighbourhood it serves: on the prompts to go up to its platform, to board a train and to get off, and as a stop in the L Courier job."
   },
   "names": [
     "Lowtown",

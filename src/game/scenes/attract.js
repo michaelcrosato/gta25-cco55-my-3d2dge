@@ -69,7 +69,7 @@ def('scenes', 'attract', {
     function leave(by) { leaving = by; U.closeAll(); game.input.consumeAll(); app.ui.layer.reset(); game.timeScale = 1; game.go('title', null, { fade: .15 }); }   // (timeScale: a reel's slow motion would stretch the fade out)
     function exposeAll() {
       expose('snapshot', () => ({ scene: 'attract', t: +t.toFixed(2), kiosk: !!app.kiosk, leaving, card, reel: D && D.now && D.now.kind === 'reel' ? D.now.id : null, seed, view: views.active,
-        stage: built && play.career && play.career.R.stage ? play.career.R.stage.id : null, caption: D && D.caption ? D.caption.text : null, note: note ? str(note.text) : null, menu: U.top ? U.top.id : null }));
+        stage: built && play.career && play.career.R.stage ? play.career.R.stage.id : null, caption: D && D.caption ? str(D.caption.text) : null, note: note ? str(note.text) : null, menu: U.top ? U.top.id : null }));
       expose('director', D); expose('kioskButton', menuRect);
     }
     return {

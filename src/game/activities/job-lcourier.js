@@ -60,7 +60,7 @@ const parcelStage = k => ({
     if (k >= count(m) || m.data['in' + k]) return;
     const n = count(m), from = m.data.from[k], to = m.data.stops[k], walk = transit(m).sideAt(m.player) ? 0 : 20;
     const tm = m.timer(Math.round(GRACE[m.level] + walk + headway(m) + ride(m, from, to) * SLACK[m.level]), { label: T('clock'), reason: T('fail.late') });
-    m.objective(T('obj.parcel', { k: String(k + 1), n: String(n), station: to }), { hint: { kind: 'rail', to } });
+    m.objective(T('obj.parcel', { k: String(k + 1), n: String(n), station: transit(m).label(to) }), { hint: { kind: 'rail', to } });   // (the stop by its label; its name, the identity, for the bot's hint)
     yield Object.assign(m.waitUntil(mm => offAt(mm, to)), { nav: mm => { const st = transit(mm).stations.find(s => s.name === to); return st ? st.sides[0].top : null; } });
     m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop(); m.data['in' + k] = true;
     if (k < n - 1) yield m.say([[T('say.next.1'), T('say.next.2'), T('say.next.3')][k % 3]], BOSS);

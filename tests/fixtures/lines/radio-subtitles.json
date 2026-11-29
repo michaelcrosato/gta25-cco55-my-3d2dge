@@ -1,0 +1,379 @@
+{
+ "loop": {
+  "crash": [
+   [
+    "dj",
+    "Captain Static",
+    "Captain Static on CRASH FM. If your speakers aren't smoking, turn it up."
+   ],
+   [
+    "ad",
+    "BOOM BOX GARAGE",
+    "Boom Box Garage! Armour, nitro, a roof-mounted machine gun!"
+   ],
+   [
+    "ad",
+    "BOOM BOX GARAGE",
+    "Is it legal? Is your car? See you at Boom Box!"
+   ],
+   [
+    "dj",
+    "Captain Static",
+    "Traffic report: there's traffic. Drive through it."
+   ],
+   [
+    "jingle",
+    "CRASH FM",
+    "CRASH FM! One-oh-one point one!"
+   ]
+  ],
+  "wheelz": [
+   [
+    "dj",
+    "MC Lugnut",
+    "MC Lugnut on WHEELZ, eighty-eight point eight. Keep it rolling."
+   ],
+   [
+    "ad",
+    "GUTTERBALL LANES",
+    "Gutterball Lanes: forty lanes, thirty-nine working."
+   ],
+   [
+    "ad",
+    "GUTTERBALL LANES",
+    "Rent the shoes. Keep the shoes. We stopped counting."
+   ],
+   [
+    "dj",
+    "WHEELZ",
+    "we bring the bass, you bring the trunk."
+   ],
+   [
+    "jingle",
+    "WHEELZ",
+    "Eighty-eight point eight. WHEELZ."
+   ]
+  ],
+  "neon": [
+   [
+    "dj",
+    "Nova",
+    "Nova here, on NEON DRIVE. The city glows. So do you."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "Saint Moto's Chapel of the Open Road."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "We save. You donate."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "Blessings by the mile. Chrome optional, faith encouraged."
+   ],
+   [
+    "dj",
+    "Nova",
+    "Windows down. Volume up. Nowhere to be."
+   ],
+   [
+    "jingle",
+    "NEON DRIVE",
+    "NEON DRIVE. Eighty-five point oh."
+   ]
+  ],
+  "lowdown": [
+   [
+    "talk",
+    "PHIL",
+    "You're on LOWDOWN TALK. Go ahead, caller."
+   ],
+   [
+    "talk",
+    "CALLER",
+    "The Lawn Gnomes moved my mailbox. Again."
+   ],
+   [
+    "talk",
+    "PHIL",
+    "Did you move it back?"
+   ],
+   [
+    "talk",
+    "CALLER",
+    "It moved back by itself. Phil, I'm scared."
+   ],
+   [
+    "talk",
+    "PHIL",
+    "Today's topic: are the Chrome Saints a gang or a car club?"
+   ],
+   [
+    "talk",
+    "CALLER",
+    "They blessed my hubcaps, Phil."
+   ],
+   [
+    "talk",
+    "PHIL",
+    "Then they're a church. Next caller."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "Saint Moto's Chapel of the Open Road."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "We save. You donate."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "Blessings by the mile. Chrome optional, faith encouraged."
+   ],
+   [
+    "talk",
+    "CALLER",
+    "Why does the drawbridge go up every three hours?"
+   ],
+   [
+    "talk",
+    "PHIL",
+    "So the boats feel included. Next."
+   ],
+   [
+    "talk",
+    "PHIL",
+    "A listener asks: is the bank safe? Folks, it's a bank. Nothing is safe."
+   ],
+   [
+    "talk",
+    "CALLER",
+    "My cousin works there. He says the vault hums."
+   ],
+   [
+    "talk",
+    "PHIL",
+    "Your cousin should see a doctor."
+   ],
+   [
+    "ad",
+    "LOWTOWN GENERAL",
+    "Lowtown General Hospital. Now with fewer waits!"
+   ],
+   [
+    "ad",
+    "LOWTOWN GENERAL",
+    "Fewer waits. Not fewer waiting. Bring a snack."
+   ],
+   [
+    "talk",
+    "CALLER",
+    "There's a man in a mime suit on Dock Road."
+   ],
+   [
+    "talk",
+    "PHIL",
+    "Is he doing anything?"
+   ],
+   [
+    "talk",
+    "CALLER",
+    "He's doing everything, Phil. Silently."
+   ],
+   [
+    "talk",
+    "PHIL",
+    "The Harbor Rats say the docks are theirs. The docks say nothing. Docks never do."
+   ],
+   [
+    "talk",
+    "PHIL",
+    "Stay low, Lowtown. Back after this."
+   ],
+   [
+    "ad",
+    "KWIK-LUX",
+    "Kwik-Lux. Open twenty-five hours a day."
+   ],
+   [
+    "ad",
+    "KWIK-LUX",
+    "That extra hour? We don't ask what you do in it."
+   ],
+   [
+    "ad",
+    "KWIK-LUX",
+    "Kwik-Lux: the till is always full. Please don't check."
+   ],
+   [
+    "jingle",
+    "LOWDOWN TALK",
+    "LOWDOWN TALK. Twelve-ten AM."
+   ]
+  ],
+  "surf": [
+   [
+    "dj",
+    "Wipeout Wendy",
+    "Wipeout Wendy, SURF CITY ninety-seven three. The tide's in and so are you."
+   ],
+   [
+    "ad",
+    "SALTY DOG MARINA",
+    "Salty Dog Marina: slips by the hour, by the night, by the alibi."
+   ],
+   [
+    "ad",
+    "SALTY DOG MARINA",
+    "Our boats float. Mostly. Ask for the dry ones."
+   ],
+   [
+    "dj",
+    "Wipeout Wendy",
+    "If you can hear the gulls, you're near the harbour. If you can hear me, you're near greatness."
+   ],
+   [
+    "jingle",
+    "SURF CITY",
+    "SURF CITY! Ninety-seven point three!"
+   ]
+  ],
+  "velvet": [
+   [
+    "dj",
+    "Sterling Lark",
+    "Good evening. This is Sterling Lark, and this is VELVET, ninety-two one."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "Saint Moto's Chapel of the Open Road."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "We save. You donate."
+   ],
+   [
+    "ad",
+    "SAINT MOTO'S CHAPEL",
+    "Blessings by the mile. Chrome optional, faith encouraged."
+   ],
+   [
+    "dj",
+    "Sterling Lark",
+    "Loosen the tie. Keep the hands on the wheel."
+   ],
+   [
+    "jingle",
+    "VELVET",
+    "VELVET. Ninety-two point one."
+   ]
+  ]
+ },
+ "djLines": {
+  "crash": [
+   [
+    "Captain Static",
+    "Captain Static on CRASH FM. If your speakers aren't smoking, turn it up."
+   ],
+   [
+    "Captain Static",
+    "That was loud. This next one is louder. Static out."
+   ],
+   [
+    "Captain Static",
+    "Traffic report: there's traffic. Drive through it."
+   ],
+   [
+    "CRASH FM",
+    "music to total your car to."
+   ]
+  ],
+  "wheelz": [
+   [
+    "MC Lugnut",
+    "MC Lugnut on WHEELZ, eighty-eight point eight. Keep it rolling."
+   ],
+   [
+    "MC Lugnut",
+    "Shout out to everybody stuck on the Loop. Lean back."
+   ],
+   [
+    "WHEELZ",
+    "we bring the bass, you bring the trunk."
+   ],
+   [
+    "MC Lugnut",
+    "That beat came out of a tyre shop. True story."
+   ]
+  ],
+  "neon": [
+   [
+    "Nova",
+    "Nova here, on NEON DRIVE. The city glows. So do you."
+   ],
+   [
+    "Nova",
+    "Somewhere a palm tree is lit up purple. That's us."
+   ],
+   [
+    "Nova",
+    "Windows down. Volume up. Nowhere to be."
+   ],
+   [
+    "NEON DRIVE",
+    "the long way home."
+   ]
+  ],
+  "lowdown": [
+   [
+    "Phil Buster",
+    "Phil Buster, LOWDOWN TALK, twelve-ten AM. The lines are open, unfortunately."
+   ]
+  ],
+  "surf": [
+   [
+    "Wipeout Wendy",
+    "Wipeout Wendy, SURF CITY ninety-seven three. The tide's in and so are you."
+   ],
+   [
+    "Wipeout Wendy",
+    "No waves in Lowtown. We make our own."
+   ],
+   [
+    "Wipeout Wendy",
+    "If you can hear the gulls, you're near the harbour. If you can hear me, you're near greatness."
+   ],
+   [
+    "Wipeout Wendy",
+    "That one was reverb with a guitar on it. Love it."
+   ]
+  ],
+  "velvet": [
+   [
+    "Sterling Lark",
+    "Good evening. This is Sterling Lark, and this is VELVET, ninety-two one."
+   ],
+   [
+    "Sterling Lark",
+    "Lowtown after dark: a little jazz, a little crime, a lot of neon."
+   ],
+   [
+    "Sterling Lark",
+    "Loosen the tie. Keep the hands on the wheel."
+   ],
+   [
+    "VELVET",
+    "smooth enough to drive to, slow enough to get away with."
+   ]
+  ]
+ }
+}

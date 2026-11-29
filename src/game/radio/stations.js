@@ -1,12 +1,17 @@
 // Lowtown's six stations (PLAN.md 9.9, 19): their music made by MOTOR's composer from each genre and a seed, their DJs'
 // lines, their ads and their jingles; LOWDOWN TALK's call-ins over a bed. Words only (subtitles): the radio has no
 // voices. All original: the ads mock Lowtown's own businesses. SURF CITY and VELVET (HANDOFF L4) bring genres of their
-// own (def('genres')): surf rock's twang and drive, and a lounge's brushed swing. Its words are lines (U6), but for
-// the ones that name who says them ("PHIL: ...", "CALLER: ...", a DJ's "WHEELZ: ..."): MOTOR's radio reads a line's
-// speaker from its text, and a Line it shows as the station's or its DJ's own, so those stay text for now.
+// own (def('genres')): surf rock's twang and drive, and a lounge's brushed swing. Its words are lines (U6); a line
+// said by someone other than the station's DJ names them, { who, say } (MOTOR's radio shows who in the subtitle's name
+// slot): LOWDOWN TALK's host and callers, and a DJ's slogan said in the station's own name.
 import { def, lines } from '../../motor/index.js';
 import LINES from './stations.lines.json' with { type: 'json' };
 const T = lines(LINES, 'radio.stations');   // (its words: stations.lines.json, U6)
+const PHIL = T('lowdown.who.phil'), CALLER = T('lowdown.who.caller');
+/** LOWDOWN TALK's segment n: its lines in turn, each said by Phil (p) or a caller (c) */
+const call = (n, whos) => [...whos].map((w, k) => ({ who: w === 'p' ? PHIL : CALLER, say: T(`lowdown.talk.${n}.${k + 1}`) }));
+/** a DJ's slogan, said in the station's name */
+const slogan = (st, k) => ({ who: T(st + '.name'), say: T(`${st}.dj.${k}`) });
 
 const ADS = {
   kwiklux: { name: T('ad.kwiklux.name'), lines: [T('ad.kwiklux.1'), T('ad.kwiklux.2'), T('ad.kwiklux.3')] },
@@ -22,25 +27,18 @@ for (const [id, ad] of Object.entries(ADS)) def('radioAds', id, ad);
 
 def('stations', 'crash', { name: T('crash.name'), freq: '101.1', dj: T('crash.dj_name'), genre: 'synth-punk', color: '#ff5a3a', seed: 101,
   songs: [{ title: T('crash.song.1.title'), artist: T('crash.song.1.artist') }, { title: T('crash.song.2.title'), artist: T('crash.song.2.artist') }, { title: T('crash.song.3.title'), artist: T('crash.song.3.artist') }],
-  djLines: [T('crash.dj.1'), T('crash.dj.2'), T('crash.dj.3'), 'CRASH FM: music to total your car to.'],
+  djLines: [T('crash.dj.1'), T('crash.dj.2'), T('crash.dj.3'), slogan('crash', 4)],
   ads: ['boombox', 'leadfarm'], jingle: T('crash.jingle') });
 def('stations', 'wheelz', { name: T('wheelz.name'), freq: '88.8', dj: T('wheelz.dj_name'), genre: 'boom-bap', color: '#ffd23a', seed: 888,
   songs: [{ title: T('wheelz.song.1.title'), artist: T('wheelz.song.1.artist') }, { title: T('wheelz.song.2.title'), artist: T('wheelz.song.2.artist') }, { title: T('wheelz.song.3.title'), artist: T('wheelz.song.3.artist') }],
-  djLines: [T('wheelz.dj.1'), T('wheelz.dj.2'), 'WHEELZ: we bring the bass, you bring the trunk.', T('wheelz.dj.4')],
+  djLines: [T('wheelz.dj.1'), T('wheelz.dj.2'), slogan('wheelz', 3), T('wheelz.dj.4')],
   ads: ['gutterball', 'kwiklux'], jingle: T('wheelz.jingle') });
 def('stations', 'neon', { name: T('neon.name'), freq: '85.0', dj: T('neon.dj_name'), genre: 'synthwave', color: '#ff6ad8', seed: 850,
   songs: [{ title: T('neon.song.1.title'), artist: T('neon.song.1.artist') }, { title: T('neon.song.2.title'), artist: T('neon.song.2.artist') }, { title: T('neon.song.3.title'), artist: T('neon.song.3.artist') }],
-  djLines: [T('neon.dj.1'), T('neon.dj.2'), T('neon.dj.3'), 'NEON DRIVE: the long way home.'],
+  djLines: [T('neon.dj.1'), T('neon.dj.2'), T('neon.dj.3'), slogan('neon', 4)],
   ads: ['chapel', 'general'], jingle: T('neon.jingle') });
 def('stations', 'lowdown', { name: T('lowdown.name'), freq: '1210 AM', dj: T('lowdown.dj_name'), genre: 'talk', color: '#8ad0ff', seed: 1210,
-  talk: [
-    ['PHIL: You\'re on LOWDOWN TALK. Go ahead, caller.', 'CALLER: The Lawn Gnomes moved my mailbox. Again.', 'PHIL: Did you move it back?', 'CALLER: It moved back by itself. Phil, I\'m scared.'],
-    ['PHIL: Today\'s topic: are the Chrome Saints a gang or a car club?', 'CALLER: They blessed my hubcaps, Phil.', 'PHIL: Then they\'re a church. Next caller.'],
-    ['CALLER: Why does the drawbridge go up every three hours?', 'PHIL: So the boats feel included. Next.'],
-    ['PHIL: A listener asks: is the bank safe? Folks, it\'s a bank. Nothing is safe.', 'CALLER: My cousin works there. He says the vault hums.', 'PHIL: Your cousin should see a doctor.'],
-    ['CALLER: There\'s a man in a mime suit on Dock Road.', 'PHIL: Is he doing anything?', 'CALLER: He\'s doing everything, Phil. Silently.'],
-    ['PHIL: The Harbor Rats say the docks are theirs. The docks say nothing. Docks never do.', 'PHIL: Stay low, Lowtown. Back after this.'],
-  ],
+  talk: [call(1, 'pcpc'), call(2, 'pcp'), call(3, 'cp'), call(4, 'pcp'), call(5, 'cpc'), call(6, 'pp')],
   djLines: [T('lowdown.dj.1')], ads: ['general', 'chapel', 'kwiklux'], jingle: T('lowdown.jingle') });
 
 def('genres', 'surf-rock', { bpm: [154, 170], scale: 'mixo', roots: ['E', 'A', 'D'], progs: [[0, 3, 4, 3], [0, 6, 3, 4], [0, 0, 3, 4]],
@@ -60,6 +58,6 @@ def('stations', 'surf', { name: T('surf.name'), freq: '97.3', dj: T('surf.dj_nam
   ads: ['marina', 'burger'], jingle: T('surf.jingle') });
 def('stations', 'velvet', { name: T('velvet.name'), freq: '92.1', dj: T('velvet.dj_name'), genre: 'lounge', color: '#c89aff', seed: 921,
   songs: [{ title: T('velvet.song.1.title'), artist: T('velvet.song.1.artist') }, { title: T('velvet.song.2.title'), artist: T('velvet.song.2.artist') }, { title: T('velvet.song.3.title'), artist: T('velvet.song.3.artist') }],
-  djLines: [T('velvet.dj.1'), T('velvet.dj.2'), T('velvet.dj.3'), 'VELVET: smooth enough to drive to, slow enough to get away with.'],
+  djLines: [T('velvet.dj.1'), T('velvet.dj.2'), T('velvet.dj.3'), slogan('velvet', 4)],
   ads: ['chapel', 'burger', 'marina'], jingle: T('velvet.jingle') });
 

@@ -12,7 +12,7 @@ const en = x => (isLine(x) ? fillEnglish(x.line, x.vars) : x);
 const made = new Set(), P = (id, label, value, max = 50000) => { if (!made.has(id)) { made.add(id); knob('Prices', id, label, value, 0, max, 5, `${label} ($)`); } return id; };
 // Lead Farm: the guns, their ammo, the armour
 const gun = (w, extra = {}) => { const s = get('weapons', w); return { id: w, name: s.name, kind: 'weapon', item: w, price: P('price_' + w, en(s.name), s.price), unlock: s.unlock || '', ...extra }; };
-const ammo = (w, n) => { const s = get('weapons', w); return { id: 'ammo_' + w, name: T('ammo', { weapon: s.name, n }), kind: 'ammo', item: w, amount: n, price: P('price_ammo_' + w, en(s.name) + ' ammo', Math.round(s.price / 8)) }; };
+const ammo = (w, n) => { const s = get('weapons', w); return { id: 'ammo_' + w, name: T('ammo', { weapon: s.name, count: n }), kind: 'ammo', item: w, amount: n, price: P('price_ammo_' + w, en(s.name) + ' ammo', Math.round(s.price / 8)) }; };
 def('shops', 'lead-farm', { name: T('shop.lead_farm'), poi: 'lead-farm', color: '#ffa23a', items: [
   gun('slugger'), gun('snub38'), ammo('snub38', 36), gun('buzzsaw'), ammo('buzzsaw', 90), gun('persuader'), ammo('persuader', 24),
   gun('partystarter'), gun('pineapple'), gun('hotmess'), gun('boomtube'), gun('zapomatic'),

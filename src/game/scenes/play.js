@@ -686,9 +686,9 @@ export const PLAY = {
         if (inside && inside.run.alarm && Math.floor(t * 2.5) % 2 === 0) P.text(T('hud.alarm'), Math.round((L.sx0 + P.width(where) + L.sx1 - 86) / 2), L.sy0 + 4, '#ff3a30', { align: 'center', scale: 2 });   // (midway from the line's end to the weapon's box: centred on the screen, THE VELVET CASINO's line had run under it)
         const prompt = crew.switching || down ? null : door ? [inside ? T(door.id === 'sewer' ? 'prompt.leave_sewer' : 'prompt.leave_street') : door.label ? T('prompt.enter', { place: up(door.label) }) : T('prompt.enter_door'), inside ? '#7aff8a' : '#ffe066']
           : cab ? [T('prompt.step_away'), cab.arcade.kit.color] : spot ? [spot.verb ? T('prompt.spot', { verb: spot.verb, thing: spot.label }) : T('prompt.play', { thing: spot.label }), '#5af0ff']
-          : stairs ? [T(stairs.up ? 'prompt.up_l' : 'prompt.down_street', { station: up(stairs.station.name) }), '#7ab8ff']
-          : lcar ? [T('prompt.board_l', { station: up(lcar.train.station) }), '#7ab8ff']
-          : rails && rails.riding(p) ? (p.onTrain.train.state === 'stop' ? [T('prompt.get_off', { station: up(p.onTrain.train.station) }), '#7ab8ff'] : [T('prompt.on_l'), '#7ab8ff'])
+          : stairs ? [T(stairs.up ? 'prompt.up_l' : 'prompt.down_street', { station: up(stairs.station.label) }), '#7ab8ff']
+          : lcar ? [T('prompt.board_l', { station: up(rails.label(lcar.train.station)) }), '#7ab8ff']
+          : rails && rails.riding(p) ? (p.onTrain.train.state === 'stop' ? [T('prompt.get_off', { station: up(rails.label(p.onTrain.train.station)) }), '#7ab8ff'] : [T('prompt.on_l'), '#7ab8ff'])
           : takedown ? [T('prompt.takedown'), '#ff8a5a'] : board ? [T(board.locked ? PROMPT.breakIn : PROMPT[board.kind], { vehicle: up(board.vehicle.def.name) }), '#ffe066'] : null;
         if (prompt && !demo) P.prompt(prompt[0], cx, L.sy1 - 10, { align: 'center', color: prompt[1] });   // (the attract mode's PRESS ANY BUTTON stands there)
         career.hud(P, { blocked: !!prompt || crew.switching, objective: !cab, high: !!stage.mode7, tip: !crew.switching && !down && tips.width(P) ? L.sx0 + tips.width(P) : 0 });

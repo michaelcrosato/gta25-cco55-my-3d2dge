@@ -13,8 +13,8 @@ declare('stations', shape({
   color: { type: 'string', def: '#ffe066' }, about: { type: 'string', def: '' },
   seed: { type: 'number', def: 1 },   // (the composer's: the same songs every game)
   songs: { type: 'array', def: [] },   // ([{ title, artist }]: a song each, composed in the station's genre)
-  djLines: { type: 'array', def: [] }, ads: { type: 'array', def: [] }, jingle: { type: 'string', def: '' },
-  talk: { type: 'array', def: [] },   // (a talk station's segments: [[lines]], callers and host, over a bed)
+  djLines: { type: 'array', def: [] }, ads: { type: 'array', def: [] }, jingle: { type: 'string', def: '' },   // (a line: text, a Line or { who, say }: radio.js)
+  talk: { type: 'array', def: [] },   // (a talk station's segments: [[lines]], callers and host, over a bed; each line's speaker its { who })
 }));
 declare('radioAds', shape({ name: { type: 'string', req: true }, lines: { type: 'array', req: true } }));
 // a station's genre from a content pack, as composer.js's own GENRES are made: { bpm: [lo, hi], scale ('minor', 'dorian',
