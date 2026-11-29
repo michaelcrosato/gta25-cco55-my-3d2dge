@@ -27,6 +27,13 @@ header, F7.17-F7.22). Nothing here has been sent: offering it upstream is the ow
   floor running past the map's edge change a game's pixels on upgrade with no change of its own; the changelog says
   so, and setting the old values brings the old look back. A line in the changelog's version card listing "defaults
   that move pixels" would make an upgrade's look pass shorter.
+- **F8.5** · A default that costs frames · *rendering, performance* · v0.108's `r.xrayOutline = '#e8fdff'` gives every
+  `xray: true` actor a 1-px ring round its hidden part: the body tinted once more and copied four times into a ring
+  layer, one more mask pass and one more draw onto the frame, every frame the actor is drawn. On v0.46.1 a ring came
+  only with `xray: { outline }`. Here it was the ISO gate's whole overrun (10.42 ms against 10.4; about 3% of the
+  frame), found by counting each canvas call per frame in both builds stepped frame for frame. MOTOR passes
+  `xray: { outline: null }` and the old look and cost are back (D54's amendment). Suggest: a default that adds draws
+  each frame says so in the changelog's version card beside the pixel-moving ones (F8.4), or stays opt-in.
 
 ### F7 · 2026-10-28 · Grand Theft Moto (Grand Theft Auto 2 with Grand Theft Auto V's systems)
 

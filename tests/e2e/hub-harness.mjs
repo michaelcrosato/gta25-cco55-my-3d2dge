@@ -2,17 +2,19 @@
 // harness (vendor/52in1-hub/harness.html, bridge.js, round.js, unmodified) served beside the page from one origin, as
 // the hub's hub-check plays it: each online mode at 1 and 2 players on a poor network, and once more with the host
 // leaving. A run passes when the harness's window.__hubCheck.pass is true; every check it made is printed.
-//   node tests/e2e/hub-harness.mjs [--only parallel] [--players 3,4] [--each-moment]   (--players: those counts on the poor
+//   node tests/e2e/hub-harness.mjs [--only parallel] [--players 3,4] [--each-moment] [--page <file>]   (--players: those counts on the poor
 //   network instead: test:full's 3 and 4; --each-moment: every moment once, three to a round by &moment=: test:full's)
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { join, extname, resolve } from 'node:path';
 import { ROOT } from '../../tools/build.mjs';
 
 const HUB = join(ROOT, 'vendor/52in1-hub'), GAME = 'games/gta25-index-v2.html';
+const arg = k => (i => (i >= 0 ? process.argv[i + 1] : null))(process.argv.indexOf('--' + k)), only = arg('only');
+const PAGE = arg('page') ? resolve(arg('page')) : join(ROOT, 'dist/index.html');   // (--page: another build of it: tools/package.mjs's packaged page)
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-const files = { '/harness.html': join(HUB, 'harness.html'), '/bridge.js': join(HUB, 'bridge.js'), '/round.js': join(HUB, 'round.js'), ['/' + GAME]: join(ROOT, 'dist/index.html') };
+const files = { '/harness.html': join(HUB, 'harness.html'), '/bridge.js': join(HUB, 'bridge.js'), '/round.js': join(HUB, 'round.js'), ['/' + GAME]: PAGE };
 const POOR = 'latency=150&jitter=50&loss=5&auto=1';   // (hub-check's query, as the README gives it: the harness's own play time)
 /** the runs hub-check makes of the game: each online mode hub:multiplayer names at 1 and 2 players, and with the host
  *  leaving (moments: the harness draws three, as the hub does) */
@@ -22,9 +24,8 @@ export const RUNS = ['parallel', 'moments'].flatMap(mode => [
   { mode, q: `mode=${mode}&players=2&${POOR}&scenario=host-leave` },
 ]);
 
-const arg = k => (i => (i >= 0 ? process.argv[i + 1] : null))(process.argv.indexOf('--' + k)), only = arg('only');
 /** --players: each count on the poor network, every mode RUNS has */
-const page = readFileSync(join(ROOT, 'dist/index.html'), 'utf8'), MOMENTS = [...page.matchAll(/<meta name="hub:moment" content="([a-z0-9-]+) /g)].map(m => m[1]);
+const page = readFileSync(PAGE, 'utf8'), MOMENTS = [...page.matchAll(/<meta name="hub:moment" content="([a-z0-9-]+) /g)].map(m => m[1]);
 const triples = MOMENTS.map((id, i) => MOMENTS.slice(i, i + 3)).filter((_, i) => i % 3 === 0).map(g => (g.length === 3 ? g : [...g, ...MOMENTS].slice(0, 3)));
 const runs = process.argv.includes('--each-moment') ? triples.map(g => ({ mode: 'moments', q: `mode=moments&moment=${g.join(',')}&players=1&${POOR}` })) : arg('players') ? [...new Set(RUNS.map(r => r.mode))].flatMap(mode => arg('players').split(',').map(n => ({ mode, q: `mode=${mode}&players=${+n}&${POOR}` }))) : RUNS;
 const server = createServer((req, res) => {
