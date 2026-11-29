@@ -2461,7 +2461,11 @@ and where it landed.
   - **The hub's chord in MOTOR's bindings** (CAT-8): MOTOR reads the pads raw (GTM-PATCH 4), where the engine's own
     Create hold doesn't reach, so `bindings._hubChord()` does the same: Create held back a quarter second, Create +
     Options the hub's and no one's, Options under a held Create no press. A tap of Create still opens photo mode, on
-    release. PS stays locked out of rebinding.
+    release. PS stays locked out of rebinding. Amended 2026-11-29 (the raw readers): GTM-PATCH 4's activity clock and
+    the attract mode's wake (`wokeBy`) read the pads by the same rule (`raw.pads[i].used`), so holding PS, or Create and
+    Options, neither wakes the demo nor moves an idle clock (the title's, the kiosk's), here and on 52in1 alike; any
+    other button still does, Create a quarter second late or as a tap is let go. A held-back Create still makes its pad
+    the one in use, so its tap and the chord are read where they are held.
   - **The rest of the frame's rules hold already:** the arcade kit's "dialog" left with the upgrade (the new kit calls
     no `prompt`); `localStorage.clear()` left with GTM-PATCH 9; patch 9 itself no longer names the hub's prefix, which
     the checker reads as touching it; the smoke and the window test fail on a console error; nothing opens a window

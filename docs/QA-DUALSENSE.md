@@ -106,6 +106,8 @@ WebHID, so it never asks the browser for it).
       the game's own volume settings still multiply them.
 - [ ] Holding PS opens 52in1's bar, and so does holding Create + Options for a second: the game neither opens photo
       mode nor pauses. A tap of Create alone still opens photo mode (when it is let go), Options alone pauses.
+- [ ] On the attract mode, hold PS, then Create + Options: the demo plays on under 52in1's bar, and the title, left
+      idle with either held, still goes to the demo after 10 s. Let go, any other button leaves the demo (CAT-8).
 
 ## 8. Not tested, not available (out of scope)
 

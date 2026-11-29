@@ -126,7 +126,7 @@ in `PATCHES.md` and `PATCHES.json` with the issue text to offer upstream:
 | 1 | `queueWalls` reaches down by the tallest wall; walls culled by their own height; a cut block's top (the `cutAt` hook retired: upstream's `map.isFront` is replaceable, and its `_seen` scans the cells under the screen) | 25,600 cells scanned a frame at 160 × 160; towers popped in; a player-relative cut-away |
 | 2 | one wall-block cache for every view, bounded by pixels; blocks cropped to what they draw; a time-budgeted prebake | the cache grew without bound; fast cameras baked dozens of blocks in a frame |
 | 3 | `solidsNear`, a bulk `addSolids`, a bucket grid for the solid queries | hundreds of solids checked by every body, query and drawing |
-| 4 | `input.raw`: every key and pad, the active pad, an activity clock | analog triggers, a DualSense that isn't pad 0, the attract mode's idle timer, our own bindings |
+| 4 | `input.raw`: every key and pad, the active pad, an activity clock (never the host's PS, nor Create with Options: CAT-8) | analog triggers, a DualSense that isn't pad 0, the attract mode's idle timer, our own bindings |
 | 5 (retired) | `audio.bus(name)`: upstream's own since v0.86.0, with a voice bus | MOTOR's own voices through the engine's volume, mute and ducking |
 | 7 | `lights.res` and a table for the tint curve | Lowtown's night lighting cost 8.2 ms a frame |
 | 8 (retired) | `o.weaponDraw(api)` on the Humanoid: upstream's `E.Humanoid.weapon(id, { draw })` since v0.89.0 | eleven weapons drawn in the rig, a gun behind the arm that holds it |

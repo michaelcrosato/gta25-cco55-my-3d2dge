@@ -842,10 +842,12 @@ class Input {
     this.names = null; this._onBindings = null;
     // GTM-PATCH(4): raw device state, for games that bind their own controls, and an activity clock for idle timers
     /** raw: { keys: the key codes held now, bound to an action or not; pads: every connected gamepad as { index, id,
-     *  mapping, buttons: [{ pressed, value }] (value 0..1: analog triggers), axes }; active: the index of the pad used
-     *  last (null for none); activity: the input clock (seconds) at the last input of any kind: a key, the mouse moving,
-     *  clicking or wheeling, a touch, a pad button, a stick past the dead zone or a trigger; -1 before any } */
-    this.raw = { keys: new Set(), pads: [], active: null, activity: -1, pressed: new Set(), _fresh: new Set() };   // pressed: the codes pressed since the step before
+     *  mapping, buttons: [{ pressed, value }] (value 0..1: analog triggers), axes, used: it has the game's input this
+     *  step (_padUsed) }; active: the index of the pad used last, by any button but PS (Create and Options too, so that
+     *  the chord is read where it is held) or a stick (null for none); activity: the input clock (seconds) at the last
+     *  input of any kind: a key, the mouse moving, clicking or wheeling, a touch, a pad button, a stick past the dead zone
+     *  or a trigger, but never the host's buttons (PS, and Create with Options: 52in1's); -1 before any } */
+    this.raw = { keys: new Set(), pads: [], active: null, activity: -1, pressed: new Set(), _fresh: new Set(), _hub: new Map() };   // pressed: the codes pressed since the step before
     const el = screen.canvas;
     if (!el) return;
     // the keyboard's own letters for labels (an AZERTY Z where the code says KeyW), where the browser tells them
@@ -1383,7 +1385,11 @@ class Input {
     const C = this._claimed, ok = p => p && p.connected !== false && (this.pad === 'any' ? !(C && C.has(p.index)) : p.index === this.pad);   // (its own pad, or any another player hasn't)
     const live = Array.from(pads || []).filter(q => q && q.connected !== false), R = this.raw;
     R.pads = live.map(q => ({ index: q.index, id: q.id, mapping: q.mapping, buttons: Array.from(q.buttons || [], b => ({ pressed: !!b.pressed, value: +b.value || 0 })), axes: Array.from(q.axes || []) }));
-    for (const q of R.pads) if (q.buttons.some(b => b.pressed || b.value > .1) || q.axes.some(v => Math.abs(v) > this.deadzone)) { R.active = q.index; R.activity = this.clock; }
+    for (const q of R.pads) {
+      if ((q.used = this._padUsed(q))) R.activity = this.clock;   // (never for the host's buttons: _padUsed)
+      if (q.used || q.buttons.some((b, i) => i !== 16 && (b.pressed || b.value > .1))) R.active = q.index;   // (a Create held back is in hand: its press is read on this pad)
+    }
+    for (const i of R._hub.keys()) if (!live.some(q => q.index === i)) R._hub.delete(i);
     if (R.active !== null && !live.some(q => q.index === R.active)) R.active = null;
     const p = this.pad === null ? null : (R.active !== null && live.find(q => q.index === R.active && ok(q))) || live.find(q => ok(q) && q.index === this.padIndex) || live.find(ok);   // GTM-PATCH(4): the pad used last first
     this.padLost = false;
@@ -1451,6 +1457,26 @@ class Input {
     if (c.chord || (!c.out && p.buttons[9] && p.buttons[9].pressed)) { c.chord = true; this._opt = true; return false; }   // (Options held back too, until it is let go)
     if (!c.out && this.clock - c.t >= .25) c.out = true;
     return c.out;
+  }
+  // GTM-PATCH(4): has a pad input of the game's this step (raw.pads[i].used: the activity clock follows it)? A button,
+  // a trigger, a stick past the dead zone, but never the host's: PS (16), nor Create (8) and Options (9) as 52in1's
+  // chord: Create held back its quarter second as the engine's own press is (_create: let go sooner, a tap, counted as
+  // it is let go; held, from then on), neither with Options pressed in it (till each is let go), and Options never while
+  // Create is held. Each pad keeps its own Create clock (raw._hub)
+  _padUsed(q) {
+    const b = q.buttons, on = i => !!b[i] && (b[i].pressed || b[i].value > .1), c8 = on(8), c9 = on(9);
+    let s = this.raw._hub.get(q.index), create = false;
+    if (!s) this.raw._hub.set(q.index, s = { cr: null, opt: false });
+    if (!c9) s.opt = false;
+    if (!c8) { create = !!s.cr && !s.cr.chord && !s.cr.out; s.cr = null; }
+    else {
+      const c = s.cr || (s.cr = { t: this.clock, chord: false, out: false });
+      if (c9) s.opt = true;   // (Options under a held Create: the hub's, till it is let go)
+      if (!c.out && (c.chord || c9)) c.chord = true;
+      else if (!c.out && this.clock - c.t >= .25) c.out = true;
+      create = c.out;
+    }
+    return create || (c9 && !s.opt) || b.some((x, i) => i !== 8 && i !== 9 && i !== 16 && (x.pressed || x.value > .1)) || q.axes.some(v => Math.abs(v) > this.deadzone);
   }
   // touch buttons a finger slides across (touchButtons' slide): the button under each finger is pressed, the one it left
   // let go when no other finger holds it

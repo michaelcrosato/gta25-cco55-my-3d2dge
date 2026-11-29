@@ -34,6 +34,33 @@ test('GTM-PATCH(4): a resting pad is no activity; a stick past the dead zone is'
   pads[0] = pad(0, { axes: [.6, 0, 0, 0] }); game.advance(1 / 60);
   assert.ok(game.input.raw.activity > 0);
 });
+test('GTM-PATCH(4): the host\'s buttons are no activity (CAT-8): PS never; Create and Options as 52in1\'s chord, Create a quarter second late', () => {
+  const pads = [pad(0), pad(1)], E = engineWithPads(pads), game = new E.Game({ headless: true }).start({ update() {}, draw() {} }), raw = game.input.raw;
+  const hold = (held, s) => { pads[1] = pad(1, { pressed: held }); game.advance(s); };
+  const none = what => { assert.equal(raw.activity, -1, what + ': no activity'); assert.equal(raw.pads[1].used, false, what + ': pad 1 unused'); };
+  game.advance(1 / 60);
+  hold([16], 1.2); none('PS held'); assert.equal(raw.active, null, 'PS makes no pad the one in use');
+  hold([8, 9], 1.2); none('Create and Options held together'); assert.equal(raw.active, 1, 'the pad in hand (the game reads the chord there, to drop it)');
+  hold([8], .4); none('Options let go first'); hold([], .1); none('then Create: no tap');
+  hold([8], .1); hold([8, 9], 1.2); hold([], .1); none('Create, then Options in its quarter second');
+  hold([16, 8, 9], 1.2); hold([], .1); none('all three');
+  hold([8], .2); none('Create held, its first fifth of a second');
+  hold([8], .1); assert.ok(raw.activity > 0 && raw.active === 1 && raw.pads[1].used, 'Create held past its quarter second: the game\'s');
+  const t = raw.activity; hold([8, 9], .5); assert.equal(raw.pads[1].used, true, 'Options under a held Create: Create still the game\'s');
+  hold([9], .1); assert.equal(raw.pads[1].used, false, 'Options, Create let go: still the hub\'s till it is let go');
+  assert.ok(raw.activity > t); const t2 = raw.activity; hold([], .1); assert.equal(raw.activity, t2, 'nothing more');
+  hold([8], .1); hold([], 1 / 60); assert.ok(raw.activity > t2, 'a tap of Create, as it is let go');
+  const t3 = raw.activity; hold([9], 1 / 60); assert.ok(raw.activity > t3 && raw.pads[1].used, 'Options alone');
+});
+test('GTM-PATCH(4): Create on another pad makes it the one in use at once, so its tap is read there; its activity comes as it is let go', () => {
+  const pads = [pad(0), pad(1)], E = engineWithPads(pads), game = new E.Game({ headless: true }).start({ update() {}, draw() {} }), raw = game.input.raw;
+  pads[0] = pad(0, { pressed: [0] }); game.advance(1 / 60); pads[0] = pad(0); game.advance(.1);
+  assert.equal(raw.active, 0); const t = raw.activity;
+  pads[1] = pad(1, { pressed: [8] }); game.advance(.1);
+  assert.equal(raw.active, 1, 'pad 1, at once'); assert.equal(game.input.padIndex, 1, 'the engine reads it'); assert.equal(raw.activity, t, 'no activity while Create may be the chord');
+  pads[1] = pad(1); game.advance(1 / 120); assert.ok(raw.activity > t, 'the tap, as it is let go');
+  game.advance(1 / 120); assert.ok(raw.pressed.has('Pad8'), 'and the engine\'s own tap of Create, from pad 1');
+});
 test('GTM-PATCH(4): scripted presses count as activity, and clear() empties raw.keys', () => {
   const E = engineWithPads([]), game = new E.Game({ headless: true }).start({ update() {}, draw() {} });
   game.advance(.25); game.input.press('KeyQ');
