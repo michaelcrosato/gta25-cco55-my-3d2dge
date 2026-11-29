@@ -3,9 +3,9 @@
 //   - confirmScreen(S, o): a question, NO first (the safe answer under the thumb);
 //   - settingsScreen(app, o): the settings in five tabs (ui/settings.js), a page of rows each, CONTROLS with the button
 //     layout and each context's bindings, and DEFAULTS on every tab (asked first);
-//   - rebindScreen(app, ctx): a context's actions six a page, a group a page: ✕ binds the next button pressed on the
-//     device in use (Options or Esc cancels; one another action holds is refused, said and sounded), △ puts the context
-//     back as it came (asked first);
+//   - rebindScreen(app, ctx): a context's actions six a page, a group a page (the focused row's group over them): ✕
+//     binds the next button pressed on the device in use (Options or Esc cancels; one another action holds is refused,
+//     said and sounded), △ puts the context back as it came (asked first);
 //   - layoutScreen(app): the controls in the player's glyphs, a tab a context;
 //   - slotsScreen(app, o): the save slots as big cards (load; or save, over a used slot asked first);
 //   - guideScreen(app, o): a field guide, a page a topic (✕ opens one, left and right turn the pages).
@@ -93,17 +93,21 @@ export function rebindScreen(app, ctx) {
   const S = app.ui.screens, B = app.bindings, I = app.game.input, spec = REBIND.find(r => r[0] === ctx) || [ctx, ctx.toUpperCase(), [['', Object.keys(B.map[ctx] || {})]]], words = rebindWords(ctx);
   let capture = null, said = null;
   const pad = () => deviceOf(I).device === 'gamepad';
-  const rows = () => spec[2].flatMap(([, acts]) => acts.filter(a => B.map[ctx] && B.map[ctx][a]).map(action => {
+  const rows = () => spec[2].flatMap(([group, acts]) => acts.filter(a => B.map[ctx] && B.map[ctx][a]).map(action => {
     const list = B.codes(action, ctx), dev = pad(), i = list.findIndex(c => PADLIKE.test(c) === dev), code = i >= 0 ? list[i] : null;
     const fixed = !code || /[+>^]/.test(code) || LOCKED.test(code);
-    return { label: actionLabel(action, ctx), action, prompt: code ? `{${ctx}:${action}}` : undefined, right: code ? undefined : T('stick'), sub: fixed && code ? T('fixed') : '', disabled: fixed,
+    return { label: actionLabel(action, ctx), action, group, prompt: code ? `{${ctx}:${action}}` : undefined, right: code ? undefined : T('stick'), sub: fixed && code ? T('fixed') : '', disabled: fixed,
       help: tip(fixed ? T('fixed.help') : T('change.help')), act: () => { capture = { action, slot: i, dev, t: 0, steps: 0 }; said = null; } };
   }));
   const list = new List({ id: 'rebind-' + ctx, items: rows() });
   const scr = {
     id: 'rebind', w: 340, tips: true, list, title: words.title,
     get capturing() { return !!capture; },   // (waiting for the button: the title's idle timer holds off the attract mode)
-    get info() { const g = spec[2][list.page]; return g && g[0] ? [{ text: g[0], color: UI.cyan }] : []; },
+    // (the focused row's group, a line over the rows on every page: six rows a page are a group's, and where the room
+    // holds fewer (HUD size Large or Huge, a language whose lines are taller) a page may hold two groups' rows. Never
+    // the group of the list's page: measureScreen reckons the rows a page under this line, so the line came and went
+    // with the page those rows put the focus on, and the rows a page and the count with it, frame by frame)
+    get info() { const g = list.current && list.current.group; return g ? [{ text: g, color: UI.cyan }] : []; },
     legend: T('legend.rebind'),
     enter() { list.set(rows()); },
     update(nav, mouse, dt) {

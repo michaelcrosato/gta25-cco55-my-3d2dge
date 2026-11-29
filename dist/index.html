@@ -39818,12 +39818,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const S11 = app2.ui.screens, B2 = app2.bindings, I = app2.game.input, spec = REBIND.find((r7) => r7[0] === ctx) || [ctx, ctx.toUpperCase(), [["", Object.keys(B2.map[ctx] || {})]]], words = rebindWords(ctx);
     let capture = null, said = null;
     const pad = () => deviceOf(I).device === "gamepad";
-    const rows = () => spec[2].flatMap(([, acts]) => acts.filter((a) => B2.map[ctx] && B2.map[ctx][a]).map((action) => {
+    const rows = () => spec[2].flatMap(([group, acts]) => acts.filter((a) => B2.map[ctx] && B2.map[ctx][a]).map((action) => {
       const list2 = B2.codes(action, ctx), dev = pad(), i = list2.findIndex((c) => PADLIKE.test(c) === dev), code = i >= 0 ? list2[i] : null;
       const fixed = !code || /[+>^]/.test(code) || LOCKED2.test(code);
       return {
         label: actionLabel(action, ctx),
         action,
+        group,
         prompt: code ? `{${ctx}:${action}}` : void 0,
         right: code ? void 0 : T17("stick"),
         sub: fixed && code ? T17("fixed") : "",
@@ -39846,9 +39847,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         return !!capture;
       },
       // (waiting for the button: the title's idle timer holds off the attract mode)
+      // (the focused row's group, a line over the rows on every page: six rows a page are a group's, and where the room
+      // holds fewer (HUD size Large or Huge, a language whose lines are taller) a page may hold two groups' rows. Never
+      // the group of the list's page: measureScreen reckons the rows a page under this line, so the line came and went
+      // with the page those rows put the focus on, and the rows a page and the count with it, frame by frame)
       get info() {
-        const g = spec[2][list.page];
-        return g && g[0] ? [{ text: g[0], color: UI.cyan }] : [];
+        const g = list.current && list.current.group;
+        return g ? [{ text: g, color: UI.cyan }] : [];
       },
       legend: T17("legend.rebind"),
       enter() {
