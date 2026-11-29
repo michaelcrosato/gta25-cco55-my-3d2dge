@@ -46,7 +46,9 @@ export const HUB = {
   controls: 'WASD or left stick to move and drive; mouse or right stick to aim; click or R2 to fire; E or Triangle to get in or out; Esc or Options to pause',
   harness: 'Claude Code', source: 'Grand Theft Auto 2', series: 'Grand Theft Auto',
   dualsense: ['light bar', 'adaptive triggers', 'haptics'],   // (U3: by WebHID on its own page, through the hub's channel inside 52in1)
-  // 52in1's sessions (AI Hub Session Protocol v1, U4): the online modes, and the card before a round (goal 60, howto 80)
-  multiplayer: 'parallel 1-4',
+  // 52in1's sessions (AI Hub Session Protocol v1, U4, U5): the online modes, and the card before a round (goal 60, howto 80);
+  // moments' own card (the first moment's: each after it has the hub's cue, its verb and goal from its hub:moment tag)
+  multiplayer: 'parallel 1-4, moments 1-4',
   session: { players: '1-4', mode: 'parallel', goal: 'Cause the most mayhem before time runs out', howto: 'WASD or left stick to move; mouse or right stick to aim; click or R2 to fire', minutes: 3 },
+  modes: { moments: { goal: 'Clear three short stretches of the city, one after another', howto: 'WASD or left stick to move and steer; click or R2 to fire', minutes: 3 } },
 };

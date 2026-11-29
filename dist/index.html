@@ -508,13 +508,26 @@
 <meta name="hub:session" content="1">
 <meta name="hub:source" content="Grand Theft Auto 2">
 <meta name="hub:series" content="Grand Theft Auto">
-<meta name="hub:multiplayer" content="parallel 1-4">
+<meta name="hub:multiplayer" content="parallel 1-4, moments 1-4">
 <meta name="hub:dualsense" content="light bar, adaptive triggers, haptics">
 <meta name="hub:session-players" content="1-4">
 <meta name="hub:session-mode" content="parallel">
 <meta name="hub:session-goal" content="Cause the most mayhem before time runs out">
 <meta name="hub:session-howto" content="WASD or left stick to move; mouse or right stick to aim; click or R2 to fire">
 <meta name="hub:session-minutes" content="3">
+<meta name="hub:session-goal-moments" content="Clear three short stretches of the city, one after another">
+<meta name="hub:session-howto-moments" content="WASD or left stick to move and steer; click or R2 to fire">
+<meta name="hub:session-minutes-moments" content="3">
+<meta name="hub:moment" content="zap-rats defeat 20 Zap six Harbor Rats on the Fish Market quay">
+<meta name="hub:moment" content="saints-cars hit 40 Bat two Chrome Saints cars until they burn">
+<meta name="hub:moment" content="boom-gangs destroy 25 Blow up six gang cars with the Boom Tube">
+<meta name="hub:moment" content="nail-scrappers shoot 30 Wreck five Scrapper trucks with the Nail Gun">
+<meta name="hub:moment" content="flare-limos destroy 35 Set four Velvet limos burning with the Flare Gun">
+<meta name="hub:moment" content="duster-rings fly 30 Take off and fly the Duster through all twelve rings">
+<meta name="hub:moment" content="regatta-buoys steer 40 Round all ten buoys in order on the jet-ski">
+<meta name="hub:moment" content="air-gates race 45 Fly the Duster through all twelve gates in order">
+<meta name="hub:moment" content="purse-snatcher catch 15 Catch the purse snatcher on foot">
+<meta name="hub:moment" content="loop-lap race 45 Drive one lap of the Loop before time runs out">
 <!--
   GRAND THEFT MOTO (GrandTheftMoto-5S) v0.1.0 (dev-build)
   An original spiritual successor to Grand Theft Auto 2, built on my-3D2dge and MOTOR. One self-contained file:
@@ -16108,8 +16121,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   declare("rounds", shape({
     mode: { type: "string", def: "parallel", oneOf: ["parallel"] },
     pick: { type: "function", req: true },
-    score: { type: "function", req: true },
-    stats: { type: "function", def: () => ({}) }
+    progress: { type: "function", req: true },
+    result: { type: "function", req: true }
   }));
 
   // src/motor/core/bus.js
@@ -18099,10 +18112,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.cx = 0;
       this.cy = 0;
     }
-    _drop(d, fresh) {
+    _drop(d, fresh2) {
       d.x = this.cx + (Math.random() * 2 - 1) * BOX;
       d.y = this.cy + (Math.random() * 2 - 1) * BOX;
-      d.z = fresh ? Math.random() * TOP : TOP * (0.75 + Math.random() * 0.25);
+      d.z = fresh2 ? Math.random() * TOP : TOP * (0.75 + Math.random() * 0.25);
       d.v = FALL * (0.85 + Math.random() * 0.3);
       return d;
     }
@@ -22142,9 +22155,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (!this._modded.has(c) && !this._chorded.has(c) && this.t - (this._pressAt[c] ?? -9) <= this.releaseWindow + 1e-9) this._released.add(c);
         this._modded.delete(c);
       }
-      const fresh = (c) => this._down.has(c) && !this._prev.has(c);
+      const fresh2 = (c) => this._down.has(c) && !this._prev.has(c);
       for (const [a, b, code] of D.chords) {
-        if ((fresh(a) || fresh(b)) && this._down.has(a) && this._down.has(b) && Math.abs((this._pressAt[a] ?? -9) - (this._pressAt[b] ?? -9)) <= this.chordWindow) {
+        if ((fresh2(a) || fresh2(b)) && this._down.has(a) && this._down.has(b) && Math.abs((this._pressAt[a] ?? -9) - (this._pressAt[b] ?? -9)) <= this.chordWindow) {
           this._taps.add(code);
           this._pending = this._pending.filter((p) => p.code !== a && p.code !== b);
           this._chorded.add(a);
@@ -22914,8 +22927,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     give(id, rounds = null, quiet6 = false) {
       const s = get("weapons", id);
       if (!s || id === "fists") return null;
-      const fresh = !this.owned.includes(id), old = null;
-      if (fresh) {
+      const fresh2 = !this.owned.includes(id), old = null;
+      if (fresh2) {
         this.owned.push(id);
         const order = new Map(SLOTS.map((k, i) => [k, i]));
         this.owned.sort((a, b) => order.get(get("weapons", a).slot) - order.get(get("weapons", b).slot));
@@ -22925,7 +22938,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         this.ammo[id] = (this.ammo[id] || 0) + (rounds ?? s.ammo);
         if (this.mag[id] === void 0) this.mag[id] = s.mag ? Math.min(s.mag, this.ammo[id]) : this.ammo[id];
       }
-      if (!quiet6 && fresh && this.current === "fists" && s.slot !== "melee" && s.slot !== "special") this.select(id);
+      if (!quiet6 && fresh2 && this.current === "fists" && s.slot !== "melee" && s.slot !== "special") this.select(id);
       return old;
     }
     /** lose every weapon keep(id, spec) doesn't keep (NABBED: the police take the guns, not a mission's things); the
@@ -30041,9 +30054,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     from: { type: "array", req: true },
     setup: { type: "function", def: () => {
     } },
-    cleared: { type: "function", def: null },
-    failed: { type: "function", def: null },
-    label: { type: "function", def: null },
+    cleared: { type: "function" },
+    failed: { type: "function" },
+    label: { type: "function" },
+    during: { type: "function" },
     lasts: { type: "boolean", def: false },
     lines: { type: "boolean", def: false },
     objective: { type: "any", def: null }
@@ -30132,6 +30146,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       stages: [{
         id: "moment",
         setup(m) {
+          if (!spec.lines) m.say = () => op(() => ({ value: true }), { lines: true });
           m.level = level2;
           m.data.moment = id;
           st.setup(m);
@@ -30151,10 +30166,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             return spec.lasts && left3() <= 0;
           }), { nav: () => null });
           const done2 = spec.cleared ? m.waitUntil((mm) => spec.cleared(mm)) : m.waitUntil(() => false);
-          const words = spec.objective ? (mm) => {
-            if (mm.R.objective) mm.R.objective.text = typeof spec.objective === "function" ? spec.objective(mm) : spec.objective;
-          } : null;
-          yield m.first([stretchOp(st.run(m), { skip: spec.lines ? null : (q) => !!q.lines, each: words }), done2, clock9]);
+          const each2 = (mm) => {
+            if (spec.objective && mm.R.objective) mm.R.objective.text = typeof spec.objective === "function" ? spec.objective(mm) : spec.objective;
+            if (spec.during) spec.during(mm);
+          };
+          const r7 = yield m.first([stretchOp(st.run(m), { skip: spec.lines ? null : (q) => !!q.lines, each: each2 }), done2, clock9]);
+          if (r7 && r7.index === 0 && spec.cleared && !spec.cleared(m)) yield m.first([m.waitUntil((mm) => spec.cleared(mm)), clock9]);
           if (m.R.timer) m.R.timer.stop();
         }
       }]
@@ -30167,7 +30184,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       moment: id,
       route: ["mission", momentActivity(id), "moment"],
       level: 1,
-      result: (R9, o = {}) => ({ won: R9.state === "passed" || !!o.timeUp && mo.lasts && R9.state === "running", time: Math.max(1, Math.round(o.time || 0)) })
+      // (passed: its result says so, the state may have moved on to idle as the career takes the job back)
+      result: (R9, o = {}) => ({ won: R9.state === "passed" || !!(R9.result && R9.result.passed) || !!o.timeUp && mo.lasts && R9.state === "running", time: Math.max(1, Math.round(o.time || 0)) })
     } : null;
   }
 
@@ -32383,8 +32401,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           return null;
         }
         capture.t += dt;
-        const R9 = I.raw, fresh = capture.steps++ && R9 && R9.pressed ? [...R9.pressed] : [];
-        for (const c of fresh) {
+        const R9 = I.raw, fresh2 = capture.steps++ && R9 && R9.pressed ? [...R9.pressed] : [];
+        for (const c of fresh2) {
           if (c === "Escape" || c === "Pad9") {
             capture = null;
             return "back";
@@ -36678,9 +36696,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         this._dropBrain();
         return this._escape(dt, v);
       }
-      const fresh = this.brainNew;
+      const fresh2 = this.brainNew;
       this.brainNew = false;
-      const cause = fresh ? this.lastCause : b.cause;
+      const cause = fresh2 ? this.lastCause : b.cause;
       this.lastCause = cause;
       const L28 = b.leader, LB = L28 && L28.v && (L28.v.brain || L28.v.drivenBy), waits = !!LB && !LB.parked && ["signal", "queue", "yield"].includes(LB.cause), held = L28 && L28.gap < 14 && L28.speed < 2 && !waits || cause === "ped";
       this.boxT = held && v.speed < 3 && !b.pass && cause !== "signal" && cause !== "arrived" ? (this.boxT || 0) + dt : 0;
@@ -42344,12 +42362,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const ok = this.canSwitch(id, ctx);
       if (!ok.ok) return ok;
       const from = this.members.get(this.active), to = this.members.get(id), a = from.ped, b = to.ped;
-      const fresh = !ctx.forced && (!to.played || this.t - to.leftAt >= TUNE.awayFresh);
-      const target = fresh && ctx.vignetteAt ? ctx.vignetteAt(id) : [b.x, b.y];
-      this.seq = { from: from.id, to: id, phase: "up", t: 0, x0: a.x, y0: a.y, x1: target[0], y1: target[1], H0: ctx.H0 || 320, fresh, place };
+      const fresh2 = !ctx.forced && (!to.played || this.t - to.leftAt >= TUNE.awayFresh);
+      const target = fresh2 && ctx.vignetteAt ? ctx.vignetteAt(id) : [b.x, b.y];
+      this.seq = { from: from.id, to: id, phase: "up", t: 0, x0: a.x, y0: a.y, x1: target[0], y1: target[1], H0: ctx.H0 || 320, fresh: fresh2, place };
       this.seq.panTime = Math.max(0.35, Math.hypot(this.seq.x1 - this.seq.x0, this.seq.y1 - this.seq.y0) / TUNE.switchPan);
       from.leftAt = this.t;
-      return { ok: true, fresh };
+      return { ok: true, fresh: fresh2 };
     }
     /** step: the switch's camera, or null when no switch is under way. It hands control over at the end of 'down' and
      *  then runs the vignette's clock (endVignette stops it early) */
@@ -45190,9 +45208,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     series: "Grand Theft Auto",
     dualsense: ["light bar", "adaptive triggers", "haptics"],
     // (U3: by WebHID on its own page, through the hub's channel inside 52in1)
-    // 52in1's sessions (AI Hub Session Protocol v1, U4): the online modes, and the card before a round (goal 60, howto 80)
-    multiplayer: "parallel 1-4",
-    session: { players: "1-4", mode: "parallel", goal: "Cause the most mayhem before time runs out", howto: "WASD or left stick to move; mouse or right stick to aim; click or R2 to fire", minutes: 3 }
+    // 52in1's sessions (AI Hub Session Protocol v1, U4, U5): the online modes, and the card before a round (goal 60, howto 80);
+    // moments' own card (the first moment's: each after it has the hub's cue, its verb and goal from its hub:moment tag)
+    multiplayer: "parallel 1-4, moments 1-4",
+    session: { players: "1-4", mode: "parallel", goal: "Cause the most mayhem before time runs out", howto: "WASD or left stick to move; mouse or right stick to aim; click or R2 to fire", minutes: 3 },
+    modes: { moments: { goal: "Clear three short stretches of the city, one after another", howto: "WASD or left stick to move and steer; click or R2 to fire", minutes: 3 } }
   };
 
   // src/game/activities/arcade-chrome-raiders.js
@@ -46466,7 +46486,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     return p;
   }
+  var RAMPAGES = {};
   function rampage(id, S11) {
+    RAMPAGES[id] = S11;
     defActivity(id, {
       title: S11.title,
       kind: "mayhem",
@@ -50742,9 +50764,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     if (p && v && !(p.seat && p.seat.vehicle === v)) m.place(p, { in: v, seat: s });
     return p;
   };
-  var heat = (m, n, fresh = false) => {
+  var heat = (m, n, fresh2 = false) => {
     m.allowWanted();
-    if (fresh) m.wanted.clear();
+    if (fresh2) m.wanted.clear();
     m.wanted.cap(n);
     if (m.wanted.stars < n) m.wanted.set(n);
     for (const g of ["velvet", "yacht", "saints"]) m.truce(g);
@@ -52019,8 +52041,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         setup(m) {
           m.as("viv");
           night3(m);
-          const R9 = run2(m), fresh = R9 && !R9.alarm && Math.hypot(m.player.x - DOOR_IN[0], m.player.y - DOOR_IN[1]) < 40;
-          if (!fresh) {
+          const R9 = run2(m), fresh2 = R9 && !R9.alarm && Math.hypot(m.player.x - DOOR_IN[0], m.player.y - DOOR_IN[1]) < 40;
+          if (!fresh2) {
             if (m.inside) m.outside();
             m.wanted.clear();
             m.place("player", DOOR_OUT);
@@ -54709,14 +54731,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         // by the Hotel Marquee: Ike at the escort's wheel, the player at its window with the Buzzsaw, the convoy on west and
         // round the block by the chapel, the Rats behind (a deep link, a retry: the convoy at the hotel)
         setup(m) {
-          const b = m.one("booth"), at = laneAt2(m, HOTEL_X - 20), fresh = !boothOk(m) || !fenderOk(m) || !m.data.rolling || b.x > HOTEL_X + 60 || b.x < 760 || Math.abs(b.y - LANE_Y) > 30;
-          if (fresh) {
+          const b = m.one("booth"), at = laneAt2(m, HOTEL_X - 20), fresh2 = !boothOk(m) || !fenderOk(m) || !m.data.rolling || b.x > HOTEL_X + 60 || b.x < 760 || Math.abs(b.y - LANE_Y) > 30;
+          if (fresh2) {
             makeBooth(m, at, wayFrom(at.x));
             for (let i = 0; i < RATS; i++) for (const tag of ["ratwheel" + i, "ratgun" + i]) for (const a of m.tagged(tag)) m.remove(a);
             for (const a of m.tagged("rats")) m.remove(a);
           }
           const B2 = m.one("booth"), v = m.vehicle, own = v && v.driver === m.player && Math.hypot(v.x - B2.x, v.y - B2.y) < 400;
-          if (fresh || !m.one("ike") || m.vehicle !== m.one("escort")) ikeDrives(m, own ? { x: v.x, y: v.y, heading: v.heading } : laneAt2(m, B2.x + 130), B2.x);
+          if (fresh2 || !m.one("ike") || m.vehicle !== m.one("escort")) ikeDrives(m, own ? { x: v.x, y: v.y, heading: v.heading } : laneAt2(m, B2.x + 130), B2.x);
           if (!m.tagged("rats").length) {
             m.data.rats = null;
             m.data.spawnT = null;
@@ -54882,6 +54904,62 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         }
       }
     ]
+  });
+
+  // src/game/moments/mayhem.js
+  function rampageMoment(id, of, { verb, seconds, need, goal }) {
+    const S11 = RAMPAGES[of], count8 = (m) => Math.min(need, S11.count(m));
+    defMoment(id, { verb, seconds, goal, from: [of, "rampage"], objective: goal, cleared: (m) => count8(m) >= need, label: (m) => `${S11.label} ${count8(m)}/${need}` });
+  }
+  rampageMoment("zap-rats", "mayhem_zap_rats", { verb: "defeat", seconds: 20, need: 6, goal: "Zap six Harbor Rats on the Fish Market quay" });
+  rampageMoment("saints-cars", "mayhem_bat_saints", { verb: "hit", seconds: 40, need: 2, goal: "Bat two Chrome Saints cars until they burn" });
+  rampageMoment("boom-gangs", "mayhem_boom_gangs", { verb: "destroy", seconds: 25, need: 6, goal: "Blow up six gang cars with the Boom Tube" });
+  rampageMoment("nail-scrappers", "mayhem_nail_scrappers", { verb: "shoot", seconds: 30, need: 5, goal: "Wreck five Scrapper trucks with the Nail Gun" });
+  rampageMoment("flare-limos", "mayhem_flare_limos", { verb: "destroy", seconds: 35, need: 4, goal: "Set four Velvet limos burning with the Flare Gun" });
+
+  // src/game/moments/races.js
+  var finished = (m) => m.data.secs != null;
+  var fresh = (m) => {
+    m.data.secs = null;
+    m.data.place = null;
+  };
+  var flyingWeather = (m) => {
+    m.time(12);
+    m.weather("clear");
+  };
+  defMoment("duster-rings", { verb: "fly", seconds: 30, goal: "Take off and fly the Duster through all twelve rings", from: ["job_crop_duster", "dust", 1], setup: flyingWeather });
+  defMoment("regatta-buoys", { verb: "steer", seconds: 40, goal: "Round all ten buoys in order on the jet-ski", from: ["race_heights_regatta", "race"], setup: fresh, cleared: finished });
+  defMoment("air-gates", { verb: "race", seconds: 45, goal: "Fly the Duster through all twelve gates in order", from: ["race_ironside_air", "race"], setup: (m) => {
+    fresh(m);
+    flyingWeather(m);
+  }, cleared: finished });
+
+  // src/game/moments/streets.js
+  var caught3 = (m) => {
+    const k = m.one("thief");
+    return !k || k.dead || m.dist(k) <= 30;
+  };
+  defMoment("purse-snatcher", {
+    verb: "catch",
+    seconds: 15,
+    goal: "Catch the purse snatcher on foot",
+    from: ["event_purse_snatcher", "snatch"],
+    setup: (m) => {
+      m.loadout({ only: true, select: "fists" });
+      m.failIf((mm) => !!mm.vehicle, "on foot");
+    },
+    cleared: caught3
+  });
+  defMoment("loop-lap", {
+    verb: "race",
+    seconds: 45,
+    goal: "Drive one lap of the Loop before time runs out",
+    from: ["race_loop_sprint", "race"],
+    objective: "One lap of the Loop",
+    cleared: (m) => (m.R.lap || 0) >= 1,
+    during: (m) => {
+      if (m.R.laps) m.R.laps = 1;
+    }
   });
 
   // src/game/peds/cast.js
@@ -57193,8 +57271,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             const v = chOf(who).vignette, q = v && city.poi(v.poi);
             return q ? [q.x, q.y] : null;
           } },
-          (m, fresh, at) => {
-            if (fresh && at) m.ped.place(at[0], at[1], 0);
+          (m, fresh2, at) => {
+            if (fresh2 && at) m.ped.place(at[0], at[1], 0);
           }
         );
         if (!r7.ok) {
@@ -57694,8 +57772,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           } });
           career.start({ loaded: !!loaded || !!carry, newGame: !carry && (!!(data && data.newGame) || !!broke), mission: route2[0] === "mission" ? route2[1] : null, stage: route2[0] === "mission" ? route2[2] : void 0, level: data && data.level || +links2.query.get("level") || void 0 });
           if (session) {
-            report = () => session.result({ score: round.score(career.R).score, stats: round.stats(career.R) });
-            session.onTimeUp = () => report();
+            report = (timeUp = false) => session.result(round.result(career.R, { timeUp, time: session.time() }));
+            session.onTimeUp = () => report(true);
             session.onEnd = () => {
               if (sound) {
                 sound.dispose();
@@ -57926,8 +58004,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           let I = pilot ? pilot(dt, p) : auto && !inside ? auto.update(dt, p, { t: life ? life.t : 0, pedsNear: life ? (x, y, r7) => life.pedsNear(x, y, r7) : null, wet: weather.wet }) : human.update(cab2 ? "arcade" : seated ? "vehicle" : "onFoot", p);
           I = career.update(dt, { p, I, inside, busy, down: down2 });
           if (session) {
-            const R9 = career.R, s = round.score(R9);
-            session.progress(s.score, s.label);
+            const R9 = career.R;
+            if (round.progress) {
+              const s = round.progress(R9);
+              session.progress(s.score, s.label);
+            }
             if (R9.state === "running") begun = true;
             else if (begun) report();
           }
@@ -59787,13 +59868,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const ids = mayhems();
       return { route: ["mission", ids[Math.min(ids.length - 1, Math.floor(rng() * ids.length))], "rampage"], level: 1 };
     },
-    score: (R9) => {
+    progress: (R9) => {
       const d = counted(R9), n = d.count || 0;
       return { score: n, label: d.label ? `${d.label} ${n}/${d.need}` : String(n) };
     },
-    stats: (R9) => {
+    result: (R9) => {
       const d = counted(R9);
-      return d.label ? { [d.label.slice(0, 16)]: d.count || 0, "Seconds left": Math.max(0, Math.round(d.left || 0)) } : {};
+      return { score: d.count || 0, stats: d.label ? { [d.label.slice(0, 16)]: d.count || 0, "Seconds left": Math.max(0, Math.round(d.left || 0)) } : {} };
     }
   });
 
@@ -60317,19 +60398,30 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   });
 
   // src/game/scenes/session.js
-  var sessionModes = () => [...new Set(all("rounds").map((r7) => r7.mode))].sort();
+  var sessionModes = () => [.../* @__PURE__ */ new Set([...all("rounds").map((r7) => r7.mode), ...all("moments").length >= 5 ? ["moments"] : []])].sort();
   def("scenes", "session", {
     make(app2) {
       const { game: game2 } = app2;
       let S11 = null, note = "GETTING THE ROUND READY", t = 0;
       function start2(info) {
+        app2.seed = S11.seed;
+        if (info.mode === "moments") {
+          const round2 = momentRound(info.moment);
+          if (!round2) {
+            note = "THIS MOMENT ISN'T THE GAME'S";
+            S11.fail("no moment " + info.moment);
+            return;
+          }
+          momentRngFrom((label2) => S11.rng(label2));
+          game2.go("play", { route: round2.route, level: round2.level, session: S11, round: round2 });
+          return;
+        }
         const round = all("rounds").filter((r7) => r7.mode === info.mode).sort((a, b) => a.id < b.id ? -1 : 1)[0];
         if (!round) {
           note = "THIS MODE ISN'T THE GAME'S";
           S11.fail("no round for the mode " + info.mode);
           return;
         }
-        app2.seed = S11.seed;
         const pick = round.pick(S11.rng("round"));
         game2.go("play", { route: pick.route, level: pick.level, session: S11, round });
       }
@@ -62511,7 +62603,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   });
 
   // content:content
-  var CONTENT_FILES = ["activities/arcade-chrome-raiders.js", "activities/job-crop-duster.js", "activities/job-firefighter.js", "activities/job-lcourier.js", "activities/job-limo.js", "activities/job-moto-courier.js", "activities/job-paramedic.js", "activities/job-skycam.js", "activities/job-tow.js", "activities/job-vigilante.js", "activities/mayhem.js", "activities/race-harbor-hustle.js", "activities/race-heights-regatta.js", "activities/race-ironside-air.js", "activities/race-loop-sprint.js", "arcade/chrome-raiders.js", "characters/crew.js", "characters/vignette-props.js", "collectibles/moto-tokens-heights.js", "collectibles/moto-tokens-ironside.js", "collectibles/moto-tokens.js", "crimes.js", "districts/glass-heights/district.js", "districts/glass-heights/fleet.js", "districts/glass-heights/landmarks.js", "districts/glass-heights/styles.js", "districts/hello/map.js", "districts/ironside/district.js", "districts/ironside/fleet.js", "districts/ironside/landmarks.js", "districts/ironside/styles.js", "districts/lowtown/district.js", "districts/lowtown/fleet.js", "districts/lowtown/landmarks.js", "districts/lowtown/styles.js", "districts/proving/garage.js", "districts/proving/pad.js", "districts/proving/range.js", "districts/proving/scale-city.js", "districts/proving/town.js", "districts/proving/track.js", "economy.js", "events/gang-shootout.js", "events/police-chase.js", "events/purse-snatcher.js", "events/stalled-car.js", "gangs.js", "interiors/bank.js", "interiors/club-chrome.js", "interiors/power-station.js", "interiors/velvet-casino.js", "missions/g1-lawn-order.js", "missions/g2-bingo-night.js", "missions/g3-gutter-ball.js", "missions/gh1-floor-plan.js", "missions/gh2-the-gull.js", "missions/gh3-house-edge.js", "missions/gs1-communion.js", "missions/gs2-high-mass.js", "missions/gv1-comp.js", "missions/gv2-loaded-dice.js", "missions/gy1-overboard.js", "missions/gy2-flare-up.js", "missions/h1-getaway.js", "missions/h2-blueprints.js", "missions/h3-big-drill.js", "missions/h4-big-withdrawal.js", "missions/ig1-picket-line.js", "missions/ig2-scab-labour.js", "missions/ih1-grid-map.js", "missions/ih2-lineman.js", "missions/ih3-blackout.js", "missions/im1-holy-scrap.js", "missions/im2-sermon-mound.js", "missions/iv1-live-wire.js", "missions/iv2-short-circuit.js", "missions/p0-prologue.js", "missions/r1-rat-run.js", "missions/r2-below-deck.js", "missions/r3-crane-game.js", "missions/s1-holy-rollers.js", "missions/s2-confession-booth.js", "missions/s3-drag-mass.js", "peds/cast.js", "peds/civilians.js", "peds/gangs.js", "police.js", "proving/bench.js", "proving/city-zones.js", "proving/garage-zone.js", "proving/lab-zones.js", "proving/occluder-zone.js", "proving/pad-zone.js", "proving/range-zone.js", "proving/ui-zone.js", "radio/stations.js", "reels/crop-duster.js", "reels/heist-tease.js", "reels/hot-pursuit.js", "reels/joyride.js", "reels/strip-night.js", "reels/switch.js", "reels/turf-war.js", "rounds/rampage.js", "save.js", "scenes/attract.js", "scenes/career.js", "scenes/lowtown.js", "scenes/play.js", "scenes/proving.js", "scenes/session.js", "scenes/title.js", "stunts/heights.js", "stunts/ironside.js", "stunts/jumps.js", "tune.js", "ui/attract-cards.js", "ui/credits.js", "ui/guide.js", "ui/pause.js", "ui/tips.js", "vehicles/bilgerat.js", "vehicles/brute.js", "vehicles/cortez.js", "vehicles/cruiser.js", "vehicles/duster.js", "vehicles/eye.js", "vehicles/gull.js", "vehicles/hauler.js", "vehicles/hookline.js", "vehicles/limo.js", "vehicles/moneybags.js", "vehicles/pumper.js", "vehicles/regatta.js", "vehicles/saint.js", "vehicles/skycam.js", "vehicles/sparrow.js", "vehicles/splash.js", "vehicles/the-l.js", "vehicles/vandal.js", "vehicles/zephyr.js", "weapons/arsenal.js"];
+  var CONTENT_FILES = ["activities/arcade-chrome-raiders.js", "activities/job-crop-duster.js", "activities/job-firefighter.js", "activities/job-lcourier.js", "activities/job-limo.js", "activities/job-moto-courier.js", "activities/job-paramedic.js", "activities/job-skycam.js", "activities/job-tow.js", "activities/job-vigilante.js", "activities/mayhem.js", "activities/race-harbor-hustle.js", "activities/race-heights-regatta.js", "activities/race-ironside-air.js", "activities/race-loop-sprint.js", "arcade/chrome-raiders.js", "characters/crew.js", "characters/vignette-props.js", "collectibles/moto-tokens-heights.js", "collectibles/moto-tokens-ironside.js", "collectibles/moto-tokens.js", "crimes.js", "districts/glass-heights/district.js", "districts/glass-heights/fleet.js", "districts/glass-heights/landmarks.js", "districts/glass-heights/styles.js", "districts/hello/map.js", "districts/ironside/district.js", "districts/ironside/fleet.js", "districts/ironside/landmarks.js", "districts/ironside/styles.js", "districts/lowtown/district.js", "districts/lowtown/fleet.js", "districts/lowtown/landmarks.js", "districts/lowtown/styles.js", "districts/proving/garage.js", "districts/proving/pad.js", "districts/proving/range.js", "districts/proving/scale-city.js", "districts/proving/town.js", "districts/proving/track.js", "economy.js", "events/gang-shootout.js", "events/police-chase.js", "events/purse-snatcher.js", "events/stalled-car.js", "gangs.js", "interiors/bank.js", "interiors/club-chrome.js", "interiors/power-station.js", "interiors/velvet-casino.js", "missions/g1-lawn-order.js", "missions/g2-bingo-night.js", "missions/g3-gutter-ball.js", "missions/gh1-floor-plan.js", "missions/gh2-the-gull.js", "missions/gh3-house-edge.js", "missions/gs1-communion.js", "missions/gs2-high-mass.js", "missions/gv1-comp.js", "missions/gv2-loaded-dice.js", "missions/gy1-overboard.js", "missions/gy2-flare-up.js", "missions/h1-getaway.js", "missions/h2-blueprints.js", "missions/h3-big-drill.js", "missions/h4-big-withdrawal.js", "missions/ig1-picket-line.js", "missions/ig2-scab-labour.js", "missions/ih1-grid-map.js", "missions/ih2-lineman.js", "missions/ih3-blackout.js", "missions/im1-holy-scrap.js", "missions/im2-sermon-mound.js", "missions/iv1-live-wire.js", "missions/iv2-short-circuit.js", "missions/p0-prologue.js", "missions/r1-rat-run.js", "missions/r2-below-deck.js", "missions/r3-crane-game.js", "missions/s1-holy-rollers.js", "missions/s2-confession-booth.js", "missions/s3-drag-mass.js", "moments/mayhem.js", "moments/races.js", "moments/streets.js", "peds/cast.js", "peds/civilians.js", "peds/gangs.js", "police.js", "proving/bench.js", "proving/city-zones.js", "proving/garage-zone.js", "proving/lab-zones.js", "proving/occluder-zone.js", "proving/pad-zone.js", "proving/range-zone.js", "proving/ui-zone.js", "radio/stations.js", "reels/crop-duster.js", "reels/heist-tease.js", "reels/hot-pursuit.js", "reels/joyride.js", "reels/strip-night.js", "reels/switch.js", "reels/turf-war.js", "rounds/rampage.js", "save.js", "scenes/attract.js", "scenes/career.js", "scenes/lowtown.js", "scenes/play.js", "scenes/proving.js", "scenes/session.js", "scenes/title.js", "stunts/heights.js", "stunts/ironside.js", "stunts/jumps.js", "tune.js", "ui/attract-cards.js", "ui/credits.js", "ui/guide.js", "ui/pause.js", "ui/tips.js", "vehicles/bilgerat.js", "vehicles/brute.js", "vehicles/cortez.js", "vehicles/cruiser.js", "vehicles/duster.js", "vehicles/eye.js", "vehicles/gull.js", "vehicles/hauler.js", "vehicles/hookline.js", "vehicles/limo.js", "vehicles/moneybags.js", "vehicles/pumper.js", "vehicles/regatta.js", "vehicles/saint.js", "vehicles/skycam.js", "vehicles/sparrow.js", "vehicles/splash.js", "vehicles/the-l.js", "vehicles/vandal.js", "vehicles/zephyr.js", "weapons/arsenal.js"];
 
   // src/main.js
   var links = readLinks();

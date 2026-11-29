@@ -176,7 +176,7 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
   const left = d => {
     const done = S().missions.done, A3 = S().activities, can = k => (tried.get(k) || 0) < TRIES && mine(k.split(':')[1]);
     return M.all('missions').some(q => q.district === d && !done.includes(q.id) && (q.requires || []).every(r => done.includes(r)) && can('m:' + q.id))
-      || M.all('activities').some(a => a.district === d && a.kind !== 'event' && (A3[a.id] || 0) < (a.kind === 'job' ? a.levels || 1 : 1) && (a.kind === 'job' ? can(`a:${a.id}:${(A3[a.id] || 0) + 1}`) : can(`a:${a.id}:1`)))
+      || M.all('activities').some(a => a.district === d && a.kind !== 'event' && a.kind !== 'moment' && (A3[a.id] || 0) < (a.kind === 'job' ? a.levels || 1 : 1) && (a.kind === 'job' ? can(`a:${a.id}:${(A3[a.id] || 0) + 1}`) : can(`a:${a.id}:1`)))
       || M.Collectibles.spots().some(s => tokenIn(s) === d && !S().collectibles.includes(s.id) && can('t:' + s.id))
       || M.all('stunts').some(s => s.district === d && !S().stunts.includes(s.id) && can('s:' + s.id))
       || M.all('properties').some(q => q.district === d && !owned(q.id) && can('p:' + q.id));
@@ -315,7 +315,7 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
   while (t < limit) {
     const c = M.completion(S()), G = gtm.life && gtm.life.gangs; say(`completion ${c.pct.toFixed(1)}%  $${gtm.crew.fund}  ${here()}${G ? '  respect ' + M.all('gangs').map(q => q.id + ' ' + Math.round(G.get(q.id))).join(', ') : ''}`); if (c.tenths >= 1000) break;
     const m = C().available().find(q => again('m:' + q.id)); if (m) { mission(m); continue; }
-    const A2 = S().activities, todo = M.all('activities').filter(a => a.kind !== 'event' && a.district === here() && (A2[a.id] || 0) < (a.kind === 'job' ? a.levels || 1 : 1));
+    const A2 = S().activities, todo = M.all('activities').filter(a => a.kind !== 'event' && a.kind !== 'moment' && a.district === here() && (A2[a.id] || 0) < (a.kind === 'job' ? a.levels || 1 : 1));
     const key = q => `a:${q.id}:${(A2[q.id] || 0) + 1}`, n = q => tried.get(key(q)) || 0;
     const a = [...todo].sort((x, y) => n(x) - n(y)).find(q => again(key(q)));   // (one that failed waits behind the rest, as TRIES says: tried back to back, a job had met the same jam on the Harborfront's streets three times over)
     if (a) { if (a.kind === 'job' && a.start.vehicle) job(a, (A2[a.id] || 0) + 1); else activity(a); continue; }   // (a job started on foot, at its marker: L Courier's at Palm station, as an activity's start)

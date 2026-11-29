@@ -10,6 +10,6 @@ const counted = R => (R && R.data) || {};
 def('rounds', 'rampage', {
   mode: 'parallel',
   pick: rng => { const ids = mayhems(); return { route: ['mission', ids[Math.min(ids.length - 1, Math.floor(rng() * ids.length))], 'rampage'], level: 1 }; },
-  score: R => { const d = counted(R), n = d.count || 0; return { score: n, label: d.label ? `${d.label} ${n}/${d.need}` : String(n) }; },
-  stats: R => { const d = counted(R); return d.label ? { [d.label.slice(0, 16)]: d.count || 0, 'Seconds left': Math.max(0, Math.round(d.left || 0)) } : {}; },
+  progress: R => { const d = counted(R), n = d.count || 0; return { score: n, label: d.label ? `${d.label} ${n}/${d.need}` : String(n) }; },
+  result: R => { const d = counted(R); return { score: d.count || 0, stats: d.label ? { [d.label.slice(0, 16)]: d.count || 0, 'Seconds left': Math.max(0, Math.round(d.left || 0)) } : {} }; },
 });

@@ -1,23 +1,31 @@
 // 52in1's round (PLAN-52IN1.md U4, SES-3 to SES-7): the page's first scene when 52in1 opened it for a session (the
 // hub's client says so from the page's first line: AIHub.active). No title, menu or prompt before the round (the hub's
 // card is the card): it connects with the online modes the game offers, takes the round's seed (the same world on
-// every copy), deals the round's job by that seed and goes straight into it, the play scene holding the world still
-// until the hub's clock starts it (src/game/scenes/play.js). With no hub after all (connect() answering null), the
-// title, as on the game's own page. Outside a session main.js never opens it.
-import { def, all, HubSession, UI } from '../../motor/index.js';
+// every copy), deals the round's job by that seed (in moments, the moment the welcome names) and goes straight into it,
+// the play scene holding the world still until the hub's clock starts it (src/game/scenes/play.js). With no hub after
+// all (connect() answering null), the title, as on the game's own page. Outside a session main.js never opens it.
+import { def, all, HubSession, momentRound, momentRngFrom, UI } from '../../motor/index.js';
 import { drawLogo } from './title.js';
 
-/** the online modes the game offers, from its rounds (each a rounds entry: src/game/rounds/) */
-export const sessionModes = () => [...new Set(all('rounds').map(r => r.mode))].sort();
+/** the online modes the game offers: its rounds' (src/game/rounds/), and moments once it has five (the protocol's least
+ *  for a new game; src/game/moments/) */
+export const sessionModes = () => [...new Set([...all('rounds').map(r => r.mode), ...(all('moments').length >= 5 ? ['moments'] : [])])].sort();
 
 def('scenes', 'session', {
   make(app) {
     const { game } = app;
     let S = null, note = 'GETTING THE ROUND READY', t = 0;
     function start(info) {
+      app.seed = S.seed;   // (the world, its streams and the radio from the round's seed: the same on every copy)
+      if (info.mode === 'moments') {   // the moment the welcome names, its set-up's draws from the hub's stream for it
+        const round = momentRound(info.moment);
+        if (!round) { note = 'THIS MOMENT ISN\'T THE GAME\'S'; S.fail('no moment ' + info.moment); return; }
+        momentRngFrom(label => S.rng(label));
+        game.go('play', { route: round.route, level: round.level, session: S, round });
+        return;
+      }
       const round = all('rounds').filter(r => r.mode === info.mode).sort((a, b) => (a.id < b.id ? -1 : 1))[0];
       if (!round) { note = 'THIS MODE ISN\'T THE GAME\'S'; S.fail('no round for the mode ' + info.mode); return; }
-      app.seed = S.seed;   // (the world, its streams and the radio from the round's seed: the same on every copy)
       const pick = round.pick(S.rng('round'));
       game.go('play', { route: pick.route, level: pick.level, session: S, round });
     }

@@ -7,9 +7,10 @@
 //     session (the same on every copy), else from a stream of the world's seed and the moment's id;
 //   - its own clock: the stage's countdown held to the moment's seconds (or one of its own while the stage has none),
 //     so the HUD shows the moment's time; run out, the moment fails, or clears when it's won by lasting (lasts);
-//   - cleared(m): it clears as soon as that holds (by default when the stage's run is done), and failed(m) fails it;
+//   - cleared(m): it clears when that holds, and by it alone (by default, when the stage's run is done); failed(m) fails it;
 //     label(m): the countdown's words while it runs; objective (text, or m => text): the stage's objective in the
-//     moment's words (its hint kept); the stage's spoken lines passed by (it opens straight in), unless lines: true.
+//     moment's words (its hint kept); during(m): after each of the stage's steps (what the HUD reads, set to the
+//     moment's measure); the stage's spoken lines passed by, nested ones too (it opens straight in), unless lines: true.
 // Each registers an activity of the kind 'moment' (never on the map, the phone or the completion; reached by its deep
 // link, #mission/moment_<id>/moment, and by the hub's welcome), which the mission bot plays from the stage's hints like
 // any job. The build writes one hub:moment tag for each (tools/build.mjs).
@@ -19,7 +20,7 @@ import { declare, def, get } from '../core/registry.js';
 import { shape } from '../core/schema.js';
 import { RNG, hash32 } from '../core/rng.js';
 import { E } from '../engine.js';
-import { isOp } from '../mission/runtime.js';
+import { isOp, op } from '../mission/runtime.js';
 
 /** what a player does in a moment: the protocol's verbs (the hub shows it in the player's language) */
 export const VERBS = ['aim', 'balance', 'block', 'build', 'catch', 'climb', 'collect', 'defeat', 'defend', 'destroy', 'dodge', 'drift', 'escape', 'find', 'fly', 'hide', 'hit', 'jump', 'land',
@@ -29,8 +30,8 @@ export const momentActivity = id => 'moment_' + id.replace(/-/g, '_');
 
 const momentShape = shape({
   verb: { type: 'string', req: true, oneOf: VERBS }, seconds: { type: 'number', req: true, min: 3, max: 60 }, goal: { type: 'string', req: true },
-  from: { type: 'array', req: true }, setup: { type: 'function', def: () => {} }, cleared: { type: 'function', def: null }, failed: { type: 'function', def: null },
-  label: { type: 'function', def: null }, lasts: { type: 'boolean', def: false }, lines: { type: 'boolean', def: false }, objective: { type: 'any', def: null },
+  from: { type: 'array', req: true }, setup: { type: 'function', def: () => {} }, cleared: { type: 'function' }, failed: { type: 'function' },
+  label: { type: 'function' }, during: { type: 'function' }, lasts: { type: 'boolean', def: false }, lines: { type: 'boolean', def: false }, objective: { type: 'any', def: null },
 });
 /** a moment's problems, as strings (the registry warns them; a content test fails on any) */
 export const checkMoment = (spec, id) => {
@@ -97,6 +98,9 @@ export function defMoment(id, spec) {
     stages: [{
       id: 'moment',
       setup(m) {
+        // (opened straight in: every line the stretch would speak, nested in its ops too (a race's GO!, a call's
+        // dispatch), done at once and marked lines; the top-level ones passed by without starting)
+        if (!spec.lines) m.say = () => op(() => ({ value: true }), { lines: true });
         m.level = level; m.data.moment = id; st.setup(m); spec.setup(m, momentRng(id));
         if (spec.failed) m.failIf(mm => spec.failed(mm), 'failed');
       },
@@ -111,8 +115,13 @@ export function defMoment(id, spec) {
         }), { nav: () => null });
         const done = spec.cleared ? m.waitUntil(mm => spec.cleared(mm)) : m.waitUntil(() => false);
         // (its stretch's spoken lines passed by unless it keeps them, its objective in the moment's words when it has its own)
-        const words = spec.objective ? mm => { if (mm.R.objective) mm.R.objective.text = typeof spec.objective === 'function' ? spec.objective(mm) : spec.objective; } : null;
-        yield m.first([stretchOp(st.run(m), { skip: spec.lines ? null : q => !!q.lines, each: words }), done, clock]);
+        const each = mm => {
+          if (spec.objective && mm.R.objective) mm.R.objective.text = typeof spec.objective === 'function' ? spec.objective(mm) : spec.objective;
+          if (spec.during) spec.during(mm);
+        };
+        const r = yield m.first([stretchOp(st.run(m), { skip: spec.lines ? null : q => !!q.lines, each }), done, clock]);
+        // (a moment with its own cleared clears by it alone: its stage's run over first, it waits on, on the same clock)
+        if (r && r.index === 0 && spec.cleared && !spec.cleared(m)) yield m.first([m.waitUntil(mm => spec.cleared(mm)), clock]);
         if (m.R.timer) m.R.timer.stop();
       },
     }],
@@ -124,5 +133,6 @@ export function defMoment(id, spec) {
 export function momentRound(id) {
   const mo = get('moments', id);
   return mo ? { mode: 'moments', moment: id, route: ['mission', momentActivity(id), 'moment'], level: 1,
-    result: (R, o = {}) => ({ won: R.state === 'passed' || (!!o.timeUp && mo.lasts && R.state === 'running'), time: Math.max(1, Math.round(o.time || 0)) }) } : null;
+    // (passed: its result says so, the state may have moved on to idle as the career takes the job back)
+    result: (R, o = {}) => ({ won: R.state === 'passed' || !!(R.result && R.result.passed) || (!!o.timeUp && mo.lasts && R.state === 'running'), time: Math.max(1, Math.round(o.time || 0)) }) } : null;
 }

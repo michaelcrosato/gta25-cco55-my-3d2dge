@@ -60,8 +60,9 @@ export class HubSession {
 }
 
 /** a round 52in1 plays in parallel mode (PLAN-52IN1.md 3.3), the same start on every copy: pick(rng) -> { route, level }
- *  (the game's job to start, at its stage: the play scene's #mission route, dealt by the round's seed), score(R) ->
- *  { score, label } (its standing now, from the job's runtime R: higher is ahead), stats(R) -> { name: number } (up to
- *  six, names of 16 letters at most). The card's words are the page's own tags (hub:session-goal, -howto) */
+ *  (the game's job to start, at its stage: the play scene's #mission route, dealt by the round's seed), progress(R) ->
+ *  { score, label } (its standing now, from the job's runtime R: higher is ahead), result(R, { timeUp, time }) -> what
+ *  AIHub.result is sent once ({ score, stats }: stats up to six, names of 16 letters at most). A moment's round has the
+ *  same face (moments.js momentRound: no progress, { won, time }). The card's words are the page's own tags */
 declare('rounds', shape({ mode: { type: 'string', def: 'parallel', oneOf: ['parallel'] }, pick: { type: 'function', req: true },
-  score: { type: 'function', req: true }, stats: { type: 'function', def: () => ({}) } }));
+  progress: { type: 'function', req: true }, result: { type: 'function', req: true } }));

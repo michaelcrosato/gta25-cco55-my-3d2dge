@@ -35,7 +35,10 @@ function clearSpot(m, p) {
 // targets the bot is pointed at), text, gangs (whose members keep out of it), peace (no turf war breaks out while it
 // runs: where three gangs' turfs meet), spawn(m) (its targets, made once a try),
 // listen(m) (its BUS listeners), count(m) (how many so far), lines, done (the line once it's over), rewards }
+/** each rampage's spec by its id (its count, label and tag: what a 52in1 moment of it reads, src/game/moments/) */
+export const RAMPAGES = {};
 function rampage(id, S) {
+  RAMPAGES[id] = S;
   defActivity(id, {
     title: S.title, kind: 'mayhem', district: S.district || 'lowtown', start: { at: S.at, foot: true, radius: 20 }, brief: S.brief, rewards: S.rewards,
     bonus: [{ id: 'fast', text: `Done with ${S.spare} s to spare`, check: m => (m.data.left ?? 0) >= S.spare }],

@@ -37,7 +37,7 @@ async function inRound(H, query = {}) {
 test('inside a session the game goes straight into a rampage dealt by the round\'s seed, ready once, held until the clock starts it', async () => {
   const H = fakeHub();
   const { game, gtm, snap } = await inRound(H);
-  assert.equal(JSON.stringify(H.calls[0]), JSON.stringify(['connect', { mode: 'parallel', seats: [1, 4] }]), 'connects with the online modes it offers');   // (as JSON: the game's objects are another realm's)
+  assert.equal(JSON.stringify(H.calls[0]), JSON.stringify(['connect', { mode: ['moments', 'parallel'], seats: [1, 4] }]), 'connects with every online mode it offers (the hub\'s welcome says which)');   // (as JSON: the game's objects are another realm's)
   const C = gtm.career, R = C.R;
   assert.equal(snap().scene, 'play', 'the round\'s: no title, menu or prompt before it');
   assert.ok(/^mayhem_/.test(R.id) && R.stage && R.stage.id === 'rampage', 'a MAYHEM, at its rampage: ' + R.id);
@@ -93,4 +93,23 @@ test('without a hub, or with one not active, the page opens on the title as it a
     assert.equal(snap().scene, 'title');
     game.dispose && game.dispose();
   }
+});
+
+test('moments (U5): straight into the moment the welcome names, set up from the hub\'s stream for it, held till the clock; cleared or failed, reported once { won, time }', async () => {
+  // the bot clears it: won, with the hub's time
+  const H = fakeHub({ seed: 99, mode: 'moments' }); H.connect = o => { H.calls.push(['connect', o]); return Promise.resolve(H.info = { mode: 'moments', moment: 'boom-gangs', seed: 99, me: 0, players: [], limitMs: 25000 }); };
+  const asked = [], rng = H.rng; H.rng = label => { asked.push(label); return rng(label); };
+  const { game, gtm, snap } = await inRound(H, { bot: '1' }), R = gtm.career.R;
+  assert.equal(JSON.stringify(H.calls[0][1].mode), JSON.stringify(['moments', 'parallel']), 'connects naming both its online modes');
+  assert.equal(snap().scene, 'play'); assert.equal(R.id, 'moment_boom_gangs', 'the welcome\'s moment'); assert.ok(asked.includes('boom-gangs'), 'its set-up drew from AIHub.rng(info.moment)');
+  game.advance(2); assert.equal(H.count('ready'), 1); const t0 = R.t; game.advance(2); assert.equal(R.t, t0, 'held till the clock');
+  let ms = 0; H.time = () => ms; for (let t = 0; t < 30 && !H.count('result'); t += .25) { game.advance(.25); ms += 250; }
+  const res = H.calls.find(c => c[0] === 'result'); assert.ok(res, 'reported'); assert.equal(res[1].won, true, 'cleared'); assert.ok(res[1].time > 0 && res[1].time <= 25000, 'with the hub\'s time: ' + res[1].time);
+  assert.equal(H.progressed.length, 0, 'a moment sends no progress'); game.advance(3); assert.equal(H.count('result'), 1, 'once');
+  game.dispose && game.dispose();
+  // a player who does nothing: the hub's time-up comes first (its limit), and it is reported then, not cleared
+  const I = fakeHub({ seed: 99, mode: 'moments' }); I.connect = o => { I.calls.push(['connect', o]); return Promise.resolve(I.info = { mode: 'moments', moment: 'boom-gangs', seed: 99, me: 0, players: [], limitMs: 25000 }); };
+  const idle = await inRound(I); I.clock = 0; idle.game.advance(10); I.fire('time-up', { graceMs: 3000 });
+  const r2 = I.calls.find(c => c[0] === 'result'); assert.ok(r2 && r2[1].won === false, 'failed at the time-up: ' + JSON.stringify(r2));
+  idle.game.dispose && idle.game.dispose();
 });

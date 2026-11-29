@@ -2524,3 +2524,42 @@ and where it landed.
   `latency=150&jitter=50&loss=5`, and the host leaving: every check passes). The catalogue gate's owed `hub:session`
   is gone.
 - **Answered:** the plan's calls; the howto as above. **Landed in:** U4.
+
+## D58 · 2026-11-29 · U5: moments, ten stretches of the game, each played as it is
+- **Asked:** `PLAN-52IN1.md` U5: SES-8 and SES-9 for moments (AI Hub Session Protocol v1, *Moments*): at least eight
+  moments from different districts and with different verbs, the `moment` recipe and its test, each cleared by the bot
+  on seeds 1-3 and failed by a player who does nothing, the harness in moments.
+- **Decided:**
+  - **The kind** (`src/motor/hub/moments.js`, generic): a moment names a stretch the game has, `from: [an activity or
+    mission, its stage, a level]`, and plays that stage as it is (its setup places the player and the kit; its run
+    gives the objectives, so the mission bot plays a moment from the stage's own hints), with on top: its set-up from
+    `AIHub.rng(info.moment)` in a session (the world's seed off it), the stage's countdown held to the moment's
+    seconds (or one of its own), `cleared(m)` clearing it by itself alone (by default, the stage's run ending),
+    `failed(m)`, the stage's objective in the moment's words, `during(m)` for what the HUD reads, and every spoken line
+    of the stretch passed by, nested ones too (it opens straight in). The plan's shape
+    (`{ setup(m, rng), cleared, failed, hint }` with a hint of its own) gave way to this: playing the stretch's own run
+    keeps the bot's hints and the HUD's readouts without writing either again. Each registers an activity of the new
+    kind `moment` (never offered, never counted); the build reads the registry from the bundle run headless and writes
+    one `hub:moment` tag each.
+  - **Ten moments** (src/game/moments/), from three districts and eight verbs, the counts and seconds set from the
+    mission bot's runs so it clears each with a third of the clock or more to spare on seeds 1-3:
+    `zap-rats` defeat 20 s (six Rats; the bot 5-7 s), `saints-cars` hit 40 (two cars burning; 24), `boom-gangs`
+    destroy 25 (six gang cars; 8-10), `nail-scrappers` shoot 30 (five trucks; 16-21), `flare-limos` destroy 35 (four
+    limos; 13-18), `duster-rings` fly 30 (twelve rings; 18), `regatta-buoys` steer 40 (ten buoys; 27),
+    `air-gates` race 45 (twelve gates; 22), `purse-snatcher` catch 15 (on foot, fists; 2-3), `loop-lap` race 45 (a
+    lap of the Loop's two; 30-32). The candidates were checked against their stretches by a read-only design pass
+    and then by the bot: `harbor-hustle` is out (the bot's lap takes 77-93 s, and one seed failed); `paramedic-run`
+    and `vigilante` need a set-up that reaches into their stages' internals; a stunt jump (`loop-gap`) has no stage a
+    moment can name (the stunts are free-roam data; the one jump stage is a reel's), so it would need a small stage of
+    its own; `lose-the-heat` and `limo-bay` were not taken up. They wait, in HANDOFF. A published id is kept for good.
+  - **Sessions:** `moments` is offered once five are registered (`hub:multiplayer` `parallel 1-4, moments 1-4`, and
+    the moments card's own goal, howto and minutes); the session scene opens the welcome's moment, its set-up
+    drawing from the hub; a moments round sends no progress and one `{ won, time }`, at its end or at the hub's
+    time-up (cleared then only when won by lasting). The `rounds` interface became `progress(R)` and
+    `result(R, { timeUp, time })` for both.
+- **Proved** by `tests/unit/moments.test.mjs` (the checks, the verbs read from the vendored README, the stream, the
+  report), `tests/recipes/moment.test.mjs` (one new file, end to end), `tests/sim/moments.test.mjs` (each moment opened
+  straight in, no lines, its countdown, failed by an idle player, cleared by the bot on seed 1), the moments-mode test
+  in `tests/sim/hub-round.test.mjs`, and 52in1's harness in moments at 1 and 2 players and with the host leaving in
+  `npm test`; `test:full` plays every moment once through the harness and on seeds 1-3 through the mission bot.
+- **Answered:** the plan's calls, with the moment shape and the list above. **Landed in:** U5.

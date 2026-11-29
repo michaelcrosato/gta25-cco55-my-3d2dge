@@ -76,7 +76,8 @@ export const PLAY = {
     const photo = new PhotoMode({ game, stage, views, bindings: B, canvas: () => (typeof document !== 'undefined' ? document.getElementById('game') || document.querySelector('canvas') : null),
       bodies: () => (inside ? inside.run.combat.bodies : combat ? combat.bodies : []), vehicles: () => (inside || !fleet ? [] : fleet.vehicles) });
     const tips = new Onboarding(game, TIPS); let playT = 0, wheelT = 0;   // (the first-time hints; seconds of play, and at the wheel)
-    // 52in1's round (PLAN-52IN1.md U4): the session (motor/hub/session.js), its round (a rounds entry), its report, and
+    // 52in1's round (PLAN-52IN1.md U4, U5): the session (motor/hub/session.js), its round (a rounds entry, or a moment's:
+    // motor/hub/moments.js momentRound), its report, and
     // whether its job has begun (a job over once begun ends the round)
     let session = null, round = null, report = null, begun = false;
     // the sound (M10, presentation): the radio's stations as timelines (the same each seed), the director playing what
@@ -454,8 +455,8 @@ export const PLAY = {
         if (haptics) haptics.dispose(); haptics = new Haptics(game, { hid: game.haptics, player: () => crew && crew.ped, off: () => !!demo, stars, color: () => { const c = crew && chOf(crew.active); return c && c.color; } });   // (a DualSense's triggers and light, L7)
         career.start({ loaded: !!loaded || !!carry, newGame: !carry && (!!(data && data.newGame) || !!broke), mission: route[0] === 'mission' ? route[1] : null, stage: route[0] === 'mission' ? route[2] : undefined, level: (data && data.level) || +links.query.get('level') || undefined });
         if (session) {   // reported as it goes; once when it's over; at once at the hub's time-up; nothing after its end
-          report = () => session.result({ score: round.score(career.R).score, stats: round.stats(career.R) });
-          session.onTimeUp = () => report();
+          report = (timeUp = false) => session.result(round.result(career.R, { timeUp, time: session.time() }));
+          session.onTimeUp = () => report(true);
           session.onEnd = () => { if (sound) { sound.dispose(); sound = null; } if (haptics) haptics.dispose(); haptics = null; };   // (the world held from then on: update's hold)
         }
         if (carry) arrive(carry);
@@ -523,7 +524,7 @@ export const PLAY = {
         let I = pilot ? pilot(dt, p) : auto && !inside ? auto.update(dt, p, { t: life ? life.t : 0, pedsNear: life ? (x, y, r) => life.pedsNear(x, y, r) : null, wet: weather.wet }) : human.update(cab ? 'arcade' : seated ? 'vehicle' : 'onFoot', p);
         I = career.update(dt, { p, I, inside, busy, down });   // (the career: the bot's Intent while it plays a mission; none while a card is up)
         if (session) {   // the round's standing as it goes (the client sends it about once a second); over once its job is
-          const R = career.R, s = round.score(R); session.progress(s.score, s.label);
+          const R = career.R; if (round.progress) { const s = round.progress(R); session.progress(s.score, s.label); }   // (a moment sends none: its result alone)
           if (R.state === 'running') begun = true; else if (begun) report();
         }
         if (busy || down) I = clearIntent(I);   // (WRECKED, NABBED: the card plays out)
