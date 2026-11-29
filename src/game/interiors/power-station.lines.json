@@ -1,0 +1,15 @@
+{
+  "lines": {
+    "interior.power_station.name": "Ironside Power Station",
+    "interior.power_station.spot.turbine": "TURBINE {n}",
+    "interior.power_station.verb.shut": "SHUT"
+  },
+  "notes": {
+    "interior.power_station.name": "The name of a building the player is inside: on the HUD, where the neighbourhood's name shows out in the street.",
+    "interior.power_station.spot.turbine": "A turbine in the power station, by its number ({n}: 1 to 3), at its shut-off valve. The prompt reads SHUT  TURBINE 2.",
+    "interior.power_station.verb.shut": "An order on a prompt, a verb: close (a turbine's valve). The prompt reads SHUT  TURBINE 2."
+  },
+  "names": [
+    "Ironside"
+  ]
+}

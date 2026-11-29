@@ -1,0 +1,26 @@
+{
+  "lines": {
+    "reel.strip_night.caption.marina": "DOWN TO THE MARINA",
+    "reel.strip_night.caption.row": "CASINO ROW",
+    "reel.strip_night.caption.strip": "THE STRIP NEVER SLEEPS",
+    "reel.strip_night.obj.row": "Along the Row",
+    "reel.strip_night.obj.strip": "Down the Strip",
+    "reel.strip_night.obj.water": "To the water",
+    "reel.strip_night.shows": "Neon by night",
+    "reel.strip_night.title": "The Strip"
+  },
+  "notes": {
+    "reel.strip_night.caption.marina": "A caption over the demo (the game playing itself), in capitals: driving down to the marina, the harbour for boats.",
+    "reel.strip_night.caption.row": "A caption over the demo (the game playing itself), in capitals: Casino Row, a street (a name).",
+    "reel.strip_night.caption.strip": "A caption over the demo (the game playing itself), in capitals: the Strip, the casino street, is busy all night.",
+    "reel.strip_night.obj.row": "An objective on the HUD while the demo plays itself (an order to the player): drive along Casino Row (the Row), a street.",
+    "reel.strip_night.obj.strip": "An objective on the HUD while the demo plays itself (an order to the player): drive down the Strip, the casino street.",
+    "reel.strip_night.obj.water": "An objective on the HUD while the demo plays itself (an order to the player): drive to the water, at the marina.",
+    "reel.strip_night.shows": "Under the demo reel's title: what it shows, the neon lights at night.",
+    "reel.strip_night.title": "The title of a demo reel (the game playing itself): a drive at night down the Strip, the casino street of Glass Heights, a district (a name)."
+  },
+  "names": [
+    "Casino Row",
+    "The Strip"
+  ]
+}

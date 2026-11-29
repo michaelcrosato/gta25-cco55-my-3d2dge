@@ -1,0 +1,20 @@
+{
+  "lines": {
+    "game.gangs.gnomes": "Lawn Gnomes",
+    "game.gangs.monks": "Rust Monks",
+    "game.gangs.rats": "Harbor Rats",
+    "game.gangs.saints": "Chrome Saints",
+    "game.gangs.velvet": "Velvet Syndicate",
+    "game.gangs.volts": "Volt Boys",
+    "game.gangs.yacht": "Yacht Club"
+  },
+  "notes": {
+    "game.gangs.gnomes": "A gang's name (on the phone, the map and in its jobs): a gang of pensioners of Palm Terraces in garden-gnome hats, pink and mint. A joke: garden gnomes as gangsters.",
+    "game.gangs.monks": "A gang's name (on the phone, the map and in its jobs): scrap dealers of the Scrapyard Flats in Ironside, in rust-coloured robes.",
+    "game.gangs.rats": "A gang's name (on the phone, the map and in its jobs): smugglers of the Harborfront, in yellow and black.",
+    "game.gangs.saints": "A gang's name (on the phone, the map and in its jobs): flashy car thieves of Neon Mile, in chrome and cyan, led by a preacher who blesses cars.",
+    "game.gangs.velvet": "A gang's name (on the phone, the map and in its jobs): the casino mob of the Strip in Glass Heights, in plum and gold. A syndicate is a crime organisation.",
+    "game.gangs.volts": "A gang's name (on the phone, the map and in its jobs): electricians of Voltage Row in Ironside, in safety yellow and black.",
+    "game.gangs.yacht": "A gang's name (on the phone, the map and in its jobs): rich yacht owners of Marina Heights in Glass Heights, in navy and white, who act as a gang."
+  }
+}

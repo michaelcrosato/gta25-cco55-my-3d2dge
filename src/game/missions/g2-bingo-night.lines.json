@@ -1,0 +1,52 @@
+{
+  "lines": {
+    "mission.g2.brief1": "The MPD is raiding bingo night at Gutterball Lanes.",
+    "mission.g2.brief2": "Get Nana out in her wagon, and lose the heat.",
+    "mission.g2.fail1": "Nana didn't make it",
+    "mission.g2.fail2": "Nana's wagon went up",
+    "mission.g2.lost": "the wagon's gone",
+    "mission.g2.name": "Nana Petunia Gnorr",
+    "mission.g2.say1": "B-7! Oh, it's you, dear. Nana here.",
+    "mission.g2.say10": "B-I-N-G-O, dear! The takings are safe and so are you.",
+    "mission.g2.say2": "The MPD is at the front door of my bingo night.",
+    "mission.g2.say3": "My wagon's up the avenue with the engine running. Come and get me.",
+    "mission.g2.say4": "Coming, dear! Mind the takings.",
+    "mission.g2.say5": "That's the Eye! And they'll put up roadblocks.",
+    "mission.g2.say6": "The Greasy Spoke, dear: up Chapel Street, right on Lantern Lane.",
+    "mission.g2.say7": "The cook owes me. The walk-in fridge has room.",
+    "mission.g2.say8": "Bless you, dear. My girls just phoned in a fire at the bank.",
+    "mission.g2.say9": "That's the Eye gone. Lose the rest before they come knocking.",
+    "mission.g2.text1": "Under 5:00",
+    "mission.g2.text2": "The wagon above half at the diner",
+    "mission.g2.text3": "Take Nana's wagon, up Loop Avenue",
+    "mission.g2.text4": "Pull up at the door of Gutterball Lanes, on Loop Avenue",
+    "mission.g2.text5": "Get Nana up Chapel Street and onto Lantern Lane, to the Greasy Spoke",
+    "mission.g2.text6": "Lose the police",
+    "mission.g2.title": "Bingo Night"
+  },
+  "notes": {
+    "mission.g2.fail1": "Why the job failed: shown in capitals under JOB BLOWN.",
+    "mission.g2.fail2": "Why the job failed: shown in capitals under JOB BLOWN. The car caught fire.",
+    "mission.g2.lost": "Why the job failed: shown in capitals under JOB BLOWN. Nana's car is gone.",
+    "mission.g2.name": "The speaker over her lines: Nana Petunia Gnorr, the old lady who runs the Lawn Gnomes (a gang). She speaks to the player (any of the three protagonists); \"dear\" is how she calls them.",
+    "mission.g2.say1": "Nana answers the phone with a bingo call (\"B-7\": a letter and a number, as bingo callers say them).",
+    "mission.g2.say10": "Nana spells out BINGO, as a winner shouts it at bingo.",
+    "mission.g2.say5": "Nana: \"the Eye\" is the police helicopter.",
+    "mission.g2.say6": "Nana: the Greasy Spoke is a diner.",
+    "mission.g2.say9": "Nana: \"the Eye\" is the police helicopter.",
+    "mission.g2.text1": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The job done in under five minutes (5:00).",
+    "mission.g2.text2": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. Nana's car above half its health at the diner.",
+    "mission.g2.text6": "The objective: get away from the police.",
+    "mission.g2.title": "The job's title: the bingo night at a bowling alley that the police raid."
+  },
+  "names": [
+    "Chapel Street",
+    "Greasy Spoke",
+    "Gutterball Lanes",
+    "Lantern Lane",
+    "Loop Avenue",
+    "MPD",
+    "Nana",
+    "Nana Petunia Gnorr"
+  ]
+}

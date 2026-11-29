@@ -15,7 +15,9 @@
 //   the shell's width and the sides' parts outside it (the side stripes stop at the ends), so the order has no cycles
 //   in any view, the axis-aligned ones too (a car on a straight east-west track in MODE 7), where boxes apart along
 //   the unseen axis are ordered by height alone.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './the-l.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.the_l');   // (its words: the-l.lines.json, U6)
 
 const L = 84, W = 20, H = 30;   // one car (the definition's carLength, width and height say the same)
 const l = L / 2, w = W / 2;
@@ -73,7 +75,7 @@ def('vehicleModels', 'thel', {
 });
 
 def('vehicles', 'thel', {
-  name: 'The L', model: 'thel', class: 'rail', role: 'special', seats: 0, radio: 'off', health: 9999, horn: 'none',
+  name: T('thel'), model: 'thel', class: 'rail', role: 'special', seats: 0, radio: 'off', health: 9999, horn: 'none',
   palette: [SILVER, RED],
   handling: { cars: 2, carLength: 84, gap: 6, accel: 70, brake: 90, width: 20, height: 30 },
   spec: { top: 210, dwell: 5 },

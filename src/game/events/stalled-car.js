@@ -6,9 +6,11 @@
 // it is on, no star for the knocks a push takes (the stars the player had before are back after). The ambient runtime
 // (mission/ambient.js) starts it in free roam with its spot in m.data.at; a deep link without one (the bot's test) puts
 // it on Chapel Street north of Lantern Lane, the player at the safehouse.
-import { defActivity, laneNear } from '../../motor/index.js';
+import { defActivity, laneNear, lines } from '../../motor/index.js';
+import LINES from './stalled-car.lines.json' with { type: 'json' };
+const T = lines(LINES, 'event.stalled_car');   // (its words: stalled-car.lines.json, U6)
 
-const OWNER = { name: 'Mr. Okonkwo', color: '#c8e0a0' };
+const OWNER = { name: T('speaker.owner'), color: '#c8e0a0' };
 const HOME = [510, 650];   // (a deep link's spot: Chapel Street's northbound lane, mid-block above Lantern Lane)
 const AWAY = 260;   // (jacked: driven this far from where it died)
 // pulled over: stopped within PARK_R of the marker (LEAN u off its lane's line, curb-ward, the first of AHEAD u up the
@@ -73,8 +75,8 @@ const quiet = m => Object.assign(m.waitUntil(() => false), {
 const ruined = v => !v || v.wrecked || !!(v.damage && v.damage.burning);
 
 defActivity('event_stalled_car', {
-  title: 'Stalled Car', kind: 'event', levels: 1, start: {},
-  brief: ['A stalled car blocking the road: push it to the curb, or jack it.'],
+  title: T('title'), kind: 'event', levels: 1, start: {},
+  brief: [T('brief')],
   rewardsFor: (level, m) => ({ cash: m && m.data.jacked ? 0 : 120 }),
   where,
   stages: [
@@ -89,20 +91,20 @@ defActivity('event_stalled_car', {
         const o = ownerSpot(m);   // (facing his car)
         m.ensure.ped('owner', 'retiree', o, { role: 'idle', health: 200, facing: Math.atan2(L.y - o[1], L.x - o[0]) });
         m.data.jacked = false;
-        m.failIf(mm => ruined(mm.one('stalled')), 'it\'s scrap now');
-        m.failIf(mm => !mm.one('owner'), 'its owner is hurt');
+        m.failIf(mm => ruined(mm.one('stalled')), T('fail.scrap'));
+        m.failIf(mm => !mm.one('owner'), T('fail.hurt'));
       },
       *run(m) {
         const from = [m.data.lane.x, m.data.lane.y];
         const r = yield m.first([quiet(m), m.parallel([
-          m.say(['Darn thing died on me!', 'Can you get it out of the lane? Push it, drive it, anything.'], OWNER),
+          m.say([T('say.died'), T('say.ask')], OWNER),
           m.first([
-            m.deliver({ what: 'stalled', to: m.data.marker, radius: PARK_R, stopped: true, text: 'A stalled car: get it out of the lane, to the curb' }),
+            m.deliver({ what: 'stalled', to: m.data.marker, radius: PARK_R, stopped: true, text: T('obj') }),
             m.waitUntil(pushedAside),
           ]),
         ]), m.waitUntil(mm => { const v = mm.one('stalled'); return !!v && mm.vehicle === v && Math.hypot(v.x - from[0], v.y - from[1]) > AWAY; })]);
-        if (r.index === 2) { m.data.jacked = true; yield m.say(['Hey! That\'s my car!'], OWNER); return; }
-        yield m.say(['That\'s the stuff! Here, for your trouble.', 'I\'ll call a tow.'], OWNER);
+        if (r.index === 2) { m.data.jacked = true; yield m.say([T('say.jacked')], OWNER); return; }
+        yield m.say([T('say.thanks'), T('say.tow')], OWNER);
       },
     },
   ],

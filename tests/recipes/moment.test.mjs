@@ -21,7 +21,7 @@ test('a moment from one new file: no warning; an activity of the kind moment; op
   assert.equal(R.id, ACT); assert.equal(R.state, 'running'); assert.equal(R.lines, null, 'no lines');
   assert.ok(R.timer && R.timer.left <= 38 && R.timer.left > 37, 'its countdown: ' + (R.timer && R.timer.left));
   for (let t = 0; t < 45 && R.state === 'running'; t += .5) game.advance(.5);
-  assert.equal(R.state, 'failed', 'a player who does nothing'); assert.equal(R.failure, 'the rain came first', 'when the clock ran out (the stage\'s own, held to the moment\'s)');
+  assert.equal(R.state, 'failed', 'a player who does nothing'); assert.equal(M.str(R.failure), 'the rain came first', 'when the clock ran out (the stage\'s own, held to the moment\'s: a line, shown in English)');
   game.dispose && game.dispose();
   const r = await botRun({ id: ACT, seed: 1, secs: 48, extra: [{ file: 'tests/recipes/fixtures/moment.js', as: AS }] });
   assert.ok(r.passed && r.secs <= 38, 'the bot cleared it in time: ' + JSON.stringify(r));

@@ -6,15 +6,20 @@
 // streets are one-way, as Lowtown's: Smelter Street, Canal Street, River Road and Picket Row make a clockwise ring,
 // and the streets inside it alternate.
 // Landmarks are in landmarks.js, the neighbourhoods' looks in styles.js, what is parked where in fleet.js.
-import { def } from '../../../motor/index.js';
+import { def, lines, english } from '../../../motor/index.js';
 import { STYLES, HOODS } from './styles.js';
+import LINES from './district.lines.json' with { type: 'json' };
+const T = lines(LINES, 'district.ironside.district');   // (its words: district.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 const NS = (at, from, to, kind = 'street', name = '', oneway) => ({ axis: 'y', at, from, to, kind, name, oneway });
 const EW = (at, from, to, kind = 'street', name = '', oneway) => ({ axis: 'x', at, from, to, kind, name, oneway });
 const EMBANKMENT = { h: 32, top: '#4a5040', side: '#6a645a', face: 'stone', roof: 'grass' };
 
-def('districts', 'ironside', {
-  name: 'Ironside', size: [128, 112], seed: 2027, storey: 24, career: true,
+defNamed('districts', 'ironside', {
+  name: T('name'), size: [128, 112], seed: 2027, storey: 24, career: true,
   hoods: HOODS, styles: STYLES,
   hoodMap: [[0, 0, 63, 56, 'foundry'], [0, 57, 63, 111, 'scrapyard'], [64, 0, 127, 111, 'voltage']],
   water: [{ rect: [122, 0, 127, 111], kind: 'canal' }, { rect: [0, 105, 121, 111], kind: 'canal' }],
@@ -36,11 +41,11 @@ def('districts', 'ironside', {
   walls: [{ rect: [0, 0, 121, 1], type: EMBANKMENT }, { rect: [0, 2, 1, 104], type: EMBANKMENT }],
   props: { lampEvery: 6, clutter: .3 },
   // the signs the works put up on lots with no landmark of their own (Lowtown's are the builder's own)
-  shopNames: ['WELD WORLD', 'SPARKS', 'THE BOLT BAR', 'GREASE PIT DINER', 'RIVET ROOM', 'HARD HAT HABERDASHER', "SOOTY PETE'S", 'UNION CAFE', 'SCRAP & SON', 'CRANK CASE', 'VOLTAGE VIDEO', 'SMELTERS ARMS', 'THE ANVIL', 'NIGHT SHIFT', 'PAWN & PISTON', 'LUNCH BUCKET'],
-  billboards: ['BUY IRONSIDE STEEL', 'UNION STRONG', 'POWER TO THE PEOPLE', 'ZAPPO COLA', 'SAFETY FIRST', 'MOTOPOLIS WORKS', 'HIRING: NIGHT SHIFT', 'GET SPARKY!'],
+  shopNames: [T('shop.weld_world'), T('shop.sparks'), T('shop.bolt_bar'), T('shop.grease_pit_diner'), T('shop.rivet_room'), T('shop.hard_hat_haberdasher'), T('shop.sooty_petes'), T('shop.union_cafe'), T('shop.scrap_and_son'), T('shop.crank_case'), T('shop.voltage_video'), T('shop.smelters_arms'), T('shop.anvil'), T('shop.night_shift'), T('shop.pawn_and_piston'), T('shop.lunch_bucket')],
+  billboards: [T('board.buy_ironside_steel'), T('board.union_strong'), T('board.power_to_the_people'), T('board.zappo_cola'), T('board.safety_first'), T('board.motopolis_works'), T('board.hiring_night_shift'), T('board.get_sparky')],
   // the east bridge (EXPANSION.md 2.1): Loop Avenue over the canal to Lowtown, its gate the last two columns at the
   // map's edge; one comes in from Lowtown westbound, on the bridge
-  crossings: [{ id: 'east-bridge', label: 'The east bridge: to Lowtown', to: 'lowtown', via: 'west-bridge', gate: [126, 50, 127, 62], dir: 'E', arrive: [123, 54] }],
+  crossings: [{ id: 'east-bridge', label: T('crossing.east_bridge'), to: 'lowtown', via: 'west-bridge', gate: [126, 50, 127, 62], dir: 'E', arrive: [123, 54] }],
   pickups: [
     { kind: 'health', amount: 50, at: [24, 26], respawn: 60 }, { kind: 'health', amount: 50, at: [38, 50], respawn: 60 },
     { kind: 'armor', amount: 50, at: [26, 76], respawn: 90 }, { kind: 'armor', amount: 50, at: [86, 50], respawn: 90 },

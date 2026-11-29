@@ -1,7 +1,9 @@
 // Reel: CROP DUSTER (EXPANSION.md 5, X4): Ironside's. Morning at the Airstrip: the Duster off the runway, TOP; low over
 // the allotments' rows in ISO; then north up Voltage Row and past the Power Station's stacks in slow motion, in MODE 7.
 // Played by the mission bot from its hints (a plane flown through points in the air), in a fresh Ironside each time.
-import { defReel } from '../../motor/index.js';
+import { defReel, lines } from '../../motor/index.js';
+import LINES from './crop-duster.lines.json' with { type: 'json' };
+const TXT = lines(LINES, 'reel.crop_duster');   // (its words: crop-duster.lines.json, U6; T is the tile size here)
 
 // through points in the air one after another (each within r across and 40 of its height), at pace u/s: a goto hint
 // with its height and speed (a race's has neither: flat out, the field's turns were too tight for it)
@@ -20,24 +22,24 @@ const UP_ROW = [C(92, 60, 110), C(94, 40, 140)];                        // (nort
 const STACKS = [C(98, 30, 170), C(110, 30, 170)], BACK = [C(106, 50, 140), C(96, 62, 120)];   // (along the station's face, slowly; and back south)
 
 defReel('crop_duster', {
-  title: 'Crop Duster', shows: 'Low over the works', views: ['top', 'iso', 'side7'], time: 70, district: 'ironside',
+  title: TXT('title'), shows: TXT('shows'), views: ['top', 'iso', 'side7'], time: 70, district: 'ironside',
   stages: [
-    { id: 'takeoff', view: 'top', caption: 'TAKE TO THE SKIES',
+    { id: 'takeoff', view: 'top', caption: TXT('caption.takeoff'),
       setup(m) {
         m.as('dex'); m.time(7.5); m.weather('clear');
         m.clearSpot(PAD, 40); const v = m.spawn.vehicle('duster', PAD, { tag: 'ride', heading: Math.PI });
         m.place('player', { in: v, seat: 0 });
       },
-      *run(m) { yield* fly(m, UP, 'Up'); } },
-    { id: 'rows', view: 'iso', caption: 'LOW OVER THE BEANS',
+      *run(m) { yield* fly(m, UP, TXT('obj.up')); } },
+    { id: 'rows', view: 'iso', caption: TXT('caption.rows'),
       setup(m) { m.as('dex'); },
-      *run(m) { yield* fly(m, ROWS, 'Dust them'); } },
-    { id: 'stacks', view: 'side7', caption: 'IRONSIDE POWER',
+      *run(m) { yield* fly(m, ROWS, TXT('obj.dust')); } },
+    { id: 'stacks', view: 'side7', caption: TXT('caption.stacks'),
       setup(m) { m.as('dex'); m.view('side7', { heading: 'north' }); },
       *run(m) {
-        yield* fly(m, UP_ROW, 'North', 70, 200);
-        m.slowmo(.4); yield* fly(m, STACKS, 'Past the stacks', 70, 200); m.slowmo(1);   // (slow past the stacks)
-        yield* fly(m, BACK, 'Home', 70, 200); yield m.wait(1);
+        yield* fly(m, UP_ROW, TXT('obj.north'), 70, 200);
+        m.slowmo(.4); yield* fly(m, STACKS, TXT('obj.stacks'), 70, 200); m.slowmo(1);   // (slow past the stacks)
+        yield* fly(m, BACK, TXT('obj.home'), 70, 200); yield m.wait(1);
       } },
   ],
 });

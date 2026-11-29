@@ -8,9 +8,11 @@
 // own. Proves: stealth (E.sees cones), takedowns, the Snap.
 //   The guards stand their posts facing out (south, south-east, south-west, west): the lot's path runs north of all
 // of them, behind their backs and outside every cone (220 u, 2 rad), so a player who keeps to the wall is never seen.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './r2-below-deck.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.r2');   // (its words: r2-below-deck.lines.json, U6)
 
-const BILGE = { name: 'Mama Bilge', color: '#ffd23a' }, VIV = { name: 'Viv', color: '#3ad0c8' };
+const BILGE = { name: T('name1'), color: '#ffd23a' }, VIV = { name: T('name2'), color: '#3ad0c8' };
 const MEET = [2296, 540];   // (the north sidewalk at the block's north-east corner: out of every guard's sight)
 const BENCH = [2200, 726], SPOT = [2200, 744];   // (the ledger on the workbench by the club's door; where it is shot from)
 // the way in: the corner, the club's east side, round its south-east corner, along its front wall close behind the
@@ -40,20 +42,20 @@ function shop(m) {
 }
 
 defMission('rats_below_deck', {
-  title: 'Below Deck', giver: { phone: 'rats' }, gang: 'rats', tier: 2, requires: ['rats_rat_run'], plays: 'viv',
-  brief: ['The Saints chop cars in Club Chrome\'s lot after hours.', 'Photograph Fender\'s ledger. Nobody sees you.'],
+  title: T('title'), giver: { phone: 'rats' }, gang: 'rats', tier: 2, requires: ['rats_rat_run'], plays: 'viv',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 3500, respect: { rats: 15, saints: -10 } },
   bonus: [
-    { id: 'time', text: 'Under 4:00', check: m => m.elapsed < 240 },
-    { id: 'takedown', text: 'Took the bench guard down quietly', check: m => m.tagged('g-bench').some(g => g.out) },
+    { id: 'time', text: T('text1'), check: m => m.elapsed < 240 },
+    { id: 'takedown', text: T('text2'), check: m => m.tagged('g-bench').some(g => g.out) },
   ],
   stages: [
     { id: 'call', setup(m) { m.as('viv'); }, *run(m) {
-      yield m.say(['Viv, sweetheart. You were a cop once. Go below deck for me.', 'The Saints chop cars in Club Chrome\'s lot. Fender\'s ledger is on the bench by the door.', 'One photo. Nobody sees you.'], BILGE);
+      yield m.say([T('say1'), T('say2'), T('say3')], BILGE);
     } },
     { id: 'meet', setup(m) { m.as('viv'); shop(m); }, *run(m) {
-      yield m.reach(MEET, { radius: 48, text: 'Meet the lookout on the corner north of Club Chrome' });
-      yield m.say(['They watch the street, not the wall. Come in round the back.'], { name: 'Rats lookout', color: '#ffd23a' });
+      yield m.reach(MEET, { radius: 48, text: T('text3') });
+      yield m.say([T('say4')], { name: T('name3'), color: '#ffd23a' });
     } },
     {
       id: 'sneak',
@@ -66,15 +68,15 @@ defMission('rats_below_deck', {
         for (const g of GUARDS) m.ensure.ped(g.tag, g.arch, g.at, { role: 'guard', facing: g.facing });
       },
       *run(m) {
-        m.failIf(made, 'they made you'); m.music('tension');   // (the score under the sneaking)
+        m.failIf(made, T('fail')); m.music('tension');   // (the score under the sneaking)
         m.marker(SPOT, { color: '#c88aff', r: 10 });
-        m.objective('Sneak in round the back: down the club\'s east side and along its front wall to the bench. Stay behind them', { hint: { kind: 'stealth', path: IN } });
+        m.objective(T('obj1'), { hint: { kind: 'stealth', path: IN } });
         yield m.waitUntil(m => near(m, SPOT, 12));
-        yield m.photo(BENCH, { from: SPOT, range: 120, text: 'Photograph the ledger on the bench (the Snap)' });
-        yield m.say(['Got it.'], VIV);
-        m.objective('Get out the way you came', { hint: { kind: 'stealth', path: OUT } });
+        yield m.photo(BENCH, { from: SPOT, range: 120, text: T('text4') });
+        yield m.say([T('say5')], VIV);
+        m.objective(T('obj2'), { hint: { kind: 'stealth', path: OUT } });
         yield m.waitUntil(m => near(m, OUT[OUT.length - 1], 20));
-        yield m.say(['Fender keeps neat books. Bless him.', 'Lovely work, Viv. The Saints will be paying the Rats\' bills for a while.'], BILGE);
+        yield m.say([T('say6'), T('say7')], BILGE);
       },
     },
   ],

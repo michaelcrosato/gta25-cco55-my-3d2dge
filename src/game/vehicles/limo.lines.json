@@ -1,0 +1,10 @@
+{
+  "lines": {
+    "vehicle.limo.limo": "Limo",
+    "vehicle.limo.velvetlimo": "Velvet Limo"
+  },
+  "notes": {
+    "vehicle.limo.limo": "A vehicle's name (on the HUD and in prompts). A white stretch for hire on the Strip: smooth, slow to turn, and the fare minds every bump.",
+    "vehicle.limo.velvetlimo": "A vehicle's name (on the HUD and in prompts). The Velvet Syndicate's black limousine: a long ride, tinted, and somebody in the back always owes somebody money."
+  }
+}

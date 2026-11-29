@@ -13,7 +13,7 @@ test('a song from one new file: parsed, on NEON DRIVE in its turn, its notes sch
   assert.equal(song.bpm, 92); assert.equal(song.tracks.length, 3);
   assert.equal(song.lenSteps, 64, 'four bars of sixteen steps'); assert.ok(song.tracks.every(t => t.events.length > 0), 'notes on every track');
   const T = M.stationTimeline(M.get('stations', 'neon')), songs = T.segs.filter(s => s.kind === 'song');
-  assert.deepEqual([...songs].map(s => s.title), ['Midnight on Neon Mile', 'Chrome Horizon', 'Overpass Lovers', 'Night Bus'], 'after the composer\'s three');
+  assert.deepEqual([...songs].map(s => M.str(s.title)), ['Midnight on Neon Mile', 'Chrome Horizon', 'Overpass Lovers', 'Night Bus'], 'after the composer\'s three (their titles lines, shown in English)');
   const seg = songs[3]; assert.equal(gtm.radio.at('neon', seg.t0 + 1).seg.title, 'Night Bus', 'the radio plays it in its turn');
   const { ctx, started } = fakeAudio(), S = new M.Sequencer(ctx, {});
   S.play(seg.song, { t0: 0 }); S.schedule(0, seg.song.stepDur * 16 - .001);

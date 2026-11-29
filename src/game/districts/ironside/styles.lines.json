@@ -1,0 +1,17 @@
+{
+  "lines": {
+    "district.ironside.styles.hood.foundry": "The Foundry",
+    "district.ironside.styles.hood.scrapyard": "Scrapyard Flats",
+    "district.ironside.styles.hood.voltage": "Voltage Row"
+  },
+  "notes": {
+    "district.ironside.styles.hood.foundry": "A neighbourhood of Ironside (the city's industrial district: foundries, scrapyards and a power station): its name on the HUD, the big map and the crew wheel.",
+    "district.ironside.styles.hood.scrapyard": "A neighbourhood of Ironside (the city's industrial district: foundries, scrapyards and a power station): its name on the HUD, the big map and the crew wheel.",
+    "district.ironside.styles.hood.voltage": "A neighbourhood of Ironside (the city's industrial district: foundries, scrapyards and a power station): its name on the HUD, the big map and the crew wheel."
+  },
+  "names": [
+    "The Foundry",
+    "Scrapyard Flats",
+    "Voltage Row"
+  ]
+}

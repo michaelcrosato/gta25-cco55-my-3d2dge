@@ -4,9 +4,11 @@
 // track and back up the other: the platform whose train heads for the stop gets there sooner (a train the wrong way
 // still gets there, round the end of the line). Level 1 is two parcels, level 2 three, level 3 four, the clocks
 // tighter. Proves: a station's stairs, boarding a stopped train, riding it, getting off at a stop.
-import { defActivity, TUNE } from '../../motor/index.js';
+import { defActivity, TUNE, lines } from '../../motor/index.js';
+import LINES from './job-lcourier.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.lcourier');   // (its words: job-lcourier.lines.json, U6)
 
-const BOSS = { name: 'Overhead Express', color: '#7ab8ff' };
+const BOSS = { name: T('boss'), color: '#7ab8ff' };
 const MAX = 4;   // (level 3's parcels; level n carries n + 1)
 const count = m => Math.min(MAX, 1 + m.level);
 const SLACK = [0, 1.7, 1.45, 1.25], GRACE = [0, 25, 18, 10];   // (a parcel's clock: the longest wait for a train, the ride stretched, and a grace)
@@ -15,13 +17,13 @@ const RUNNERS = ['office', 'tourist', 'jogger', 'retiree'];
 const transit = m => m.fleet && m.fleet.transit;
 // where the player stands now: the station's platform, or the nearest station on the street
 function hereStation(m) {
-  const T = transit(m), at = T.sideAt(m.player); if (at) return at.station;
-  let best = null, bd = Infinity; for (const st of T.stations) for (const s of st.sides) { const d = Math.hypot(s.foot[0] - m.player.x, s.foot[1] - m.player.y); if (d < bd) { bd = d; best = st; } }
+  const tr = transit(m), at = tr.sideAt(m.player); if (at) return at.station;
+  let best = null, bd = Infinity; for (const st of tr.stations) for (const s of st.sides) { const d = Math.hypot(s.foot[0] - m.player.x, s.foot[1] - m.player.y); if (d < bd) { bd = d; best = st; } }
   return best;
 }
 // the seconds to ride from station a to b on the next train the right way: the loop's distance at the L's pace, its stops
 function ride(m, a, b) {
-  const T = transit(m), L = m.fleet.lines[0], st = T.stations.find(s => s.name === a); if (!L || !st) return 60;
+  const tr = transit(m), L = m.fleet.lines[0], st = tr.stations.find(s => s.name === a); if (!L || !st) return 60;
   let best = Infinity;
   for (const sd of st.sides) {
     const s0 = L.nearest(sd.platform[0], sd.platform[1]);
@@ -43,7 +45,7 @@ function stopFor(m, k, from) {
   return (D[k] = names[Math.floor(m.rng.next() * names.length) % names.length]);
 }
 const neutral = m => { for (const g of ['saints', 'rats', 'gnomes']) m.truce(g); };   // (a courier on the L: nobody's business)
-const offAt = (m, name) => { const T = transit(m), at = !m.player.onTrain && T.sideAt(m.player); return !!at && at.station.name === name; };
+const offAt = (m, name) => { const tr = transit(m), at = !m.player.onTrain && tr.sideAt(m.player); return !!at && at.station.name === name; };
 
 const parcelStage = k => ({
   id: 'parcel' + (k + 1),
@@ -57,22 +59,22 @@ const parcelStage = k => ({
   *run(m) {
     if (k >= count(m) || m.data['in' + k]) return;
     const n = count(m), from = m.data.from[k], to = m.data.stops[k], walk = transit(m).sideAt(m.player) ? 0 : 20;
-    const T = m.timer(Math.round(GRACE[m.level] + walk + headway(m) + ride(m, from, to) * SLACK[m.level]), { label: 'PARCEL', reason: 'the parcel\'s late' });
-    m.objective(`Parcel ${k + 1} of ${n}: take the L to ${to}`, { hint: { kind: 'rail', to } });
+    const tm = m.timer(Math.round(GRACE[m.level] + walk + headway(m) + ride(m, from, to) * SLACK[m.level]), { label: T('clock'), reason: T('fail.late') });
+    m.objective(T('obj.parcel', { k: String(k + 1), n: String(n), station: to }), { hint: { kind: 'rail', to } });
     yield Object.assign(m.waitUntil(mm => offAt(mm, to)), { nav: mm => { const st = transit(mm).stations.find(s => s.name === to); return st ? st.sides[0].top : null; } });
-    m.data.spare = Math.min(m.data.spare ?? 1e9, T.left); T.stop(); m.data['in' + k] = true;
-    if (k < n - 1) yield m.say([['Overhead Express? Ta. Here\'s the next one.', 'Right on time. This one\'s going further.', 'Signed for. Another\'s come in.'][k % 3]], BOSS);
-    else yield m.say(['That\'s the round. Overhead Express thanks you.'], BOSS);
+    m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop(); m.data['in' + k] = true;
+    if (k < n - 1) yield m.say([[T('say.next.1'), T('say.next.2'), T('say.next.3')][k % 3]], BOSS);
+    else yield m.say([T('say.done')], BOSS);
   },
 });
 
 defActivity('job_lcourier', {
-  title: 'L Courier', kind: 'job', levels: 3, start: { at: 'l-palm', foot: true, radius: 20 },
-  brief: ['Overhead Express: parcels across Lowtown by the L.', 'Up the stairs, aboard, off at the stop. More parcels, less time.'],
+  title: T('title'), kind: 'job', levels: 3, start: { at: 'l-palm', foot: true, radius: 20 },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: level => ({ cash: [0, 400, 850, 1400][level] || 400 }),
-  bonus: [{ id: 'spare', text: 'Every parcel with 15 s to spare', check: m => (m.data.spare ?? 0) >= 15 }],
+  bonus: [{ id: 'spare', text: T('bonus.spare'), check: m => (m.data.spare ?? 0) >= 15 }],
   stages: [
-    { id: 'shift', setup(m) { neutral(m); }, *run(m) { yield m.say([`Overhead Express. ${count(m)} parcels on the round.`, 'Up the stairs, on the L, off at the stop.'], BOSS); } },
+    { id: 'shift', setup(m) { neutral(m); }, *run(m) { yield m.say([T('say.round', { count: count(m) }), T('say.how')], BOSS); } },
     ...Array.from({ length: MAX }, (_, k) => parcelStage(k)),
   ],
 });

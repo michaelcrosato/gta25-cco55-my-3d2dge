@@ -8,9 +8,11 @@
 // it; a stopped suspect is cuffed in the passenger seat, the car towed in as the next call comes, and the police car
 // patched up if it's in a bad way. Started out of a police car (a deep link, a retry with it gone), the motor pool
 // leaves a cruiser on the nearest lane. Proves: chases, rams, a job by level.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './job-vigilante.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.vigilante');   // (its words: job-vigilante.lines.json, U6)
 
-const MPD = { name: 'Dispatch', color: '#5a8aff' };
+const MPD = { name: T('dispatch'), color: '#5a8aff' };
 const POLICE = ['cruiser', 'fedsedan', 'rhino'];
 const MAX = 4;   // (level 3's suspects; level n chases n + 1)
 const count = m => Math.min(MAX, 1 + m.level);
@@ -19,7 +21,7 @@ const count = m => Math.min(MAX, 1 + m.level);
 // the bot only ever chased their tails), and the clock for each (s)
 const CARS = [null, ['cortez', 'retiree'], ['brute', 'saint', 'cortez'], ['zephyr', 'brute', 'saint', 'zephyr']];
 const STYLE = [null, 'calm', 'fast', 'fast'];
-const NAMES = { cortez: 'Cortez', retiree: 'Retiree wagon', brute: 'Brute', saint: 'Saint', zephyr: 'Zephyr GT' };
+const NAMES = { cortez: T('car.cortez'), retiree: T('car.retiree'), brute: T('car.brute'), saint: T('car.saint'), zephyr: T('car.zephyr') };
 const CLOCK = [0, 150, 150, 150];
 const THUGS = ['rat-grunt', 'saint-grunt', 'gnome-grunt'];
 // the joyriders' circuits: a block driven round by right turns, every one-way street the right way (east along an
@@ -122,7 +124,7 @@ function stopped(m, tag, text) {
 function backOff(m, car) {
   const P = m.mover, d = Math.hypot(P.x - car.x, P.y - car.y) || 1, q = m.lane([car.x + (P.x - car.x) / d * 220, car.y + (P.y - car.y) / d * 220]), at = [Math.round(q.x), Math.round(q.y)];
   return Object.assign(m.waitUntil(mm => car.wrecked || Math.hypot(mm.mover.x - car.x, mm.mover.y - car.y) > 160, { timeout: 8 }), {
-    nav: () => at, start: mm => { mm.objective('Back off: it\'s going to blow', { hint: { kind: 'goto', at, radius: 30 } }); mm.marker(at, { color: '#ffb03a' }); },
+    nav: () => at, start: mm => { mm.objective(T('obj.back_off'), { hint: { kind: 'goto', at, radius: 30 } }); mm.marker(at, { color: '#ffb03a' }); },
   });
 }
 const perpStage = k => ({
@@ -138,32 +140,32 @@ const perpStage = k => ({
       const J = joyride(m, k), def = CARS[m.level][k % CARS[m.level].length];
       m.ensure.vehicle(tag, def, J.at, { heading: J.at.heading, driver: THUGS[k % THUGS.length], drive: { route: J.route, loop: true, style: STYLE[m.level] } });
     }
-    m.failIf(mm => !mm.one('cruiser') && !inCop(mm), 'the police car\'s a wreck');
+    m.failIf(mm => !mm.one('cruiser') && !inCop(mm), T('fail.wreck'));
   },
   *run(m) {
     if (k >= count(m)) return;
-    const tag = 'perp' + (k + 1), v = m.one(tag), n = count(m), name = NAMES[v.def.id] || 'car';
-    const T = m.timer(CLOCK[m.level], { label: 'SUSPECT', reason: 'the suspect got away' });
+    const tag = 'perp' + (k + 1), v = m.one(tag), n = count(m), name = NAMES[v.def.id] || T('car.other');
+    const tm = m.timer(CLOCK[m.level], { label: T('clock'), reason: T('fail.got_away') });
     yield m.first([onDuty(m), m.sequence([
-      m.say([`All units: joyriders in a stolen ${name}, doing laps of a block nearby. ${k + 1} of ${n} tonight.`], MPD),
-      stopped(m, tag, `Stop the stolen ${name}: ram it, box it in or stay on its tail till it gives up, or shoot the driver`),
+      m.say([T('say.call', { car: name, k: String(k + 1), n: String(n) })], MPD),
+      stopped(m, tag, T('obj.stop', { car: name })),
     ])]);
-    T.stop();
+    tm.stop();
     const car = m.tagged(tag)[0], d = car && car.driver;
     if (car && car.damage && car.damage.burning && !car.wrecked) yield m.first([onDuty(m), backOff(m, car)]);
     if (car && !car.wrecked && d && !d.dead && d !== m.player && car.seats.length > 1) { m.place(d, [car.x, car.y]); m.place(d, { in: car, seat: 1 }); }   // (cuffed: out from the wheel into the passenger seat, the car going nowhere)
     m.data.caught = (m.data.caught || 0) + 1;
-    yield m.say([k < n - 1 ? 'Suspect stopped. Nice driving. Stand by.' : 'That\'s the last of them. Good shift, officer.'], MPD);
+    yield m.say([k < n - 1 ? T('say.stopped') : T('say.done')], MPD);
   },
 });
 
 defActivity('job_vigilante', {
-  title: 'Vigilante', kind: 'job', levels: 3, start: { vehicle: POLICE },
-  brief: ['The MPD is short-handed. Take a police car and stop the joyriders in stolen cars.', 'Ram them till they give up, or shoot the driver. More of them, faster, level by level.'],
+  title: T('title'), kind: 'job', levels: 3, start: { vehicle: POLICE },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: level => ({ cash: [0, 600, 1200, 2000][level] || 600 }),
-  bonus: [{ id: 'clean', text: 'The police car above half its health', check: m => { const v = m.one('cruiser') || m.vehicle; return !!v && !!v.damage && v.damage.share > .5; } }],
+  bonus: [{ id: 'clean', text: T('bonus.clean'), check: m => { const v = m.one('cruiser') || m.vehicle; return !!v && !!v.damage && v.damage.share > .5; } }],
   stages: [
-    { id: 'call', setup(m) { neutral(m); cruiser(m); }, *run(m) { yield m.first([onDuty(m), m.say(['Dispatch to the new unit: we\'re short tonight.', 'Joyriders in stolen cars out there. Stop them.'], MPD)]); } },
+    { id: 'call', setup(m) { neutral(m); cruiser(m); }, *run(m) { yield m.first([onDuty(m), m.say([T('say.start.1'), T('say.start.2')], MPD)]); } },
     ...Array.from({ length: MAX }, (_, k) => perpStage(k)),
   ],
 });

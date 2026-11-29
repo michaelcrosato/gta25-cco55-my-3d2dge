@@ -6,11 +6,13 @@
 // water, and loses it once it is down. Proves: the seaplane: a take-off from the water, a landing on it.
 //   Every stage's setup puts the world as it needs it: the Gull at its moorings (the Club's own, adopted), or where it
 //   was left; a deep link to the flight puts Dex at its controls on the water.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './gh2-the-gull.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.gh2');   // (its words: gh2-the-gull.lines.json, U6)
 
-const DEX = { name: 'Dex', color: '#ff5a4a' }, VIV = { name: 'Viv', color: '#3ad0c8' }, T = 16;
-const MOORING = { x: 110.8 * T, y: 106.6 * T, heading: Math.PI / 2 };   // (alongside the Club's pier's east side: the fleet's own place for it)
-const BAY = [36 * T, 109.5 * T], BAY_R = 64, DOWN_R = 360, WEST = Math.PI;   // (the sea off the south shore, west of the marina: landed heading west along it, in low over the shore's low roofs, the piers' ends north of the line; down and stopped anywhere along that stretch)
+const DEX = { name: T('name.dex'), color: '#ff5a4a' }, VIV = { name: T('name.viv'), color: '#3ad0c8' }, CELL = 16;
+const MOORING = { x: 110.8 * CELL, y: 106.6 * CELL, heading: Math.PI / 2 };   // (alongside the Club's pier's east side: the fleet's own place for it)
+const BAY = [36 * CELL, 109.5 * CELL], BAY_R = 64, DOWN_R = 360, WEST = Math.PI;   // (the sea off the south shore, west of the marina: landed heading west along it, in low over the shore's low roofs, the piers' ends north of the line; down and stopped anywhere along that stretch)
 
 // the Gull: the job's own, the Club's at its moorings (adopted), or a fresh one there
 function gull(m) {
@@ -22,22 +24,22 @@ function gull(m) {
 const flying = v => !!v && !!v.body && !v.body.landed;
 
 defMission('heist_the_gull', {
-  title: 'Setup: The Gull', giver: { at: 'heights-board' }, tier: 2, requires: ['heist_floor_plan'], district: 'glass-heights', plays: 'dex',
-  brief: ['House Edge needs a way out the Syndicate can\'t drive after.', 'Steal the Yacht Club\'s seaplane and set it down off the south shore, out of the Club\'s sight.'],
+  title: T('title'), giver: { at: 'heights-board' }, tier: 2, requires: ['heist_floor_plan'], district: 'glass-heights', plays: 'dex',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 3000, respect: { yacht: -10 } },
-  bonus: [{ id: 'time', text: 'Under 4:00', check: m => m.elapsed < 240 }, { id: 'clean', text: 'The Gull above 80%', check: m => (m.data.health ?? 0) > .8 }],
+  bonus: [{ id: 'time', text: T('bonus.time'), check: m => m.elapsed < 240 }, { id: 'clean', text: T('bonus.clean'), check: m => (m.data.health ?? 0) > .8 }],
   stages: [
     { id: 'plan', setup(m) {
       m.as('dex'); const q = m.at('heights-board'); m.place('player', [q[0] + 40, q[1] + 20], { within: 60 });
     }, *run(m) {
-      yield m.reach('heights-board', { text: 'To the planning board', foot: true, radius: 20 });
-      yield m.say(['Out of the casino, the Syndicate own every road on the Strip.', 'So we don\'t take a road. The Yacht Club keep a seaplane off their pier.'], VIV);
-      yield m.say(['The Gull. Floats, a high wing, and the Commodore never flies it.', 'I\'ll put her down off the south shore, past the marina. Nobody looks for a plane on the open sea.'], DEX);
+      yield m.reach('heights-board', { text: T('text1'), foot: true, radius: 20 });
+      yield m.say([T('say1'), T('say2')], VIV);
+      yield m.say([T('say3'), T('say4')], DEX);
     } },
     {
       id: 'steal',
       setup(m) { m.as('dex'); const v = gull(m); if (m.dist(v) > 1200) m.place('player', 'club-pier'); m.wanted.clear(); },
-      *run(m) { yield m.enter('gull', { text: 'Take the Gull, moored off the Yacht Club\'s pier', lost: 'the Gull\'s gone' }); },
+      *run(m) { yield m.enter('gull', { text: T('text2'), lost: T('lost') }); },
     },
     {
       id: 'fly',
@@ -48,16 +50,16 @@ defMission('heist_the_gull', {
         v = gull(m); if (m.vehicle !== v) m.place('player', { in: v });
       },
       *run(m) {
-        m.failIf(mm => { const v = mm.one('gull'); return !v || v.wrecked || v.sinking > 0 || v.sunk; }, 'the Gull went down');
+        m.failIf(mm => { const v = mm.one('gull'); return !v || v.wrecked || v.sinking > 0 || v.sunk; }, T('fail'));
         const heat = m.waitUntil(mm => { if (flying(mm.one('gull')) && !mm.data.seen) { mm.data.seen = true; mm.allowWanted(); mm.wanted.set(2); } return false; });   // (off the water: the Club phones it in; flown on with the stars, down on the water they lose it)
         yield m.first([heat, m.sequence([
-          m.say(['Off the water, round, and down along the shore. Easy.'], DEX),
+          m.say([T('say5')], DEX),
           Object.assign(m.waitUntil(mm => { const v = mm.one('gull'); return !!v && v.body.landed && v.z < 2 && v.speed < 6 && Math.hypot(v.x - BAY[0], v.y - BAY[1]) < DOWN_R; }),
-            { start: mm => mm.objective('Fly the Gull round and set it down on the sea off the south shore, west of the marina', { hint: { kind: 'goto', at: BAY, radius: BAY_R, vehicle: 'gull', land: WEST } }), nav: () => BAY }),
+            { start: mm => mm.objective(T('obj'), { hint: { kind: 'goto', at: BAY, radius: BAY_R, vehicle: 'gull', land: WEST } }), nav: () => BAY }),
         ])]);
         const v = m.one('gull'); m.data.health = v ? v.damage.share : 0;
         m.wanted.clear();
-        yield m.say(['Riding at anchor off the south shore. The Club will be looking for her up the coast.'], DEX);
+        yield m.say([T('say6')], DEX);
       },
     },
   ],

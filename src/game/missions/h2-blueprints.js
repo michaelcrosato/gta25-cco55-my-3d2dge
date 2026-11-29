@@ -18,9 +18,11 @@
 // guard and the east camera look elsewhere while she is behind the counter. The bot plays the quiet way (o.bot); the
 // bribe is played from its own stage (#mission/heist_blueprints/bribe). Indoors the bot walks the stealth paths
 // (straight legs between the bank's cells) and presses △ at the doors.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './h2-blueprints.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.h2');   // (its words: h2-blueprints.lines.json, U6)
 
-const VIV = { name: 'Viv', color: '#3ad0c8' }, DEX = { name: 'Dex (radio)', color: '#ff5a4a' }, JANITOR = { name: 'Janitor', color: '#a8b890' };
+const VIV = { name: T('name1'), color: '#3ad0c8' }, DEX = { name: T('name2'), color: '#ff5a4a' }, JANITOR = { name: T('name3'), color: '#a8b890' };
 const BRIBE = 500, BOT_WAY = 'stealth';
 const DOOR_OUT = 'bank-door', JANITOR_AT = [1904, 812], CURB = [1864, 816];   // (outside: the front door, the janitor smoking by it on the sidewalk)
 const AWAY = [1640, 820];   // (back along Lantern Lane's sidewalk, round the corner from the bank)
@@ -81,22 +83,22 @@ function door(m, text, at, inside) {
 }
 
 defMission('heist_blueprints', {
-  title: 'Setup: Blueprints', giver: { at: 'greasy-spoke' }, tier: 2, requires: ['heist_getaway'], plays: 'viv',
-  brief: ['The vault\'s plans are in the bank\'s records office.', 'Photograph them tonight: quietly, or with the janitor\'s help.'],
+  title: T('title1'), giver: { at: 'greasy-spoke' }, tier: 2, requires: ['heist_getaway'], plays: 'viv',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 2000 },
-  bonus: [{ id: 'ghost', text: 'Nobody noticed you', check: m => !m.data.noticed }, { id: 'kept', text: 'Kept the $500', check: m => m.data.way !== 'bribe' }],
+  bonus: [{ id: 'ghost', text: T('text1'), check: m => !m.data.noticed }, { id: 'kept', text: T('text2'), check: m => m.data.way !== 'bribe' }],
   stages: [
     { id: 'call', setup(m) { m.as('viv'); night(m); },
       *run(m) {
-        yield m.say(['The vault\'s plans are in the records office at First Lowtown.', 'Night shift: three guards, four cameras, one janitor.', 'Dex sits outside on their radio. I go in.'], VIV);
+        yield m.say([T('say1'), T('say2'), T('say3')], VIV);
       } },
     { id: 'bank',
       setup(m) { m.as('viv'); night(m); m.ensure.ped('janitor', 'janitor', JANITOR_AT, { facing: Math.PI }); },
       *run(m) {
-        yield m.reach(CURB, { radius: 40, text: 'To the First Lowtown Bank' });
-        yield m.say(['The janitor\'s on his smoke break. He looks underpaid.'], VIV);
+        yield m.reach(CURB, { radius: 40, text: T('text3') });
+        yield m.say([T('say4')], VIV);
         const broke = m.fund < BRIBE;
-        m.data.way = yield m.choice([{ id: 'stealth', text: 'Go in quietly' }, { id: 'bribe', text: `Pay the janitor $${BRIBE}`, sub: broke ? 'NOT ENOUGH CASH' : 'THE CCTV LOOPED, A CLEANER\'S PASS', disabled: broke }], { title: 'The plans', bot: BOT_WAY });
+        m.data.way = yield m.choice([{ id: 'stealth', text: T('text4') }, { id: 'bribe', text: T('text5', { cash: String(BRIBE) }), sub: broke ? T('sub1') : T('sub2'), disabled: broke }], { title: T('title2'), bot: BOT_WAY });
       } },
     { id: 'bribe',
       setup(m) {
@@ -108,14 +110,14 @@ defMission('heist_blueprints', {
       *run(m) {
         if (way(m) !== 'bribe') return;
         const j = m.one('janitor');
-        yield m.reach(j || JANITOR_AT, { foot: true, radius: 20, text: `Pay the night janitor ($${BRIBE})` });
+        yield m.reach(j || JANITOR_AT, { foot: true, radius: 20, text: T('text6', { cash: String(BRIBE) }) });
         m.pay(-BRIBE, 'bribe');
-        yield m.say(['Five hundred? Cameras go on a loop, lady.', 'Here, the mop. Nobody looks twice at the new cleaner.', 'Keep that camera of yours out of sight.'], JANITOR);
+        yield m.say([T('say5'), T('say6'), T('say7')], JANITOR);
       } },
     { id: 'door',
       setup(m) { m.as('viv'); night(m); m.ensure.ped('janitor', 'janitor', JANITOR_AT, { facing: Math.PI }); if (!m.inside && m.dist(DOOR_OUT) > 300) m.place('player', CURB); },
       *run(m) {
-        if (!m.inside) yield door(m, way(m) === 'bribe' ? 'In by the front door: the janitor holds it' : 'In by the front door (a customer, for now)', DOOR_OUT, true);
+        if (!m.inside) yield door(m, way(m) === 'bribe' ? T('door1') : T('door2'), DOOR_OUT, true);
       } },
     { id: 'inside',
       setup(m) {
@@ -128,42 +130,42 @@ defMission('heist_blueprints', {
           const B = run(mm); if (!B) return false;
           if (B.guards.some(g => !down(g) && g.state !== 'calm') || (!B.looped && B.cameras.some(c => c.state !== 'calm'))) mm.data.noticed = true;
           return !!B.alarm;
-        }, 'the alarm went up: the plans are moved');
+        }, T('fail'));
       },
       *run(m) {
         if (way(m) === 'bribe') {   // (the new cleaner: the same way in and out, nobody minding her)
-          yield sneak(m, 'Through the lobby, mop in hand', LOBBY);
-          yield go(m, 'You\'re staff tonight. Behind the counter like you work there.', 'Behind the counter and along the tellers\' row to the east gap', TO_FOOT);
-          yield sneak(m, 'Up through the gap, along the staff corridor, into the records office', TO_OFFICE);
-          yield m.photo(PLANS, { from: OFFICE, range: 120, text: 'Photograph the vault\'s plans in the cabinet (the Snap)' });
+          yield sneak(m, T('sneak1'), LOBBY);
+          yield go(m, T('go1'), T('go2'), TO_FOOT);
+          yield sneak(m, T('sneak2'), TO_OFFICE);
+          yield m.photo(PLANS, { from: OFFICE, range: 120, text: T('text7') });
           m.loadout({ select: 'fists' });   // (the Snap away before a guard sees it)
-          yield m.say(['Got them. Mopping my way out.'], VIV);
-          yield sneak(m, 'Back along the corridor and down the gap', TO_GAP);
-          yield sneak(m, 'Back along the tellers\' row and across the lobby to the front door', TO_DOOR);
-          yield door(m, 'Out by the front door', EXIT, false);
+          yield m.say([T('say8')], VIV);
+          yield sneak(m, T('sneak3'), TO_GAP);
+          yield sneak(m, T('sneak4'), TO_DOOR);
+          yield door(m, T('door3'), EXIT, false);
           return;
         }
-        yield sneak(m, 'Through the lobby, a customer', LOBBY);
-        yield m.parallel([m.say(['Lobby guard walks his round right past you. Let him go by, then take him. Quietly.'], DEX),
-          moment(m, 'By the counter\'s gate: take the lobby guard down from behind as he passes (attack)', WAIT, GATES.lobby)]);
-        yield moment(m, 'Wait by the counter\'s gate for Dex\'s word', WAIT, GATES.in);
-        yield go(m, 'Now. Behind the counter, east to the gap.', 'Behind the counter and along the tellers\' row to the foot of the east gap', TO_FOOT);
-        yield moment(m, 'Wait at the foot of the gap for Dex\'s word (the corridor guard)', FOOT, GATES.up);
-        yield go(m, 'He\'s past the gap, heading west. Up behind him, into the records office.', 'Up through the gap, along the staff corridor, into the records office', TO_OFFICE);
-        yield m.photo(PLANS, { from: OFFICE, range: 120, text: 'Photograph the vault\'s plans in the cabinet (the Snap)' });
+        yield sneak(m, T('sneak5'), LOBBY);
+        yield m.parallel([m.say([T('say9')], DEX),
+          moment(m, T('moment1'), WAIT, GATES.lobby)]);
+        yield moment(m, T('moment2'), WAIT, GATES.in);
+        yield go(m, T('go3'), T('go4'), TO_FOOT);
+        yield moment(m, T('moment3'), FOOT, GATES.up);
+        yield go(m, T('go5'), T('sneak2'), TO_OFFICE);
+        yield m.photo(PLANS, { from: OFFICE, range: 120, text: T('text7') });
         m.loadout({ select: 'fists' });   // (the Snap away: past the counter a camera in hand gives her away)
-        yield m.say(['Got them. Now out the way I came.'], VIV);
-        yield moment(m, 'Wait in the office for Dex\'s word', OFFICE, GATES.outOfOffice);
-        yield go(m, 'He\'s walked past the door. Out behind him, back to the gap.', 'Out of the office, back along the corridor and down the gap', TO_GAP);
-        yield moment(m, 'Wait at the foot of the gap for Dex\'s word', FOOT, GATES.across);
-        yield go(m, 'Lobby\'s clear. Walk out like you belong.', 'Back along the tellers\' row, through the gate and across the lobby to the front door', TO_DOOR);
-        yield door(m, 'Out by the front door', EXIT, false);
+        yield m.say([T('say10')], VIV);
+        yield moment(m, T('moment4'), OFFICE, GATES.outOfOffice);
+        yield go(m, T('go6'), T('go7'), TO_GAP);
+        yield moment(m, T('moment5'), FOOT, GATES.across);
+        yield go(m, T('go8'), T('go9'), TO_DOOR);
+        yield door(m, T('door3'), EXIT, false);
       } },
     { id: 'away',
       setup(m) { m.as('viv'); night(m); if (m.inside) m.outside(); if (m.dist(AWAY) > 900) m.place('player', CURB); },
       *run(m) {
-        yield m.reach(AWAY, { foot: true, radius: 30, text: 'Walk away. Nice and slow.' });
-        yield m.say(['Every wire in that vault, on film.', 'Gus is next. We need a drill.'], VIV);
+        yield m.reach(AWAY, { foot: true, radius: 30, text: T('text8') });
+        yield m.say([T('say11'), T('say12')], VIV);
       } },
   ],
 });

@@ -49,7 +49,7 @@ try {
     for (const p of C.pois) {
       g.fillStyle = '#000'; g.beginPath(); g.arc(p.x, p.y, 12, 0, 6.3); g.fill();
       g.fillStyle = pinColor[p.kind] || '#fff'; g.beginPath(); g.arc(p.x, p.y, 9, 0, 6.3); g.fill();
-      if (p.label) { g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText(p.label, p.x, p.y - 18); g.fillText(p.label, p.x, p.y - 18); }
+      if (p.label) { const l = M.str(p.label); g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText(l, p.x, p.y - 18); g.fillText(l, p.x, p.y - 18); }   // (a label may be a Line: the game's own str)
     }
     // road names along the roads
     g.font = 'bold 22px monospace'; g.fillStyle = '#f0f0f0';

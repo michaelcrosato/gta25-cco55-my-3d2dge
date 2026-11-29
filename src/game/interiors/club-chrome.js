@@ -9,12 +9,17 @@
 //   k  the DJ's decks             x  speaker stacks    p  chrome pillars    b  the bar's counter  r  the back bar
 //   s  sofas   t  tables          c  the coat check    A  the arcade cabinet
 //   .  concrete   ,  carpet   _  the stage's steel   ~  the dance floor   D  the front doors
-import { def } from '../../motor/index.js';
+import { def, lines, english } from '../../motor/index.js';
+import LINES from './club-chrome.lines.json' with { type: 'json' };
+const T = lines(LINES, 'interior.club_chrome');   // (its words: club-chrome.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 const wall = (side, top, o = {}) => ({ side, top, face: 'plaster', roof: 'plain', ...o });
 
-def('interiors', 'club-chrome', {
-  name: 'Club Chrome',
+defNamed('interiors', 'club-chrome', {
+  name: T('name'),
   blocks: [
     '########################################',
     '#,,,,,,,,,+__x_______________x__+,,,,,,#',
@@ -70,7 +75,7 @@ def('interiors', 'club-chrome', {
     { name: 'the VIP lounge', rect: [33, 1, 38, 7], public: true }, { name: 'Fender\'s office', rect: [1, 1, 9, 7] },
   ],
   doors: [{ id: 'front', from: 'club-chrome-door', at: [19, 23], mark: 'front' }],
-  spots: [{ id: 'arcade', mark: 'arcade', label: 'CHROME RAIDERS' }],
+  spots: [{ id: 'arcade', mark: 'arcade', label: T('spot.arcade') }],
   // the Saints' bouncers: one by the office door, one on the doors, one round the floor's edge
   guards: [
     { arch: 'saint-grunt', route: [[2, 9], [9, 9]] },

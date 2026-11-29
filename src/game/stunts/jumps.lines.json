@@ -1,0 +1,19 @@
+{
+  "lines": {
+    "stunt.jumps.canal": "Back Across the Canal",
+    "stunt.jumps.container_ramp": "The Container Stack",
+    "stunt.jumps.drawbridge": "The Drawbridge",
+    "stunt.jumps.garage_roof": "The Car Park Roof",
+    "stunt.jumps.loop_gap": "The Loop Gap"
+  },
+  "notes": {
+    "stunt.jumps.canal": "A stunt jump's name: back over the canal on the raised drawbridge. Shown when the player lands the jump (UNIQUE STUNT  {name}).",
+    "stunt.jumps.container_ramp": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name}).",
+    "stunt.jumps.drawbridge": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name}).",
+    "stunt.jumps.garage_roof": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name}).",
+    "stunt.jumps.loop_gap": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name})."
+  },
+  "names": [
+    "Loop"
+  ]
+}

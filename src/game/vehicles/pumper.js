@@ -13,7 +13,9 @@
 //   - the top band and lid (in the paint), the roof, the hose bed, the ladder and the turret are cabin parts, each on top
 //     of everything below it, so painting them last is right from every side, MODE 7 too.
 // Only the lamps (light, tail), the bumpers and the bar and beacons (siren) are left to the renderer's own placement.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './pumper.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.pumper');   // (its words: pumper.lines.json, U6)
 
 const L = 88, W = 31, H = 34, r = 6.5;
 const hl = L / 2, hw = W / 2;
@@ -80,7 +82,7 @@ def('vehicleModels', 'pumper', {
 // tank's weight on the tandem keep it planted at full lock; the lock fades hard with speed, so its turning circle is
 // about a Cortez's at a crawl and more than twice one at 150 u/s.
 def('vehicles', 'pumper', {
-  name: 'Pumper', model: 'pumper', class: 'truck', role: 'fire', seats: 2, radio: 'off', health: 220, toughness: .8,
+  name: T('pumper'), model: 'pumper', class: 'truck', role: 'fire', seats: 2, radio: 'off', health: 220, toughness: .8,
   siren: true, horn: 'truck', tool: 'cannon',
   palette: ['#ce2029', '#c2df2a'],
   handling: { mass: 4200, top: 181, accel: 44, brake: 460, grip: 276, drift: .25, steer: .66, steerFade: .8, steerRate: 1.2, drive: 'awd',

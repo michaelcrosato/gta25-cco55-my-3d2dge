@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.regatta.regatta": "Regatta"
+  },
+  "notes": {
+    "vehicle.regatta.regatta": "A vehicle's name (on the HUD and in prompts). The Yacht Club's speedboat: the quickest thing on the water, and it knows it."
+  },
+  "names": [
+    "Regatta"
+  ]
+}

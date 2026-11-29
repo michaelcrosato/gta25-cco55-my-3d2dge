@@ -1,0 +1,44 @@
+{
+  "lines": {
+    "act.harbor_hustle.bonus.clean": "The car above half at the line",
+    "act.harbor_hustle.bonus.win": "First across the line",
+    "act.harbor_hustle.brief.1": "Once round the Harborfront against three of the docks' racers.",
+    "act.harbor_hustle.brief.2": "A podium passes. The purse pays by the place: a win pays the most.",
+    "act.harbor_hustle.fail.false_start": "a false start",
+    "act.harbor_hustle.fail.podium": "off the podium",
+    "act.harbor_hustle.flagger": "Flagger",
+    "act.harbor_hustle.obj.race": "Harbor Hustle: once round the Harborfront. Podium or bust",
+    "act.harbor_hustle.say.count": "{n}...",
+    "act.harbor_hustle.say.first": "First! The harbour's yours.",
+    "act.harbor_hustle.say.go": "GO!",
+    "act.harbor_hustle.say.grid": "Into your slot behind the leader. Canal Street's closed for us.",
+    "act.harbor_hustle.say.second": "Second. Not bad at all.",
+    "act.harbor_hustle.say.start": "Once round. Watch the pillars under the Loop.",
+    "act.harbor_hustle.say.third": "Third. On the podium, just.",
+    "act.harbor_hustle.title": "Harbor Hustle"
+  },
+  "notes": {
+    "act.harbor_hustle.bonus.clean": "An extra goal on the race's results: the player's car has more than half its health at the finish line.",
+    "act.harbor_hustle.bonus.win": "An extra goal on the race's results: finish first.",
+    "act.harbor_hustle.brief.1": "The race's card: once round the harbour district against three racers from the docks.",
+    "act.harbor_hustle.brief.2": "The race's card: finishing in the first three (a podium) passes; the prize money (the purse) depends on the place, the most for first.",
+    "act.harbor_hustle.fail.false_start": "Why the race failed (shown in capitals): the player moved before the start.",
+    "act.harbor_hustle.fail.podium": "Why the race failed (shown in capitals): the player finished after third place.",
+    "act.harbor_hustle.flagger": "A speaker's name in the subtitles: the race's starter, who waves the flag.",
+    "act.harbor_hustle.obj.race": "The race's objective: one lap of the harbour district; finish in the first three or fail.",
+    "act.harbor_hustle.say.count": "The starter's countdown before the race, one number at a time: {n} is 3, 2 or 1.",
+    "act.harbor_hustle.say.first": "The starter to the player, who finished first.",
+    "act.harbor_hustle.say.go": "The starter: the race starts now.",
+    "act.harbor_hustle.say.grid": "The starter to the player: drive into your starting place, behind the leading car. Canal Street is closed to traffic for the race.",
+    "act.harbor_hustle.say.second": "The starter to the player, who finished second.",
+    "act.harbor_hustle.say.start": "The starter to the racers before the countdown: one lap; take care of the pillars under the Loop (a raised road).",
+    "act.harbor_hustle.say.third": "The starter to the player, who finished third, the last place on the podium.",
+    "act.harbor_hustle.title": "The name of a street race once round the Harborfront, the harbour district."
+  },
+  "names": [
+    "Canal Street",
+    "Harbor Hustle",
+    "Harborfront",
+    "Loop"
+  ]
+}

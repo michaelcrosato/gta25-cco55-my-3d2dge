@@ -1,0 +1,35 @@
+{
+  "lines": {
+    "event.purse_snatcher.brief": "A purse snatcher on foot: catch him.",
+    "event.purse_snatcher.fail.away": "he got away",
+    "event.purse_snatcher.fail.hurt": "she's hurt",
+    "event.purse_snatcher.obj.catch": "A purse snatcher! Catch him",
+    "event.purse_snatcher.obj.pick_up": "Pick up her purse",
+    "event.purse_snatcher.obj.return": "Take the purse back to her",
+    "event.purse_snatcher.say.give_up": "All right, all right! Take it!",
+    "event.purse_snatcher.say.thanks": "My purse! Oh, bless you, dear.",
+    "event.purse_snatcher.say.thief": "Thief! Stop him! He's got my purse!",
+    "event.purse_snatcher.say.tip": "Here, a little something for your trouble.",
+    "event.purse_snatcher.speaker.thief": "Purse snatcher",
+    "event.purse_snatcher.speaker.victim": "Mrs. Pruitt",
+    "event.purse_snatcher.title": "Purse Snatcher"
+  },
+  "notes": {
+    "event.purse_snatcher.brief": "What the random event is about, shown when the game is paused during it.",
+    "event.purse_snatcher.fail.away": "The reason a random event ended, written in lower case: the thief escaped.",
+    "event.purse_snatcher.fail.hurt": "The reason a random event ended, written in lower case: the old woman is hurt.",
+    "event.purse_snatcher.obj.catch": "The objective on the HUD during a random event in the city: a thief has stolen a purse: catch him.",
+    "event.purse_snatcher.obj.pick_up": "The objective on the HUD during a random event in the city: pick up the old woman's purse from the ground.",
+    "event.purse_snatcher.obj.return": "The objective on the HUD during a random event in the city: take the purse back to the old woman.",
+    "event.purse_snatcher.say.give_up": "The thief gives up and drops the purse.",
+    "event.purse_snatcher.say.thanks": "The old woman thanks the player warmly. Dear: a kind word for the person she speaks to.",
+    "event.purse_snatcher.say.thief": "The old woman shouts it as her purse is stolen.",
+    "event.purse_snatcher.say.tip": "The old woman gives the player some money as thanks.",
+    "event.purse_snatcher.speaker.thief": "Who speaks: the young man who stole the purse. Shown before what he says.",
+    "event.purse_snatcher.speaker.victim": "Who speaks: the old woman whose purse is stolen (a name). Shown before what she says.",
+    "event.purse_snatcher.title": "The name of a random event in the city: a thief steals a purse (a handbag) and runs."
+  },
+  "names": [
+    "Mrs. Pruitt"
+  ]
+}

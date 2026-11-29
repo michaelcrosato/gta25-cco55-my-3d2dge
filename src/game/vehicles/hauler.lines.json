@@ -1,0 +1,22 @@
+{
+  "lines": {
+    "vehicle.hauler.bucket": "Bucket",
+    "vehicle.hauler.hauler": "Hauler",
+    "vehicle.hauler.medic": "Medic",
+    "vehicle.hauler.rhino": "MPD Rhino",
+    "vehicle.hauler.strongbox": "Strongbox"
+  },
+  "notes": {
+    "vehicle.hauler.bucket": "A vehicle's name (on the HUD and in prompts). The Volt Boys' cherry picker: safety yellow, hazard bands, a bucket on a boom over the cab. A Hauler underneath.",
+    "vehicle.hauler.hauler": "A vehicle's name (on the HUD and in prompts). A delivery box van: slow off the line, heavy in a hit, a wide turning circle.",
+    "vehicle.hauler.medic": "A vehicle's name (on the HUD and in prompts). The ambulance: the Hauler with a stronger engine, better brakes and the lights.",
+    "vehicle.hauler.rhino": "A vehicle's name (on the HUD and in prompts). The SWAT truck: armour plates and a ram, slow to get going and hard to stop.",
+    "vehicle.hauler.strongbox": "A vehicle's name (on the HUD and in prompts). The bank's armoured car: the heaviest thing on four wheels in Lowtown, and the slowest."
+  },
+  "names": [
+    "Hauler",
+    "MPD",
+    "Rhino",
+    "Strongbox"
+  ]
+}

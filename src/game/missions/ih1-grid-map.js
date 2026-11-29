@@ -11,9 +11,11 @@
 //   camera's sweep keeps its cone off the whole leg for as long as the leg takes at a crouch (the camera's sweep is a
 //   clock: base + sweep x sin(phase), so where it will look is known ahead). The bot walks the legs crouched, in one go
 //   from each word.
-import { defMission, get } from '../../motor/index.js';
+import { defMission, get, lines } from '../../motor/index.js';
+import LINES from './ih1-grid-map.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.ih1');   // (its words: ih1-grid-map.lines.json, U6)
 
-const VIV = { name: 'Viv', color: '#3ad0c8' }, DEX = { name: 'Dex (radio)', color: '#ff5a4a' };
+const VIV = { name: T('who.viv'), color: '#3ad0c8' }, DEX = { name: T('who.dex'), color: '#ff5a4a' };
 const DOOR = 'power-door';
 // inside, in the station's cells (16 u each; C(x, y): a cell's middle)
 const C = (x, y) => [(x + .5) * 16, (y + .5) * 16];
@@ -64,21 +66,21 @@ function moment(m, text, at, gate) {
 const go = (m, word, text, path) => m.parallel([m.say([word], DEX), sneak(m, text, path)]);
 
 defMission('heist_grid_map', {
-  title: 'Setup: Grid Map', giver: { at: 'ironside-board' }, tier: 1, requires: ['heist_big_withdrawal'], district: 'ironside', plays: 'viv',
+  title: T('title'), giver: { at: 'ironside-board' }, tier: 1, requires: ['heist_big_withdrawal'], district: 'ironside', plays: 'viv',
   unlock: save => ['gnomes_picket_line', 'monks_holy_scrap', 'volts_live_wire'].filter(id => save.missions.done.includes(id)).length >= 2,
-  brief: ['Blackout needs the Power Station\'s switchyard plans.', 'They hang in its control room. In at night, a photo, out. No alarm.'],
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 2000 },
-  bonus: [{ id: 'time', text: 'Under 6:00', check: m => m.elapsed < 360 }, { id: 'ghost', text: 'Nobody so much as wondered', check: m => !m.data.noticed }],
+  bonus: [{ id: 'time', text: T('bonus.time'), check: m => m.elapsed < 360 }, { id: 'ghost', text: T('bonus.ghost'), check: m => !m.data.noticed }],
   stages: [
     { id: 'call', setup(m) { m.as('viv'); }, *run(m) {
-      yield m.say(['Ironside\'s lights run on one station. Turn it off and the town goes dark.', 'First I want its switchyard plans. They hang in the control room.', 'Dex will sit outside on their frequency. I go in.'], VIV);
+      yield m.say([T('say1'), T('say2'), T('say3')], VIV);
     } },
     {
       id: 'station',
       setup(m) { m.as('viv'); night(m); if (m.inside) m.outside(); m.wanted.clear(); },
       *run(m) {
         const door = m.at(DOOR);
-        m.objective('Get into the Ironside Power Station (its front door on Union Street)', { hint: { kind: 'goto', at: door, radius: 16, foot: true, interact: true } });
+        m.objective(T('obj1'), { hint: { kind: 'goto', at: door, radius: 16, foot: true, interact: true } });
         m.marker(door, { color: '#ffe066', r: 12 });
         let tow = 0;
         yield m.waitUntil(mm => { if (!mm.inside && mm.stageTime >= tow) { tow = mm.stageTime + 1; mm.clearSpot(door, 10); } return !!mm.inside; });
@@ -96,28 +98,28 @@ defMission('heist_grid_map', {
         m.wanted.clear();
       },
       *run(m) {
-        m.failIf(mm => { const R = run(mm); return !!R && !!R.alarm; }, 'the alarm');
-        m.failIf(mm => !mm.inside && !mm.data.out, 'you left the station');   // (till the way out: out by the front door is the end)
+        m.failIf(mm => { const R = run(mm); return !!R && !!R.alarm; }, T('fail.alarm'));
+        m.failIf(mm => !mm.inside && !mm.data.out, T('fail.left'));   // (till the way out: out by the front door is the end)
         m.music('tension');
         const watchNotice = m.waitUntil(mm => { const R = run(mm); if (R && R.guards.some(g => g.state !== 'calm' && !g.down)) mm.data.noticed = true; return false; });
         yield m.first([watchNotice, m.sequence([
-          sneak(m, 'Through the lobby to the corridor', LOBBY),
-          moment(m, 'Wait in the lobby for Dex\'s word', LOBBY[LOBBY.length - 1], R => guardUp(R, 13)),
-          go(m, 'Guard\'s heading up the far aisle. Go.', 'Up the corridor\'s east aisle: keep the wall between you and the guard', UP),
-          moment(m, 'Wait below the control room\'s door for Dex\'s word', UP[UP.length - 1], R => camClear(R, [UP[UP.length - 1], ...IN])),
-          go(m, 'Camera\'s looking at the consoles. Now.', 'In, and under the plans on the west wall: the camera\'s blind corner', IN),
-          m.photo(PLANS, { from: SPOT, range: 70, text: 'Photograph the switchyard plans (the Snap)' }),
-          m.say(['Got them. Every breaker in the yard.'], VIV),
-          moment(m, 'Wait in the corner for Dex\'s word', SPOT, R => camClear(R, [SPOT, ...BACK])),
-          go(m, 'Clear. Out you come.', 'Back out to the corridor', BACK),
-          moment(m, 'Wait at the top of the aisle for Dex\'s word', BACK[BACK.length - 1], R => guardUp(R, 13.5)),
-          go(m, 'He\'s turned up the far side. Down you go.', 'Down the east aisle to the lobby', DOWN),
-          sneak(m, 'Across the lobby to the front door', OUT.slice(0, 2)),
+          sneak(m, T('obj2'), LOBBY),
+          moment(m, T('obj3'), LOBBY[LOBBY.length - 1], R => guardUp(R, 13)),
+          go(m, T('dex1'), T('obj4'), UP),
+          moment(m, T('obj5'), UP[UP.length - 1], R => camClear(R, [UP[UP.length - 1], ...IN])),
+          go(m, T('dex2'), T('obj6'), IN),
+          m.photo(PLANS, { from: SPOT, range: 70, text: T('obj7') }),
+          m.say([T('say4')], VIV),
+          moment(m, T('obj8'), SPOT, R => camClear(R, [SPOT, ...BACK])),
+          go(m, T('dex3'), T('obj9'), BACK),
+          moment(m, T('obj10'), BACK[BACK.length - 1], R => guardUp(R, 13.5)),
+          go(m, T('dex4'), T('obj11'), DOWN),
+          sneak(m, T('obj12'), OUT.slice(0, 2)),
         ])]);
         m.data.out = true;
-        m.objective('Out by the front door', { hint: { kind: 'goto', at: EXIT, radius: 16, foot: true, interact: true } });
+        m.objective(T('obj13'), { hint: { kind: 'goto', at: EXIT, radius: 16, foot: true, interact: true } });
         yield m.waitUntil(mm => !mm.inside);
-        yield m.say(['Plans in the bag. Not a peep out of them.', 'Next we need something that reaches the wires.'], VIV);
+        yield m.say([T('say5'), T('say6')], VIV);
       },
     },
   ],

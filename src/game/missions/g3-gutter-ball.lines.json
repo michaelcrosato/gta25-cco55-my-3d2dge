@@ -1,0 +1,50 @@
+{
+  "lines": {
+    "mission.g3.brief1": "The Harbor Rats tipped off the MPD about bingo night.",
+    "mission.g3.brief2": "Burn their boathouse pier, hold off the Rats, and get out.",
+    "mission.g3.fail": "you ran from the fight",
+    "mission.g3.line1": "Here come the Rats, up Wharf Street!",
+    "mission.g3.line2": "More of them down Dock Road! North!",
+    "mission.g3.line3": "That big one's their enforcer. Go on, dear!",
+    "mission.g3.name1": "Nana Petunia Gnorr",
+    "mission.g3.name2": "Gnome",
+    "mission.g3.obj": {
+      "one": "Torch the Rats' fuel drums on the boathouse pier ({count} left): a Party Starter, or a lick of the Hot Mess",
+      "other": "Torch the Rats' fuel drums on the boathouse pier ({count} left): a Party Starter, or a lick of the Hot Mess"
+    },
+    "mission.g3.say1": "The Rats tipped off the MPD about my bingo night, dear.",
+    "mission.g3.say2": "Their boathouse pier is all planks and boat fuel.",
+    "mission.g3.say3": "Lefty's left you a crate of Party Starters and his Hot Mess. Burn it.",
+    "mission.g3.say4": "Lovely. That's burning nicely, dear.",
+    "mission.g3.say5": "Gutter ball, dear! Lead Farm will sell you a Boom Tube now.",
+    "mission.g3.say6": "Tell them Nana sent you.",
+    "mission.g3.text1": "Under 6:00",
+    "mission.g3.text2": "Away in the Rats' own speedboat",
+    "mission.g3.text3": "Get to the Rats' boathouse pier, at the end of Wharf Street (on foot for the last of it)",
+    "mission.g3.text4": "Back up Wharf Street to Nana's girls at Dock Road's corner",
+    "mission.g3.text5": "Hold Dock Road's corner: the Rats are coming",
+    "mission.g3.text6": "Get away: steal the Rats' speedboat at the marina and head out to sea, or take the Brute up Wharf Street to the L",
+    "mission.g3.title": "Gutter Ball"
+  },
+  "notes": {
+    "mission.g3.fail": "Why the job failed: shown in capitals under JOB BLOWN.",
+    "mission.g3.name1": "The speaker over her lines: Nana Petunia Gnorr, the old lady who runs the Lawn Gnomes (a gang). She speaks to the player (any of the three protagonists); \"dear\" is how she calls them.",
+    "mission.g3.name2": "The speaker over her lines: one of Nana's girls, an old lady of the Lawn Gnomes (a gang).",
+    "mission.g3.obj": "The objective: {count} is how many fuel drums still stand. A Party Starter (a firebomb) and the Hot Mess (a flamethrower) are weapons.",
+    "mission.g3.say3": "Nana: Lefty is a dealer in guns and stolen goods. Party Starters are firebombs; the Hot Mess is a flamethrower.",
+    "mission.g3.say5": "Nana: \"gutter ball\" is a bowling term, the job's title. Lead Farm is a gun shop; the Boom Tube is a rocket launcher it sells.",
+    "mission.g3.text1": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The job done in under six minutes (6:00).",
+    "mission.g3.text2": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The getaway made in the Rats' speedboat (the Rats: a gang).",
+    "mission.g3.text6": "The objective: the Brute is a car; the L is the elevated train.",
+    "mission.g3.title": "The job's title: a bowling term (a ball that rolls off the lane), the Gnomes' bowling alley getting even."
+  },
+  "names": [
+    "Dock Road",
+    "Lead Farm",
+    "Lefty",
+    "MPD",
+    "Nana",
+    "Nana Petunia Gnorr",
+    "Wharf Street"
+  ]
+}

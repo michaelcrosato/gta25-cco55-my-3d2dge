@@ -1,0 +1,33 @@
+{
+  "lines": {
+    "mission.gy1.bonus.clean": "The Regatta above 75%",
+    "mission.gy1.bonus.time": "Under 3:00",
+    "mission.gy1.brief1": "The Velvet Syndicate's party boat is anchored off the marina.",
+    "mission.gy1.brief2": "Take the Regatta out with the Commodore and his Flare Gun. Send it to the bottom.",
+    "mission.gy1.fail1": "the Commodore is overboard",
+    "mission.gy1.lost": "the Regatta's gone",
+    "mission.gy1.name.commodore": "The Commodore",
+    "mission.gy1.obj": "Hold the Regatta off Moneybags' stern while the Commodore's flares go in",
+    "mission.gy1.say1": "The Velvet Syndicate have parked a floating casino off MY marina.",
+    "mission.gy1.say2": "Bring the Regatta round. I'll bring the fireworks.",
+    "mission.gy1.say3": "There she is. Get me in close astern and hold her steady.",
+    "mission.gy1.say4": "Ha! Abandon ship, you velvet vermin!",
+    "mission.gy1.say5": "Splendid. Lead Farm will sell you one of our Flare Guns now. Do give it a good home.",
+    "mission.gy1.text1": "Board the Club's Regatta at its berth along the pier",
+    "mission.gy1.text2": "The Regatta home to its berth at the Club's pier",
+    "mission.gy1.title": "Overboard"
+  },
+  "notes": {
+    "mission.gy1.bonus.clean": "A bonus goal, listed with the job's result. The boat kept above 75% of its health.",
+    "mission.gy1.bonus.time": "A bonus goal, listed with the job's result: finish the whole job in under 3:00 (minutes:seconds).",
+    "mission.gy1.fail1": "Why the job failed: shown in capitals on the JOB BLOWN card. The Commodore was killed.",
+    "mission.gy1.lost": "Why the job failed: shown in capitals on the JOB BLOWN card.",
+    "mission.gy1.name.commodore": "The Commodore, the Yacht Club's boss (a man): a pompous old sailor, very posh. Also the name of the man who rides in the player's boat.",
+    "mission.gy1.obj": "A job's objective, an order to the player, shown at the top of the screen. Moneybags is the name of the Velvet Syndicate's party boat.",
+    "mission.gy1.say4": "The Commodore, as the Velvet Syndicate's boat sinks.",
+    "mission.gy1.title": "The job's title: a mission's name, shown on its card, in the phone's job list and over its result."
+  },
+  "names": [
+    "Lead Farm"
+  ]
+}

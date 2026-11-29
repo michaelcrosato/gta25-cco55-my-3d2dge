@@ -3,7 +3,9 @@
 // as the Bilge Rat's: boxes that touch rather than cross, for the renderer's draw order), a stripe low down its sides
 // and a black rub rail along the sheer; on the deck a long black saddle, the console ahead of it with its handlebars
 // and a little visor, the footrests' mats either side of the saddle, the jet's nozzle under the stern.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './splash.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.splash');   // (its words: splash.lines.json, U6)
 
 const L = 30, W = 12, H = 10;   // the collision box
 const l = L / 2, w = W / 2;
@@ -46,7 +48,7 @@ def('vehicleModels', 'splash', {
 });
 
 def('vehicles', 'splash', {
-  name: 'Splash', model: 'splash', class: 'boat', role: 'civilian', seats: 2, radio: 'velvet', health: 60, horn: 'boat',
+  name: T('splash'), model: 'splash', class: 'boat', role: 'civilian', seats: 2, radio: 'velvet', health: 60, horn: 'boat',
   palette: ['#f2f2ee', '#ffd23a', '#7af0ff'],
   handling: { mass: 320, top: 250, accel: 70, rolling: .03, brake: 210, rudder: 3.3, keel: 2.6 },
   spec: { t100: 1.6, top: 250 },

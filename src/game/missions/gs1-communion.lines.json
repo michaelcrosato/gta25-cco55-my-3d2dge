@@ -1,0 +1,38 @@
+{
+  "lines": {
+    "mission.gs1.bonus.clean": "The chrome above 80%",
+    "mission.gs1.bonus.time": "Under 3:00",
+    "mission.gs1.brief1": "Father Fender's Saint has had its chrome done for Communion.",
+    "mission.gs1.brief2": "Drive it up Cathedral Hill to St. Chrome's. The Yacht Club know it's coming.",
+    "mission.gs1.damaged": "the chrome's ruined",
+    "mission.gs1.lost": "the Saint's gone",
+    "mission.gs1.name.fender": "Father Fender",
+    "mission.gs1.name.lugnut": "Brother Lugnut",
+    "mission.gs1.say1": "My child. My Saint is at Spray & Pray Heights, chromed for Communion.",
+    "mission.gs1.say2": "Bring it up the hill to St. Chrome's. Brother Lugnut rides with you.",
+    "mission.gs1.say3": "The Yacht Club think chrome is vulgar. They may say so with guns.",
+    "mission.gs1.say4": "They're on us. Drive, I'll pray. With this.",
+    "mission.gs1.say5": "Look at it shine. The Lord's own bumper.",
+    "mission.gs1.say6": "The Yacht Club will remember Communion, my child. So will we.",
+    "mission.gs1.text1": "Take Father Fender's chrome Saint at Spray & Pray Heights",
+    "mission.gs1.text2": "Drive the chrome Saint up Cathedral Hill to St. Chrome's (above 50%)",
+    "mission.gs1.title": "Communion"
+  },
+  "notes": {
+    "mission.gs1.bonus.clean": "A bonus goal, listed with the job's result. The chromed car kept above 80% of its health.",
+    "mission.gs1.bonus.time": "A bonus goal, listed with the job's result: finish the whole job in under 3:00 (minutes:seconds).",
+    "mission.gs1.damaged": "Why the job failed: shown in capitals on the JOB BLOWN card. The car's chrome took too much damage.",
+    "mission.gs1.lost": "Why the job failed: shown in capitals on the JOB BLOWN card.",
+    "mission.gs1.name.fender": "Father Fender, the Chrome Saints' priest and boss (a man). He talks like a priest to his flock (\"my child\").",
+    "mission.gs1.name.lugnut": "Brother Lugnut, a Chrome Saint (a man) who rides with the player and shoots back.",
+    "mission.gs1.say4": "Brother Lugnut, in the passenger seat, as the Yacht Club's cars attack. \"This\" is his gun, a Buzzsaw.",
+    "mission.gs1.title": "The job's title: a mission's name, shown on its card, in the phone's job list and over its result. Named after the church service: the car is chromed for it."
+  },
+  "names": [
+    "Cathedral Hill",
+    "Fender",
+    "Lugnut",
+    "Spray & Pray Heights",
+    "St. Chrome's"
+  ]
+}

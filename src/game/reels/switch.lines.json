@@ -1,0 +1,23 @@
+{
+  "lines": {
+    "reel.switch.caption.dex": "DEX",
+    "reel.switch.caption.gus": "GUS",
+    "reel.switch.caption.three": "THREE OF THEM",
+    "reel.switch.caption.viv": "VIV",
+    "reel.switch.shows": "Three crooks, one city",
+    "reel.switch.title": "Switch!"
+  },
+  "notes": {
+    "reel.switch.caption.dex": "A caption over the demo (the game playing itself), in capitals: Dex's name, as the camera finds him again (a name).",
+    "reel.switch.caption.gus": "A caption over the demo (the game playing itself), in capitals: Gus's name, as the camera finds him (a name).",
+    "reel.switch.caption.three": "A caption over the demo (the game playing itself), in capitals: the three crooks.",
+    "reel.switch.caption.viv": "A caption over the demo (the game playing itself), in capitals: Viv's name, as the camera finds her (a name).",
+    "reel.switch.shows": "Under the demo reel's title: what it shows, three criminals in one city.",
+    "reel.switch.title": "The title of a demo reel (the game playing itself): the camera switches between the game's three crooks, Dex, Viv and Gus, as the player can."
+  },
+  "names": [
+    "Dex",
+    "Gus",
+    "Viv"
+  ]
+}

@@ -5,9 +5,11 @@
 // player had before are theirs again after). He gets away (left far behind), or she comes to harm: it ends, quietly.
 // The ambient runtime (mission/ambient.js) starts it in free roam with its spot in m.data.at; a deep link without one
 // (the bot's test) puts it on Sunset Strip outside St. Christopher's, the player at the safehouse.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './purse-snatcher.lines.json' with { type: 'json' };
+const T = lines(LINES, 'event.purse_snatcher');   // (its words: purse-snatcher.lines.json, U6)
 
-const HER = { name: 'Mrs. Pruitt', color: '#ffb0c8' }, KID = { name: 'Purse snatcher', color: '#c8c8d0' };
+const HER = { name: T('speaker.victim'), color: '#ffb0c8' }, KID = { name: T('speaker.thief'), color: '#c8c8d0' };
 const HOME = [376, 816];   // (a deep link's spot: Lantern Lane's north sidewalk by the chapel, the safehouse 100 u off)
 const TIRED = 12, ESCAPE = 700, REACH = 30;
 
@@ -51,8 +53,8 @@ function tire(m) {
 }
 
 defActivity('event_purse_snatcher', {
-  title: 'Purse Snatcher', kind: 'event', levels: 1, start: {},
-  brief: ['A purse snatcher on foot: catch him.'],
+  title: T('title'), kind: 'event', levels: 1, start: {},
+  brief: [T('brief')],
   rewards: { cash: 150 },
   where,
   stages: [
@@ -64,18 +66,18 @@ defActivity('event_purse_snatcher', {
         m.ensure.ped('victim', 'retiree', [x, y], { role: 'idle', health: 600 });   // (stern stuff: a stray round won't fell her)
         m.data.gaveUp = false;
         m.spawn.ped('skater', aside(m, [x, y]), { tag: 'thief', role: 'flee', health: 40 });
-        m.failIf(mm => !mm.one('victim'), 'she\'s hurt');
-        m.failIf(mm => { const k = mm.one('thief'); return !!k && mm.dist(k) > ESCAPE; }, 'he got away');
+        m.failIf(mm => !mm.one('victim'), T('fail.hurt'));
+        m.failIf(mm => { const k = mm.one('thief'); return !!k && mm.dist(k) > ESCAPE; }, T('fail.away'));
       },
       *run(m) {
         yield m.first([quiet(m), tire(m), m.parallel([
-          m.say(['Thief! Stop him! He\'s got my purse!'], HER),
-          m.chase('thief', { reach: REACH, text: 'A purse snatcher! Catch him' }),
+          m.say([T('say.thief')], HER),
+          m.chase('thief', { reach: REACH, text: T('obj.catch') }),
         ])]);
         const k = m.tagged('thief').slice(-1)[0], at = k ? [Math.round(k.x), Math.round(k.y)] : spot(m);
         m.data.purse = at;
         m.spawn.pickup('item', at, { item: 'purse', tag: 'purse' });
-        if (k && !k.dead) yield m.say(['All right, all right! Take it!'], KID);
+        if (k && !k.dead) yield m.say([T('say.give_up')], KID);
       },
     },
     {
@@ -85,13 +87,13 @@ defActivity('event_purse_snatcher', {
         const [x, y] = spot(m);
         m.ensure.ped('victim', 'retiree', [x, y], { role: 'idle', health: 600 });
         if (!m.tagged('purse').length) m.spawn.pickup('item', m.data.purse || [x + 60, y], { item: 'purse', tag: 'purse' });
-        m.failIf(mm => !mm.one('victim'), 'she\'s hurt');
+        m.failIf(mm => !mm.one('victim'), T('fail.hurt'));
       },
       *run(m) {
-        yield m.first([quiet(m), m.collect('purse', { text: 'Pick up her purse' })]);
+        yield m.first([quiet(m), m.collect('purse', { text: T('obj.pick_up') })]);
         const her = m.one('victim'), at = her ? [Math.round(her.x), Math.round(her.y)] : spot(m);
-        yield m.first([quiet(m), m.reach(at, { radius: 28, text: 'Take the purse back to her' })]);
-        yield m.say(['My purse! Oh, bless you, dear.', 'Here, a little something for your trouble.'], HER);
+        yield m.first([quiet(m), m.reach(at, { radius: 28, text: T('obj.return') })]);
+        yield m.say([T('say.thanks'), T('say.tip')], HER);
       },
     },
   ],

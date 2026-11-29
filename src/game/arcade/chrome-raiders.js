@@ -5,7 +5,9 @@
 import { def, lines } from '../../motor/index.js';
 import SHOOTER from 'virtual:kit/starter-30-shooter';
 import SHOOTER_LINES from 'virtual:kit/starter-30-shooter.lines';
+import LINES from './chrome-raiders.lines.json' with { type: 'json' };
+const T = lines(LINES, 'arcade.chrome_raiders');   // (its words: chrome-raiders.lines.json, U6)
 
 lines(SHOOTER_LINES, 'shooter', 'the shooter kit');   // (its words: E.t('shooter.*') in the slice, U6)
 
-def('arcadeKits', 'shooter', { title: 'CHROME RAIDERS', source: SHOOTER, scene: 'shooter', res: [240, 320], color: '#5af0ff' });
+def('arcadeKits', 'shooter', { title: T('title'), source: SHOOTER, scene: 'shooter', res: [240, 320], color: '#5af0ff' });

@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.bilgerat.bilgerat": "Bilge Rat"
+  },
+  "notes": {
+    "vehicle.bilgerat.bilgerat": "A vehicle's name (on the HUD and in prompts). The Harbor Rats' speedboat: slow off the mark, then flat out across the harbour with its bow in the air."
+  },
+  "names": [
+    "Bilge Rat"
+  ]
+}

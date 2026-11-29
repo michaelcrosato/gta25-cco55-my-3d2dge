@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.vandal.vandal": "Vandal 600"
+  },
+  "notes": {
+    "vehicle.vandal.vandal": "A vehicle's name (on the HUD and in prompts). A 600 sport bike: it wheelies off the line, tops 320 and stops like a car, and it throws you off in a crash."
+  },
+  "names": [
+    "Vandal 600"
+  ]
+}

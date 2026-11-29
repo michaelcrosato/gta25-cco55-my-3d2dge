@@ -1,0 +1,17 @@
+{
+  "lines": {
+    "moment.streets.loop_lap.goal": "Drive one lap of the Loop before time runs out",
+    "moment.streets.loop_lap.objective": "One lap of the Loop",
+    "moment.streets.purse_snatcher.fail": "on foot",
+    "moment.streets.purse_snatcher.goal": "Catch the purse snatcher on foot"
+  },
+  "notes": {
+    "moment.streets.loop_lap.goal": "A short timed challenge's goal, an order to the player (its title): drive one lap of the Loop (a raised ring road) before the clock runs out.",
+    "moment.streets.loop_lap.objective": "A short timed challenge's objective, an order to the player: drive one lap of the Loop (a raised ring road).",
+    "moment.streets.purse_snatcher.fail": "Why a short challenge failed (shown in capitals): it must be done on foot, and the player got into a vehicle.",
+    "moment.streets.purse_snatcher.goal": "A short timed challenge's goal, an order to the player (its title): catch the thief who stole a purse, running, not in a vehicle."
+  },
+  "names": [
+    "Loop"
+  ]
+}

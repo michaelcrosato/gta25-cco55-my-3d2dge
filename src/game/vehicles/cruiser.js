@@ -1,7 +1,9 @@
 // The MPD Cruiser (PLAN.md 9.6): Motopolis PD's patrol car, the car that comes for you at one star. A full-size sedan
 // in black and white (the paint is the black; the doors and the roof are white), a light bar on the roof (red on the
 // left, blue on the right), a push bar on the nose. Locked: breaking into one takes a moment and raises the heat.
-import { def, carParts } from '../../motor/index.js';
+import { def, carParts, lines } from '../../motor/index.js';
+import LINES from './cruiser.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.cruiser');   // (its words: cruiser.lines.json, U6)
 
 const L = 60, W = 27, H = 22, wheel = 6, cabin = .44, cabinAt = -.06;
 const WHITE = '#e8e8ec', BAR = '#3a3a44';
@@ -30,7 +32,7 @@ def('vehicleModels', 'cruiser', {
 });
 
 def('vehicles', 'cruiser', {
-  name: 'MPD Cruiser', model: 'cruiser', class: 'car', role: 'police', seats: 4, radio: 'lowdown', health: 150, toughness: .85,
+  name: T('cruiser'), model: 'cruiser', class: 'car', role: 'police', seats: 4, radio: 'lowdown', health: 150, toughness: .85,
   locked: true, siren: true, horn: 'car',
   palette: ['#1c1c22', '#1a2440'],
   handling: { mass: 1500, top: 305, accel: 140, brake: 760, grip: 500, drift: .3, steer: .58, drive: 'rwd', wheelbase: L * .62 },   // (the model's axles)

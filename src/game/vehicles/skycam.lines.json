@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.skycam.skycam": "SkyCam"
+  },
+  "notes": {
+    "vehicle.skycam.skycam": "A vehicle's name (on the HUD and in prompts). Channel 6's helicopter, on the pad at Marquee Plaza: the one a player flies. It sets down on any street or roof."
+  },
+  "names": [
+    "SkyCam"
+  ]
+}

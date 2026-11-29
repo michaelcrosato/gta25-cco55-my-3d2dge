@@ -12,9 +12,11 @@
 // up Chapel Street and three right turns to the yard. Each stage's setup restores what it needs (s1-holy-rollers.js is
 // the template): the truck and the rig at the site, Gus by his truck; a retry finds them where the tow stopped (NABBED,
 // WRECKED: back at the wheel, the rig hooked again if it came off), or, one of them wrecked, starts again at the site.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './h3-big-drill.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.h3');   // (its words: h3-big-drill.lines.json, U6)
 
-const VIV = { name: 'Viv', color: '#3ad0c8' }, GUS = { name: 'Gus', color: '#ff9a2a' }, LEFTY = { name: 'Lefty', color: '#ff5a3a' };
+const VIV = { name: T('name1'), color: '#3ad0c8' }, GUS = { name: T('name2'), color: '#ff9a2a' }, LEFTY = { name: T('name3'), color: '#ff5a3a' };
 const NORTH = -Math.PI / 2, EAST = 0, HL = 40;   // (the Hookline's and the rig's half length: one chassis)
 const SITE = [510, 1490], GUS_AT = [484, 1374];   // (Chapel Street by the site, northbound; Gus on the sidewalk beside his truck)
 // the Brickyard's drop: the street south of the Boom Box Garage's yard (one way, west), at the yard's gate. The truck
@@ -69,14 +71,14 @@ function hookOp(m, text) {
 }
 
 defMission('heist_big_drill', {
-  title: 'Setup: The Big Drill', giver: { at: 'greasy-spoke' }, tier: 3, requires: ['heist_blueprints'], plays: 'gus',
-  brief: ['The vault sits on two feet of steel. The job needs a drill.', 'Tow the Drill Rig from the Construction Site to the Brickyard.'],
+  title: T('title'), giver: { at: 'greasy-spoke' }, tier: 3, requires: ['heist_blueprints'], plays: 'gus',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 2000 },
-  bonus: [{ id: 'time', text: 'Under 5:00', check: m => m.elapsed < 300 }, { id: 'clean', text: 'The rig above 75%', check: m => (m.data.rig ?? 0) > .75 }],
+  bonus: [{ id: 'time', text: T('text1'), check: m => m.elapsed < 300 }, { id: 'clean', text: T('text2'), check: m => (m.data.rig ?? 0) > .75 }],
   stages: [
     { id: 'call', setup(m) { m.as('gus'); },
       *run(m) {
-        yield m.say(['Gus. The vault sits on two feet of steel.', 'There\'s a Drill Rig at the Construction Site. No keys, no engine.', 'Tow it to Lefty at the Boom Box. It has a tracker: the cops follow it all the way.'], VIV);
+        yield m.say([T('say1'), T('say2'), T('say3')], VIV);
       } },
     { id: 'truck',
       setup(m) {
@@ -85,7 +87,7 @@ defMission('heist_big_drill', {
         if (m.dist(GUS_AT) > 300) m.place('player', GUS_AT);   // (Gus at the site, his Hookline by him)
       },
       *run(m) {
-        yield m.enter('hookline', { text: 'Get in your Hookline at the Construction Site', lost: 'the Hookline is wrecked' });
+        yield m.enter('hookline', { text: T('text3'), lost: T('lost') });
       } },
     { id: 'hook',
       setup(m) {
@@ -93,13 +95,13 @@ defMission('heist_big_drill', {
         const t = m.one('hookline'), r = m.one('rig');
         if (!t || !r || m.dist(rigAt(m)) > 600) atSite(m);   // (a deep link, or a wreck: at the wheel in front of the rig at the site)
         else if (m.vehicle !== t) m.place('player', { in: t });   // (a retry: back at the wheel, where the truck stands)
-        m.failIf(mm => !mm.one('rig'), 'the Drill Rig is wrecked');
-        m.failIf(mm => !mm.one('hookline'), 'the Hookline is wrecked');
+        m.failIf(mm => !mm.one('rig'), T('fail1'));
+        m.failIf(mm => !mm.one('hookline'), T('lost'));
       },
       *run(m) {
-        yield hookOp(m, 'Back the Hookline onto the Drill Rig\'s nose and hook it (fire)');
+        yield hookOp(m, T('hookop1'));
         hold(m);
-        yield m.say(['Easy, old girl.', 'You weigh more than my opinions.'], GUS);
+        yield m.say([T('say4'), T('say5')], GUS);
       } },
     { id: 'tow',
       setup(m) {
@@ -113,23 +115,23 @@ defMission('heist_big_drill', {
       },
       *run(m) {
         let there = false;   // (till the yard has it, the truck and the rig are the job)
-        m.failIf(mm => !there && !mm.one('hookline'), 'the Hookline is wrecked');
-        m.failIf(mm => !there && !mm.one('rig'), 'the Drill Rig is wrecked');
-        if (!hooked(m)) { yield hookOp(m, 'Hook the Drill Rig (back onto its nose, fire)'); hold(m); }
+        m.failIf(mm => !there && !mm.one('hookline'), T('lost'));
+        m.failIf(mm => !there && !mm.one('rig'), T('fail1'));
+        if (!hooked(m)) { yield hookOp(m, T('hookop2')); hold(m); }
         m.wanted.set(2); m.wanted.floor(2); m.wanted.cap(2); m.allowWanted();   // (the tracker: two stars, and the police never lose it)
-        const text = 'Tow the rig to Lefty at the Boom Box Garage (the cops track it: they follow all the way)';
+        const text = T('text4');
         const arrive = m.waitUntil(mm => { noDriving(text)(mm); const r = mm.one('rig'); return !!r && hooked(mm) && Math.hypot(r.x - GATE[0], r.y - GATE[1]) < 100 && (r.speed || 0) < 10; });
-        yield m.parallel([m.say(['Tracker\'s live. Here they come.'], GUS),
+        yield m.parallel([m.say([T('say6')], GUS),
           { ...arrive, start: mm => mm.objective(text, { hint: towHint() }), nav: mm => (hooked(mm) ? GOAL : mm.one('rig')) }]);
         there = true; hold(m);
         const r = m.one('rig');
         m.data.rig = r.damage.share;
         m.wanted.clear();
-        yield m.say(['Tracker\'s off. Round the back with her.', 'Nobody looks for a drill in a body shop.'], LEFTY);
+        yield m.say([T('say7'), T('say8')], LEFTY);
         // the yard unhooks it (off the hook, the rig made again in its back lot) and keeps it for the job
         m.remove(r);
         m.stash(m.spawn.vehicle('drillrig', [YARD.x, YARD.y], { ...RIG, heading: YARD.heading, health: m.data.rig, tag: 'kept' }), 'drill', [YARD.x, YARD.y, YARD.heading]);
-        yield m.say(['Plans, wheels, a drill. Now we need a bank.'], VIV);
+        yield m.say([T('say9')], VIV);
       } },
   ],
 });

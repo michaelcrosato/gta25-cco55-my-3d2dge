@@ -2,7 +2,9 @@
 // HQ's forecourt, The Comp's) and the Limo job's white (X7). A long body on the builder's sedan, its glasshouse
 // stretched back over the passengers (a dark divider across it behind the driver), chrome along the sills, a gold
 // pinstripe down each side, the rear doors well back.
-import { def, carParts } from '../../motor/index.js';
+import { def, carParts, lines } from '../../motor/index.js';
+import LINES from './limo.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.limo');   // (its words: limo.lines.json, U6)
 
 const L = 76, W = 26, H = 20, wheel = 6.5, cabin = .56, cabinAt = -.08;   // (as long as a van, its turning circle a van's: longer, it had run onto an avenue's median turning in off a street, and stuck in Casino Row's turn onto Bluewater Drive)
 const base = carParts({ length: L, width: W, height: H, cabin, cabinAt, wheel, style: 'sedan', roof: '#1c1c22', trim: '#c8ccd4' });
@@ -26,7 +28,7 @@ def('vehicleModels', 'limo', {
 
 const HANDLING = { mass: 2300, top: 250, accel: 44, brake: 640, grip: 270, drift: .3, steer: .7, steerRate: 2, drive: 'rwd', cgHeight: .3, wheelbase: L * .62 };   // (the model's axles)
 def('vehicles', 'velvetlimo', {
-  name: 'Velvet Limo', model: 'limo', class: 'car', role: 'gang', seats: 4, radio: 'velvet', health: 150, horn: 'car',
+  name: T('velvetlimo'), model: 'limo', class: 'car', role: 'gang', seats: 4, radio: 'velvet', health: 150, horn: 'car',
   palette: ['#16141c'],
   handling: HANDLING,
   spec: { t100: 2.5, top: 240, brake200: 71 },
@@ -34,7 +36,7 @@ def('vehicles', 'velvetlimo', {
   about: 'The Velvet Syndicate\'s black limousine: a long ride, tinted, and somebody in the back always owes somebody money.',
 });
 def('vehicles', 'limo', {
-  name: 'Limo', model: 'limo', class: 'car', role: 'service', seats: 4, radio: 'velvet', health: 130, horn: 'car',
+  name: T('limo'), model: 'limo', class: 'car', role: 'service', seats: 4, radio: 'velvet', health: 130, horn: 'car',
   palette: ['#f2f0ea'],
   handling: HANDLING,
   spec: { t100: 2.5, top: 240, brake200: 71 },

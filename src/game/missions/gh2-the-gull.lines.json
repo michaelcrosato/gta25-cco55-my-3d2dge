@@ -1,0 +1,36 @@
+{
+  "lines": {
+    "mission.gh2.bonus.clean": "The Gull above 80%",
+    "mission.gh2.bonus.time": "Under 4:00",
+    "mission.gh2.brief1": "House Edge needs a way out the Syndicate can't drive after.",
+    "mission.gh2.brief2": "Steal the Yacht Club's seaplane and set it down off the south shore, out of the Club's sight.",
+    "mission.gh2.fail": "the Gull went down",
+    "mission.gh2.lost": "the Gull's gone",
+    "mission.gh2.name.dex": "Dex",
+    "mission.gh2.name.viv": "Viv",
+    "mission.gh2.obj": "Fly the Gull round and set it down on the sea off the south shore, west of the marina",
+    "mission.gh2.say1": "Out of the casino, the Syndicate own every road on the Strip.",
+    "mission.gh2.say2": "So we don't take a road. The Yacht Club keep a seaplane off their pier.",
+    "mission.gh2.say3": "The Gull. Floats, a high wing, and the Commodore never flies it.",
+    "mission.gh2.say4": "I'll put her down off the south shore, past the marina. Nobody looks for a plane on the open sea.",
+    "mission.gh2.say5": "Off the water, round, and down along the shore. Easy.",
+    "mission.gh2.say6": "Riding at anchor off the south shore. The Club will be looking for her up the coast.",
+    "mission.gh2.text1": "To the planning board",
+    "mission.gh2.text2": "Take the Gull, moored off the Yacht Club's pier",
+    "mission.gh2.title": "Setup: The Gull"
+  },
+  "notes": {
+    "mission.gh2.bonus.clean": "A bonus goal, listed with the job's result. The seaplane kept above 80% of its health.",
+    "mission.gh2.bonus.time": "A bonus goal, listed with the job's result: finish the whole job in under 4:00 (minutes:seconds).",
+    "mission.gh2.fail": "Why the job failed: shown in capitals on the JOB BLOWN card. The seaplane sank or was destroyed.",
+    "mission.gh2.lost": "Why the job failed: shown in capitals on the JOB BLOWN card.",
+    "mission.gh2.name.dex": "A speaker's name, shown before their subtitle: Dex Moreno, the crew's courier and wheelman (a name, kept as it is).",
+    "mission.gh2.name.viv": "A speaker's name, shown before their subtitle: Viv Okafor, the crew's ex-detective (a name, kept as it is).",
+    "mission.gh2.say5": "Dex, flying the seaplane.",
+    "mission.gh2.title": "The job's title: a mission's name, shown on its card, in the phone's job list and over its result. The Gull is the name of the Yacht Club's seaplane."
+  },
+  "names": [
+    "Dex",
+    "Viv"
+  ]
+}

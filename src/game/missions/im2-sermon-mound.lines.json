@@ -1,0 +1,45 @@
+{
+  "lines": {
+    "mission.im2.bonus.ferrous": "Brother Ferrous unhurt",
+    "mission.im2.bonus.time": "Under 5:00",
+    "mission.im2.brief1": "The Volt Boys mean to break up Brother Ferrous's sermon.",
+    "mission.im2.brief2": "Hold the crusher yard, then catch the Bucket with the collection.",
+    "mission.im2.obj1": "Hold the yard: the Volt Boys' raid, wave {wave} of {waves}",
+    "mission.im2.obj2": "Stop the Volt Boys' Bucket with the collection (the Monks' Brute is at the gate)",
+    "mission.im2.say1": "Sunday, brother. I preach from the mound in the crusher yard.",
+    "mission.im2.say2": "The Volt Boys have sworn to break it up. They will try.",
+    "mission.im2.say3": "Come and keep the peace. With a nail gun.",
+    "mission.im2.say4": "Brothers! Sisters! Scrap is holy, for it was once a car!",
+    "mission.im2.say5": "The collection! Their Bucket has the collection plate!",
+    "mission.im2.say6": "Take our Brute at the gate. Bring it back.",
+    "mission.im2.say7": "The collection, returned. Every washer and bottle cap.",
+    "mission.im2.say8": "Go in peace, brother. Mostly peace.",
+    "mission.im2.title": "Sermon on the Mound",
+    "mission.im2.wave1": "Here they come. Sparks and all.",
+    "mission.im2.wave2": "More of them! Keep the faith!",
+    "mission.im2.wave3": "The last of them. Smite them, brother!",
+    "mission.im2.who.ferrous": "Brother Ferrous"
+  },
+  "notes": {
+    "mission.im2.bonus.ferrous": "A bonus objective on the job's card and its results: Brother Ferrous takes no damage.",
+    "mission.im2.bonus.time": "A bonus objective on the job's card and its results: finish the job in under 5 minutes (5:00 is minutes and seconds).",
+    "mission.im2.obj1": "The job's objective: {wave} of {waves} counts the raid's waves (1 of 3).",
+    "mission.im2.obj2": "The job's objective: chase the Bucket (a truck) and stop it. The Monks' Brute is the car lent to the player for the chase.",
+    "mission.im2.say1": "Brother Ferrous on the phone to the player, giving the job. He calls the player brother, whoever plays.",
+    "mission.im2.say3": "Ferrous: a joke, a monk who asks the player to keep the peace with a gun.",
+    "mission.im2.say4": "Ferrous, preaching from the scrap mound to the yard: a comic sermon.",
+    "mission.im2.say5": "Ferrous: the raiders' Bucket (a truck) has driven off with the collection plate (the money given at the sermon).",
+    "mission.im2.say7": "Ferrous: the collection was washers and bottle caps, not money (a joke).",
+    "mission.im2.say8": "Ferrous to the player: a joke on the blessing \"go in peace\".",
+    "mission.im2.title": "The job's title, on its card, the phone and the map: a pun on the Sermon on the Mount (Brother Ferrous preaches from a mound of scrap). Keep the pun if the language can, else say the sermon on the mound.",
+    "mission.im2.wave1": "Ferrous, as the first wave of the Volt Boys' raiders comes in. Sparks: their electric weapons.",
+    "mission.im2.wave2": "Ferrous, as the second wave of raiders comes in.",
+    "mission.im2.wave3": "Ferrous, as the last wave of raiders comes in. Smite: strike down (a word from the Bible).",
+    "mission.im2.who.ferrous": "A speaker's name over the subtitles: Brother Ferrous, a monk (a man) of the Rust Monks, a gang of scrap dealers. Brother is his title; Ferrous (of iron) is his name."
+  },
+  "names": [
+    "Brute",
+    "Bucket",
+    "Ferrous"
+  ]
+}

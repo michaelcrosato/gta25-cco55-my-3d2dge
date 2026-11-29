@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.eye.eye": "MPD Eye"
+  },
+  "notes": {
+    "vehicle.eye.eye": "A vehicle's name (on the HUD and in prompts). The MPD Eye: AI only. It patrols over Lowtown, and at three stars it follows the chase with its searchlight."
+  },
+  "names": [
+    "MPD"
+  ]
+}

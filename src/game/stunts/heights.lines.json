@@ -1,0 +1,16 @@
+{
+  "lines": {
+    "stunt.heights.palms_newsstand": "The Palms Newsstand",
+    "stunt.heights.velvet_fountain": "The Velvet Fountain",
+    "stunt.heights.villa_pool": "The Villa Pool"
+  },
+  "notes": {
+    "stunt.heights.palms_newsstand": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name}).",
+    "stunt.heights.velvet_fountain": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name}).",
+    "stunt.heights.villa_pool": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name})."
+  },
+  "names": [
+    "Velvet",
+    "Palms"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "lines": {
+    "mission.gv2.bonus.time": "Under 4:00",
+    "mission.gv2.brief1": "The Saints' bingo at St. Chrome's needs a new caller: Velour's Dolores.",
+    "mission.gv2.brief2": "Walk her in by the side door and out again. If the Saints see you, it's off.",
+    "mission.gv2.fail1": "Dolores is dead",
+    "mission.gv2.fail2": "the Saints saw you",
+    "mission.gv2.lost": "the limo's gone",
+    "mission.gv2.name.dolores": "Dolores",
+    "mission.gv2.name.velour": "Madame Velour",
+    "mission.gv2.name.viv": "Viv",
+    "mission.gv2.obj": "Wait by the side door while Dolores calls the game",
+    "mission.gv2.say1": "Thursday is bingo night at St. Chrome's, darling. The Saints' little goldmine.",
+    "mission.gv2.say2": "Dolores calls the numbers tonight. She calls them the way I like.",
+    "mission.gv2.say3": "In by the crypt's side door, out the same way. Not a Saint sees her.",
+    "mission.gv2.say4": "Velvet Row's the way. Behind the church, never past the front.",
+    "mission.gv2.say5": "Quietly, now. Stay close.",
+    "mission.gv2.say6": "Wish me luck, honey. B-nine. Again.",
+    "mission.gv2.say7": "Full house for the house. Let's go.",
+    "mission.gv2.say8": "The Saints paid out their own bingo to Velour's shills all night.",
+    "mission.gv2.say9": "Delicious. Come back soon, darling.",
+    "mission.gv2.sneak1": "Walk Dolores down Velvet Row to the crypt's side door, out of the Saints' sight",
+    "mission.gv2.sneak2": "Walk Dolores back to the limo on Summit Road, unseen",
+    "mission.gv2.text1": "Drive Dolores to Summit Road, behind St. Chrome's (keep off the cathedral's front)",
+    "mission.gv2.text2": "Back in the limo",
+    "mission.gv2.text3": "Dolores back to the Velvet Casino",
+    "mission.gv2.title": "Loaded Dice"
+  },
+  "notes": {
+    "mission.gv2.bonus.time": "A bonus goal, listed with the job's result: finish the whole job in under 4:00 (minutes:seconds).",
+    "mission.gv2.fail1": "Why the job failed: shown in capitals on the JOB BLOWN card.",
+    "mission.gv2.fail2": "Why the job failed: shown in capitals on the JOB BLOWN card.",
+    "mission.gv2.lost": "Why the job failed: shown in capitals on the JOB BLOWN card.",
+    "mission.gv2.name.dolores": "Dolores, the Velvet Casino's croupier (a woman), who walks with the player.",
+    "mission.gv2.name.velour": "Madame Velour, the Velvet Syndicate's boss (a woman), who runs the Velvet Casino. Sweet and grand (\"darling\").",
+    "mission.gv2.name.viv": "A speaker's name, shown before their subtitle: Viv Okafor, the crew's ex-detective (a name, kept as it is).",
+    "mission.gv2.say6": "Dolores, going in to call the bingo numbers. \"B-nine\" is a bingo call (the letter B and the number 9).",
+    "mission.gv2.say7": "Dolores, back from the bingo game: \"full house\" is the winning card in bingo.",
+    "mission.gv2.text2": "A job's objective, an order to the player, shown at the top of the screen.",
+    "mission.gv2.title": "The job's title: a mission's name, shown on its card, in the phone's job list and over its result. A pun: loaded dice are dice made to cheat; here the bingo game is fixed."
+  },
+  "names": [
+    "Dolores",
+    "St. Chrome's",
+    "Summit Road",
+    "Velour",
+    "Velvet Casino",
+    "Velvet Row",
+    "Viv"
+  ]
+}

@@ -7,14 +7,16 @@
 // crew patches the engine up. Started anywhere else (a deep link, a retry with the engine gone), the fire house sends a
 // Pumper to the nearest lane. Proves: the water cannon against the fire grid (m.fire, m.heat), the spray hint, a job
 // by level.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './job-firefighter.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.firefighter');   // (its words: job-firefighter.lines.json, U6)
 
-const CHIEF = { name: 'Dispatch', color: '#ff6a3a' };
+const CHIEF = { name: T('dispatch'), color: '#ff6a3a' };
 // where the calls come from: the curb by a point of interest (the burning car parks there)
 const CALLS = [
-  ['palm-park', 'Palm Park'], ['greasy-spoke', 'the Greasy Spoke'], ['gnomes-hq', 'Gutterball Lanes'], ['threads', 'Threads'], ['kwik-lux-palm', 'the Palm Kwik-Lux'],
-  ['hotel-marquee', 'the Hotel Marquee'], ['lead-farm', 'Lead Farm'], ['pixel-palace', 'the Pixel Palace'], ['bank-door', 'the bank'], ['kwik-lux-neon', 'the Neon Mile Kwik-Lux'],
-  ['container-ramp', 'the container yard'], ['spray-pray', 'Spray & Pray'], ['car-wash', 'the car wash'], ['kwik-lux-harbor', 'the Harbor Kwik-Lux'],
+  ['palm-park', T('place.palm_park')], ['greasy-spoke', T('place.greasy_spoke')], ['gnomes-hq', T('place.gnomes_hq')], ['threads', T('place.threads')], ['kwik-lux-palm', T('place.kwik_lux_palm')],
+  ['hotel-marquee', T('place.hotel_marquee')], ['lead-farm', T('place.lead_farm')], ['pixel-palace', T('place.pixel_palace')], ['bank-door', T('place.bank_door')], ['kwik-lux-neon', T('place.kwik_lux_neon')],
+  ['container-ramp', T('place.container_ramp')], ['spray-pray', T('place.spray_pray')], ['car-wash', T('place.car_wash')], ['kwik-lux-harbor', T('place.kwik_lux_harbor')],
 ].map(([id, name]) => ({ id, name }));
 const CARS = ['cortez', 'retiree', 'brute', 'saint', 'zephyr', 'hauler'];
 const MAX = 4;   // (level 3's calls; level n answers n + 1)
@@ -144,28 +146,29 @@ const fireStage = k => ({
       for (const p of cellsOf(v)) { cells.push(p); m.fire(p, 0, FUEL); }   // (lit again on a retry: the same fire)
     });
     m.data.cells = cells;
-    m.failIf(mm => !mm.one('engine'), 'the engine\'s a wreck');
+    m.failIf(mm => !mm.one('engine'), T('fail.engine'));
   },
   *run(m) {
     if (k >= count(m)) return;
     const c = m.data.calls[k], list = tags(m, k).map(t => m.one(t)).filter(Boolean), n = count(m), two = list.length > 1, cells = m.data.cells;
-    yield m.say([two ? `Engine 9: two cars ablaze by ${c.name}.` : `Engine 9: a car fire by ${c.name}.`], CHIEF);
-    const T = m.timer(clock(m, [list[0].x, list[0].y], list.length), { label: 'FIRE', fail: false });
-    m.failIf(() => { if (T.left > 0) return false; for (const v of list) if (!v.wrecked && v.damage) v.damage.flip(); return true; }, two ? 'the cars went up' : 'the car went up');
-    yield m.first([lights(m), douse(m, cells, list, `Put out the ${two ? 'two cars' : 'car fire'} by ${c.name} (${k + 1} of ${n}): pull up close, aim the cannon, hold fire`)]);
-    m.data.spare = Math.min(m.data.spare ?? 1e9, T.left); T.stop();
+    const call = { place: c.name, k: String(k + 1), n: String(n) };   // (the call's place, and which of the level's it is)
+    yield m.say([two ? T('say.call.two', { place: c.name }) : T('say.call.one', { place: c.name })], CHIEF);
+    const tm = m.timer(clock(m, [list[0].x, list[0].y], list.length), { label: T('clock'), fail: false });
+    m.failIf(() => { if (tm.left > 0) return false; for (const v of list) if (!v.wrecked && v.damage) v.damage.flip(); return true; }, two ? T('fail.cars') : T('fail.car'));
+    yield m.first([lights(m), douse(m, cells, list, two ? T('obj.two', call) : T('obj.one', call))]);
+    m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();
     for (const v of list) if (v.damage) v.damage.toughness = v.def.toughness ?? 1;   // (out: a car like any other again)
-    yield m.say([k < n - 1 ? 'Fire\'s out. Good work. Stand by.' : 'All out. Engine 9, back to quarters.'], CHIEF);
+    yield m.say([k < n - 1 ? T('say.out') : T('say.all_out')], CHIEF);
   },
 });
 
 defActivity('job_firefighter', {
-  title: 'Firefighter', kind: 'job', levels: 3, start: { vehicle: ['pumper'] },
-  brief: ['Engine 9 takes the city\'s car fires.', 'Hose each one down before its tank goes up. More calls and bigger fires, level by level.'],
+  title: T('title'), kind: 'job', levels: 3, start: { vehicle: ['pumper'] },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: level => ({ cash: [0, 500, 1000, 1700][level] || 500 }),
-  bonus: [{ id: 'quick', text: 'Every fire out with 15 s to spare', check: m => (m.data.spare ?? 0) >= 15 }],
+  bonus: [{ id: 'quick', text: T('bonus.quick'), check: m => (m.data.spare ?? 0) >= 15 }],
   stages: [
-    { id: 'call', setup(m) { neutral(m); engine(m); }, *run(m) { yield m.say(['Engine 9, you\'re on. Calls coming in.'], CHIEF); } },
+    { id: 'call', setup(m) { neutral(m); engine(m); }, *run(m) { yield m.say([T('say.start')], CHIEF); } },
     ...Array.from({ length: MAX }, (_, k) => fireStage(k)),
   ],
 });

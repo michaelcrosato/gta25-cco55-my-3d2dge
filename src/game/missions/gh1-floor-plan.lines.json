@@ -1,0 +1,51 @@
+{
+  "lines": {
+    "mission.gh1.bonus.time": "Under 4:00",
+    "mission.gh1.brief1": "House Edge starts on the Velvet Casino's floor.",
+    "mission.gh1.brief2": "In by day as a high roller: a photo of the cage, a photo of the vault's door. Out. No guns.",
+    "mission.gh1.fail1": "the alarm",
+    "mission.gh1.fail2": "you left the casino",
+    "mission.gh1.name.dex": "Dex",
+    "mission.gh1.name.gus": "Gus",
+    "mission.gh1.name.viv": "Viv",
+    "mission.gh1.obj1": "Into the Velvet Casino (its front doors on the forecourt off Loop Avenue)",
+    "mission.gh1.obj2": "Out by the front doors",
+    "mission.gh1.say1": "The Velvet Casino keeps its takings in a vault behind the cage. Every chip on the Strip ends up there.",
+    "mission.gh1.say10": "I feel very good about boats with wings.",
+    "mission.gh1.say2": "First I want to see it. I go in as a high roller and take pictures.",
+    "mission.gh1.say3": "High roller. You.",
+    "mission.gh1.say4": "You'll need pearls.",
+    "mission.gh1.say5": "I have pearls, Gus.",
+    "mission.gh1.say6": "Five hundred in chips, darling. Mm, what a pretty cage.",
+    "mission.gh1.say7": "A Hollister 9. Round, gold, very old-fashioned. I can open that.",
+    "mission.gh1.say8": "The cage, the vault, and a Hollister 9 on the door.",
+    "mission.gh1.say9": "Now we need a way out the casino can't follow. Dex: how do you feel about boats with wings?",
+    "mission.gh1.text2": "To the planning board",
+    "mission.gh1.text3": "Photograph the cage through the bars (the Snap)",
+    "mission.gh1.text4": "Photograph the vault's door at the back of the cage (the Snap)",
+    "mission.gh1.title": "Setup: Floor Plan",
+    "mission.gh1.walk1": "Across the floor to the cashiers' window in the cage's bars",
+    "mission.gh1.walk2": "Along the bars to the window's end",
+    "mission.gh1.walk3": "Back across the floor to the front doors"
+  },
+  "notes": {
+    "mission.gh1.bonus.time": "A bonus goal, listed with the job's result: finish the whole job in under 4:00 (minutes:seconds).",
+    "mission.gh1.fail1": "Why the job failed: shown in capitals on the JOB BLOWN card. The casino's alarm went off.",
+    "mission.gh1.fail2": "Why the job failed: shown in capitals on the JOB BLOWN card.",
+    "mission.gh1.name.dex": "A speaker's name, shown before their subtitle: Dex Moreno, the crew's courier and wheelman (a name, kept as it is).",
+    "mission.gh1.name.gus": "A speaker's name, shown before their subtitle: Gus Pilchard, the crew's tow-truck driver (a name, kept as it is).",
+    "mission.gh1.name.viv": "A speaker's name, shown before their subtitle: Viv Okafor, the crew's ex-detective (a name, kept as it is).",
+    "mission.gh1.say3": "Gus to Viv, surprised: she will pose as a rich gambler.",
+    "mission.gh1.say7": "Viv. A Hollister 9 is the make of the vault's door (an invented brand).",
+    "mission.gh1.text3": "A job's objective, an order to the player, shown at the top of the screen. The Snap is the camera the player carries.",
+    "mission.gh1.title": "The job's title: a mission's name, shown on its card, in the phone's job list and over its result."
+  },
+  "names": [
+    "Dex",
+    "Gus",
+    "Hollister 9",
+    "Loop Avenue",
+    "Velvet Casino",
+    "Viv"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "lines": {
+    "district.glass_heights.styles.hood.hill": "Cathedral Hill",
+    "district.glass_heights.styles.hood.marina": "Marina Heights",
+    "district.glass_heights.styles.hood.strip": "The Strip"
+  },
+  "notes": {
+    "district.glass_heights.styles.hood.hill": "A neighbourhood of Glass Heights (the city's rich district: glass towers, hotels, a casino and a marina): its name on the HUD, the big map and the crew wheel.",
+    "district.glass_heights.styles.hood.marina": "A neighbourhood of Glass Heights (the city's rich district: glass towers, hotels, a casino and a marina): its name on the HUD, the big map and the crew wheel.",
+    "district.glass_heights.styles.hood.strip": "A neighbourhood of Glass Heights (the city's rich district: glass towers, hotels, a casino and a marina): its name on the HUD, the big map and the crew wheel."
+  },
+  "names": [
+    "Cathedral Hill",
+    "The Strip",
+    "Marina Heights"
+  ]
+}

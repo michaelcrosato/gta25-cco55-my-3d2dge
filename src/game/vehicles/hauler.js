@@ -13,7 +13,9 @@
 //     from `lights`), and one 'tail' part high on the back doors shows the brakes.
 //   Kits slot in between: things on the chassis ('bumper'), on the box below the roof line ('trim'), on the box above
 //   it ('glass'; the back doors leave the stripe line open for the Medic's), on the roof ('cabin'), and 'siren' lamps.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './hauler.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.hauler');   // (its words: hauler.lines.json, U6)
 
 const L = 74, W = 30, H = 34, hl = L / 2, hw = W / 2;
 const ZF = 5, ZB = 15, ZG = 26.5, ZC = 28;   // the chassis's underside and its top (the belt line), the cab glass's top, the cab roof's top
@@ -112,7 +114,7 @@ def('vehicleModels', 'hauler', {
 // junction arcs (TURN_R 72) at a van's pace: .62 of lock on this wheelbase (D17)
 const VAN = { wheelbase: 43, drive: 'fwd', cg: .65, brake: 640, steerFade: .45 };
 def('vehicles', 'hauler', {
-  name: 'Hauler', model: 'hauler', class: 'truck', role: 'civilian', seats: 3, radio: 'wheelz', health: 160, horn: 'truck',
+  name: T('hauler'), model: 'hauler', class: 'truck', role: 'civilian', seats: 3, radio: 'wheelz', health: 160, horn: 'truck',
   palette: ['#e8e8e4', '#d8c8a0', '#8e9198', '#8ec0e8'],
   handling: { ...VAN, mass: 2600, top: 201, accel: 54, grip: 306, drift: .48, steer: .62, steerRate: 2.4, cgHeight: .35, rolling: .008 },
   spec: { t100: 2.2, top: 195, brake100: 15 },
@@ -120,21 +122,21 @@ def('vehicles', 'hauler', {
   about: 'A delivery box van: slow off the line, heavy in a hit, a wide turning circle.',
 });
 def('vehicles', 'medic', {
-  name: 'Medic', model: 'hauler', kit: 'medic', class: 'truck', role: 'medic', siren: true, seats: 3, radio: 'off', health: 140, horn: 'truck',
+  name: T('medic'), model: 'hauler', kit: 'medic', class: 'truck', role: 'medic', siren: true, seats: 3, radio: 'off', health: 140, horn: 'truck',
   palette: ['#f0f0ee'],
   handling: { ...VAN, mass: 2500, top: 215, accel: 57, grip: 336, drift: .48, steer: .62, steerRate: 2.4, cgHeight: .35, rolling: .01 },
   spec: { t100: 2.0, top: 210, brake100: 14 }, tags: ['van', 'ambulance', 'emergency'],
   about: 'The ambulance: the Hauler with a stronger engine, better brakes and the lights.',
 });
 def('vehicles', 'rhino', {
-  name: 'MPD Rhino', model: 'hauler', kit: 'swat', class: 'truck', role: 'police', locked: true, siren: true, seats: 3, radio: 'lowdown', health: 260, toughness: .6, horn: 'truck',
+  name: T('rhino'), model: 'hauler', kit: 'swat', class: 'truck', role: 'police', locked: true, siren: true, seats: 3, radio: 'lowdown', health: 260, toughness: .6, horn: 'truck',
   palette: ['#1e2a4a', '#18181e'],
   handling: { ...VAN, mass: 3400, top: 197, accel: 45, grip: 290, drift: .45, steer: .62, steerRate: 1.6, cgHeight: .4, rolling: .008 },
   spec: { t100: 2.6, top: 190, brake100: 16 }, tags: ['van', 'police', 'swat', 'armored'],
   about: 'The SWAT truck: armour plates and a ram, slow to get going and hard to stop.',
 });
 def('vehicles', 'strongbox', {
-  name: 'Strongbox', model: 'hauler', kit: 'armored', class: 'truck', role: 'special', locked: true, seats: 2, radio: 'off', health: 400, toughness: .4, horn: 'truck',
+  name: T('strongbox'), model: 'hauler', kit: 'armored', class: 'truck', role: 'special', locked: true, seats: 2, radio: 'off', health: 400, toughness: .4, horn: 'truck',
   palette: ['#7e868e', '#2f5e44'],
   handling: { ...VAN, mass: 4200, top: 176, accel: 43, grip: 272, drift: .42, steer: .62, steerRate: 1.2, cgHeight: .4, rolling: .006 },
   spec: { t100: 3.0, top: 170, brake100: 17 }, tags: ['van', 'armored', 'bank'],
@@ -143,7 +145,7 @@ def('vehicles', 'strongbox', {
 // The Bucket (EXPANSION.md 6, X3): the Volt Boys' cherry-picker van, the Hauler with the lift on its roof; the Hauler's
 // handling (the lift's weight is the box's load)
 def('vehicles', 'bucket', {
-  name: 'Bucket', model: 'hauler', kit: 'bucket', class: 'truck', role: 'gang', seats: 3, radio: 'wheelz', health: 170, horn: 'truck',
+  name: T('bucket'), model: 'hauler', kit: 'bucket', class: 'truck', role: 'gang', seats: 3, radio: 'wheelz', health: 170, horn: 'truck',
   palette: ['#ffd23a', '#f0c020'],
   handling: { ...VAN, mass: 2600, top: 201, accel: 54, grip: 306, drift: .48, steer: .62, steerRate: 2.4, cgHeight: .35, rolling: .008 },
   spec: { t100: 2.2, top: 195, brake100: 15 },

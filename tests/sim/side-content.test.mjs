@@ -109,7 +109,7 @@ test('a gang shoot-out the crew wins on its own pays nothing; one the player had
       assert.ok(R && R.passed, `with the player's hand in it, passed: ${JSON.stringify(R)}`);
       assert.deepEqual(paid.map(e => e.n === 'cash' ? e.amount : e.delta).sort((a, b) => a - b), [-2, 3, 200], `the tip and the respect: ${JSON.stringify(paid)}`);
     } else {
-      assert.ok(R && !R.passed && R.reason === 'the crew won it on its own', `the crew on its own, ended quietly: ${JSON.stringify(R)}`);
+      assert.ok(R && !R.passed && gtm.motor.str(R.reason) === 'the crew won it on its own', `the crew on its own, ended quietly (its reason a line, in English): ${JSON.stringify(R)}`);
       assert.deepEqual(paid, [], 'no cash and no respect');
     }
     assert.deepEqual([...gtm.BUS.errors], []);

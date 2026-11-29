@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.the_l.thel": "The L"
+  },
+  "notes": {
+    "vehicle.the_l.thel": "A vehicle's name (on the HUD and in prompts). Lowtown's elevated train: two cars round the loop above the central avenue. It stops for nobody between stations."
+  },
+  "names": [
+    "The L"
+  ]
+}

@@ -5,14 +5,16 @@
 // on its tail, filmed as it runs. Level 1 is two smashes, level 2 two smashes and a chase, level 3 two of each, the
 // shots longer. Started on foot (a deep link, a retry after the SkyCam went down), Channel 6 lends one at the nearest
 // open lane. Proves: the player's helicopter, flown to a point, held over a mover, and set down.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './job-skycam.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.skycam');   // (its words: job-skycam.lines.json, U6)
 
-const DESK = { name: 'Channel 6', color: '#ff7a1e' };
+const DESK = { name: T('desk'), color: '#ff7a1e' };
 // where the smashes happen: points of interest with a kerb close by
 const SPOTS = [
-  ['palm-park', 'Palm Park'], ['greasy-spoke', 'the Greasy Spoke'], ['gnomes-hq', 'Gutterball Lanes'], ['threads', 'Threads'],
-  ['pixel-palace', 'the Pixel Palace'], ['bank-door', 'the First Lowtown Bank'], ['kwik-lux-neon', 'the Neon Mile Kwik-Lux'],
-  ['spray-pray', 'Spray & Pray'], ['car-wash', 'the Palm Car Wash'], ['kwik-lux-harbor', 'the Harbor Kwik-Lux'], ['lead-farm', 'Lead Farm'],
+  ['palm-park', T('place.palm_park')], ['greasy-spoke', T('place.greasy_spoke')], ['gnomes-hq', T('place.gnomes_hq')], ['threads', T('place.threads')],
+  ['pixel-palace', T('place.pixel_palace')], ['bank-door', T('place.bank_door')], ['kwik-lux-neon', T('place.kwik_lux_neon')],
+  ['spray-pray', T('place.spray_pray')], ['car-wash', T('place.car_wash')], ['kwik-lux-harbor', T('place.kwik_lux_harbor')], ['lead-farm', T('place.lead_farm')],
 ].map(([id, name]) => ({ id, name }));
 // where a chase starts and where the Saint runs to (far apart: a chase lasts)
 const RUNS = [['greasy-spoke', 'crush-hour'], ['lead-farm', 'car-wash'], ['palm-park', 'kwik-lux-harbor'], ['spray-pray', 'hotel-marquee']];
@@ -77,14 +79,14 @@ const storyStage = k => ({
         m.spawn.vehicle('cruiser', c, { tag: tag + 'cops', heading: c.heading, driver: 'mpd', drive: { chase: tag, style: 'fast' } });
       }
     }
-    m.failIf(mm => !inCam(mm) && !mm.one('ride'), 'the SkyCam\'s down');
-    m.failIf(mm => !mm.one(tag), 'the story\'s gone: nothing to show');
+    m.failIf(mm => !inCam(mm) && !mm.one('ride'), T('fail.down'));
+    m.failIf(mm => !mm.one(tag), T('fail.gone'));
   },
   *run(m) {
     if (k >= count(m)) return;
     const S = m.data.stories[k], tag = 'story' + k, n = count(m), a = m.one(tag), need = FILM[m.level];
-    const T = m.timer(clock(m, [a.x, a.y]), { label: 'STORY', reason: 'the story went to Channel 9' });
-    const text = S.kind === 'smash' ? `Story ${k + 1} of ${n}: a smash at ${nameOf(S.id)}: get it on camera` : `Story ${k + 1} of ${n}: a chase from ${nameOf(S.id)}: stay on it`;
+    const tm = m.timer(clock(m, [a.x, a.y]), { label: T('clock'), reason: T('fail.scooped') });
+    const story = { k: String(k + 1), n: String(n), place: nameOf(S.id) }, text = S.kind === 'smash' ? T('obj.smash', story) : T('obj.chase', story);
     const hint = S.kind === 'smash' ? { kind: 'goto', at: [Math.round(a.x), Math.round(a.y)], radius: R * .6, vehicle: 'ride', hover: true } : { kind: 'follow', target: tag, dist: R, vehicle: 'ride' };
     m.objective(text, { hint });
     m.marker(a, { color: '#ff7a1e' });
@@ -92,22 +94,22 @@ const storyStage = k => ({
     yield Object.assign(m.waitUntil(mm => {
       const dt = mm.elapsed - t0; t0 = mm.elapsed;
       const on = onShot(mm, mm.one(tag)); if (on) film += dt;
-      T.label = on ? `ON AIR ${Math.min(need, Math.floor(film))}/${need}` : 'STORY';
+      tm.label = on ? T('clock.on_air', { done: String(Math.min(need, Math.floor(film))), need: String(need) }) : T('clock');
       return film >= need;
     }), { nav: mm => mm.one(tag) });
-    m.data.spare = Math.min(m.data.spare ?? 1e9, T.left); T.stop();
-    if (k < n - 1) yield m.say([['Got it. That\'s the six o\'clock.', 'Lovely shot. Another one\'s breaking.', 'That\'ll lead the hour. Next.'][k % 3]], DESK);
-    else yield m.say(['That\'s the bulletin. Bring her home, ace.'], DESK);
+    m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();
+    if (k < n - 1) yield m.say([[T('say.next.1'), T('say.next.2'), T('say.next.3')][k % 3]], DESK);
+    else yield m.say([T('say.done')], DESK);
   },
 });
 
 defActivity('job_skycam', {
-  title: 'SkyCam', kind: 'job', levels: 3, start: { vehicle: ['skycam'] },
-  brief: ['Channel 6 News: get the story on camera before Channel 9 does.', 'More stories, chases, and longer shots, level by level.'],
+  title: T('title'), kind: 'job', levels: 3, start: { vehicle: ['skycam'] },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: level => ({ cash: [0, 600, 1200, 2000][level] || 600 }),
-  bonus: [{ id: 'spare', text: 'Every story with 15 s to spare', check: m => (m.data.spare ?? 0) >= 15 }],
+  bonus: [{ id: 'spare', text: T('bonus.spare'), check: m => (m.data.spare ?? 0) >= 15 }],
   stages: [
-    { id: 'shift', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([`Channel 6 News. ${count(m)} stories on the board.`, 'Hold the shot steady. Below the clouds.'], DESK); } },
+    { id: 'shift', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([T('say.board', { count: count(m) }), T('say.steady')], DESK); } },
     ...Array.from({ length: MAX }, (_, k) => storyStage(k)),
   ],
 });

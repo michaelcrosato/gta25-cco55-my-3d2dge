@@ -9,7 +9,9 @@
 //   wheel, the handlebar, the box); and what the middle encloses or carries low is a 'wheel' part, drawn first, under
 //   everything: the rear tyre inside the cowl, and the floor (in the paint) with its mat and ribs on it. Bikes never
 //   steer their wheel parts (vehicle-draw), so a 'wheel' part is just a part drawn first.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './sparrow.lines.json' with { type: 'json' };
+const TL = lines(LINES, 'vehicle.sparrow');   // (its words: sparrow.lines.json, U6)
 
 const L = 28, W = 8, H = 14;
 const r = 3.8, fx = 9.6, rx = -7.3;   // the wheels' radius; the front and rear axles (16.9 apart: the handling's wheelbase)
@@ -62,7 +64,7 @@ def('vehicleModels', 'sparrow', {
 });
 
 def('vehicles', 'sparrow', {
-  name: 'Sparrow', model: 'sparrow', class: 'bike', role: 'civilian', seats: 1, radio: 'off', health: 60, horn: 'bike',
+  name: TL('sparrow'), model: 'sparrow', class: 'bike', role: 'civilian', seats: 1, radio: 'off', health: 60, horn: 'bike',
   palette: ['#f2a7c3', '#a8e6cf', '#f2e6c8', '#8ccbf0', '#1e1e24'],
   // (the model's axles; the engine and the rider over the rear wheel, so a handbrake pull slides it round instead of
   // spinning it; little rolling loss, as it has little power to spend holding a corner)

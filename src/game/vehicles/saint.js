@@ -4,7 +4,9 @@
 //   The parts are hand-listed in layers, as the Cortez's are (cortez.js says why): the bumpers under the body's ends,
 //   the body's lower box, what sits on its sides, its ends again, what sits on them (the lamps' lenses too), the lid
 //   over it all, then trim, glass and roof on top, and the lamps' lit parts round the top corners.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './saint.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.saint');   // (its words: saint.lines.json, U6)
 
 const L = 66, W = 27, H = 22;
 const l = L / 2, w = W / 2, cl = L * .4, cx = L * -.12;   // half sizes; the cabin's length and centre (set back: the long bonnet)
@@ -65,7 +67,7 @@ def('vehicleModels', 'saint', {
 });
 
 def('vehicles', 'saint', {
-  name: 'Saint', model: 'saint', class: 'car', role: 'civilian', seats: 4, radio: 'neon', health: 120, horn: 'car',
+  name: T('saint'), model: 'saint', class: 'car', role: 'civilian', seats: 4, radio: 'neon', health: 120, horn: 'car',
   palette: ['#16161a', '#ece8de', '#6a1c2a', '#c8a24a', '#a8acb4'],
   handling: { mass: 1700, top: 285, accel: 119, brake: 640, grip: 470, drift: .34, steer: .62, steerRate: 2.8, drive: 'rwd', wheelbase: 43 },   // (.62: it turns inside the city's junction arcs, D17)
   spec: { t200: 2.7, top: 285, brake200: 40 },

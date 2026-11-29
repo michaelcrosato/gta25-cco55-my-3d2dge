@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.saint.saint": "Saint"
+  },
+  "notes": {
+    "vehicle.saint.saint": "A vehicle's name (on the HUD and in prompts). The Chrome Saints' favourite: long, heavy and blessed. Floats over bumps, wallows in corners, never hurries."
+  },
+  "names": [
+    "Saint"
+  ]
+}

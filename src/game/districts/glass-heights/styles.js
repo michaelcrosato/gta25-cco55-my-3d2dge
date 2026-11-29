@@ -3,12 +3,15 @@
 //   Cathedral Hill: towers in glass and white marble along the ridge, St. Chrome's and the observatory (the Saints').
 //   The Strip: hotels and casinos in plum, gold and neon either side of Loop Avenue (the Velvet Syndicate's).
 //   Marina Heights: villas and boat sheds in white stucco and sunset pink above the sea (the Yacht Club's).
+import { lines } from '../../../motor/index.js';
+import LINES from './styles.lines.json' with { type: 'json' };
+const T = lines(LINES, 'district.glass_heights.styles');   // (its words: styles.lines.json, U6)
 export const HOODS = {
-  hill: { name: 'Cathedral Hill', style: 'hill', gang: null, music: 'harbor', rects: [[0, 0, 127, 31]],
+  hill: { name: T('hood.hill'), style: 'hill', gang: null, music: 'harbor', rects: [[0, 0, 127, 31]],
     palette: { walk: { stones: ['#c8ccd2', '#c0c4cc', '#d0d4da'], mortar: '#8a9098', hi: '#e0e4ea', lo: '#a0a6ae', speck: '#b4b8c0' }, lot: { base: '#5a7a5a', dark: '#4a6a4a', light: '#6a8a6a' }, yard: { base: '#9aa0a8', dark: '#8a9098', light: '#aab0b8' } } },
-  strip: { name: 'The Strip', style: 'strip', gang: null, music: 'neon', rects: [[0, 32, 127, 78]],
+  strip: { name: T('hood.strip'), style: 'strip', gang: null, music: 'neon', rects: [[0, 32, 127, 78]],
     palette: { walk: { stones: ['#8a7a8e', '#827286', '#928296'], mortar: '#4a3e4e', hi: '#a898ac', lo: '#6a5a6e', speck: '#7a6a7e' }, lot: { base: '#4a3a4e', dark: '#3e3042', light: '#584862' }, yard: { base: '#5a4e5e', dark: '#4a3e4e', light: '#6a5e6e' } } },
-  marina: { name: 'Marina Heights', style: 'marina', gang: null, music: 'sunny', rects: [[0, 79, 127, 111]],
+  marina: { name: T('hood.marina'), style: 'marina', gang: null, music: 'sunny', rects: [[0, 79, 127, 111]],
     palette: { walk: { stones: ['#d8c8b8', '#d0c0b0', '#e0d0c0'], mortar: '#9a8a7a', hi: '#ece0d4', lo: '#b8a898', speck: '#c8b8a8' }, lot: { base: '#6a8a5a', dark: '#5a7a4a', light: '#7a9a6a' }, yard: { base: '#c8b8a4', dark: '#b8a894', light: '#d8c8b4' } } },
 };
 

@@ -1,0 +1,48 @@
+{
+  "lines": {
+    "act.heights_regatta.bonus.win": "Fastest on the board",
+    "act.heights_regatta.brief.1": "Round the Heights by sea, through ten buoys, against the Yacht Club's best three.",
+    "act.heights_regatta.brief.2": "Beat the third for a podium. The purse pays by the place: a win pays the most.",
+    "act.heights_regatta.clock": "BUOY {done}/{n}",
+    "act.heights_regatta.commodore": "The Commodore",
+    "act.heights_regatta.fail.boat": "the boat's gone",
+    "act.heights_regatta.fail.closed": "the Club closed the course",
+    "act.heights_regatta.fail.false_start": "a false start",
+    "act.heights_regatta.fail.podium": "off the podium",
+    "act.heights_regatta.obj.buoy": "Buoy {k} of {n}",
+    "act.heights_regatta.obj.line": "Buoy {k} of {n}: the line",
+    "act.heights_regatta.say.count": "{n}...",
+    "act.heights_regatta.say.first": "{time} s. Fastest on the board! Splendid. Infuriating, but splendid.",
+    "act.heights_regatta.say.go": "GO!",
+    "act.heights_regatta.say.off_board": "{time} s. Not on the board, I'm afraid.",
+    "act.heights_regatta.say.second": "{time} s. Second, behind yours truly.",
+    "act.heights_regatta.say.start": "Ten buoys, once round the Heights. Mind the piers.",
+    "act.heights_regatta.say.third": "{time} s. Third. Old Ironsides will be livid.",
+    "act.heights_regatta.title": "Heights Regatta"
+  },
+  "notes": {
+    "act.heights_regatta.bonus.win": "An extra goal on the race's results: the best time on the Yacht Club's board.",
+    "act.heights_regatta.brief.1": "The race's card: round the Heights (Glass Heights) by sea through ten buoys, against the Yacht Club's three best times.",
+    "act.heights_regatta.brief.2": "The race's card: beat the third best time to reach the podium; the prize money (the purse) depends on the place, the most for first.",
+    "act.heights_regatta.clock": "On the HUD, beside the race's clock: {done} buoys passed of {n}. Short.",
+    "act.heights_regatta.commodore": "A speaker's name in the subtitles: the Commodore, the head of the Yacht Club, a proud old sailor who holds the best time.",
+    "act.heights_regatta.fail.boat": "Why the race failed (shown in capitals): the player's boat was destroyed or lost.",
+    "act.heights_regatta.fail.closed": "Why the race failed (shown in capitals): the clock ran out and the Yacht Club closed the race's course.",
+    "act.heights_regatta.fail.false_start": "Why the race failed (shown in capitals): the player moved before the start.",
+    "act.heights_regatta.fail.podium": "Why the race failed (shown in capitals): the player's time is not among the three best.",
+    "act.heights_regatta.obj.buoy": "The race's objective: steer round buoy {k} of {n}.",
+    "act.heights_regatta.obj.line": "The race's objective: the last buoy ({k} of {n}), which is also the finish line.",
+    "act.heights_regatta.say.count": "The Commodore's countdown before the race, one number at a time: {n} is 3, 2 or 1.",
+    "act.heights_regatta.say.first": "The Commodore to the player, who beat his own best time. {time} is the player's time in seconds (s.), with one decimal.",
+    "act.heights_regatta.say.go": "The Commodore: the race starts now.",
+    "act.heights_regatta.say.off_board": "The Commodore to the player, whose time is not among the three best. {time} is the player's time in seconds.",
+    "act.heights_regatta.say.second": "The Commodore to the player, who is second, behind the Commodore himself (yours truly). {time} is the player's time in seconds.",
+    "act.heights_regatta.say.start": "The Commodore to the player before the countdown: ten buoys, one lap round the Heights; take care of the piers.",
+    "act.heights_regatta.say.third": "The Commodore to the player, who is third. Old Ironsides is the yachtsman whose time the player beat; livid: very angry. {time} is the player's time in seconds.",
+    "act.heights_regatta.title": "The name of a boat race round Glass Heights by sea (a regatta)."
+  },
+  "names": [
+    "Heights Regatta",
+    "Old Ironsides"
+  ]
+}

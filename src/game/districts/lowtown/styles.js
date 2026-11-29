@@ -5,14 +5,17 @@
 // One storey is 24 units.
 //   Neon Mile: magenta and cyan neon on deep blue; towers.   Palm Terraces: pastel stucco, palm green, warm.
 //   Brickyard: rust, brick and soot; warehouses.             Harborfront: teal water, yellow cranes, grey concrete.
+import { lines } from '../../../motor/index.js';
+import LINES from './styles.lines.json' with { type: 'json' };
+const T = lines(LINES, 'district.lowtown.styles');   // (its words: styles.lines.json, U6)
 export const HOODS = {
-  palm: { name: 'Palm Terraces', style: 'palm', gang: 'gnomes', trees: true, music: 'sunny', rects: [[0, 0, 79, 76]],
+  palm: { name: T('hood.palm'), style: 'palm', gang: 'gnomes', trees: true, music: 'sunny', rects: [[0, 0, 79, 76]],
     palette: { walk: { stones: ['#b8a890', '#b0a088', '#c0b098'], mortar: '#7a6a58', hi: '#d0c0a8', lo: '#8a7a68', speck: '#a09078' }, lot: { base: '#8a7a5a', dark: '#7a6a4a', light: '#9a8a6a' } } },
-  neon: { name: 'Neon Mile', style: 'neon', gang: 'saints', music: 'neon', rects: [[80, 0, 159, 76]],
+  neon: { name: T('hood.neon'), style: 'neon', gang: 'saints', music: 'neon', rects: [[80, 0, 159, 76]],
     palette: { walk: { stones: ['#5a5a72', '#54546c', '#606078'], mortar: '#2e2e42', hi: '#727290', lo: '#44445a', speck: '#4c4c64' }, road: { base: '#26262e', var: 5 } } },
-  brick: { name: 'Brickyard', style: 'brick', gang: null, music: 'rust', rects: [[0, 77, 79, 159]],
+  brick: { name: T('hood.brick'), style: 'brick', gang: null, music: 'rust', rects: [[0, 77, 79, 159]],
     palette: { walk: { stones: ['#7a6a62', '#74645c', '#80706a'], mortar: '#4a3e3a', hi: '#8e7e76', lo: '#5e504a', speck: '#6a5a54' }, lot: { base: '#5a4a40', dark: '#4a3c34', light: '#6a584c' }, yard: { base: '#4e4640', dark: '#403a34', light: '#5a524a' } } },
-  harbor: { name: 'Harborfront', style: 'harbor', gang: 'rats', music: 'harbor', rects: [[80, 77, 159, 159]],
+  harbor: { name: T('hood.harbor'), style: 'harbor', gang: 'rats', music: 'harbor', rects: [[80, 77, 159, 159]],
     palette: { walk: { stones: ['#6a7478', '#646e72', '#707a7e'], mortar: '#3e4648', hi: '#808a8e', lo: '#525a5e', speck: '#5a6468' }, yard: { base: '#5a6066', dark: '#4a5056', light: '#666c72' } } },
 };
 

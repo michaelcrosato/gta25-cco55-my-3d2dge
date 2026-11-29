@@ -7,9 +7,11 @@
 //   runs rings round the yard's block, its crew jeering at the sermon, to shake the player off (X4: it had fled anywhere at all,
 //   and the bot's Brute, behind it, met Ironside's worst: wedged at the world's edge, the Bucket waited while the chase
 //   stood in a jam at the west bridge's lights for the rest of the hour, three times over in a campaign).
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './im2-sermon-mound.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.im2');   // (its words: im2-sermon-mound.lines.json, U6)
 
-const FERROUS = { name: 'Brother Ferrous', color: '#d8903a' };
+const FERROUS = { name: T('who.ferrous'), color: '#d8903a' };
 const YARD = [304, 1440], PULPIT = [216, 1488];   // (the crusher yard; the mound Ferrous preaches from)
 const HOLD = [288, 1400];   // (where the player stands to hold it: in front of the crusher, the gate in sight)
 // each wave's raiders come in off Crusher Lane by the yard's gate, a few steps apart
@@ -30,23 +32,23 @@ function raid(m, i) {
 }
 
 defMission('monks_sermon_mound', {
-  title: 'Sermon on the Mound', giver: { phone: 'monks' }, gang: 'monks', tier: 2, requires: ['monks_holy_scrap'], district: 'ironside',
-  brief: ['The Volt Boys mean to break up Brother Ferrous\'s sermon.', 'Hold the crusher yard, then catch the Bucket with the collection.'],
+  title: T('title'), giver: { phone: 'monks' }, gang: 'monks', tier: 2, requires: ['monks_holy_scrap'], district: 'ironside',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 4000, respect: { monks: 15, volts: -10 } },
   bonus: [
-    { id: 'time', text: 'Under 5:00', check: m => m.elapsed < 300 },
-    { id: 'ferrous', text: 'Brother Ferrous unhurt', check: m => { const f = m.one('ferrous'); return !!f && f.vitals.health >= f.vitals.maxHealth; } },
+    { id: 'time', text: T('bonus.time'), check: m => m.elapsed < 300 },
+    { id: 'ferrous', text: T('bonus.ferrous'), check: m => { const f = m.one('ferrous'); return !!f && f.vitals.health >= f.vitals.maxHealth; } },
   ],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['Sunday, brother. I preach from the mound in the crusher yard.', 'The Volt Boys have sworn to break it up. They will try.', 'Come and keep the peace. With a nail gun.'], FERROUS);
+      yield m.say([T('say1'), T('say2'), T('say3')], FERROUS);
     } },
     {
       id: 'hold',
       // Ferrous on the mound, the player in front of the crusher with a Nail Gun, the waves to come (fresh each try)
       setup(m) {
         for (let i = 0; i < WAVES.length; i++) for (const p of m.tagged('wave' + i)) m.remove(p);
-        m.ensure.ped('ferrous', 'monk-enforcer', PULPIT, { name: 'Brother Ferrous', facing: -Math.PI / 2, weapons: ['fists'] });
+        m.ensure.ped('ferrous', 'monk-enforcer', PULPIT, { name: T('who.ferrous'), facing: -Math.PI / 2, weapons: ['fists'] });
         if (m.dist(YARD) > 160) m.place('player', HOLD);
         m.loadout({ weapons: ['nailgun'], ammo: { nailgun: 800 }, select: 'nailgun', health: 100, armor: 100 });
         m.wanted.clear();
@@ -54,12 +56,12 @@ defMission('monks_sermon_mound', {
       *run(m) {
         m.allowWanted();   // (the shooting's heat: the Monks' yard, the Monks' business)
         m.wanted.cap(0);
-        yield m.say(['Brothers! Sisters! Scrap is holy, for it was once a car!'], FERROUS);
+        yield m.say([T('say4')], FERROUS);
         for (let i = 0; i < WAVES.length; i++) {
           raid(m, i);
           yield m.parallel([
-            m.say([['Here they come. Sparks and all.', 'More of them! Keep the faith!', 'The last of them. Smite them, brother!'][i]], FERROUS),
-            m.kill('wave' + i, { text: `Hold the yard: the Volt Boys' raid, wave ${i + 1} of ${WAVES.length}` }),
+            m.say([[T('wave1'), T('wave2'), T('wave3')][i]], FERROUS),
+            m.kill('wave' + i, { text: T('obj1', { wave: String(i + 1), waves: String(WAVES.length) }) }),
           ]);
         }
       },
@@ -68,7 +70,7 @@ defMission('monks_sermon_mound', {
       id: 'bucket',
       // the raid's Bucket on Crusher Lane with the collection, making off; the Monks' Brute at the gate
       setup(m) {
-        m.ensure.ped('ferrous', 'monk-enforcer', PULPIT, { name: 'Brother Ferrous', facing: -Math.PI / 2, weapons: ['fists'] });
+        m.ensure.ped('ferrous', 'monk-enforcer', PULPIT, { name: T('who.ferrous'), facing: -Math.PI / 2, weapons: ['fists'] });
         for (const b of m.tagged('bucket')) m.remove(b);
         const q = m.curb(CAR), car = m.ensure.vehicle('ride', 'brute', q, { heading: q.heading, color: '#a8542a' }); if (car.damage.share < .6) car.damage.repair();
         if (m.dist(YARD) > 400) m.place('player', HOLD);
@@ -78,11 +80,11 @@ defMission('monks_sermon_mound', {
       *run(m) {
         m.allowWanted();
         yield m.parallel([
-          m.say(['The collection! Their Bucket has the collection plate!', 'Take our Brute at the gate. Bring it back.'], FERROUS),
-          m.chase('bucket', { reach: 72, text: 'Stop the Volt Boys\' Bucket with the collection (the Monks\' Brute is at the gate)', vehicle: 'ride' }),   // (reach: on its tail with it stopped; the truck's half and the Brute's are 50 between their middles, nose to tail)
+          m.say([T('say5'), T('say6')], FERROUS),
+          m.chase('bucket', { reach: 72, text: T('obj2'), vehicle: 'ride' }),   // (reach: on its tail with it stopped; the truck's half and the Brute's are 50 between their middles, nose to tail)
         ]);
         m.wanted.cap(5); m.wanted.clear();   // (the heat of the yard and the chase, held back while it lasted, gone with them: the Monks' business; lifted alone, it had come down on the crew as four stars)
-        yield m.say(['The collection, returned. Every washer and bottle cap.', 'Go in peace, brother. Mostly peace.'], FERROUS);
+        yield m.say([T('say7'), T('say8')], FERROUS);
       },
     },
   ],

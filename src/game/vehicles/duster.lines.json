@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.duster.duster": "Duster"
+  },
+  "notes": {
+    "vehicle.duster.duster": "A vehicle's name (on the HUD and in prompts). The crop duster on Ironside Airstrip's apron: the one plane a player flies off a runway."
+  },
+  "names": [
+    "Duster"
+  ]
+}

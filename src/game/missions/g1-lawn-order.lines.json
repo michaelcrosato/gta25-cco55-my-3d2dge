@@ -1,0 +1,46 @@
+{
+  "lines": {
+    "mission.g1.aim": {
+      "one": "Smash the Saints' cars about Palm Terraces with the bat: {count} to go",
+      "other": "Smash the Saints' cars about Palm Terraces with the bat: {count} to go"
+    },
+    "mission.g1.brief1": "The Chrome Saints keep parking on Nana's lawn.",
+    "mission.g1.brief2": "Smash eight of their cars in Palm Terraces with a bat. Two minutes.",
+    "mission.g1.name": "Nana Petunia Gnorr",
+    "mission.g1.say1": "Gus, dear. Nana here.",
+    "mission.g1.say10": "Tell them Nana sent you.",
+    "mission.g1.say2": "The Saints keep parking their tin cans on my lawn.",
+    "mission.g1.say3": "Teach them some manners. With a bat.",
+    "mission.g1.say4": "Eight of them. Two minutes.",
+    "mission.g1.say5": "Chrome dents lovely.",
+    "mission.g1.say6": "That's eight. Lovely work, dear.",
+    "mission.g1.say7": "The girls let a call through to the precinct now.",
+    "mission.g1.say8": "Lose the fuzz, or come back to the lanes and we'll hide you.",
+    "mission.g1.say9": "Lead Farm will sell you a Pineapple now.",
+    "mission.g1.text1": "Thirty seconds to spare",
+    "mission.g1.text2": "Not one of them in flames",
+    "mission.g1.text3": "The street called the police: lose them, or get back to Gutterball Lanes and the girls will hide you",
+    "mission.g1.title": "Lawn Order"
+  },
+  "notes": {
+    "mission.g1.aim": "The objective: {count} is how many of the Chrome Saints' cars (a gang's) are still to smash.",
+    "mission.g1.name": "The speaker over her lines: Nana Petunia Gnorr, the old lady who runs the Lawn Gnomes (a gang). She speaks to Gus, a man, one of the three protagonists; \"dear\" is how she calls him.",
+    "mission.g1.say2": "Nana: \"tin cans\" are the Saints' cars.",
+    "mission.g1.say4": "Nana: smash eight cars in two minutes.",
+    "mission.g1.say5": "Nana: the Saints' chrome cars dent nicely under a bat.",
+    "mission.g1.say7": "Nana: \"the girls\" are her gang of old ladies, who kept the police switchboard busy.",
+    "mission.g1.say8": "Nana: \"the fuzz\" is the police; \"the lanes\" is Gutterball Lanes, a bowling alley.",
+    "mission.g1.say9": "Nana: Lead Farm is a gun shop; the Pineapple is a hand grenade it sells.",
+    "mission.g1.text1": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The job done with 30 seconds left on the clock.",
+    "mission.g1.text2": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. None of the smashed cars caught fire.",
+    "mission.g1.title": "The job's title: a play on \"law and order\" (the job is about a lawn)."
+  },
+  "names": [
+    "Gus",
+    "Gutterball Lanes",
+    "Lead Farm",
+    "Nana",
+    "Nana Petunia Gnorr",
+    "Palm Terraces"
+  ]
+}

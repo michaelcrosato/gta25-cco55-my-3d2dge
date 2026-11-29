@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.brute.brute": "Brute"
+  },
+  "notes": {
+    "vehicle.brute.brute": "A vehicle's name (on the HUD and in prompts). Loud, fast in a straight line and happiest sideways. The brakes are an afterthought."
+  },
+  "names": [
+    "Brute"
+  ]
+}

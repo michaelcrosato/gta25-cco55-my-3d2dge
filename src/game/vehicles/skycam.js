@@ -4,8 +4,10 @@
 // Plaza's pad by the Hotel Marquee until flown: the stick yaws it, the pedals push it on and back, the shoulders climb
 // (R1 / Space) and descend (L1 / Shift); let down slow over a street or a roof it settles there, and only on the ground is
 // it got out of.
-import { def, get } from '../../motor/index.js';
+import { def, get, lines } from '../../motor/index.js';
 import './eye.js';
+import LINES from './skycam.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.skycam');   // (its words: skycam.lines.json, U6)
 
 const NAVY = '#1e2a5c', WHITE = '#e8eaee', CREAM = '#ece6d6', ORANGE = '#ff7a1e', DARK = '#3a3c44';
 const eye = get('vehicleModels', 'eye');
@@ -26,7 +28,7 @@ def('vehicleModels', 'skycam', {
 });
 
 def('vehicles', 'skycam', {
-  name: 'SkyCam', model: 'skycam', class: 'heli', role: 'civilian', seats: 2, radio: 'neon', health: 160, horn: 'none',
+  name: T('skycam'), model: 'skycam', class: 'heli', role: 'civilian', seats: 2, radio: 'neon', health: 160, horn: 'none',
   palette: [CREAM, ORANGE],
   handling: { mass: 1700, top: 210, accel: 150, climb: 80, yawRate: 1.7, hoverZ: 120, ceiling: 300, landSpeed: 40, parked: true },
   spec: { top: 210, climb: 80 },

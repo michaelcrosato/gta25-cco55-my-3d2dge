@@ -1,0 +1,22 @@
+{
+  "lines": {
+    "event.gang_shootout.brief": "A gang shoot-out in progress: help the crew drive its rivals off.",
+    "event.gang_shootout.fail.alone": "the crew won it on its own",
+    "event.gang_shootout.fail.crew_down": "the crew's all down",
+    "event.gang_shootout.obj": "A gang shoot-out: help the {crew} drive off the {rivals}",
+    "event.gang_shootout.say.friend": "The {crew} don't forget a friend. Here.",
+    "event.gang_shootout.say.jumped": "The {rivals} jumped us! Give us a hand here!",
+    "event.gang_shootout.say.teach": "Ha! That'll teach them.",
+    "event.gang_shootout.title": "Gang Shoot-out"
+  },
+  "notes": {
+    "event.gang_shootout.brief": "What the random event is about, shown when the game is paused during it. The crew is the gang the player helps.",
+    "event.gang_shootout.fail.alone": "The reason a random event ended, written in lower case: the crew beat the rivals with no help from the player, so there is no reward.",
+    "event.gang_shootout.fail.crew_down": "The reason a random event ended, written in lower case: every member of the crew the player helped is down.",
+    "event.gang_shootout.obj": "The objective on the HUD during a random event in the city: help one gang, {crew}, fight off another, {rivals} (gang names, for example Chrome Saints and Harbor Rats).",
+    "event.gang_shootout.say.friend": "The boss of the crew the player helped gives the player money as thanks. {crew} is the boss's gang (its name, plural).",
+    "event.gang_shootout.say.jumped": "The boss of the crew the player helps shouts it as the event starts. {rivals} is the other gang's name (for example Harbor Rats). Jumped us: attacked us by surprise.",
+    "event.gang_shootout.say.teach": "The boss of the crew the player helped, after the rivals are beaten.",
+    "event.gang_shootout.title": "The name of a random event in the city: two gangs shooting at each other in the street."
+  }
+}

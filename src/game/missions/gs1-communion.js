@@ -6,9 +6,11 @@
 // knocks (armoured, half the damage), Lugnut shoots back. Proves: an escort under drive-bys.
 //   Each stage's setup restores what it needs (s1-holy-rollers.js is the template): the Saint at its curb (the same
 //   spot every time: kept in m.data), Lugnut in its seat, the Yacht Club's cars fresh for each try at the drive.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './gs1-communion.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.gs1');   // (its words: gs1-communion.lines.json, U6)
 
-const FENDER = { name: 'Father Fender', color: '#5af0ff' }, LUGNUT = { name: 'Brother Lugnut', color: '#c8c8d0' };
+const FENDER = { name: T('name.fender'), color: '#5af0ff' }, LUGNUT = { name: T('name.lugnut'), color: '#c8c8d0' };
 const CHROME = '#d8dce4', YACHT = '#f0f0f4';
 const SHOP = [336, 952];   // (Loop Avenue's eastbound curb outside Spray & Pray Heights)
 const DOOR = [808, 456], DOOR_R = 72;   // (Observatory Lane's north lane at the cathedral's steps: one-way west)
@@ -36,21 +38,21 @@ function zephyr(m, i) {
 }
 
 defMission('saints_communion', {
-  title: 'Communion', giver: { phone: 'saints', at: 'phone-chrome' }, gang: 'saints', tier: 1, requires: ['heist_blackout'], district: 'glass-heights', plays: 'dex',
-  brief: ['Father Fender\'s Saint has had its chrome done for Communion.', 'Drive it up Cathedral Hill to St. Chrome\'s. The Yacht Club know it\'s coming.'],
+  title: T('title'), giver: { phone: 'saints', at: 'phone-chrome' }, gang: 'saints', tier: 1, requires: ['heist_blackout'], district: 'glass-heights', plays: 'dex',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 3000, respect: { saints: 15, yacht: -10 } },
   bonus: [
-    { id: 'time', text: 'Under 3:00', check: m => m.elapsed < 180 },
-    { id: 'clean', text: 'The chrome above 80%', check: m => (m.data.health ?? 0) > .8 },
+    { id: 'time', text: T('bonus.time'), check: m => m.elapsed < 180 },
+    { id: 'clean', text: T('bonus.clean'), check: m => (m.data.health ?? 0) > .8 },
   ],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['My child. My Saint is at Spray & Pray Heights, chromed for Communion.', 'Bring it up the hill to St. Chrome\'s. Brother Lugnut rides with you.', 'The Yacht Club think chrome is vulgar. They may say so with guns.'], FENDER);
+      yield m.say([T('say1'), T('say2'), T('say3')], FENDER);
     } },
     {
       id: 'car',
       setup(m) { const v = saint(m); if (m.dist(v) > 700) m.place('player', [v.x - 30, v.y - 40]); },   // (a deep link: on the sidewalk beside it)
-      *run(m) { yield m.enter('saint', { text: 'Take Father Fender\'s chrome Saint at Spray & Pray Heights', lost: 'the Saint\'s gone' }); },
+      *run(m) { yield m.enter('saint', { text: T('text1'), lost: T('lost') }); },
     },
     {
       id: 'climb',
@@ -68,13 +70,13 @@ defMission('saints_communion', {
         const comes = m.sequence(NEXT.map((t, i) => m.waitUntil(mm => { if (mm.stageTime < t) return false; zephyr(mm, i); return true; })));
         yield m.parallel([
           comes,
-          m.say(['They\'re on us. Drive, I\'ll pray. With this.'], LUGNUT),
-          m.deliver({ what: 'saint', to: DOOR, radius: DOOR_R, stopped: true, health: .5, lost: 'the Saint\'s gone', damaged: 'the chrome\'s ruined', text: 'Drive the chrome Saint up Cathedral Hill to St. Chrome\'s (above 50%)' }),
+          m.say([T('say4')], LUGNUT),
+          m.deliver({ what: 'saint', to: DOOR, radius: DOOR_R, stopped: true, health: .5, lost: T('lost'), damaged: T('damaged'), text: T('text2') }),
         ]);
         const v = m.one('saint'); m.data.health = v ? v.damage.share : 0;
         for (const z of m.tagged('yacht')) if (!z.wrecked) m.drive(z, { flee: 'player', style: 'race' });   // (at the cathedral's door: they give it up)
         m.wanted.cap(5); m.wanted.clear();
-        yield m.say(['Look at it shine. The Lord\'s own bumper.', 'The Yacht Club will remember Communion, my child. So will we.'], FENDER);
+        yield m.say([T('say5'), T('say6')], FENDER);
       },
     },
   ],

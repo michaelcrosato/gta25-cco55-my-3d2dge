@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.pumper.pumper": "Pumper"
+  },
+  "notes": {
+    "vehicle.pumper.pumper": "A vehicle's name (on the HUD and in prompts). Lowtown FD's pumper: 4.2 tonnes of water and ladder on six wheels, a siren and a water cannon that knocks people flat."
+  },
+  "names": [
+    "Pumper"
+  ]
+}

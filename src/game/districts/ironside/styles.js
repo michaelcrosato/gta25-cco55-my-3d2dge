@@ -3,12 +3,15 @@
 //   The Foundry: smelters and worker terraces in brick and soot under sodium light (the Lawn Gnomes' union turf).
 //   Scrapyard Flats: crusher yards, sheds and lock-ups in rust (the Rust Monks').
 //   Voltage Row: plant halls and transformer yards, concrete striped safety yellow (the Volt Boys').
+import { lines } from '../../../motor/index.js';
+import LINES from './styles.lines.json' with { type: 'json' };
+const T = lines(LINES, 'district.ironside.styles');   // (its words: styles.lines.json, U6)
 export const HOODS = {
-  foundry: { name: 'The Foundry', style: 'foundry', gang: null, music: 'rust', rects: [[0, 0, 63, 56]],
+  foundry: { name: T('hood.foundry'), style: 'foundry', gang: null, music: 'rust', rects: [[0, 0, 63, 56]],
     palette: { walk: { stones: ['#6e625a', '#685c54', '#746860'], mortar: '#3e3430', hi: '#847870', lo: '#54483f', speck: '#5e524a' }, lot: { base: '#4e4238', dark: '#40362e', light: '#5c4e42' }, yard: { base: '#463e38', dark: '#3a332e', light: '#524842' } } },
-  scrapyard: { name: 'Scrapyard Flats', style: 'scrapyard', gang: null, music: 'rust', rects: [[0, 57, 63, 111]],
+  scrapyard: { name: T('hood.scrapyard'), style: 'scrapyard', gang: null, music: 'rust', rects: [[0, 57, 63, 111]],
     palette: { walk: { stones: ['#6a5e52', '#64584c', '#706458'], mortar: '#3a3028', hi: '#80746a', lo: '#50463c', speck: '#5a4e44' }, lot: { base: '#5a4634', dark: '#4a3a2a', light: '#68523e' }, yard: { base: '#54443a', dark: '#46382e', light: '#605044' } } },
-  voltage: { name: 'Voltage Row', style: 'voltage', gang: null, music: 'harbor', rects: [[64, 0, 127, 111]],
+  voltage: { name: T('hood.voltage'), style: 'voltage', gang: null, music: 'harbor', rects: [[64, 0, 127, 111]],
     palette: { walk: { stones: ['#6c6e6a', '#666864', '#727470'], mortar: '#3c3e3a', hi: '#828480', lo: '#525450', speck: '#5c5e5a' }, yard: { base: '#56585a', dark: '#46484a', light: '#626466' } } },
 };
 

@@ -12,7 +12,9 @@
 //   cab's glass and roof again, so that from ahead the cab still hides what stands behind it; the mast's parts above
 //   the roof line are 'cabin' parts after that roof, so from behind the cab never cuts them. Outside parts are kept to
 //   the faces (the grille, the lamps, the strips) and to what hangs past the ends (the cable and hook, the drill bit).
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './hookline.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.hookline');   // (its words: hookline.lines.json, U6)
 
 const L = 80, W = 30, H = 32;   // the collision box
 const l = L / 2, w = W / 2;
@@ -150,7 +152,7 @@ def('vehicleModels', 'hookline', {
 // The Hookline. Both definitions are four-wheel drive with their weight toward the back (the boom, the rig): the
 // truck's power is small for its size, and at full lock on the skidpad it is the front wheels pulling that keep it round.
 def('vehicles', 'hookline', {
-  name: 'Hookline', model: 'hookline', kit: 'tow', class: 'tow', role: 'service', tool: 'hook', seats: 2, radio: 'wheelz', health: 170, horn: 'truck',
+  name: T('hookline'), model: 'hookline', kit: 'tow', class: 'tow', role: 'service', tool: 'hook', seats: 2, radio: 'wheelz', health: 170, horn: 'truck',
   palette: ['#f0c020', '#dc5e18', '#e8e8ea'],
   handling: { mass: 2600, top: 200, accel: 50.5, brake: 520, grip: 320, drift: .35, steer: .66, steerRate: 2.6, drive: 'awd', wheelbase: 46, cg: .7, cgHeight: .32, rolling: .015, reverseTop: 60, gears: 4 },
   spec: { t100: 2.3, top: 200, brake100: 15 },
@@ -160,7 +162,7 @@ def('vehicles', 'hookline', {
 
 // The Drill Rig: the Hookline's chassis as a flatbed carrying a drilling rig (the Big Drill heist's), white or green.
 def('vehicles', 'drillrig', {
-  name: 'Drill Rig', model: 'hookline', kit: 'flatbed', class: 'tow', role: 'service', tool: 'hook', seats: 2, radio: 'wheelz', health: 180, horn: 'truck',
+  name: T('drillrig'), model: 'hookline', kit: 'flatbed', class: 'tow', role: 'service', tool: 'hook', seats: 2, radio: 'wheelz', health: 180, horn: 'truck',
   palette: ['#e8e8e4', '#24503a'],
   handling: { mass: 3200, top: 185, accel: 46.8, brake: 500, grip: 300, drift: .32, steer: .68, steerRate: 2.3, drive: 'awd', wheelbase: 46, cg: .76, cgHeight: .38, rolling: .01, reverseTop: 55, gears: 4 },
   spec: { t100: 2.6, top: 185, brake100: 16 },
@@ -171,7 +173,7 @@ def('vehicles', 'drillrig', {
 // The Scrapper (EXPANSION.md 6, X3): the Rust Monks' crane truck, the Hookline's chassis with a scrap magnet on a boom.
 // The Hookline's handling: the crane's weight sits where the tow boom's does
 def('vehicles', 'scrapper', {
-  name: 'Scrapper', model: 'hookline', kit: 'crane', class: 'tow', role: 'gang', seats: 2, radio: 'wheelz', health: 190, horn: 'truck',
+  name: T('scrapper'), model: 'hookline', kit: 'crane', class: 'tow', role: 'gang', seats: 2, radio: 'wheelz', health: 190, horn: 'truck',
   palette: ['#a8542a', '#7a3a22', '#8a6a3a'],
   handling: { mass: 2600, top: 200, accel: 50.5, brake: 520, grip: 320, drift: .35, steer: .66, steerRate: 2.6, drive: 'awd', wheelbase: 46, cg: .7, cgHeight: .32, rolling: .015, reverseTop: 60, gears: 4 },
   spec: { t100: 2.3, top: 200, brake100: 15 },

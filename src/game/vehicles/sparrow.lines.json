@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.sparrow.sparrow": "Sparrow"
+  },
+  "notes": {
+    "vehicle.sparrow.sparrow": "A vehicle's name (on the HUD and in prompts). A pastel step-through moped with a courier's box: slow and light, it slips through traffic and turns on a dime."
+  },
+  "names": [
+    "Sparrow"
+  ]
+}

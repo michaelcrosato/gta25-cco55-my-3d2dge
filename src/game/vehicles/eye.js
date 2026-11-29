@@ -14,7 +14,9 @@
 //   The main rotor turns about the model's origin (render/box-model.js), so the mast stands at x = 0, y = 0; 'rotor'
 //   parts are drawn last, in list order (the blade, its tips, then the hub over them). The tail rotor is trim on the
 //   fin's left side (only the main rotor spins).
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './eye.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.eye');   // (its words: eye.lines.json, U6)
 
 const L = 60, W = 16, H = 18;   // the collision box
 const w = W / 2;
@@ -75,7 +77,7 @@ def('vehicleModels', 'eye', {
 });
 
 def('vehicles', 'eye', {
-  name: 'MPD Eye', model: 'eye', class: 'heli', role: 'police', seats: 2, radio: 'off', health: 200, horn: 'none',
+  name: T('eye'), model: 'eye', class: 'heli', role: 'police', seats: 2, radio: 'off', health: 200, horn: 'none',
   palette: ['#1e2a5c', '#e8eaee'],
   handling: { mass: 2200, top: 240, accel: 160, climb: 90, yawRate: 1.4, hoverZ: 140 },
   spec: { top: 240, climb: 90 },

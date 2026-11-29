@@ -3,16 +3,21 @@
 // runs down the central avenue at z 112 (D17: clear of the tallest truck on the Loop); the Loop rings the middle at z 64, with a ramp off each corner and an
 // unfinished stub over the construction site (the Loop gap). Three bridges cross the canal; the eastern one draws up.
 // Landmarks are in landmarks.js; the neighbourhoods' looks in styles.js.
-import { def } from '../../../motor/index.js';
+import { def, lines, english } from '../../../motor/index.js';
 import { STYLES, HOODS } from './styles.js';
+import LINES from './district.lines.json' with { type: 'json' };
+const T = lines(LINES, 'district.lowtown.district');   // (its words: district.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 const EMBANKMENT = { h: 32, top: '#5a6a4a', side: '#7a7468', face: 'stone', roof: 'grass' };
 
 const NS = (at, from, to, kind = 'street', name = '', oneway) => ({ axis: 'y', at, from, to, kind, name, oneway });
 const EW = (at, from, to, kind = 'street', name = '', oneway) => ({ axis: 'x', at, from, to, kind, name, oneway });
 
-def('districts', 'lowtown', {
-  name: 'Lowtown', size: [160, 160], seed: 1999, storey: 24, career: true,
+defNamed('districts', 'lowtown', {
+  name: T('name'), size: [160, 160], seed: 1999, storey: 24, career: true,
   hoods: HOODS, styles: STYLES,
   hoodMap: [[0, 0, 79, 76, 'palm'], [80, 0, 159, 76, 'neon'], [0, 77, 79, 159, 'brick'], [80, 77, 159, 159, 'harbor']],
   water: [
@@ -36,8 +41,11 @@ def('districts', 'lowtown', {
     { id: 'loop', kind: 'road', z: 64, width: 6, lanes: 4, closed: true, path: [[32, 78], [128, 78], [128, 102], [32, 102]], pillarEvery: 4,
       ramps: [{ at: [32, 78], dir: 'W', length: 16 }, { at: [128, 78], dir: 'E', length: 14 }, { at: [32, 102], dir: 'W', length: 16 }, { at: [128, 102], dir: 'E', length: 14 }] },
     { id: 'loop-gap', kind: 'road', z: 64, width: 4, lanes: 2, path: [[29, 91], [16, 91]], pillarEvery: 4, openEnd: true },
+    // (a station's name is its identity, which the transit, the trains and the bot compare; its label, a Line, is what
+    // the game shows: scenes/lowtown.js stopLabel(city, name))
     { id: 'L', kind: 'rail', z: 112, width: 3, lanes: 2, path: [[80, 3], [80, 150]], pillarEvery: 4,
-      stations: [{ name: 'Palm', rect: [76, 12, 84, 23] }, { name: 'Neon Mile', rect: [76, 38, 84, 49] }, { name: 'Brickyard', rect: [76, 86, 84, 97] }, { name: 'Harbor', rect: [76, 136, 84, 147] }] },
+      stations: [{ name: 'Palm', label: T('station.palm'), rect: [76, 12, 84, 23] }, { name: 'Neon Mile', label: T('station.neon_mile'), rect: [76, 38, 84, 49] },
+        { name: 'Brickyard', label: T('station.brickyard'), rect: [76, 86, 84, 97] }, { name: 'Harbor', label: T('station.harbor'), rect: [76, 136, 84, 147] }] },
   ],
   walls: [
     // the embankments round the north and west edges (Loop Avenue's way on west to Ironside cut back out of it: openings)
@@ -58,12 +66,12 @@ def('districts', 'lowtown', {
   // westbound
   openings: [{ rect: [0, 74, 1, 82], surface: 'road', crossing: 'west-bridge' }, { rect: [0, 72, 1, 73], surface: 'walk', crossing: 'west-bridge' }, { rect: [0, 83, 1, 84], surface: 'walk', crossing: 'west-bridge' },
     { rect: [154, 72, 159, 84], surface: 'bridge', crossing: 'causeway', rails: [[154, 72, 159, 72], [154, 84, 159, 84]] }],
-  crossings: [{ id: 'west-bridge', label: 'The west bridge: to Ironside', to: 'ironside', via: 'east-bridge', gate: [0, 72, 1, 84], dir: 'W', arrive: [2, 80], opens: 'heist_big_withdrawal' },
-    { id: 'causeway', label: 'The Loop Causeway: to Glass Heights', to: 'glass-heights', via: 'causeway-west', gate: [154, 72, 154, 84], dir: 'E', arrive: [151, 76], opens: 'heist_blackout' }],
-  signs: [{ rect: [0, 75, 1, 81], text: 'BRIDGE CLOSED: GNOMES ON STRIKE', color: '#ff5a3a', h: 32, low: true, gate: 'west-bridge' },
+  crossings: [{ id: 'west-bridge', label: T('crossing.west_bridge'), to: 'ironside', via: 'east-bridge', gate: [0, 72, 1, 84], dir: 'W', arrive: [2, 80], opens: 'heist_big_withdrawal' },
+    { id: 'causeway', label: T('crossing.causeway'), to: 'glass-heights', via: 'causeway-west', gate: [154, 72, 154, 84], dir: 'E', arrive: [151, 76], opens: 'heist_blackout' }],
+  signs: [{ rect: [0, 75, 1, 81], text: T('sign.bridge_closed'), color: '#ff5a3a', h: 32, low: true, gate: 'west-bridge' },
     // (the Causeway's a board on posts on the sea wall's top, h its height: on the wall's face, its west, the ISO
     // camera from the south-east had seen half of it past the wall)
-    { rect: [154, 75, 154, 81], text: 'CAUSEWAY CLOSED', color: '#ffd23a', h: 12, billboard: true, gate: 'causeway' }],
+    { rect: [154, 75, 154, 81], text: T('sign.causeway_closed'), color: '#ffd23a', h: 12, billboard: true, gate: 'causeway' }],
   // Dock Road's bridge over the canal lifts for the boats (PLAN.md 9.1): its span, sidewalks and all
   drawbridges: [{ id: 'dock', rect: [124, 124, 132, 131], axis: 'y' }],
   // a loop through all four neighbourhoods on the streets, under the Loop twice (perf runs, the attract camera)

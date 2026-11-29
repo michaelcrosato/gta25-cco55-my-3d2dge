@@ -4,7 +4,9 @@
 // box): white, a navy band low down its sides under a gold pinstripe and a navy rub rail along the sheer; an open
 // cockpit behind a low tinted windscreen, two white bucket seats and a bench across the back, the Club's pennant on a
 // staff at the stern, two outboards hung on the transom.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './regatta.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.regatta');   // (its words: regatta.lines.json, U6)
 
 const L = 64, W = 20, H = 12;   // the collision box
 const l = L / 2, w = W / 2;
@@ -72,7 +74,7 @@ def('vehicleModels', 'regatta', {
 });
 
 def('vehicles', 'regatta', {
-  name: 'Regatta', model: 'regatta', class: 'boat', role: 'gang', seats: 2, radio: 'velvet', health: 110, horn: 'boat',
+  name: T('regatta'), model: 'regatta', class: 'boat', role: 'gang', seats: 2, radio: 'velvet', health: 110, horn: 'boat',
   palette: ['#f4f4f0'],
   handling: { mass: 900, top: 280, accel: 52, rolling: .03, brake: 180, rudder: 2.5, keel: 3.4 },
   spec: { t100: 2.1, top: 280 },

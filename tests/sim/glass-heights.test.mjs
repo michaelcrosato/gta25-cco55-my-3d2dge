@@ -31,7 +31,7 @@ test('the Loop Causeway: shut on a new game (the sea wall across Loop Avenue\'s 
   const { gtm } = g, C = gtm.city, X = gtm.crossings.get('causeway');
   assert.equal(g.snap().district, 'lowtown'); assert.equal(X.open, false, 'shut');
   assert.ok([74, 78, 82].every(y => C.map.cell(154, y) > 0), 'the sea wall across it'); assert.ok(['water', 'deep'].includes(C.surfaceAt(155, 78)), 'the bay beyond');
-  assert.ok(C.signs.some(s => /CAUSEWAY CLOSED/.test(s.text)), 'its notice');
+  assert.ok(C.signs.some(s => /CAUSEWAY CLOSED/.test(g.gtm.motor.str(s.text))), 'its notice');
   // (driven at, the sea wall stops the car: still Lowtown)
   seat(gtm, 'cortez', 149, 80, 0); gtm.pilot(along(gtm, 0)); until(g, 'glass-heights', 4); gtm.pilot(null);
   assert.equal(g.snap().district, 'lowtown', 'the sea wall holds'); assert.ok(gtm.crew.ped.x < 154 * T, 'short of the gate');
@@ -39,7 +39,7 @@ test('the Loop Causeway: shut on a new game (the sea wall across Loop Avenue\'s 
   gtm.career.save.missions.done.push('heist_blackout'); g.game.advance(1);
   const D = g.gtm.city, Y = g.gtm.crossings.get('causeway');
   assert.equal(Y.open, true, 'open'); assert.ok([74, 78, 82].every(y => D.map.cell(154, y) === 0 && D.surfaceAt(154, y) === 'bridge'), 'the way through');
-  assert.ok(D.map.cell(154, 85) > 0, 'the rest of the sea wall standing'); assert.equal(D.surfaceAt(159, 78), 'bridge', 'the deck out over the bay'); assert.ok(!D.signs.some(s => /CAUSEWAY CLOSED/.test(s.text)), 'the notice gone');
+  assert.ok(D.map.cell(154, 85) > 0, 'the rest of the sea wall standing'); assert.equal(D.surfaceAt(159, 78), 'bridge', 'the deck out over the bay'); assert.ok(!D.signs.some(s => /CAUSEWAY CLOSED/.test(g.gtm.motor.str(s.text))), 'the notice gone');
   assert.equal(g.gtm.crossings.get('west-bridge').open, false, 'the west bridge as it was');
   assert.equal((g.game.errors || []).length, 0, JSON.stringify(g.game.errors));
 });

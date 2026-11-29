@@ -1,0 +1,40 @@
+{
+  "lines": {
+    "mission.ih2.bonus.clean": "The Bucket above 80%",
+    "mission.ih2.bonus.time": "Under 5:00",
+    "mission.ih2.brief1": "The station's line runs on the pylons down Pylon Street.",
+    "mission.ih2.brief2": "Steal the Volt Boys' cherry picker and park it under the line.",
+    "mission.ih2.fail.gone": "the Bucket's gone",
+    "mission.ih2.obj1": "Steal the Volt Boys' Bucket from Substation 9's yard",
+    "mission.ih2.obj2": "The Substation's alarm: lose the police",
+    "mission.ih2.obj3": "Park the Bucket at Pylon Street's curb, under the line",
+    "mission.ih2.say1": "Gus. The station's line runs on the pylons down Pylon Street.",
+    "mission.ih2.say2": "Only a cherry picker reaches it. The Volt Boys keep one in the Substation's yard.",
+    "mission.ih2.say3": "Borrow it. Park it under the line.",
+    "mission.ih2.say4": "There goes the alarm. Lose them before you go near the line.",
+    "mission.ih2.say5": "She's parked under the line. Bucket reaches the wires with a foot to spare.",
+    "mission.ih2.say6": "Good. The plans, the picker. Now the big one.",
+    "mission.ih2.title": "Setup: The Lineman",
+    "mission.ih2.who.gus": "Gus",
+    "mission.ih2.who.viv": "Viv"
+  },
+  "notes": {
+    "mission.ih2.bonus.clean": "A bonus objective on the job's card and its results: park the Bucket (a cherry picker truck) with more than 80% of its health left.",
+    "mission.ih2.bonus.time": "A bonus objective on the job's card and its results: finish the job in under 5 minutes (5:00 is minutes and seconds).",
+    "mission.ih2.fail.gone": "Why the job failed (JOB BLOWN shows it in capitals): the Bucket (the Volt Boys' cherry picker truck) was destroyed or lost.",
+    "mission.ih2.obj2": "The job's objective: the Substation's alarm has called the police. Escape from them.",
+    "mission.ih2.say1": "Viv on the phone to Gus, the player here, planning the heist. The station is Ironside's power station.",
+    "mission.ih2.say3": "Viv to Gus. Borrow it: steal it (a joke).",
+    "mission.ih2.say5": "Gus to Viv, about the Bucket (a cherry picker truck, called she): its bucket reaches the power line, a foot (about 30 cm) higher than it needs.",
+    "mission.ih2.title": "The job's title, on its card, the phone and the map: a setup (a job that prepares a heist) for the heist called Blackout. A lineman is a worker who mends power lines.",
+    "mission.ih2.who.gus": "A speaker's name over the subtitles: Gus, one of the game's three protagonists (a man). He is the player in this job.",
+    "mission.ih2.who.viv": "A speaker's name over the subtitles: Viv, one of the game's three protagonists (a woman). Here she speaks on the phone to Gus, the player in this job."
+  },
+  "names": [
+    "Bucket",
+    "Gus",
+    "Pylon Street",
+    "Substation 9",
+    "Viv"
+  ]
+}

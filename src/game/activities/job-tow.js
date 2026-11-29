@@ -3,14 +3,16 @@
 // hook it, then tow it to the impound behind the MPD 5th Precinct against the clock. Level 1 is two cars at an easy
 // pace, level 2 three, quicker, level 3 four, tight. Started on foot (a deep link, a retry after the truck went down),
 // Hook & Line lends a Hookline at the nearest lane. Proves: the tow in a job, a car taken in by the job when it's in.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './job-tow.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.tow');   // (its words: job-tow.lines.json, U6)
 
-const BOSS = { name: 'Hook & Line Towing', color: '#ffa03a' };
+const BOSS = { name: T('boss'), color: '#ffa03a' };
 // where the tickets are written: points of interest with a curb close by
 const TICKETS = [
-  ['palm-park', 'Palm Park'], ['greasy-spoke', 'the Greasy Spoke'], ['gnomes-hq', 'Gutterball Lanes'], ['threads', 'Threads'],
-  ['hotel-marquee', 'the Hotel Marquee'], ['pixel-palace', 'the Pixel Palace'], ['bank-door', 'the First Lowtown Bank'],
-  ['kwik-lux-neon', 'the Neon Mile Kwik-Lux'], ['spray-pray', 'Spray & Pray'], ['car-wash', 'the Palm Car Wash'], ['kwik-lux-palm', 'the Kwik-Lux on Lantern Lane'],
+  ['palm-park', T('place.palm_park')], ['greasy-spoke', T('place.greasy_spoke')], ['gnomes-hq', T('place.gnomes_hq')], ['threads', T('place.threads')],
+  ['hotel-marquee', T('place.hotel_marquee')], ['pixel-palace', T('place.pixel_palace')], ['bank-door', T('place.bank_door')],
+  ['kwik-lux-neon', T('place.kwik_lux_neon')], ['spray-pray', T('place.spray_pray')], ['car-wash', T('place.car_wash')], ['kwik-lux-palm', T('place.kwik_lux_palm')],
 ].map(([id, name]) => ({ id, name }));
 const CARS = ['cortez', 'zephyr', 'saint'];
 const MAX = 4;   // (level 3's cars; level n tows n + 1)
@@ -68,30 +70,30 @@ const ticketStage = k => ({
     const id = ticketFor(m, k), c0 = m.one('car' + k), at = c0 && !c0.wrecked ? { x: c0.x, y: c0.y, heading: c0.heading } : m.lane(spot(m, id));
     ride(m, at);
     if (!m.one('car' + k)) { const q = m.lane(spot(m, id)); m.clearSpot([q.x, q.y], 110); m.ensure.vehicle('car' + k, CARS[k % CARS.length], q, { heading: q.heading }); }   // (abandoned in the traffic lane, square to it: the truck pulls up ahead in that lane and backs straight on)
-    m.failIf(mm => !inTruck(mm) && !mm.one('ride'), 'the Hookline\'s a wreck');
-    m.failIf(mm => { if (mm.data['in' + k]) return false; const c = mm.one('car' + k); return !c || c.wrecked; }, 'the car\'s a wreck: no fee for scrap');   // (in: impounded, gone from the street)
+    m.failIf(mm => !inTruck(mm) && !mm.one('ride'), T('fail.wreck'));
+    m.failIf(mm => { if (mm.data['in' + k]) return false; const c = mm.one('car' + k); return !c || c.wrecked; }, T('fail.scrap'));   // (in: impounded, gone from the street)
   },
   *run(m) {
     if (k >= count(m) || m.data['in' + k]) return;
     const t = TICKETS.find(q => q.id === m.data.tickets[k]), n = count(m), I = spot(m, IMPOUND), tag = 'car' + k;   // (the impound's gate: the lane outside the precinct)
-    const c = m.one(tag), at = c ? [c.x, c.y] : spot(m, t.id), T = m.timer(clock(m, at) + clock(m, I, c || { x: at[0], y: at[1], heading: 0 }), { label: 'TICKET', reason: 'the owner got there first' });   // (to the car, then the car to the impound)
-    m.objective(`Ticket ${k + 1} of ${n}: ${t.name}: hook it and tow it to the impound`, { hint: { kind: 'deliver', what: tag, to: I, tow: 'ride' } });
+    const c = m.one(tag), at = c ? [c.x, c.y] : spot(m, t.id), tm = m.timer(clock(m, at) + clock(m, I, c || { x: at[0], y: at[1], heading: 0 }), { label: T('clock'), reason: T('fail.late') });   // (to the car, then the car to the impound)
+    m.objective(T('obj.ticket', { k: String(k + 1), n: String(n), place: t.name }), { hint: { kind: 'deliver', what: tag, to: I, tow: 'ride' } });
     m.marker(I, { color: '#ffa03a', r: 28 });
     yield Object.assign(m.waitUntil(mm => { const c = mm.one(tag); return !!c && !!c.towedBy && Math.hypot(c.x - I[0], c.y - I[1]) < IN; }), { nav: mm => { const c = mm.one(tag); return c && !c.towedBy ? c : I; } });
-    m.data.spare = Math.min(m.data.spare ?? 1e9, T.left); T.stop();
+    m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();
     m.data['in' + k] = true; m.remove(m.one(tag));   // (the impound takes it, off the hook)
-    if (k < n - 1) yield m.say([['Impounded. Another ticket on the screen.', 'Nice hook. There\'s more.', 'That one\'s ours now. Next.'][k % 3]], BOSS);
-    else yield m.say(['That\'s the book cleared. Hook & Line pays on the dot.'], BOSS);
+    if (k < n - 1) yield m.say([[T('say.next.1'), T('say.next.2'), T('say.next.3')][k % 3]], BOSS);
+    else yield m.say([T('say.done')], BOSS);
   },
 });
 
 defActivity('job_tow', {
-  title: 'Tow Truck', kind: 'job', levels: 3, start: { vehicle: ['hookline'] },
-  brief: ['Hook & Line Towing: cars where they shouldn\'t be, to the impound.', 'More tickets and less time, level by level.'],
+  title: T('title'), kind: 'job', levels: 3, start: { vehicle: ['hookline'] },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: level => ({ cash: [0, 550, 1100, 1800][level] || 550 }),
-  bonus: [{ id: 'spare', text: 'Every tow with 15 s to spare', check: m => (m.data.spare ?? 0) >= 15 }],
+  bonus: [{ id: 'spare', text: T('bonus.spare'), check: m => (m.data.spare ?? 0) >= 15 }],
   stages: [
-    { id: 'shift', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([`Hook & Line. ${count(m)} tickets in the book.`, 'Back the hook up to a bumper, then haul it in.'], BOSS); } },
+    { id: 'shift', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([T('say.book', { count: count(m) }), T('say.how')], BOSS); } },
     ...Array.from({ length: MAX }, (_, k) => ticketStage(k)),
   ],
 });

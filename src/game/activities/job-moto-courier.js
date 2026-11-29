@@ -4,15 +4,17 @@
 // tight. Ride up to each drop's marker and slow down to hand the parcel over. Started on foot (a deep link, or a retry
 // after the bike went down), Lowtown Express lends a Sparrow at the nearest lane. Proves: a repeatable job by level,
 // timers, bikes.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './job-moto-courier.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.moto_courier');   // (its words: job-moto-courier.lines.json, U6)
 
-const BOSS = { name: 'Lowtown Express', color: '#ffb03a' };
+const BOSS = { name: T('boss'), color: '#ffb03a' };
 // the drops: points of interest with a lane close by (the marker goes on that lane, outside the door)
 const DROPS = [
-  ['palm-park', 'Palm Park'], ['safehouse', 'St. Christopher\'s Chapel'], ['greasy-spoke', 'the Greasy Spoke'], ['gnomes-hq', 'Gutterball Lanes'],
-  ['threads', 'Threads'], ['kwik-lux-palm', 'the Kwik-Lux on Lantern Lane'], ['hotel-marquee', 'the Hotel Marquee'], ['lead-farm', 'Lead Farm'],
-  ['pixel-palace', 'the Pixel Palace'], ['bank-door', 'the First Lowtown Bank'], ['precinct', 'the 5th Precinct'], ['kwik-lux-neon', 'the Neon Mile Kwik-Lux'],
-  ['container-ramp', 'the container yard'], ['spray-pray', 'Spray & Pray'], ['car-wash', 'the Palm Car Wash'], ['kwik-lux-harbor', 'the Harbor Kwik-Lux'],
+  ['palm-park', T('place.palm_park')], ['safehouse', T('place.safehouse')], ['greasy-spoke', T('place.greasy_spoke')], ['gnomes-hq', T('place.gnomes_hq')],
+  ['threads', T('place.threads')], ['kwik-lux-palm', T('place.kwik_lux_palm')], ['hotel-marquee', T('place.hotel_marquee')], ['lead-farm', T('place.lead_farm')],
+  ['pixel-palace', T('place.pixel_palace')], ['bank-door', T('place.bank_door')], ['precinct', T('place.precinct')], ['kwik-lux-neon', T('place.kwik_lux_neon')],
+  ['container-ramp', T('place.container_ramp')], ['spray-pray', T('place.spray_pray')], ['car-wash', T('place.car_wash')], ['kwik-lux-harbor', T('place.kwik_lux_harbor')],
 ].map(([id, name]) => ({ id, name }));
 const MAX = 5;   // (level 3's drops; level n rides n + 2)
 const count = m => Math.min(MAX, 2 + m.level);
@@ -78,26 +80,26 @@ const dropStage = k => ({
     if (k >= count(m)) return;   // (past the level's drops: nothing to do)
     neutral(m); ride(m);
     dropFor(m, k);
-    m.failIf(mm => !onBike(mm) && !mm.one('ride'), 'the bike\'s a wreck');
+    m.failIf(mm => !onBike(mm) && !mm.one('ride'), T('fail.wreck'));
   },
   *run(m) {
     if (k >= count(m)) return;
     const d = DROPS.find(q => q.id === m.data.drops[k]), at = spot(m, d.id), n = count(m);
-    const T = m.timer(clock(m, at), { label: 'DROP' });
-    yield drop(m, at, `Parcel ${k + 1} of ${n}: ${d.name}`);
-    m.data.spare = Math.min(m.data.spare ?? 1e9, T.left); T.stop();
-    if (k < n - 1) yield m.say([['Signed for. Next one\'s on the screen.', 'Delivered. Keep it moving.', 'Got it. Don\'t stop now.', 'Sweet. One more after this.'][k % 4]], BOSS);
-    else yield m.say(['That\'s the lot. Lowtown Express thanks you.'], BOSS);
+    const tm = m.timer(clock(m, at), { label: T('clock') });
+    yield drop(m, at, T('obj.parcel', { k: String(k + 1), n: String(n), place: d.name }));
+    m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();
+    if (k < n - 1) yield m.say([[T('say.next.1'), T('say.next.2'), T('say.next.3'), T('say.next.4')][k % 4]], BOSS);
+    else yield m.say([T('say.done')], BOSS);
   },
 });
 
 defActivity('job_moto_courier', {
-  title: 'Moto Courier', kind: 'job', levels: 3, start: { vehicle: ['bike'] },
-  brief: ['Lowtown Express: parcels across town on two wheels.', 'Each drop has its clock. More drops and less time, level by level.'],
+  title: T('title'), kind: 'job', levels: 3, start: { vehicle: ['bike'] },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: level => ({ cash: [0, 450, 900, 1500][level] || 450 }),
-  bonus: [{ id: 'spare', text: 'Every drop with 10 s to spare', check: m => (m.data.spare ?? 0) >= 10 }],
+  bonus: [{ id: 'spare', text: T('bonus.spare'), check: m => (m.data.spare ?? 0) >= 10 }],
   stages: [
-    { id: 'call', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([`Lowtown Express. ${count(m)} parcels in your box.`, 'The clock starts when you see the address. Go.'], BOSS); } },
+    { id: 'call', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([T('say.box', { count: count(m) }), T('say.go')], BOSS); } },
     ...Array.from({ length: MAX }, (_, k) => dropStage(k)),
   ],
 });

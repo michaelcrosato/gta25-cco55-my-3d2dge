@@ -1,0 +1,53 @@
+{
+  "lines": {
+    "mission.s3.brief1": "The Drag Mass: twice round the Loop against three of the Saints' best.",
+    "mission.s3.brief2": "Fender's own Zephyr GT. Cross the line first.",
+    "mission.s3.fail1": "a jump start: no blessing",
+    "mission.s3.fail2": "second: the Mass goes to the faithful",
+    "mission.s3.fail3": "off the pace",
+    "mission.s3.lost": "Fender's Zephyr is gone",
+    "mission.s3.name": "Father Fender",
+    "mission.s3.say1": "My son. Tonight I say the Drag Mass.",
+    "mission.s3.say10": "Lead Farm will sell you a Zap-O-Matic now. Tell them Fender sent you.",
+    "mission.s3.say2": "Three of my faithful against my own Zephyr GT, twice round the Loop.",
+    "mission.s3.say3": "You drive it. Seawall Drive, above the ramp.",
+    "mission.s3.say4": "Bless these wheels, and the fools who drive them.",
+    "mission.s3.say5": "Three...",
+    "mission.s3.say6": "Two...",
+    "mission.s3.say7": "One...",
+    "mission.s3.say8": "GO!",
+    "mission.s3.say9": "First across the line! The Lord drives a Zephyr.",
+    "mission.s3.text1": "Under 1:30 on the Loop",
+    "mission.s3.text2": "The Zephyr above 75%",
+    "mission.s3.text3": "Take Fender's Zephyr GT on the grid, Seawall Drive",
+    "mission.s3.text4": "The Drag Mass: up the ramp, twice round the Loop, the line under the L. First across it",
+    "mission.s3.title": "Drag Mass"
+  },
+  "notes": {
+    "mission.s3.fail1": "Why the job failed: shown in capitals under JOB BLOWN. The player moved before the start.",
+    "mission.s3.fail2": "Why the job failed: shown in capitals under JOB BLOWN. The player came second.",
+    "mission.s3.fail3": "Why the job failed: shown in capitals under JOB BLOWN. The player came third or last.",
+    "mission.s3.lost": "Why the job failed: shown in capitals under JOB BLOWN. The car is gone.",
+    "mission.s3.name": "The speaker over his lines: Father Fender, a priest who runs the Chrome Saints (a gang). He speaks to the player (any of the three protagonists); \"my son\" is how he calls them.",
+    "mission.s3.say10": "Father Fender: Lead Farm is a gun shop; the Zap-O-Matic is an electric zapper it sells (it stuns).",
+    "mission.s3.say5": "Father Fender counts down to the start of the race.",
+    "mission.s3.say6": "Father Fender counts down to the start of the race.",
+    "mission.s3.say7": "Father Fender counts down to the start of the race.",
+    "mission.s3.say8": "Father Fender starts the race.",
+    "mission.s3.say9": "Father Fender: the Zephyr is a car model.",
+    "mission.s3.text1": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The race run in under a minute and a half (1:30).",
+    "mission.s3.text2": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The car above 75% of its health.",
+    "mission.s3.text4": "The objective: the Loop is a ring road on a raised deck; the L is the elevated train.",
+    "mission.s3.title": "The job's title: a street race (a drag race) held as a church service (a Mass)."
+  },
+  "names": [
+    "Father Fender",
+    "Fender",
+    "Lead Farm",
+    "Loop",
+    "Seawall Drive",
+    "Zap-O-Matic",
+    "Zephyr",
+    "Zephyr GT"
+  ]
+}

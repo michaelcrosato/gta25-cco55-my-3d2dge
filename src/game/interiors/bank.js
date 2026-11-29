@@ -7,12 +7,17 @@
 //   p  pillars                n  benches                %  the sewer's brick
 //   .  marble   ,  carpet   :  concrete (the staff's)   _  the vault's steel floor    ~  the sewer's channel
 //   D  the front doors   S  the sewer's grate   H  the hatch into the vault
-import { def } from '../../motor/index.js';
+import { def, lines, english } from '../../motor/index.js';
+import LINES from './bank.lines.json' with { type: 'json' };
+const T = lines(LINES, 'interior.bank');   // (its words: bank.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 const wall = (side, top, o = {}) => ({ side, top, face: 'plaster', roof: 'plain', ...o });
 
-def('interiors', 'bank', {
-  name: 'First Lowtown Bank',
+defNamed('interiors', 'bank', {
+  name: T('name'),
   blocks: [
     '########################################',
     '#%%%%%%%%%%%##VVVVVVVVVVV++++++++++++++#',

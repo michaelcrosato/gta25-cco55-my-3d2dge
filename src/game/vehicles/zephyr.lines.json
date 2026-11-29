@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.zephyr.zephyr": "Zephyr GT"
+  },
+  "notes": {
+    "vehicle.zephyr.zephyr": "A vehicle's name (on the HUD and in prompts). The Saints' showroom coupe: the fastest thing on four wheels in Lowtown, and it stops like it hit a wall."
+  },
+  "names": [
+    "Zephyr GT"
+  ]
+}
