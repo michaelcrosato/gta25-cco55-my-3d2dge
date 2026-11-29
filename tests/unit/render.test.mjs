@@ -46,6 +46,20 @@ test('the chunk range under an iso screen covers the screen corners\' ground, at
     assert.ok((i1 - i0 + 1) * (j1 - j0 + 1) <= 25);
   }
 });
+test('a screen whose chunks and their margin outnumber the cap keeps them all: each baked once while the view holds (a copy\'s 617x777 frame in 52in1\'s harness, S = 1: at the Loop\'s grid 56 chunks, the cap 48)', () => {
+  const { f } = make(), view = new E.View('iso', 'Isometric', 45, 30, Math.SQRT2 * .8, 1), ctx = E.mkCanvas(1, 1).getContext('2d');
+  const at = (x, y) => { const p = view.p(x, y, 0); return { view, ctx, ix: Math.round(p[0] - 309), iy: Math.round(p[1] - 389), W: 617, H: 777, bw: 619, bh: 779 }; };
+  const r = at(1280, 1280), [i0, j0, i1, j1] = f.rangeIso(r, f.size / 2), n = (i1 - i0 + 1) * (j1 - j0 + 1);
+  assert.ok(n > f.cap, `the screen and its margin: ${n} chunks, more than the cap's ${f.cap}`);
+  for (let k = 0; k < 60; k++) f.drawIso(r);
+  assert.equal(f.stats.bakes, n, `${f.stats.bakes} bakes for ${n} chunks: none dropped and baked again`);
+  const [v0, w0, v1, w1] = f.rangeIso(r, 0);
+  assert.equal(f.chunks.size, n); assert.equal(f.stats.drawn, (v1 - v0 + 1) * (w1 - w0 + 1), 'the screen\'s own chunks drawn baked');
+  // (moved on, the chunks it no longer asks for go, down to the cap)
+  const far = at(400, 400), [a0, b0, a1, b1] = f.rangeIso(far, f.size / 2);
+  for (let k = 0; k < 60; k++) f.drawIso(far);
+  assert.equal(f.chunks.size, Math.max(f.cap, (a1 - a0 + 1) * (b1 - b0 + 1)));
+});
 
 const { SpeedZoom } = await import('../../src/motor/render/speed-zoom.js');
 test('the speed zoom: 1 on foot, .8 driving, .65 fast; it comes back in only well below (hysteresis), never faster than its dwell', () => {
@@ -146,4 +160,26 @@ test('a sign\'s words are worked out once, not each frame: a Line on a board res
     drawSign(g, { proj: () => [240, 135, .3] }, { x: 0, y: 0, z: 10, text: T('kwik'), color: '#ff5ad8' }, false);   // (seen from far: a stroke its words' width)
     assert.ok(calls <= 2, `and from far: ${calls}`);
   } finally { E.t = t0; }
+});
+test('a deck\'s railing on a side turned from the camera draws nothing, and its kept image is known blank in ISO while it holds: the deck leaves it out of the queue (half of the Loop\'s railings in sight)', async () => {
+  const { Stage } = await import('../../src/motor/render/stage.js');
+  const { drawDeckRail } = await import('../../src/motor/render/city-render.js');
+  const EDGES = { n: [0, -1, [1, 0], [0, 0]], s: [0, 1, [0, 1], [1, 1]], w: [-1, 0, [0, 0], [0, 1]], e: [1, 0, [1, 1], [1, 0]] };   // (CityRenderer's, in its order)
+  const d = { thickness: 6 }, c = { cx: 40, cy: 40, z0: 64, z1: 64, axis: 'x' }, g = E.ctx2d(E.mkCanvas(64, 64));
+  const st = Object.create(Stage.prototype); Object.defineProperty(st, 'depth', { value: null }); st._kept = new WeakMap(); st.frameNo = 1;
+  const at = yaw => { const view = new E.View('iso', 'Isometric', yaw, 30, Math.SQRT2 * .8, 1); st.r = { view, ix: 0, iy: 0, w: (x, y, z = 0) => [view.ax * x + view.ay * y, view.bx * x + view.by * y + view.bz * z] }; st.isoP = null; return st._isoProj(st.r); };
+  // iso's yaw 45 looks from +x+y: the north and west sides face away; from yaw 225 the south and east do
+  for (const [yaw, away] of [[45, 'nw'], [225, 'se']]) {
+    const P = at(yaw);
+    for (const k of 'nswe') assert.equal(drawDeckRail(g, P, d, c, EDGES[k]) === false, away.includes(k), `yaw ${yaw}: the ${k} side's railing ${away.includes(k) ? 'draws nothing' : 'draws'}`);
+  }
+  const kept = k => ({ key: {}, r: 16, h: 9, d: 7, k });
+  const draw = (P, kp) => st._keptShape(g, P, st.r.view, (c.cx + .5) * 16, (c.cy + .5) * 16, 64, (g2, LP) => drawDeckRail(g2, LP, d, c, EDGES[kp.k]), kp);
+  let P = at(45); const n = kept('n'), s = kept('s');
+  assert.equal(st.keptBlank(n), false, 'never drawn: not known');
+  draw(P, n); draw(P, s);
+  assert.equal(st.keptBlank(n), true, 'the north railing\'s image: blank'); assert.equal(st.keptBlank(s), false, 'the south one\'s: drawn');
+  P = at(225);   // (the view turned: the images would be drawn again)
+  assert.equal(st.keptBlank(n), false, 'turned: not known till drawn again');
+  draw(P, n); assert.equal(st.keptBlank(n), false, 'from yaw 225 the north railing draws');
 });

@@ -530,9 +530,9 @@ export class Stage {
    *  for whoever queues many small things (deck slabs, props, signs): nothing queued off screen costs a draw */
   onScreen(x, y, z0 = 0, z1 = z0, rad = 16) {
     const d = this.depth, r = this.r; if (!r) return true;
-    if (!d) {
-      const s = r.view.scale, m = rad * s + 8, a = r.w(x, y, z0), b = r.w(x, y, z1);
-      return Math.max(a[0], b[0]) > -m && Math.min(a[0], b[0]) < r.bw + m && Math.max(a[1], b[1]) > -m && Math.min(a[1], b[1]) < r.bh + m;
+    if (!d) {   // (r.w's sums for the two points, without its arrays: a deck in sight asks it of a few thousand cells a frame)
+      const v = r.view, m = rad * v.scale + 8, sx = v.ax * x + v.ay * y - r.ix, p = v.bx * x + v.by * y, ya = p + v.bz * z0 - r.iy, yb = p + v.bz * z1 - r.iy;
+      return sx > -m && sx < r.bw + m && Math.max(ya, yb) > -m && Math.min(ya, yb) < r.bh + m;
     }
     if (d.mode7 && d.depth(x, y) > d.farClip) return false;   // (past MODE 7's far clip the buildings are gone: so is what stands on them)
     const a = d.proj(x, y, z0), b = d.proj(x, y, z1); if (!a && !b) return false; if (!a || !b) return true;
@@ -696,11 +696,27 @@ export class Stage {
     }
     (this.depth || this.side7).stats.culled = culled;
   }
-  // a kept shape: its image, redrawn when the view, its size on screen (depth views) or the frame's skew changed
+  // a kept image's tag: the view it was drawn in and the shape's own state (kp.sig: a parked car's dents, lights,
+  // doors). The view's part is put together once while the view holds, not once a shape
+  _tagOf(view, kp) {
+    const kh = this.depth ? this.depth.keyHeading : 0, s = this.depth ? 0 : view.scale, yaw = view.yawDeg | 0; let B = this._tagB;
+    if (!B || B.view !== view || B.id !== view.id || B.yaw !== yaw || B.kh !== kh || B.s !== s) B = this._tagB = { view, id: view.id, yaw, kh, s, str: view.id + ':' + yaw + ':' + kh + ':' + s + ':' };
+    return kp.sig ? B.str + kp.sig : B.str;
+  }
+  /** ISO: is the kept image of a shape (o.kept, as shape() takes it) blank, and as it would be drawn this frame? Its draw
+   *  drew nothing (returned false: a deck's railing on a side turned from the camera), and it would not be drawn again:
+   *  queued, it would add nothing to the frame, so whoever queues it can leave it out */
+  keptBlank(kp) {
+    if (this.depth || !kp) return false;
+    const K = this._kept.get(kp.key), view = this.r.view; if (!K || !K.blank) return false;
+    return K.tag === this._tagOf(view, kp) && !(Math.abs(K.k - view.scale) > K.k * .06);
+  }
+  // a kept shape: its image, redrawn when the view, its size on screen (depth views) or the frame's skew changed (blank:
+  // its draw drew nothing)
   _keptShape(g, P, view, x, y, z, draw, kp, yMax = Infinity) {
     const q = P.proj(x, y, z); if (!q) return;
     const k = q[2], key = kp.key; let K = this._kept.get(key);
-    const tag = view.id + ':' + (view.yawDeg | 0) + ':' + (this.depth ? this.depth.keyHeading : 0) + ':' + (this.depth ? 0 : view.scale) + ':' + (kp.sig || '');   // (sig: the shape's own state: a parked car's dents, lights, doors)
+    const tag = this._tagOf(view, kp);
     if (!K || K.tag !== tag || Math.abs(K.k - k) > K.k * .06 || (this.depth && this.frameNo - K.n >= 8)) {
       // the image covers what the shape can reach on screen in this view: the corners of its box round (x, y) up to its
       // height, projected (TOP-DOWN shows the whole footprint below the anchor; ISO only part of it)
@@ -711,7 +727,7 @@ export class Stage {
       if (K.cv.width < w || K.cv.height < h || K.cv.width > w * 2 || K.cv.height > h * 2) { K.cv.width = w; K.cv.height = h; }
       const kg = K.g || (K.g = K.cv.getContext('2d')); kg.setTransform(1, 0, 0, 1, 0, 0); kg.clearRect(0, 0, K.cv.width, K.cv.height); kg.imageSmoothingEnabled = false;
       const sx = q[0], sy = q[1], LP = { proj: (a, b, c = 0) => { const p = P.proj(a, b, c); return p && [p[0] - sx + ax, p[1] - sy + ay, p[2]]; }, depth3: P.depth3 ? (a, b, c) => P.depth3(a, b, c) : undefined };
-      draw(kg, LP); kg._c = null; Object.assign(K, { tag, k, n: this.frameNo, ax, ay });
+      const blank = draw(kg, LP) === false; kg._c = null; Object.assign(K, { tag, k, n: this.frameNo, ax, ay, blank });
     }
     const dx = Math.round(q[0] - K.ax), dy = Math.round(q[1] - K.ay), h = Math.min(K.cv.height, Math.ceil(yMax) - dy);   // (down to where nearer walls hide it, as a body)
     if (h >= K.cv.height) g.drawImage(K.cv, dx, dy); else if (h > 0) g.drawImage(K.cv, 0, 0, K.cv.width, h, dx, dy, K.cv.width, h);

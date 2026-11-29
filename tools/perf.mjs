@@ -7,7 +7,8 @@
 //   at GATE.base, or --base) measured in turn in each round, this build's median over M2's times M2's median on the
 //   gate's machine; the median of the rounds against D10's budgets, and the update a step scaled the same way; exit 1
 //   when one is over (test:full's perf step)
-// The viewport is 1920x1080, so the buffer is the game's 480x270 at S = 4 (res 'ps1', expand to 560x320).
+// The viewport is 1920x1080, so the buffer is the game's 480x270 at S = 4 (res 'ps1', expand to 560x320); a scenario's
+// own size where it gives one (size: [w, h]).
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -34,6 +35,11 @@ export const SCENARIOS = {
   'lowtown-tour-top': { hash: '#play', query: 'perf=1&tour=1&time=night&weather=rain&view=top', what: 'the Lowtown tour at night in the rain in TOP-DOWN' },
   'lowtown-tour-side7': { hash: '#play', query: 'perf=1&tour=1&time=night&weather=rain&view=side7', what: 'the Lowtown tour at night in the rain in SIDE-SCROLL MODE 7' },
   'pad-iso-speedzoom': { hash: '#proving/pad', query: 'perf=1&mode=auto', what: 'the vehicle pad lap with the speed zoom stepping between .8 and .65' },
+  // 52in1's heaviest moment (D58): the grid on the Loop's deck at night in ISO, the deck's cells and railings and the
+  // lamps below in view; at the gate's size, and in a copy's frame of 52in1's harness (two copies side by side at
+  // 1600x900: 617x777, the buffer at S = 1, nearly five times the pixels of 480x270)
+  'loop-lap': { hash: '#mission/moment_loop_lap/moment', query: 'perf=1', what: 'the loop-lap moment: the grid on the Loop at night in ISO' },
+  'loop-lap-hub': { hash: '#mission/moment_loop_lap/moment', query: 'perf=1', size: [617, 777], what: 'the loop-lap moment in a copy\'s frame of 52in1\'s harness (617x777)' },
 };
 // the gate in each district (EXPANSION.md X8): Ironside's and Glass Heights' tours as Lowtown's, each view
 for (const [d, name] of [['ironside', 'Ironside'], ['heights', 'Glass Heights']]) for (const [v, label] of [['', 'ISO'], ['-top', 'TOP-DOWN'], ['-side7', 'SIDE-SCROLL MODE 7']]) {
@@ -52,7 +58,7 @@ export async function measure(name, { seconds = 12, warm = 3, dist = arg('dist',
   const sc = SCENARIOS[name]; if (!sc) throw new Error('unknown scenario ' + name + ': ' + Object.keys(SCENARIOS).join(', '));
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   try {
-    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } }), errors = [];
+    const [vw, vh] = sc.size || [1920, 1080], page = await browser.newPage({ viewport: { width: vw, height: vh } }), errors = [];
     page.on('pageerror', e => errors.push(String(e)));
     await page.goto(pathToFileURL(resolve(dist)).href + '?' + sc.query + sc.hash);
     await page.waitForFunction(() => window.__gtm && window.__gtm.ready, null, { timeout: 20000 });

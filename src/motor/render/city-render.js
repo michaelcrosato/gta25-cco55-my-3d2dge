@@ -218,28 +218,43 @@ export class CityRenderer {
         const X0 = c0.cx * T, Y0 = c0.cy * T, X1 = (c1.cx + 1) * T, Y1 = (c1.cy + 1) * T, x = (X0 + X1) / 2, y = (Y0 + Y1) / 2, z = Math.max(c0.z0, c0.z1);
         const q = D.proj(x, y, z), small = !!(q && q[2] * T < DECK_SMALL), zl = Math.min(c0.z0, c0.z1) - d.thickness;
         stage.shape(x, y, z, (g, P) => drawDeckRun(g, P, d, run, map, a, small), { hides: true, kind: 'deck', extent: [X0, Y0, X1, Y1, zl, z + 8] });
-        if (d.railing !== false && !small) for (const c of run) this._rails(stage, d, c, map, a, z, zl, null, OPEN.get(c) ?? this._open(c, map));
+        if (d.railing !== false && !small) for (const c of run) this._rails(stage, d, c, a, z, zl, OPEN.get(c) ?? this._open(c, map));
       }
     }
   }
   _open(c, map) { let open = OPEN.get(c); if (open === undefined) OPEN.set(c, open = EDGES.reduce((b, e, i) => b | (map.has((c.cx + e[0]) + ',' + (c.cy + e[1])) ? 0 : 1 << i), 0)); return open; }
-  // a cell's railings along its open edges, each sorting on its own just outside its edge
-  _rails(stage, d, c, map, a, z, zl, v, open) {
-    const x = (c.cx + .5) * T, y = (c.cy + .5) * T, dz = z - zl + 1;
-    EDGES.forEach((e, i) => { if (open & 1 << i) stage.shape(x + e[0] * T * 1.1, y + e[1] * T * 1.1, z, (g, P) => drawDeckRail(g, P, d, c, e, a), { hides: true, kind: 'rail', reach: [T * .7, zl, z + 8], kept: v && { key: shared('rail:' + v + ':' + i), r: T, h: 9, d: dz } }); });
+  // a cell's railings along its open edges, each sorting on its own just outside its edge (drawn with the cell, the
+  // next cell's top cut them to teeth): the depth views' (ISO's are _isoDeck's)
+  _rails(stage, d, c, a, z, zl, open) {
+    const x = (c.cx + .5) * T, y = (c.cy + .5) * T;
+    EDGES.forEach((e, i) => { if (open & 1 << i) stage.shape(x + e[0] * T * 1.1, y + e[1] * T * 1.1, z, (g, P) => drawDeckRail(g, P, d, c, e, a), { hides: true, kind: 'rail', reach: [T * .7, zl, z + 8] }); });
   }
-  _deck(stage, { d, c, map }, fade) {
-    const x = (c.cx + .5) * T, y = (c.cy + .5) * T, z = Math.max(c.z0, c.z1);
+  _deck(stage, dc, fade) {
+    const { d, c, map } = dc, x = (c.cx + .5) * T, y = (c.cy + .5) * T, z = Math.max(c.z0, c.z1);
     const near = fade && Math.abs(fade[0] - x) < 72 && Math.abs(fade[1] - y) < 72, a = near ? .3 : 1;
-    // (far down a depth view a cell is a few pixels across: its top flat, no railings; ISO's are all near)
-    const D = stage.depth, q = D && D.proj(x, y, z), small = !!(q && q[2] * T < DECK_SMALL);
-    const open = this._open(c, map);
-    const zl = Math.min(c.z0, c.z1) - d.thickness;   // (its reach, for MODE 7's walls to hide it)
-    // (ISO: one kept image a variant: the deck (its surface), its slope, the texture's phase, its open edges and its fade)
-    const v = D ? null : `${d.surface || d.kind}:${d.thickness}:${c.z1 - c.z0}:${c.axis}:${c.cx & 3}:${c.cy & 3}:${a}`, dz = z - zl + 1;
-    stage.shape(x, y, z, (g, P) => drawDeckCell(g, P, d, c, map, a, small), { hides: true, kind: 'deck', reach: [T / 2, zl, z + 8], kept: v && { key: shared('deck:' + v + ':' + open), r: T * .75, h: 2, d: dz } });   // (the player shows through it, x-rayed)
-    // its railings sort on their own, just outside their edge: drawn with the cell, the next cell's top cut them to teeth
-    if (d.railing !== false && !small) this._rails(stage, d, c, map, a, z, zl, v, open);
+    const D = stage.depth, open = this._open(c, map), zl = Math.min(c.z0, c.z1) - d.thickness;   // (zl: its reach, for MODE 7's walls to hide it)
+    if (!D) {   // ISO: the cell's queueing made once (and once faded); a railing whose kept image is blank (its side turned
+      // from the camera: half of them) left out, where it had been queued, sorted and drawn for nothing
+      const I = (a === 1 ? dc.iso : dc.isoFaded) || this._isoDeck(dc, a, x, y, z, zl, open);
+      stage.shape(x, y, z, I.draw, I.o);
+      for (const R of I.rails) if (!stage.keptBlank(R.o.kept)) stage.shape(R.x, R.y, z, R.draw, R.o);
+      return;
+    }
+    // (far down a depth view a cell is a few pixels across: its top flat, no railings)
+    const q = D.proj(x, y, z), small = !!(q && q[2] * T < DECK_SMALL);
+    stage.shape(x, y, z, (g, P) => drawDeckCell(g, P, d, c, map, a, small), { hides: true, kind: 'deck', reach: [T / 2, zl, z + 8] });   // (the player shows through it, x-rayed)
+    if (d.railing !== false && !small) this._rails(stage, d, c, a, z, zl, open);
+  }
+  // ISO: a deck cell's queueing (its draw, its options and kept image, its railings', each sorting on its own just
+  // outside its edge), the same every frame but for its fade (a): made once for each, where its keys' words had been put
+  // together for every cell in sight every frame. One kept image a variant: the deck (its surface), its slope, the
+  // texture's phase, its open edges and its fade; a railing's, the edge's too (ISO's cells are all near: never small)
+  _isoDeck(dc, a, x, y, z, zl, open) {
+    const { d, c, map } = dc, v = `${d.surface || d.kind}:${d.thickness}:${c.z1 - c.z0}:${c.axis}:${c.cx & 3}:${c.cy & 3}:${a}`, dz = z - zl + 1, rails = [];
+    if (d.railing !== false) EDGES.forEach((e, i) => { if (open & 1 << i) rails.push({ x: x + e[0] * T * 1.1, y: y + e[1] * T * 1.1, draw: (g, P) => drawDeckRail(g, P, d, c, e, a), o: { hides: true, kind: 'rail', reach: [T * .7, zl, z + 8], kept: { key: shared('rail:' + v + ':' + i), r: T, h: 9, d: dz } } }); });
+    const I = { draw: (g, P) => drawDeckCell(g, P, d, c, map, a, false), o: { hides: true, kind: 'deck', reach: [T / 2, zl, z + 8], kept: { key: shared('deck:' + v + ':' + open), r: T * .75, h: 2, d: dz } }, rails };
+    if (a === 1) dc.iso = I; else dc.isoFaded = I;
+    return I;
   }
 }
 const WALL_IN = { s: [0, -10], n: [0, 10], e: [-10, 0], w: [10, 0] };   // (from a sign on a building's side to inside its wall)
@@ -391,14 +406,15 @@ const cross = q => (q[1][0] - q[0][0]) * (q[3][1] - q[0][1]) - (q[1][1] - q[0][1
 /** a cell's four edges: the neighbour's offset, then the edge's ends in the cell's unit square (wound so the outside
  *  face is front-facing) */
 const EDGES = [[0, -1, [1, 0], [0, 0]], [0, 1, [0, 1], [1, 1]], [-1, 0, [0, 0], [0, 1]], [1, 0, [1, 1], [1, 0]]];
-/** a deck cell's railing along one open edge (where the camera sees that side): a translucent panel, its top lit */
+/** a deck cell's railing along one open edge (where the camera sees that side): a translucent panel, its top lit.
+ *  false: nothing drawn (its side turned from the camera: Stage.keptBlank's) */
 export function drawDeckRail(g, P, d, c, e, alpha = 1) {
   const x0 = c.cx * T, y0 = c.cy * T, zAt = (x, y) => c.z0 + (c.z1 - c.z0) * (c.axis === 'x' ? (x - x0) / T : (y - y0) / T);
   const [, , ea, eb] = e, A = [x0 + ea[0] * T, y0 + ea[1] * T], B = [x0 + eb[0] * T, y0 + eb[1] * T], za = zAt(...A), zb = zAt(...B);
   const f = [P.proj(A[0], A[1], za - d.thickness), P.proj(B[0], B[1], zb - d.thickness), P.proj(B[0], B[1], zb), P.proj(A[0], A[1], za)];
-  if (!f.every(Boolean) || cross(f) >= 0) return;   // (the far side's rail hides behind the slab)
+  if (!f.every(Boolean) || cross(f) >= 0) return false;   // (the far side's rail hides behind the slab)
   const r = [P.proj(A[0], A[1], za), P.proj(B[0], B[1], zb), P.proj(B[0], B[1], zb + 7), P.proj(A[0], A[1], za + 7)];
-  if (!r.every(Boolean)) return;
+  if (!r.every(Boolean)) return false;
   if (alpha < 1) g.globalAlpha = alpha;
   quad(g, r, 'rgba(150,150,160,.85)'); const t = [P.proj(A[0], A[1], za + 6), P.proj(B[0], B[1], zb + 6), r[2], r[3]]; if (t.every(Boolean)) quad(g, t, '#c8c8d0');   // (the rail's lit top, along the slope)
   g.globalAlpha = 1; g._c = null;

@@ -23252,9 +23252,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     drawIso(r7) {
       const v = r7.view, g = r7.ctx, S11 = this.size, p = this.pad, cam = v.toGround ? v.toGround(r7.ix + r7.bw / 2, r7.iy + r7.bh / 2) : null;
       this.frame++;
-      this._trim();
       const pre = this.rangeIso(r7, S11 / 2);
       for (let j = pre[1]; j <= pre[3]; j++) for (let i = pre[0]; i <= pre[2]; i++) this.canvas(i, j);
+      this._trim();
       if (cam) this.pump(cam[0], cam[1]);
       const [i0, j0, i1, j1] = this.rangeIso(r7, 0), tag = v.ax + "," + v.bx + "," + v.ay + "," + v.by;
       this._still = tag === this._isoTag ? this._still + 1 : 0;
@@ -25850,8 +25850,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const d = this.depth, r7 = this.r;
       if (!r7) return true;
       if (!d) {
-        const s = r7.view.scale, m2 = rad * s + 8, a2 = r7.w(x, y, z05), b2 = r7.w(x, y, z1);
-        return Math.max(a2[0], b2[0]) > -m2 && Math.min(a2[0], b2[0]) < r7.bw + m2 && Math.max(a2[1], b2[1]) > -m2 && Math.min(a2[1], b2[1]) < r7.bh + m2;
+        const v = r7.view, m2 = rad * v.scale + 8, sx = v.ax * x + v.ay * y - r7.ix, p = v.bx * x + v.by * y, ya = p + v.bz * z05 - r7.iy, yb = p + v.bz * z1 - r7.iy;
+        return sx > -m2 && sx < r7.bw + m2 && Math.max(ya, yb) > -m2 && Math.min(ya, yb) < r7.bh + m2;
       }
       if (d.mode7 && d.depth(x, y) > d.farClip) return false;
       const a = d.proj(x, y, z05), b = d.proj(x, y, z1);
@@ -26114,13 +26114,31 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }
       (this.depth || this.side7).stats.culled = culled;
     }
-    // a kept shape: its image, redrawn when the view, its size on screen (depth views) or the frame's skew changed
+    // a kept image's tag: the view it was drawn in and the shape's own state (kp.sig: a parked car's dents, lights,
+    // doors). The view's part is put together once while the view holds, not once a shape
+    _tagOf(view, kp) {
+      const kh = this.depth ? this.depth.keyHeading : 0, s = this.depth ? 0 : view.scale, yaw = view.yawDeg | 0;
+      let B2 = this._tagB;
+      if (!B2 || B2.view !== view || B2.id !== view.id || B2.yaw !== yaw || B2.kh !== kh || B2.s !== s) B2 = this._tagB = { view, id: view.id, yaw, kh, s, str: view.id + ":" + yaw + ":" + kh + ":" + s + ":" };
+      return kp.sig ? B2.str + kp.sig : B2.str;
+    }
+    /** ISO: is the kept image of a shape (o.kept, as shape() takes it) blank, and as it would be drawn this frame? Its draw
+     *  drew nothing (returned false: a deck's railing on a side turned from the camera), and it would not be drawn again:
+     *  queued, it would add nothing to the frame, so whoever queues it can leave it out */
+    keptBlank(kp) {
+      if (this.depth || !kp) return false;
+      const K2 = this._kept.get(kp.key), view = this.r.view;
+      if (!K2 || !K2.blank) return false;
+      return K2.tag === this._tagOf(view, kp) && !(Math.abs(K2.k - view.scale) > K2.k * 0.06);
+    }
+    // a kept shape: its image, redrawn when the view, its size on screen (depth views) or the frame's skew changed (blank:
+    // its draw drew nothing)
     _keptShape(g, P25, view, x, y, z, draw, kp, yMax = Infinity) {
       const q = P25.proj(x, y, z);
       if (!q) return;
       const k = q[2], key = kp.key;
       let K2 = this._kept.get(key);
-      const tag = view.id + ":" + (view.yawDeg | 0) + ":" + (this.depth ? this.depth.keyHeading : 0) + ":" + (this.depth ? 0 : view.scale) + ":" + (kp.sig || "");
+      const tag = this._tagOf(view, kp);
       if (!K2 || K2.tag !== tag || Math.abs(K2.k - k) > K2.k * 0.06 || this.depth && this.frameNo - K2.n >= 8) {
         let bx0 = q[0], by0 = q[1], bx1 = q[0], by1 = q[1];
         for (let i = 0; i < 8; i++) {
@@ -26149,9 +26167,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const p = P25.proj(a, b, c);
           return p && [p[0] - sx + ax, p[1] - sy + ay, p[2]];
         }, depth3: P25.depth3 ? (a, b, c) => P25.depth3(a, b, c) : void 0 };
-        draw(kg, LP);
+        const blank = draw(kg, LP) === false;
         kg._c = null;
-        Object.assign(K2, { tag, k, n: this.frameNo, ax, ay });
+        Object.assign(K2, { tag, k, n: this.frameNo, ax, ay, blank });
       }
       const dx = Math.round(q[0] - K2.ax), dy = Math.round(q[1] - K2.ay), h = Math.min(K2.cv.height, Math.ceil(yMax) - dy);
       if (h >= K2.cv.height) g.drawImage(K2.cv, dx, dy);
@@ -34135,7 +34153,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const X0 = c0.cx * T10, Y0 = c0.cy * T10, X1 = (c1.cx + 1) * T10, Y1 = (c1.cy + 1) * T10, x = (X0 + X1) / 2, y = (Y0 + Y1) / 2, z = Math.max(c0.z0, c0.z1);
           const q = D3.proj(x, y, z), small = !!(q && q[2] * T10 < DECK_SMALL), zl = Math.min(c0.z0, c0.z1) - d.thickness;
           stage2.shape(x, y, z, (g, P25) => drawDeckRun(g, P25, d, run4, map, a, small), { hides: true, kind: "deck", extent: [X0, Y0, X1, Y1, zl, z + 8] });
-          if (d.railing !== false && !small) for (const c of run4) this._rails(stage2, d, c, map, a, z, zl, null, OPEN2.get(c) ?? this._open(c, map));
+          if (d.railing !== false && !small) for (const c of run4) this._rails(stage2, d, c, a, z, zl, OPEN2.get(c) ?? this._open(c, map));
         }
       }
     }
@@ -34144,22 +34162,41 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (open === void 0) OPEN2.set(c, open = EDGES.reduce((b, e, i) => b | (map.has(c.cx + e[0] + "," + (c.cy + e[1])) ? 0 : 1 << i), 0));
       return open;
     }
-    // a cell's railings along its open edges, each sorting on its own just outside its edge
-    _rails(stage2, d, c, map, a, z, zl, v, open) {
-      const x = (c.cx + 0.5) * T10, y = (c.cy + 0.5) * T10, dz2 = z - zl + 1;
+    // a cell's railings along its open edges, each sorting on its own just outside its edge (drawn with the cell, the
+    // next cell's top cut them to teeth): the depth views' (ISO's are _isoDeck's)
+    _rails(stage2, d, c, a, z, zl, open) {
+      const x = (c.cx + 0.5) * T10, y = (c.cy + 0.5) * T10;
       EDGES.forEach((e, i) => {
-        if (open & 1 << i) stage2.shape(x + e[0] * T10 * 1.1, y + e[1] * T10 * 1.1, z, (g, P25) => drawDeckRail(g, P25, d, c, e, a), { hides: true, kind: "rail", reach: [T10 * 0.7, zl, z + 8], kept: v && { key: shared("rail:" + v + ":" + i), r: T10, h: 9, d: dz2 } });
+        if (open & 1 << i) stage2.shape(x + e[0] * T10 * 1.1, y + e[1] * T10 * 1.1, z, (g, P25) => drawDeckRail(g, P25, d, c, e, a), { hides: true, kind: "rail", reach: [T10 * 0.7, zl, z + 8] });
       });
     }
-    _deck(stage2, { d, c, map }, fade) {
-      const x = (c.cx + 0.5) * T10, y = (c.cy + 0.5) * T10, z = Math.max(c.z0, c.z1);
+    _deck(stage2, dc, fade) {
+      const { d, c, map } = dc, x = (c.cx + 0.5) * T10, y = (c.cy + 0.5) * T10, z = Math.max(c.z0, c.z1);
       const near4 = fade && Math.abs(fade[0] - x) < 72 && Math.abs(fade[1] - y) < 72, a = near4 ? 0.3 : 1;
-      const D3 = stage2.depth, q = D3 && D3.proj(x, y, z), small = !!(q && q[2] * T10 < DECK_SMALL);
-      const open = this._open(c, map);
-      const zl = Math.min(c.z0, c.z1) - d.thickness;
-      const v = D3 ? null : `${d.surface || d.kind}:${d.thickness}:${c.z1 - c.z0}:${c.axis}:${c.cx & 3}:${c.cy & 3}:${a}`, dz2 = z - zl + 1;
-      stage2.shape(x, y, z, (g, P25) => drawDeckCell(g, P25, d, c, map, a, small), { hides: true, kind: "deck", reach: [T10 / 2, zl, z + 8], kept: v && { key: shared("deck:" + v + ":" + open), r: T10 * 0.75, h: 2, d: dz2 } });
-      if (d.railing !== false && !small) this._rails(stage2, d, c, map, a, z, zl, v, open);
+      const D3 = stage2.depth, open = this._open(c, map), zl = Math.min(c.z0, c.z1) - d.thickness;
+      if (!D3) {
+        const I = (a === 1 ? dc.iso : dc.isoFaded) || this._isoDeck(dc, a, x, y, z, zl, open);
+        stage2.shape(x, y, z, I.draw, I.o);
+        for (const R9 of I.rails) if (!stage2.keptBlank(R9.o.kept)) stage2.shape(R9.x, R9.y, z, R9.draw, R9.o);
+        return;
+      }
+      const q = D3.proj(x, y, z), small = !!(q && q[2] * T10 < DECK_SMALL);
+      stage2.shape(x, y, z, (g, P25) => drawDeckCell(g, P25, d, c, map, a, small), { hides: true, kind: "deck", reach: [T10 / 2, zl, z + 8] });
+      if (d.railing !== false && !small) this._rails(stage2, d, c, a, z, zl, open);
+    }
+    // ISO: a deck cell's queueing (its draw, its options and kept image, its railings', each sorting on its own just
+    // outside its edge), the same every frame but for its fade (a): made once for each, where its keys' words had been put
+    // together for every cell in sight every frame. One kept image a variant: the deck (its surface), its slope, the
+    // texture's phase, its open edges and its fade; a railing's, the edge's too (ISO's cells are all near: never small)
+    _isoDeck(dc, a, x, y, z, zl, open) {
+      const { d, c, map } = dc, v = `${d.surface || d.kind}:${d.thickness}:${c.z1 - c.z0}:${c.axis}:${c.cx & 3}:${c.cy & 3}:${a}`, dz2 = z - zl + 1, rails = [];
+      if (d.railing !== false) EDGES.forEach((e, i) => {
+        if (open & 1 << i) rails.push({ x: x + e[0] * T10 * 1.1, y: y + e[1] * T10 * 1.1, draw: (g, P25) => drawDeckRail(g, P25, d, c, e, a), o: { hides: true, kind: "rail", reach: [T10 * 0.7, zl, z + 8], kept: { key: shared("rail:" + v + ":" + i), r: T10, h: 9, d: dz2 } } });
+      });
+      const I = { draw: (g, P25) => drawDeckCell(g, P25, d, c, map, a, false), o: { hides: true, kind: "deck", reach: [T10 / 2, zl, z + 8], kept: { key: shared("deck:" + v + ":" + open), r: T10 * 0.75, h: 2, d: dz2 } }, rails };
+      if (a === 1) dc.iso = I;
+      else dc.isoFaded = I;
+      return I;
     }
   };
   var WALL_IN = { s: [0, -10], n: [0, 10], e: [-10, 0], w: [10, 0] };
@@ -34377,9 +34414,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const x0 = c.cx * T10, y0 = c.cy * T10, zAt = (x, y) => c.z0 + (c.z1 - c.z0) * (c.axis === "x" ? (x - x0) / T10 : (y - y0) / T10);
     const [, , ea, eb] = e, A = [x0 + ea[0] * T10, y0 + ea[1] * T10], B2 = [x0 + eb[0] * T10, y0 + eb[1] * T10], za = zAt(...A), zb5 = zAt(...B2);
     const f = [P25.proj(A[0], A[1], za - d.thickness), P25.proj(B2[0], B2[1], zb5 - d.thickness), P25.proj(B2[0], B2[1], zb5), P25.proj(A[0], A[1], za)];
-    if (!f.every(Boolean) || cross(f) >= 0) return;
+    if (!f.every(Boolean) || cross(f) >= 0) return false;
     const r7 = [P25.proj(A[0], A[1], za), P25.proj(B2[0], B2[1], zb5), P25.proj(B2[0], B2[1], zb5 + 7), P25.proj(A[0], A[1], za + 7)];
-    if (!r7.every(Boolean)) return;
+    if (!r7.every(Boolean)) return false;
     if (alpha < 1) g.globalAlpha = alpha;
     quad(g, r7, "rgba(150,150,160,.85)");
     const t = [P25.proj(A[0], A[1], za + 6), P25.proj(B2[0], B2[1], zb5 + 6), r7[2], r7[3]];
