@@ -50,11 +50,11 @@ test('the Heights Regatta clears its course of what was left standing on it, and
 // ground does, so a door more than a stride off the edge is out of everyone's reach. The marina's two Splashes, moored
 // mid-gap between their piers with both doors 12 u out over the water, had been boarded by nobody but a bot that hopped
 // (airborne past the edge, within reach): the campaign's Heights Regatta found no boat it could get into, three tries.
-test('Glass Heights\' boats at their moorings are boarded from the pier beside them: a player\'s △ at the edge, and the AutoPlayer', async () => {
+test('Glass Heights\' boats and its seaplane at their moorings are boarded from the pier beside them: a player\'s △ at the edge, and the AutoPlayer', async () => {
   const g = await loadGame({ hash: '#play', query: Q }); g.game.advance(.5);
   const { game, gtm } = g, M = gtm.motor, F = gtm.fleet, C = gtm.city, p = gtm.crew.ped, idle = M.makeIntent(), roads = M.roadsOf(C);
-  const boats = F.vehicles.filter(v => v.cls === 'boat');
-  assert.deepEqual(Array.from(boats, v => v.def.id).sort(), ['regatta', 'splash', 'splash']);
+  const boats = F.vehicles.filter(v => v.cls === 'boat' || !!(v.def.handling && v.def.handling.water));   // (the boats, and the Gull: a seaplane moored at the Club's pier)
+  assert.deepEqual(Array.from(boats, v => v.def.id).sort(), ['gull', 'regatta', 'splash', 'splash']);
   const doorAt = (v, d) => { const c = Math.cos(v.heading), s = Math.sin(v.heading); return [v.x + d.x * c - d.y * s, v.y + d.x * s + d.y * c]; };
   const ground = (x, y) => { let best = null, bd = 1e9; const cx = Math.floor(x / T), cy = Math.floor(y / T);   // (the walkable cell's middle nearest a point)
     for (let j = cy - 4; j <= cy + 4; j++) for (let i = cx - 4; i <= cx + 4; i++) { if (!C.walkable(i, j)) continue; const q = [(i + .5) * T, (j + .5) * T], d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } }
