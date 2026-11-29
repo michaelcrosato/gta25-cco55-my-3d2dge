@@ -701,7 +701,7 @@ A translation is kept when:
   order, and `{count}` left out only where step 3 allows it;
 - each line with plural forms has the forms its language needs.
 
-These are flagged for a look, not rejected:
+These are noted, not rejected, and nobody reviews them:
 
 - **Missing lines:** the game shows the original for them, and the step fills
   them in when it can.
@@ -711,15 +711,8 @@ These are flagged for a look, not rejected:
 - **Length:** a line wider than its `max`, or much longer or shorter than the
   original.
 
-For the languages *Choosing a model* names, one more check comes before the
-entry goes in:
-
-- **Back-translation:** another model puts a few of the lines, the longer ones,
-  back into English. When their meaning doesn't come back, the language stays
-  out of the block, and players see the original rather than lines they can't
-  follow. A reader that doesn't know the language well gets this wrong too, so
-  a line that comes back wrong is read again by a stronger model before the
-  language is dropped.
+A translation is made once. Its quality is not reviewed: nothing is read
+back into English, and nothing is translated again because it reads poorly.
 
 lib/hub will get a script that runs these checks.
 
@@ -850,8 +843,7 @@ play in the language they grew up with.
   behind them less reliably than Spanish or French: Swahili, Hausa, Amharic and
   Yoruba, and in the third set Igbo, Oromo, Somali, Shona, Chichewa,
   Kinyarwanda, Kirundi, Malagasy, Akan, Fula, Haitian Creole, Quechua and
-  Guarani. For those, choose a model that does them well and check its work
-  more closely (*Checks*, back-translation). In 52in1's first trial, in
+  Guarani. For those, choose a model that does them well. In 52in1's first trial, in
   November 2026, Claude Sonnet 5.5 at medium effort garbled Akan, Fula and
   Guarani, while GPT-6.2 Sol at max effort kept their meaning in Akan and
   Guarani and came close in Fula; both did well in the others.

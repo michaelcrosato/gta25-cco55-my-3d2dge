@@ -2399,6 +2399,9 @@ and where it landed.
 - **Proved** by `tools/vendor-check.mjs` (a byte added to a vendored hub file fails it; the file restored passes) and
   the vendored checker run from its new place on today's build: the same 10 ✗ and 3 ! as `PLAN-52IN1.md` 1.3.
 - **Answered:** the plan's call. **Landed in:** U0.
+- **Amended** 2026-11-29 (D60): the hub re-vendored as of michaelcrosato/52in1 `40dc02b` (2026-11-29), where only
+  `languages.md` had moved; the versions are the same: AI Hub Session Protocol v1 with client **1.4.0**, AI Hub
+  Catalogue v1, AI Hub Languages v1.
 
 ## D54 · 2026-11-28 · U1: the engine at v0.108.11; five patches carried, two retired for upstream's own, one new
 - **Asked:** `PLAN-52IN1.md` U1: vendor the newest my-3D2dge (v0.108.11 at `d033d37`, D53), re-apply or retire the
@@ -2602,3 +2605,69 @@ and where it landed.
   - **English stays as it was:** the English ledger (`tests/e2e/en-ledger.mjs`: every word the UI audit's pad walk draws,
     with its width and scale) and the hash ledger (`tests/sim/hash-ledger.test.mjs`) are held through every step.
 - **Answered:** the plan's calls, and the design's open questions as above. **Landed in:** U6.
+
+## D60 · 2026-11-29 · The hub's pages re-read: 52in1 at `40dc02b`, where one page moved (Languages v1's *Checks*)
+- **Asked:** the goal (a page that has moved past the plan wins, logged here; D52, D53): 52in1's `lib/hub/` read again
+  against U0's copy (`37e2d82`) and vendored again; for each change, what it asks of a game and whether the game does
+  it; what is small and safe done here, the rest listed.
+- **Found** (michaelcrosato/52in1 `40dc02bf48f89004b900b96532e83e0b37d87521`, its `main` on 2026-11-29; four commits
+  touch `lib/hub/` since `37e2d82`: `2822a33`, `b398cf1`, `d7f2e12`, `8ceb5a9`):
+  - **Unchanged, byte for byte:** the client `session.js` (1.4.0), `harness.html`, `bridge.js`, `round.js`,
+    `catalogue-check.mjs`, `README.md` (AI Hub Session Protocol v1), `catalogue.md` (AI Hub Catalogue v1) and the
+    LICENSE keep their sha256. No protocol's version moved.
+  - **`languages.md` (AI Hub Languages v1), *Checks* and *Choosing a model*** (`8ceb5a9`: the hub's call of 2026-11-29,
+    a translation is made once and never reviewed): the back-translation is gone (a few of a language's longer lines
+    put back into English, and the language kept out of the block when their meaning did not come back), and so is the
+    advice to check a weaker language's work more closely; the notes on missing lines, names, writing system and
+    length are now "noted, not rejected, and nobody reviews them". What a translation must be to be kept (valid JSON,
+    the original's ids, its tags exactly, the plural forms its language needs) is unchanged, and so is *Building*, the
+    part a game follows.
+  - **A new page, `retrofit-catalogue.md`** (`2822a33`, its check step changed by `d7f2e12`): what 52in1's
+    `scripts/retrofit.mjs run --catalogue` asks of the model that brings an older game on the wall up to Catalogue v1
+    and Languages v1's *Building*. It asks nothing the three pages don't (the head; nothing from other sites, the
+    game's own connections among them; every word a line in `game-lines`, shown through `t()`; the test languages,
+    the translations read, `<html lang>`, a Language menu), and names two checks of 52in1's own, outside `lib/hub/`:
+    `retrofit.mjs check --catalogue` (`checkCatalogue` in `scripts/lib/retrofit.mjs`: the checker's ✗, every
+    non-`dev.` line's id in the code, and the code around `t()` found by its words) and `hub-check --lines` (the game
+    at `?lang=en-XA`, 1280 × 800: every string drawn by a canvas's `fillText` or `strokeText` and the page's text, on
+    the first screen, after Enter and Space and after Escape, failed where it is plain English).
+- **Decided:**
+  - **Vendored again at `40dc02b`** by `tools/hub-sync.mjs --expect`, its default `SHA` moved with it: `VERSION.json`'s
+    commit and date and `languages.md`'s hash are the only changes. D53's versions line is amended, not rewritten.
+  - **`retrofit-catalogue.md` is not vendored,** as U0 left `retrofit.md`, `retrofit-moments.md`,
+    `retrofit-settings.md`, `companion.js` and `examples/` (all in `lib/hub/` at `37e2d82` already): it is 52in1's tool
+    for its own older games, not a page the game follows, and the game comes in at U8 as a new build by `pnpm ingest`,
+    not by a retrofit.
+  - **What each change asks, and where the game stands:**
+    - *No back-translation:* nothing of a game; it is the hub's translating step. **Done already:** nothing here relied
+      on it. What keeps a broken line off the screen is LNG-4's Critical rule (`str()`, D59;
+      `tests/unit/lines.test.mjs`), unchanged. With length noted and read by nobody, a long translation is the
+      layout's to hold, and it does: boxes grow with their text, lines wrap between words and long infos go in pages
+      (U6 P7), and the walks in the test languages (`tools/ui-audit.mjs --lang`) fail a stop where text runs past its
+      box or over another. **Done in this commit:** `tests/unit/hub-vendor.test.mjs` pins the vendored hub to
+      `40dc02b`, hub-sync's default to it, this entry and D53's amendment to it, and *Checks* as it now reads.
+    - *Choosing a model for the weaker languages:* nothing of a game. **Left** to U8 step 3, the owner's (HANDOFF): with
+      no back-translation, a language a model garbles goes in as it comes back, so the languages and the model chosen
+      there are the only guard.
+    - *`retrofit.mjs check --catalogue`* (run here on today's `dist/index.html`, from a scratch clone of 52in1 at
+      `40dc02b`): every line shown by the code, the three test languages, `game-translations` read and `<html lang>`
+      set all pass; 2 problems: `no hub:model` (owed: U7's stamp) and "no Language menu ... (Intl.DisplayNames)", a
+      false report: the game's Language menu (`src/motor/ui/menus.js` `languageRows`, D59) names each language by the
+      engine's `E.lang.name`, which reaches `Intl.DisplayNames` as `Intl[k]` with `k` `'DisplayNames'` (`LANG_INTL`),
+      a spelling the check's pattern misses. **Left**, 52in1's (HANDOFF): the check runs only in a retrofit, which the
+      game never goes through; nothing changes here to please a pattern.
+    - *`hub-check --lines`* (replayed here once on `dist/index.html`: its walk and 52in1's own `plainText`): no errors
+      and no plain English, because it sees no word of the game's at all: MOTOR draws its pixel font from a bitmap and
+      calls `fillText` only for a letter the font lacks, and the page has no text of its own. **Done already,** and
+      more strictly, by the game's own walks: `tools/ui-audit.mjs --lang ar-XB --latin` fails a stop on any Latin
+      letter left on the screen outside a key's pill (D59).
+    - *The retrofit's pick:* `retrofit.mjs pick --catalogue` lists every game on the wall whose page the checker fails,
+      and the wall's `gta25-index.html` (`main`'s build from before this phase, with no `hub:` tags) is one. The pass
+      paused on 2026-11-29 picks by model, and neither its file's name nor its override names one, so that pass
+      leaves it out.
+      **Left** for the owner (HANDOFF): until U8's build replaces it, a retrofit of that page would be overtaken.
+- **Proved** by `tests/unit/hub-vendor.test.mjs` (2 of its 4 tests fail on the copy at `37e2d82`: the pin and *Checks*;
+  all 4 pass after), `tools/vendor-check.mjs` (52in1's hub @ `40dc02b`, client 1.4.0, 9 files), and the catalogue step
+  and the vendored checker on `dist/index.html`, the same before and after (4 problems, each owed or answered; 114
+  checks, 1 failed: `hub:model`, U7's).
+- **Answered:** the goal's rule; the calls above are this entry's. **Landed in:** after U6's layout, before U7.

@@ -1,7 +1,7 @@
 {
   "upstream": "https://github.com/michaelcrosato/52in1 (lib/hub/; published at https://52in1.com/lib/hub/)",
-  "commit": "37e2d82c713b64be73857e877955f70c147cc8cc",
-  "date": "2026-11-28T03:19:26+00:00",
+  "commit": "40dc02bf48f89004b900b96532e83e0b37d87521",
+  "date": "2026-11-29T15:34:38+00:00",
   "protocols": {
     "session": "AI Hub Session Protocol v1",
     "client": "1.4.0",
@@ -41,7 +41,7 @@
     },
     "languages.md": {
       "from": "lib/hub/languages.md",
-      "sha256": "815d544b5ce0439e9d27fddc77fabae74130ff2ca2b64a9f648f5276d91c16ea"
+      "sha256": "5a1cab0a4489798448a618a2201b11b495b8fe403533b2e3a3184aeac69a563d"
     },
     "LICENSE": {
       "from": "lib/hub/LICENSE",

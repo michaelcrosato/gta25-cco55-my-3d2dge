@@ -160,6 +160,14 @@ Bigger than the phase, put here for the owner (none blocks U0-U8):
   adds a verb and the moment ids are kept for good once published.
 - **The campaign's boats** (`tools/bot-campaign.mjs`, carNear): it could pass over a boat left where no door is in
   reach of the ground (a mission's boat left at sea), rather than spend a try on it.
+- **52in1 as of `40dc02b`** (D60): three things in 52in1, the owner's, none of them in this repository:
+  - at U8 step 3, the hub no longer reads a translation back into English (Languages v1's *Checks*), so a language a
+    model garbles goes in as it comes back: the languages and the model chosen there are the only guard;
+  - until U8's build replaces it, `retrofit.mjs pick --catalogue` (without `--model`) lists the wall's
+    `gta25-index.html`, which the checker fails; a `catalogueNote` starting `catalogue:` in its override keeps
+    `retrofit.mjs run` off it (short of `--again`);
+  - `retrofit.mjs check --catalogue` reports "no Language menu" on this game, which has one (the engine's `E.lang.name`
+    reaches `Intl.DisplayNames` as `Intl[k]`); its pattern would need that spelling if the game were ever checked so.
 
 ## Read first
 

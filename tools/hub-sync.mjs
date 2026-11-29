@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
-const SHA = '37e2d82c713b64be73857e877955f70c147cc8cc';
+const SHA = '40dc02bf48f89004b900b96532e83e0b37d87521';   // D53, amended by D60
 const args = process.argv.slice(2), src = args.find(a => !a.startsWith('--'));
 const expect = args.includes('--expect') ? args[args.indexOf('--expect') + 1] : SHA;
 if (!src) { console.error('Usage: node tools/hub-sync.mjs <52in1-checkout> [--expect <sha>]'); process.exit(2); }
