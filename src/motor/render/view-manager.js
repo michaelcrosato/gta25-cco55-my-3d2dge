@@ -10,6 +10,10 @@
 import { E } from '../engine.js';
 import { BUS } from '../core/bus.js';
 import { TUNE, knob } from '../core/tune.js';
+import { lines } from '../text/lines.js';
+import LINES from './view-manager.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'view');   // (its words: view-manager.lines.json, U6)
 
 knob('Camera', 'camMemory', 'Remember views', 1, 0, 1, 1, 'The last view on foot and the last in a vehicle kept apart, each back on getting out or in (1); one view for both (0)');
 knob('Camera', 'camAuto', 'Auto view', 0, 0, 1, 1, 'The view picked by itself (1): ISO on foot, TOP-DOWN at speed in a vehicle');
@@ -21,7 +25,7 @@ export class ViewManager {
     this.game = game; this.views = new Map(); this.active = base; this.base = base; this.listeners = [];
     this.ctx = null; this.mem = { foot: base, vehicle: base }; this.held = false; this.fast = false;
     const engineSetView = game.setView.bind(game);
-    this.views.set(base, { id: base, label: 'ISO', engine: true });
+    this.views.set(base, { id: base, label: 'ISO', name: T('iso'), engine: true });
     game.views = [base];
     // route ids MOTOR owns to their renderer; engine ids go to the engine
     game.setView = id => {
@@ -31,10 +35,13 @@ export class ViewManager {
       this.active = key || this.active; engineSetView(id); this._notify(prev); return game;
     };
   }
-  /** add a MOTOR view: { id, label, enter(), exit(), draw(r) } */
+  /** add a MOTOR view: { id, label, name, enter(), exit(), draw(r) } (label: its English name, as text; name: the Line
+   *  shown for it, U6) */
   addView(spec) { this.views.set(spec.id, spec); if (!this.game.views.includes(spec.id)) this.game.views.push(spec.id); return spec; }
   /** the active view's spec */
   get spec() { return this.views.get(this.active); }
+  /** the active view's name to show: a Line (its spec's own, or its depth view's), else its label or its id */
+  get name() { const s = this.spec; return (s && (s.name || (s.depth && s.depth.name) || s.label)) || this.active; }
   /** a direction pushed on screen (x right, y down) -> a world ground direction, through the active view */
   screenDirToGround(dx, dy) { const v = this.spec; return v && v.screenDirToGround ? v.screenDirToGround(dx, dy) : this.game.view.screenDirToGround(dx, dy); }
   /** a world offset (x, y, z) as a screen offset [x, y] in the active view, linear and camera-free: the lock-on's cone

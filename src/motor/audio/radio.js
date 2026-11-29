@@ -8,6 +8,7 @@
 import { all } from '../core/registry.js';
 import { compose } from './composer.js';
 import { parseSong } from './notes.js';
+import { isLine } from '../text/lines.js';
 
 const DJ_TIME = 7, AD_TIME = 13, TALK_TIME = 16, JINGLE_BARS = 2;
 /** a station's timeline: [{ kind: 'song' | 'dj' | 'ad' | 'jingle' | 'talk', dur (s), t0 (s into the cycle), song (parsed),
@@ -43,13 +44,14 @@ export class Radio {
     return { seg, offset: p - seg.t0, cycle: Math.floor(t / T.length) };
   }
   /** the words showing at time t on a station: { name (who says it: the DJ, the ad's sponsor, a caller), text, kind,
-   *  key }, or null (a song plays) */
+   *  key }, or null (a song plays). A line of the content's may be text or a Line (shown where the subtitle draws it); a
+   *  talk show's caller is named in its text alone ("CALLER: ..."), so a Line is said by the station */
   line(id, t) {
     const a = this.at(id, t); if (!a) return null; const s = a.seg, T = this.timelines.get(id);
     const ad = s.kind === 'ad' ? this.ads[s.ad] : null, lines = ad ? ad.lines : s.lines || null;
     if (!lines || !lines.length) return null;
-    const per = s.dur / lines.length, i = Math.min(lines.length - 1, Math.floor(a.offset / per)), raw = String(lines[i]);
-    const m = /^([A-Z][A-Z .']{1,20}):\s*(.*)$/.exec(raw);   // (a talk show's "CALLER: ..." names its speaker)
+    const per = s.dur / lines.length, i = Math.min(lines.length - 1, Math.floor(a.offset / per)), raw = isLine(lines[i]) ? lines[i] : String(lines[i]);
+    const m = typeof raw === 'string' ? /^([A-Z][A-Z .']{1,20}):\s*(.*)$/.exec(raw) : null;   // (a talk show's "CALLER: ..." names its speaker)
     return { name: ad ? ad.name : m ? m[1] : s.kind === 'dj' ? T.dj : T.name, text: m && !ad ? m[2] : raw, kind: s.kind, key: s.t0 + ':' + i };
   }
 }

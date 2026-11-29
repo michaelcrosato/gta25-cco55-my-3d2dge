@@ -1,0 +1,10 @@
+{
+  "lines": {
+    "radio.off": "RADIO OFF",
+    "radio.station": "{name}  {freq}"
+  },
+  "notes": {
+    "radio.off": "Shown on the HUD when the player turns a vehicle's radio off.",
+    "radio.station": "The radio station a vehicle is tuned to, on the HUD: {name} is the station's name, {freq} its frequency (93.3)."
+  }
+}

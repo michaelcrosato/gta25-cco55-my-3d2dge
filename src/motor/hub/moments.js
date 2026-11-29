@@ -8,9 +8,10 @@
 //   - its own clock: the stage's countdown held to the moment's seconds (or one of its own while the stage has none),
 //     so the HUD shows the moment's time; run out, the moment fails, or clears when it's won by lasting (lasts);
 //   - cleared(m): it clears when that holds, and by it alone (by default, when the stage's run is done); failed(m) fails it;
-//     label(m): the countdown's words while it runs; objective (text, or m => text): the stage's objective in the
-//     moment's words (its hint kept); during(m): after each of the stage's steps (what the HUD reads, set to the
-//     moment's measure); the stage's spoken lines passed by, nested ones too (it opens straight in), unless lines: true.
+//     label(m): the countdown's words while it runs (else the verb's line, moment.verb.<verb>); objective (text, or
+//     m => text): the stage's objective in the moment's words (its hint kept); during(m): after each of the stage's
+//     steps (what the HUD reads, set to the moment's measure); the stage's spoken lines passed by, nested ones too (it
+//     opens straight in), unless lines: true.
 // Each registers an activity of the kind 'moment' (never on the map, the phone or the completion; reached by its deep
 // link, #mission/moment_<id>/moment, and by the hub's welcome), which the mission bot plays from the stage's hints like
 // any job. The build writes one hub:moment tag for each (tools/build.mjs).
@@ -20,7 +21,10 @@ import { declare, def, get } from '../core/registry.js';
 import { shape } from '../core/schema.js';
 import { RNG, hash32 } from '../core/rng.js';
 import { E } from '../engine.js';
-import { isOp, op } from '../mission/runtime.js';
+import { isOp, op, FAILED } from '../mission/runtime.js';
+import { lines } from '../text/lines.js';
+import LINES from './moments.lines.json' with { type: 'json' };
+const T = lines(LINES, 'moment.verb');   // (its words: moments.lines.json, U6: the countdown's label, a verb's own)
 
 /** what a player does in a moment: the protocol's verbs (the hub shows it in the player's language) */
 export const VERBS = ['aim', 'balance', 'block', 'build', 'catch', 'climb', 'collect', 'defeat', 'defend', 'destroy', 'dodge', 'drift', 'escape', 'find', 'fly', 'hide', 'hit', 'jump', 'land',
@@ -102,15 +106,15 @@ export function defMoment(id, spec) {
         // dispatch), done at once and marked lines; the top-level ones passed by without starting)
         if (!spec.lines) m.say = () => op(() => ({ value: true }), { lines: true });
         m.level = level; m.data.moment = id; st.setup(m); spec.setup(m, momentRng(id));
-        if (spec.failed) m.failIf(mm => spec.failed(mm), 'failed');
+        if (spec.failed) m.failIf(mm => spec.failed(mm), FAILED);
       },
       *run(m) {
-        const t0 = m.R.t, left = () => spec.seconds - (m.R.t - t0), own = { label: () => (spec.label ? spec.label(m) : spec.verb.toUpperCase()) };
+        const t0 = m.R.t, left = () => spec.seconds - (m.R.t - t0), own = { label: () => (spec.label ? spec.label(m) : T(spec.verb)) };
         // the clock: the stage's held to the moment's seconds, else the moment's own (run out: it fails, or clears when it lasts)
         const clock = Object.assign(m.waitUntil(mm => {
-          const T = mm.R.timer;
-          if (!T) mm.timer(Math.max(0, left()), { label: own.label(), fail: !spec.lasts, reason: 'time' });
-          else { if (T.left > left()) T.left = Math.max(0, left()); if (spec.label) T.label = own.label(); if (spec.lasts) T.fail = false; }
+          const tm = mm.R.timer;
+          if (!tm) mm.timer(Math.max(0, left()), { label: own.label(), fail: !spec.lasts, reason: 'time' });
+          else { if (tm.left > left()) tm.left = Math.max(0, left()); if (spec.label) tm.label = own.label(); if (spec.lasts) tm.fail = false; }
           return spec.lasts && left() <= 0;
         }), { nav: () => null });
         const done = spec.cleared ? m.waitUntil(mm => spec.cleared(mm)) : m.waitUntil(() => false);

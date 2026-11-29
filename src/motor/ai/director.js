@@ -15,7 +15,7 @@ import { get } from '../core/registry.js';
 import { BUS } from '../core/bus.js';
 import { TUNE, knob } from '../core/tune.js';
 import { hash32 } from '../core/rng.js';
-import { lineKey } from '../text/lines.js';
+import { lineKey, up } from '../text/lines.js';
 
 knob('Attract', 'attractStall', 'Watchdog: stalled after', 6, 2, 30, .5, 'Seconds without progress (the camera still, no op begun) before the director cuts to the next reel');
 knob('Attract', 'attractCard', 'A card shows for', 6, 2, 20, .5, 'Seconds an interstitial card (the title card, HOW TO PLAY, MOST WANTED) shows');
@@ -51,7 +51,8 @@ export class Director {
     const seed = (this.seed + this.count++) >>> 0, spec = get('reels', it.id);
     this.now = { kind: 'reel', id: it.id, t: 0, seed, stage: -1, stall: 0, mark: null, pStage: -1, pOp: null, errors: 0, tail: 0 };
     this.stats.reels[it.id] = (this.stats.reels[it.id] || 0) + 1;
-    this.caption = { text: spec ? spec.title.toUpperCase() : it.id, sub: spec ? spec.shows : '', t: 0, title: true };
+    const title = spec ? spec.title : null;   // (text or a Line: in capitals where it is read, the player's language's, U6)
+    this.caption = { get text() { return title === null ? it.id : up(title); }, sub: spec ? spec.shows : '', t: 0, title: true };
     H.startReel(it.id, seed);
     this.now.errors = H.runtime().errors.length;
   }

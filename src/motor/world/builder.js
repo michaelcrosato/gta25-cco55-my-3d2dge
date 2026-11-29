@@ -13,6 +13,9 @@
 import { E } from '../engine.js';
 import { CityMap, Deck, SURF, SURFACES } from './citymap.js';
 import { hash32 } from '../core/rng.js';
+import { lines } from '../text/lines.js';
+import LINES from './builder.lines.json' with { type: 'json' };
+const SIGN = lines(LINES, 'sign');   // (its words: builder.lines.json, U6; T is the tile size here)
 
 /** road kinds: carriageway width (tiles), sidewalk width each side, lanes, a median */
 export const ROAD_KINDS = { avenue: { width: 9, walk: 2, lanes: 4, median: true }, street: { width: 5, walk: 2, lanes: 2 }, alley: { width: 3, walk: 0, lanes: 1 } };
@@ -312,10 +315,12 @@ export function buildInterior(spec, o = {}) {
   return C;
 }
 
-/** shop signs and billboards for lots with no landmark of their own (a district's shopNames / billboards replace them) */
-const SHOP_NAMES = ['PIZZAZZ PIZZA', 'NOODLE NOOK', 'VIDEO VAULT', 'DONUT DEPOT', 'WASH & WOE', 'LUCKY LIQUOR', 'NEON NAILS', 'CASH-O-MATIC',
-  'BURGER BARON', 'TACO TORNADO', 'HOT DOG HUT', 'DISCO INFERNO', 'CHEAP SUITS', 'MOTEL 2', 'PAWN PALACE', 'KARAOKE KING', 'BAIT & TACKLE', 'SPARE PARTS'];
-const BILLBOARDS = ['DRINK FIZZ-O', 'VOTE NOBODY', 'ZAPPO COLA', 'LAWYER? CALL MOE', 'MOTOPOLIS: NICE!', 'SKYLINE SMOKES', 'BUY A BOAT', 'EAT AT JOE\'S'];
+/** shop signs and billboards for lots with no landmark of their own (a district's shopNames / billboards replace them):
+ *  Lines (sign.shop.*, sign.board.*), in the order the builder's streams pick from, so the city built is the same; a sign's
+ *  text, a Line or a district's own text, is shown in the player's language where the city's renderer draws it */
+const SHOP_NAMES = ['pizzazz_pizza', 'noodle_nook', 'video_vault', 'donut_depot', 'wash_woe', 'lucky_liquor', 'neon_nails', 'cash_o_matic',
+  'burger_baron', 'taco_tornado', 'hot_dog_hut', 'disco_inferno', 'cheap_suits', 'motel_2', 'pawn_palace', 'karaoke_king', 'bait_tackle', 'spare_parts'].map(id => SIGN('shop.' + id));
+const BILLBOARDS = ['fizz_o', 'vote_nobody', 'zappo_cola', 'call_moe', 'motopolis', 'skyline_smokes', 'buy_a_boat', 'eat_at_joes'].map(id => SIGN('board.' + id));
 function pickWeighted(rs, pairs) { let t = 0; for (const k in pairs) t += pairs[k]; let r = rs.next() * t; for (const k in pairs) { if ((r -= pairs[k]) < 0) return k; } return Object.keys(pairs)[0]; }
 const DEFAULT_LOOK = { side: '#8a7a6a', top: '#5a5060', face: 'brick', roof: 'slab', windows: { lit: .3 } };
 const DEFAULT_STYLE = { kinds: { block: 1 }, lots: { block: { kind: 'building', w: [4, 8], d: [4, 8], storeys: [2, 4] } }, looks: [DEFAULT_LOOK], alleys: .2 };

@@ -1,0 +1,24 @@
+{
+  "lines": {
+    "wheel.slot.fists": "FISTS",
+    "wheel.slot.heavy": "HEAVY",
+    "wheel.slot.melee": "MELEE",
+    "wheel.slot.pistol": "PISTOL",
+    "wheel.slot.shotgun": "SHOTGUN",
+    "wheel.slot.smg": "SMG",
+    "wheel.slot.special": "SPECIAL",
+    "wheel.slot.thrown": "THROWN",
+    "wheel.weapons": "WEAPONS"
+  },
+  "notes": {
+    "wheel.slot.fists": "A slot of the weapon wheel, a kind of weapon (bare fists), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.slot.heavy": "A slot of the weapon wheel, a kind of weapon (heavy weapons: a rocket launcher, a minigun), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.slot.melee": "A slot of the weapon wheel, a kind of weapon (hand weapons: a bat, a knife), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.slot.pistol": "A slot of the weapon wheel, a kind of weapon (pistols), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.slot.shotgun": "A slot of the weapon wheel, a kind of weapon (shotguns), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.slot.smg": "A slot of the weapon wheel, a kind of weapon (submachine guns), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.slot.special": "A slot of the weapon wheel, a kind of weapon (special weapons), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.slot.thrown": "A slot of the weapon wheel, a kind of weapon (weapons that are thrown: grenades, molotovs), shown while the player carries none of it; where the slot is small, its first three letters",
+    "wheel.weapons": "The weapon wheel's title"
+  }
+}

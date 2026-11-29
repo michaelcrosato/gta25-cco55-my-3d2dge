@@ -19,6 +19,10 @@
 import { E } from '../../engine.js';
 import { faceTexture, shadeOf, faceColor, FACE_PERIOD } from './textures.js';
 import { texturedFace } from './quads.js';
+import { lines } from '../../text/lines.js';
+import LINES from './side7.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'view');   // (its words: side7.lines.json, U6)
 
 const DEG = Math.PI / 180, TILE = 16, VIEW_STEP = 3;
 /** the axes at any heading in degrees (0 north, 90 east): f forward (into the screen), r to the screen's right (at the
@@ -37,7 +41,7 @@ export class Side7View {
   /** o: { map (TileMap), floor (FloorChunks), spans (Spans), sky: [colors top to bottom], fog: colour, farClip: 600,
    *  h: 70, pitch: 14, fov: 50, near: 110, far: 260 } */
   constructor(o) {
-    Object.assign(this, { id: 'side7', label: 'MODE 7', heading: 0, x: 0, y: 0, h: 70, pitch: 14, fov: 50, near: 110, far: 260, farClip: 600, fogStart: 300,
+    Object.assign(this, { id: 'side7', label: 'MODE 7', name: T('side7'), heading: 0, x: 0, y: 0, h: 70, pitch: 14, fov: 50, near: 110, far: 260, farClip: 600, fogStart: 300,
       sky: ['#07061a', '#1c1438', '#3a2450'], fog: '#2a1f3e', ready: false, zoom: 1, views: new Map(), stats: { rows: 0, quads: 0, actors: 0 } }, o);
     this.fogRGB = E.hex(this.fog); this.mode7 = true; this.pitch0 = this.pitch;
   }

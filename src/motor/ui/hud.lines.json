@@ -1,0 +1,14 @@
+{
+  "lines": {
+    "hud.ability_on": "{ability}  ON",
+    "hud.mph": "{speed} MPH",
+    "hud.reload": "RELOAD",
+    "hud.speaker": "{name}:"
+  },
+  "notes": {
+    "hud.ability_on": "The HUD, beside the ability's bar: the protagonist's ability ({ability}, its name) is in use now",
+    "hud.mph": "The HUD's vehicle panel: the vehicle's speed in miles an hour (the unit stays miles an hour)",
+    "hud.reload": "The HUD, under the weapon in hand: the weapon is being reloaded now",
+    "hud.speaker": "A subtitle's start: the name of who speaks ({name}), before what they say"
+  }
+}

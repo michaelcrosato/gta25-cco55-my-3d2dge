@@ -12,10 +12,13 @@
 // and the list), draw(P) (all of it, its own way), enter(), exit() }.
 //   const S = new Screens({ app, layer });  S.open(screen) · S.back() · S.closeAll() · each step S.update(dt) · each frame S.draw(P)
 import { BUS } from '../core/bus.js';
-import { str, isLine } from '../text/lines.js';
+import { str, isLine, lines } from '../text/lines.js';
 /** a line of words: text, or a Line to show in the player's language (U6) */
 const isText = l => typeof l === 'string' || isLine(l);
 import { UI, ROW, LEGEND_LINE } from './tenfoot.js';
+import LINES from './screens.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'ui');   // (its words: screens.lines.json, U6)
 
 const SOUND = { move: 'select', confirm: 'confirm', back: 'cancel', error: 'bump' };
 const TAPS = ['up', 'down', 'left', 'right', 'confirm', 'back', 'tabPrev', 'tabNext', 'secondary', 'tertiary', 'close'];
@@ -75,9 +78,9 @@ export function drawScreen(P, s, live = true) {
   const info = (s.info || []).flatMap(l => (isText(l) ? wrapLines(P, str(l), w - 24) : [l])), lh = l => (typeof l === 'string' || !l.scale ? 10 : 10 * l.scale + 4), infoH = info.reduce((a, l) => a + lh(l), 0);
   // (the legend wider than the panel: two lines, and the panel a line taller; a body that fills the screen reads
   // P.legendExtra to leave it room)
-  const legend = s.legend || (s.list || s.cards ? '{menu:confirm} SELECT   {menu:back} BACK' : '{menu:back} BACK'), legW = w - 16; P.legendExtra = P.promptWidth(legend) > legW ? LEGEND_LINE : 0;
+  const legend = s.legend || (s.list || s.cards ? T('legend.select_back') : T('legend.back')), legW = w - 16; P.legendExtra = P.promptWidth(legend) > legW ? LEGEND_LINE : 0;
   let cardsH = s.cards ? s.cardsH || 120 : 0; const bodyH = typeof s.bodyH === 'function' ? s.bodyH(P, w) : s.bodyH || 0;
-  const tip = s.tips ? (s.list && s.list.current && s.list.current.help) || '' : null; let tipH = tip === null ? 0 : 24;
+  const tip = s.tips ? str((s.list && s.list.current && s.list.current.help) || '') : null; let tipH = tip === null ? 0 : 24;
   // (short of room, a HUD size Large or Huge at 320 x 180: the list pages fewer rows, and the tip goes before the rows do;
   // the cards page fewer rows of cards)
   let base = (s.title ? 30 : 8) + (s.tabs ? 22 : 0) + infoH + (info.length ? 6 : 0) + bodyH + cardsH + 26 + P.legendExtra; const room = sy1 - sy0;

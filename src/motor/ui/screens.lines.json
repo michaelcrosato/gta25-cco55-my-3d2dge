@@ -1,0 +1,10 @@
+{
+  "lines": {
+    "ui.legend.back": "{menu:back} BACK",
+    "ui.legend.select_back": "{menu:confirm} SELECT   {menu:back} BACK"
+  },
+  "notes": {
+    "ui.legend.back": "A menu screen's button legend: the button that goes back a screen",
+    "ui.legend.select_back": "A menu screen's button legend: choose the row in focus, or go back a screen. Its parts are three spaces apart (a narrow screen breaks the legend there): keep the three spaces"
+  }
+}

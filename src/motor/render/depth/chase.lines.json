@@ -1,0 +1,8 @@
+{
+  "lines": {
+    "view.chase": "CHASE"
+  },
+  "notes": {
+    "view.chase": "A camera view's name (the HUD's foot names the view in use): the camera follows behind the player"
+  }
+}

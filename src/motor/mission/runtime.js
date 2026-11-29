@@ -19,6 +19,10 @@
 //   const R = new MissionRuntime({ world: () => W, save });  R.start('saints_holy_rollers', { stage: 'deliver' })
 //   each step: R.update(dt)  ·  R.state: 'idle' | 'running' | 'failed' | 'passed'  ·  R.objective { text, hint }
 //   R.nav() · R.retry() · R.quit() · R.hash()
+// Its own words (U6) are lines (runtime.lines.json): an op's objective when the stage gives none (obj.*), and the
+// reasons it fails a stage for when the stage gives none (fail.*: JOB BLOWN shows them in capitals). A reason is a code
+// ('time', 'wrecked', 'busted': the career's words for them), a stage's own (text or a Line) or one of these Lines;
+// whoever compares one compares its lineKey.
 import { get } from '../core/registry.js';
 import { BUS } from '../core/bus.js';
 import { RNG } from '../core/rng.js';
@@ -26,6 +30,12 @@ import { MissionActors, pointOf, curbNear, laneNear, within } from './actors.js'
 import { grade } from './grading.js';
 import { checkHint } from './dsl.js';
 import { boxDistance } from '../actors/fleet.js';
+import { lines } from '../text/lines.js';
+import LINES from './runtime.lines.json' with { type: 'json' };
+const under = p => ({ lines: Object.fromEntries(Object.entries(LINES.lines).filter(([id]) => id.startsWith(p + '.'))) });
+const OBJ = lines(under('obj'), 'obj', 'runtime.lines.json'), FAIL = lines(under('fail'), 'fail', 'runtime.lines.json');   // (its words: runtime.lines.json, U6)
+/** the reason a stage fails for when it gives none (a Line: "failed") */
+export const FAILED = FAIL('failed');
 
 const OP = Symbol('op');
 /** an op: step(m, dt) returns undefined while it runs, or { value } once done (o: start, end, nav) */
@@ -79,11 +89,11 @@ export class MissionRuntime {
     if (this.kind === 'reel') BUS.emit('attractBeat', { reel: this.id, beat: s.id });
     this._guard(() => this._next(undefined));
   }
-  // content's code run safely: a throw fails the job (reason 'error'), logged and kept in errors, never the game
+  // content's code run safely: a throw fails the job (reason: the line fail.error), logged and kept in errors, never the game
   _guard(f) {
     try { f(); return true; } catch (err) {
       this.errors.push({ mission: this.id, stage: this.stage && this.stage.id, err }); console.error(`MOTOR: mission ${this.id} (${this.stage && this.stage.id}):`, err);
-      if (this.state === 'running') { this.state = 'failed'; this.failure = 'error'; this.op = null; BUS.emit('stageFail', { mission: this.id, stage: this.stage ? this.stage.id : '', reason: 'error' }); }
+      if (this.state === 'running') { const why = FAIL('error'); this.state = 'failed'; this.failure = why; this.op = null; BUS.emit('stageFail', { mission: this.id, stage: this.stage ? this.stage.id : '', reason: why }); }
       return false;
     }
   }
@@ -138,7 +148,7 @@ export class MissionRuntime {
     return h.at || h.to || (h.route && h.route[0]) || (h.line && h.line[0]) || (h.path && h.path[h.path.length - 1]) || null;
   }
   /** JOB BLOWN: the stage stops, its reason kept, until retry() or quit() */
-  fail(reason = 'failed') {
+  fail(reason = FAILED) {
     if (this.state !== 'running') return;
     this.state = 'failed'; this.failure = reason; this._endOp(); this.timer = null; this.lines = null; this.choosing = null;
     BUS.emit('stageFail', { mission: this.id, stage: this.stage.id, reason });
@@ -427,28 +437,28 @@ export class MissionContext {
       return within(to, m.mover.x, m.mover.y, m.mover.z, r) && (!o.stopped || (m.mover.speed || 0) < 10);
     };
     return op(m => (ok(m) ? { value: true } : undefined), { nav: () => to,
-      start: m => { m.objective(o.text || 'Go there', { hint: { kind: 'goto', at: to, radius: r, foot: !!o.foot, vehicle: o.vehicle || null, inVehicle: !!o.inVehicle } }); m.marker(to, { color: o.color || '#ffe066', r: Math.min(r, 24) }); } });
+      start: m => { m.objective(o.text || OBJ('reach'), { hint: { kind: 'goto', at: to, radius: r, foot: !!o.foot, vehicle: o.vehicle || null, inVehicle: !!o.inVehicle } }); m.marker(to, { color: o.color || '#ffe066', r: Math.min(r, 24) }); } });
   }
   /** get into a tagged vehicle (at the wheel, unless o.driver is false); its loss fails the stage */
   enter(tag, o = {}) {
     return op(m => {
-      const v = m.one(tag); if (!v) { m.R.fail(o.lost || 'the vehicle\'s gone'); return undefined; }
+      const v = m.one(tag); if (!v) { m.R.fail(o.lost || FAIL('vehicle_gone')); return undefined; }
       return m.vehicle === v && (o.driver === false || v.driver === m.player) ? { value: v } : undefined;
-    }, { nav: m => m.one(tag), start: m => { m.objective(o.text || 'Get in', { hint: { kind: 'enterVehicle', vehicle: tag } }); const v = m.one(tag); if (v) m.marker(v, { color: '#7ac8ff' }); } });
+    }, { nav: m => m.one(tag), start: m => { m.objective(o.text || OBJ('enter'), { hint: { kind: 'enterVehicle', vehicle: tag } }); const v = m.one(tag); if (v) m.marker(v, { color: '#7ac8ff' }); } });
   }
   /** lose the wanted level (the stars to 0, or below o.below) */
   evade(o = {}) {   // (o.vehicle: the tag of the job's vehicle, lost them in: the bot keeps to it)
     const below = o.below ?? 1;
-    return op(m => (m.stars < below ? { value: true } : undefined), { start: m => m.objective(o.text || 'Lose the cops', { hint: o.vehicle ? { kind: 'evade', vehicle: o.vehicle } : { kind: 'evade' } }) });
+    return op(m => (m.stars < below ? { value: true } : undefined), { start: m => m.objective(o.text || OBJ('evade'), { hint: o.vehicle ? { kind: 'evade', vehicle: o.vehicle } : { kind: 'evade' } }) });
   }
   /** get what (a tagged vehicle or ped) to the point to (within o.radius, 40; o.stopped: standing there; o.health: the
    *  vehicle above that share of its health, or the stage fails); the objective and the bot's deliver hint (o.style: how
    *  the bot drives it, 'careful' when unsaid) */
   deliver(o) {
-    const to = this.at(o.to), r = o.radius || 40, text = o.text || 'Deliver it';
+    const to = this.at(o.to), r = o.radius || 40, text = o.text || OBJ('deliver');
     return op(m => {
-      const w = m.one(o.what); if (!w) { m.R.fail(o.lost || 'it\'s gone'); return undefined; }
-      if (o.health && w.damage && w.damage.share < o.health) { m.R.fail(o.damaged || 'too much damage'); return undefined; }
+      const w = m.one(o.what); if (!w) { m.R.fail(o.lost || FAIL('gone')); return undefined; }
+      if (o.health && w.damage && w.damage.share < o.health) { m.R.fail(o.damaged || FAIL('damaged')); return undefined; }
       const there = Math.hypot(w.x - to[0], w.y - to[1]) < r && (!o.stopped || (w.speed || 0) < 10);
       return there ? { value: true } : undefined;
     }, { nav: m => { const w = m.one(o.what); return w && w.body && m.vehicle !== w ? w : to; },
@@ -459,13 +469,13 @@ export class MissionContext {
   follow(tag, o = {}) {
     const lose = o.lose || 400, to = o.to ? this.at(o.to) : null; let far = 0;
     return op((m, dt) => {
-      const t = m.one(tag); if (!t) { m.R.fail(o.lost || 'lost them'); return undefined; }
+      const t = m.one(tag); if (!t) { m.R.fail(o.lost || FAIL('lost')); return undefined; }
       const P = m.mover, d = Math.hypot(t.x - P.x, t.y - P.y);
-      far = d > lose ? far + dt : 0; if (far > (o.grace || 4)) { m.R.fail(o.reason || 'lost them'); return undefined; }
-      if (o.near && d < o.near) { m.R.fail(o.spotted || 'they saw you'); return undefined; }
+      far = d > lose ? far + dt : 0; if (far > (o.grace || 4)) { m.R.fail(o.reason || FAIL('lost')); return undefined; }
+      if (o.near && d < o.near) { m.R.fail(o.spotted || FAIL('seen')); return undefined; }
       if (to && Math.hypot(t.x - to[0], t.y - to[1]) < (o.radius || 60)) return { value: true };
       return o.until && o.until(m) ? { value: true } : undefined;
-    }, { nav: m => m.one(tag), start: m => { m.objective(o.text || 'Follow them', { hint: { kind: 'follow', target: tag, dist: o.dist || 120 } }); const t = m.one(tag); if (t) m.marker(t, { color: '#ffb03a' }); } });
+    }, { nav: m => m.one(tag), start: m => { m.objective(o.text || OBJ('follow'), { hint: { kind: 'follow', target: tag, dist: o.dist || 120 } }); const t = m.one(tag); if (t) m.marker(t, { color: '#ffb03a' }); } });
   }
   /** catch a tagged target: in reach and stopped, or wrecked or dead */
   chase(tag, o = {}) {
@@ -473,12 +483,12 @@ export class MissionContext {
       const list = m.tagged(tag); if (!list.length) return { value: true };
       const t = list.find(alive); if (!t) return { value: true };
       return m.dist(t) < (o.reach || 30) && (t.speed || 0) < 10 ? { value: true } : undefined;
-    }, { nav: m => m.one(tag), start: m => { m.objective(o.text || 'Stop them', { hint: { kind: 'kill', targets: tag, vehicle: o.vehicle } }); const t = m.one(tag); if (t) m.marker(t, { color: '#ff5a4a' }); } });   // (o.vehicle: the tag of the car to chase in, the bot's to board first)
+    }, { nav: m => m.one(tag), start: m => { m.objective(o.text || OBJ('chase'), { hint: { kind: 'kill', targets: tag, vehicle: o.vehicle } }); const t = m.one(tag); if (t) m.marker(t, { color: '#ff5a4a' }); } });   // (o.vehicle: the tag of the car to chase in, the bot's to board first)
   }
   /** keep a tagged actor alive until o.until(m) holds: its death fails the stage */
   protect(tag, o = {}) {
     return op(m => {
-      const a = m.tagged(tag)[0]; if (!alive(a)) { m.R.fail(o.reason || 'they didn\'t make it'); return undefined; }
+      const a = m.tagged(tag)[0]; if (!alive(a)) { m.R.fail(o.reason || FAIL('they_died')); return undefined; }
       return o.until && o.until(m) ? { value: true } : undefined;
     }, { nav: m => (o.nav ? o.nav(m) : m.one(tag)), start: m => { if (o.text) m.objective(o.text, { hint: o.hint || { kind: 'follow', target: tag, dist: 80 } }); const a = m.one(tag); if (a && o.mark !== false) m.marker(a, { color: '#7ac8ff' }); } });
   }
@@ -487,7 +497,7 @@ export class MissionContext {
     const need = m => (o.count ? Math.min(o.count, m.tagged(tag).length) : m.tagged(tag).length), isDone = o.done ? a => done(a) || !!o.done(a) : done;
     return op(m => (m.tagged(tag).filter(isDone).length >= need(m) ? { value: true } : undefined),
       { nav: m => { const P = m.mover; let b = null, bd = 1e9; for (const a of m.tagged(tag)) if (!isDone(a)) { const d = Math.hypot(a.x - P.x, a.y - P.y); if (d < bd) { bd = d; b = a; } } return b; },
-        start: m => { m.objective(o.text || 'Take them out', { hint: { kind: 'kill', targets: tag, done: o.done || null, vehicle: o.vehicle || null } }); for (const a of m.tagged(tag)) if (alive(a) && o.mark !== false) m.marker(a, { color: '#ff5a4a', ring: false }); } });
+        start: m => { m.objective(o.text || OBJ('kill'), { hint: { kind: 'kill', targets: tag, done: o.done || null, vehicle: o.vehicle || null } }); for (const a of m.tagged(tag)) if (alive(a) && o.mark !== false) m.marker(a, { color: '#ff5a4a', ring: false }); } });
   }
   /** pick up the mission pickups tagged tag (all of them, or o.count); the hint goes on to the nearest one left as each
    *  is taken */
@@ -501,7 +511,7 @@ export class MissionContext {
       return undefined;
     }, {
       nav: near,
-      start: m => { const k = left(m)[0]; hint = { kind: 'goto', at: k ? [k.x, k.y] : m.at([m.player.x, m.player.y]), foot: true }; m.objective(o.text || 'Pick it up', { hint }); for (const q of left(m)) m.marker([q.x, q.y], { color: '#7aff8a', r: 10 }); } });
+      start: m => { const k = left(m)[0]; hint = { kind: 'goto', at: k ? [k.x, k.y] : m.at([m.player.x, m.player.y]), foot: true }; m.objective(o.text || OBJ('collect'), { hint }); for (const q of left(m)) m.marker([q.x, q.y], { color: '#7aff8a', r: 10 }); } });
   }
   /** a photo (the Snap) of a tagged ped, or of a point (o.range, 160: within it and facing it); o.from: where to take
    *  it from (the bot's) */
@@ -511,7 +521,7 @@ export class MissionContext {
       nav: m => (o.from ? m.at(o.from) : typeof target === 'string' ? m.one(target) : m.at(target)),
       start: m => {
         const pt = typeof target === 'string' ? null : m.at(target);
-        m.objective(o.text || 'Take a photo', { hint: { kind: 'photo', target: typeof target === 'string' ? target : pt, from: o.from ? m.at(o.from) : (pt || null) } });
+        m.objective(o.text || OBJ('photo'), { hint: { kind: 'photo', target: typeof target === 'string' ? target : pt, from: o.from ? m.at(o.from) : (pt || null) } });
         un = BUS.on('photo', e => {
           const P = m.player; if (e.by !== P.id) return;
           if (typeof target === 'string') { got = m.tagged(target).some(a => e.targets.includes(a.id)); return; }
@@ -531,7 +541,7 @@ export class MissionContext {
       const P = m.mover, c = line[i];
       if (within(c, P.x, P.y, P.z, r)) { i++; if (i >= line.length) { lap++; i = 0; if (lap >= laps) return { value: o.racers ? m.R.actors.racePlace(o.racers) : 1 }; } m.R.lap = lap; m.R.checkpoint = i; }
       return undefined;
-    }, { nav: () => line[i], start: m => { m.objective(o.text || 'Race', { hint: { kind: 'race', line, laps } }); m.R.lap = 0; m.R.checkpoint = 0; m.R.laps = laps; m.R.course = line; },
+    }, { nav: () => line[i], start: m => { m.objective(o.text || OBJ('race'), { hint: { kind: 'race', line, laps } }); m.R.lap = 0; m.R.checkpoint = 0; m.R.laps = laps; m.R.course = line; },
       end: m => { m.R.course = null; } });
   }
   /** a choice between options ([{ id, text }]): the player picks (the bot: o.bot, or the first); its value the id */

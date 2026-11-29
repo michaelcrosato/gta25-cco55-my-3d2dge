@@ -10,6 +10,10 @@
 // today's open-city games do, and ORIGINAL is the twin-stick layout the game was built with. The player's rebinds are
 // saved per scheme, on top of it.
 import { E } from '../engine.js';
+import { lines } from '../text/lines.js';
+import LINES from './bindings.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'ui');   // (its words: bindings.lines.json, U6)
 
 /** the standard gamepad layout, DualSense names: 0 ✕, 1 ○, 2 □, 3 △, 4 L1, 5 R1, 6 L2, 7 R2, 8 Create, 9 Options,
  *  10 L3, 11 R3, 12-15 d-pad up/down/left/right, 16 PS, 17 touchpad (Chromium) */
@@ -43,11 +47,12 @@ const STICK_TURN = { turnLeft: ['RSLeft', 'BracketLeft'], turnRight: ['RSRight',
 const MODERN = { ...ORIGINAL,
   onFoot: { ...ORIGINAL.onFoot, roll: ['Pad6>Pad2', 'KeyX'], reload: ['Pad1', 'KeyR'], ...STICK_TURN },
   vehicle: { ...ORIGINAL.vehicle, horn: ['Pad10', 'KeyH'], ...STICK_TURN } };
-/** the control schemes: each a whole map of defaults; stickAim: per context, the action that hands the right stick
- *  from the camera to the aim while it is held (none: the right stick aims, as in ORIGINAL) */
+/** the control schemes: each a whole map of defaults; label: its name (a Line, the settings' CONTROLS show it); stickAim:
+ *  per context, the action that hands the right stick from the camera to the aim while it is held (none: the right
+ *  stick aims, as in ORIGINAL) */
 export const SCHEMES = {
-  modern: { label: 'Modern', map: MODERN, stickAim: { onFoot: 'aim', vehicle: 'fire' } },
-  original: { label: 'Original', map: ORIGINAL, stickAim: null },
+  modern: { label: T('scheme.modern'), map: MODERN, stickAim: { onFoot: 'aim', vehicle: 'fire' } },
+  original: { label: T('scheme.original'), map: ORIGINAL, stickAim: null },
 };
 export const DEFAULT_SCHEME = 'modern';
 export const DEFAULT_BINDINGS = SCHEMES[DEFAULT_SCHEME].map;

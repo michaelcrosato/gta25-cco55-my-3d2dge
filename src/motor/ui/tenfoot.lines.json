@@ -1,0 +1,16 @@
+{
+  "lines": {
+    "ui.choice": "< {choice} >",
+    "ui.off": "OFF",
+    "ui.on": "ON",
+    "ui.pages": "{page}/{pages}",
+    "ui.percent": "{n}%"
+  },
+  "notes": {
+    "ui.choice": "A settings row's choice ({choice}), between arrows that say left and right change it",
+    "ui.off": "A settings row's switch: the setting is off",
+    "ui.on": "A settings row's switch: the setting is on",
+    "ui.pages": "A list's page ({page}) and how many pages it has, at a panel's top right",
+    "ui.percent": "A settings slider's value, a percentage"
+  }
+}

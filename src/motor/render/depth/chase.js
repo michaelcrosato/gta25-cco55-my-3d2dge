@@ -9,6 +9,10 @@
 // Presentation only, as every view: the simulation never reads it.
 import { E } from '../../engine.js';
 import { Side7View, axesAt } from './side7.js';
+import { lines } from '../../text/lines.js';
+import LINES from './chase.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'view');   // (its words: chase.lines.json, U6)
 
 export { axesAt };
 
@@ -31,7 +35,7 @@ const turnTo = (a, b) => ((b - a + 540) % 360) - 180;   // (the shortest signed 
 export class ChaseView extends Side7View {
   /** o: as Side7View's ({ sky, fog, farClip, ... }) */
   constructor(o = {}) {
-    super({ id: 'chase', label: 'CHASE', back: CHASE.foot.back, turn: CHASE.foot.turn, h: CHASE.foot.h, fov: CHASE.foot.fov, ...o });
+    super({ id: 'chase', label: 'CHASE', name: T('chase'), back: CHASE.foot.back, turn: CHASE.foot.turn, h: CHASE.foot.h, fov: CHASE.foot.fov, ...o });
     this.mode7 = true; this.swing = 0;
   }
   /** drawn as at any heading, always (it turns all the time: Side7View's general floor and spans, its kept images by

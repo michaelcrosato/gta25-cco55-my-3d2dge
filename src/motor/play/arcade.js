@@ -11,6 +11,9 @@
 //   A.draw() (a browser: the kit's frame drawn; A.frame -> { img, w, h } its picture)  ·  A.state -> { scene, score, over, best, plays }  ·  A.dispose()
 import { declare } from '../core/registry.js';
 import { shape } from '../core/schema.js';
+import { lines, str } from '../text/lines.js';
+import LINES from './arcade.lines.json' with { type: 'json' };
+const T = lines(LINES, 'cabinet');   // (its words: arcade.lines.json, U6)
 
 /** a starter kit a cabinet runs: source (the slice's text, read-only from the engine's reference), scene (the one it
  *  plays), res, title (the cabinet's marquee), input (the codes each control presses in the kit) */
@@ -42,13 +45,14 @@ export class Arcade {
     };
     const names = Object.keys(shared), make = new Function(...names, kit.source + '\nreturn scenes;');   // (the kit's own source, as the starter file holds it)
     const scenes = this._kit(() => make(...names.map(k => shared[k])));
-    // the cabinet's own: a title and a GAME OVER (the kit's ending goes to them)
-    const big = (g, s, y, c) => E.font.title(g, s, game.W / 2, y, { align: 'center', scale: 2, colors: ['#ffffff', c, '#3a2a8a'] });
-    const line = (g, s, y, c = '#c8d0f0') => E.font.text(g, s, game.W / 2, y, c, { align: 'center', shadow: '#05060c', outline: false });
+    // the cabinet's own: a title and a GAME OVER (the kit's ending goes to them); its words lines, or the kit's title (text
+    // or a Line), shown in the player's language where they are drawn
+    const big = (g, s, y, c) => E.font.title(g, str(s), game.W / 2, y, { align: 'center', scale: 2, colors: ['#ffffff', c, '#3a2a8a'] });
+    const line = (g, s, y, c = '#c8d0f0') => E.font.text(g, str(s), game.W / 2, y, c, { align: 'center', shadow: '#05060c', outline: false });
     scenes.title = { view: 'overhead', input: 'SHMUP', res: kit.res, update() { if (game.input.pressed('fire') || game.input.pressed('confirm')) { me.ended = false; me.plays++; me.rand = dice(me.plays); game.go(kit.scene, null, { fade: 0 }); } },
-      draw(r) { r.overlay(g => { g.fillStyle = '#07061a'; g.fillRect(0, 0, game.W, game.H); big(g, kit.title, game.H * .3, kit.color); line(g, 'HI ' + shared.pad(me.best), game.H * .5); if ((game.time * 2 | 0) % 2) line(g, 'INSERT COIN: ✕', game.H * .65, '#ffe066'); }); } };
+      draw(r) { r.overlay(g => { g.fillStyle = '#07061a'; g.fillRect(0, 0, game.W, game.H); big(g, kit.title, game.H * .3, kit.color); line(g, T('hi', { score: shared.pad(me.best) }), game.H * .5); if ((game.time * 2 | 0) % 2) line(g, T('insert_coin'), game.H * .65, '#ffe066'); }); } };
     scenes.over = { view: 'overhead', input: 'SHMUP', res: kit.res, update() { if (game.input.pressed('fire') || game.input.pressed('confirm')) game.go('title', null, { fade: 0 }); },
-      draw(r) { r.overlay(g => { g.fillStyle = '#07061a'; g.fillRect(0, 0, game.W, game.H); big(g, 'GAME OVER', game.H * .3, '#ff5a5a'); line(g, 'SCORE ' + shared.pad(me.last || 0), game.H * .5); line(g, 'HI ' + shared.pad(me.best), game.H * .58); line(g, '✕: AGAIN', game.H * .72, '#ffe066'); }); } };
+      draw(r) { r.overlay(g => { g.fillStyle = '#07061a'; g.fillRect(0, 0, game.W, game.H); big(g, T('game_over'), game.H * .3, '#ff5a5a'); line(g, T('score', { score: shared.pad(me.last || 0) }), game.H * .5); line(g, T('hi', { score: shared.pad(me.best) }), game.H * .58); line(g, T('again'), game.H * .72, '#ffe066'); }); } };
     game.start({ scenes, scene: 'title' });
     this.scenes = scenes;
   }

@@ -10,8 +10,11 @@
 //   - Tabs: L1/R1 (Q/E) between them, the mouse on their labels;
 //   - Cards: big cards in a grid, six a page at most (stats, save slots).
 import { E } from '../engine.js';
-import { str } from '../text/lines.js';
+import { str, up, lines } from '../text/lines.js';
 import { drawPrompt, promptWidth, parsePrompt, deviceOf } from '../input/prompts.js';
+import LINES from './tenfoot.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'ui');   // (its words: tenfoot.lines.json, U6)
 
 /** the kit's colours */
 export const UI = {
@@ -94,7 +97,7 @@ export class Pen {
     const [a, b] = splitLegend(this, s); this.prompt(a, cx, y - LEGEND_LINE, o); return this.prompt(b, cx, y, o);
   }
   /** "2/4": a list's page and its pages, at a panel's top right */
-  pages(page, pages, x, y) { if (pages > 1) this.text(`${page + 1}/${pages}`, x, y, UI.mute, { align: 'right' }); }
+  pages(page, pages, x, y) { if (pages > 1) this.text(T('pages', { page: String(page + 1), pages: String(pages) }), x, y, UI.mute, { align: 'right' }); }
 }
 
 /** a list of rows, six a page at most */
@@ -151,12 +154,12 @@ export class List {
       if (it.kind === 'info') { P.text(it.label, x + 8, ry + 5, it.color || UI.mute); if (it.right !== undefined) P.text(it.right, x + w - 8, ry + 5, UI.dim, { align: 'right' }); this.rows.push(row); return; }
       P.text(it.label, x + 8, ry + 5, it.color && !it.disabled ? it.color : col);
       const right = x + w - 8;
-      if (it.kind === 'toggle') P.text(it.get() ? 'ON' : 'OFF', right, ry + 5, it.get() ? UI.green : UI.mute, { align: 'right' });
-      else if (it.kind === 'choice') { const op = it.options.find(q => q[0] === it.get()) || it.options[0], lab = '< ' + String(op ? op[1] : '').toUpperCase() + ' >'; P.text(lab, right, ry + 5, on ? UI.accent : UI.dim, { align: 'right' }); }
+      if (it.kind === 'toggle') P.text(it.get() ? T('on') : T('off'), right, ry + 5, it.get() ? UI.green : UI.mute, { align: 'right' });
+      else if (it.kind === 'choice') { const op = it.options.find(q => q[0] === it.get()) || it.options[0], lab = T('choice', { choice: up(op ? op[1] : '') }); P.text(lab, right, ry + 5, on ? UI.accent : UI.dim, { align: 'right' }); }
       else if (it.kind === 'slider') {
         const v = it.get(), lo = it.min ?? 0, hi = it.max ?? 1, f = (v - lo) / ((hi - lo) || 1), bw = 64, bx = right - bw - 30;
         P.fill(bx, ry + 6, bw, 5, UI.line); P.fill(bx, ry + 6, Math.round(bw * f), 5, on ? UI.accent : UI.cyan);
-        P.text(it.format ? it.format(v) : Math.round(f * 100) + '%', right, ry + 5, UI.dim, { align: 'right' });
+        P.text(it.format ? it.format(v) : T('percent', { n: Math.round(f * 100) }), right, ry + 5, UI.dim, { align: 'right' });
         row.bx = bx; row.bw = bw;
       } else {
         let rw = 0;
@@ -166,7 +169,7 @@ export class List {
       }
       this.rows.push(row);
     });
-    P.rec.list(this.id, shown.length, page, this.pages, this.rows.map(r => ({ label: this.items[r.i].label, x: r.x, y: r.y, w: r.w, h: r.h })), o.focus !== false);
+    P.rec.list(this.id, shown.length, page, this.pages, this.rows.map(r => ({ label: str(this.items[r.i].label), x: r.x, y: r.y, w: r.w, h: r.h })), o.focus !== false);
     return shown.length * ROW;
   }
 }
@@ -198,7 +201,7 @@ export class Tabs {
       this.boxes.push({ i, x: x - 4, y: y - 3, w: ws[i] + 8, h: 15 }); x += ws[i] + gap;
     });
     P.prompt('{menu:tabNext}', x - gap + 8, y);
-    P.rec.tab(this.boxes.map(b => ({ label: this.tabs[b.i].label, x: b.x, y: b.y, w: b.w, h: b.h })));
+    P.rec.tab(this.boxes.map(b => ({ label: str(this.tabs[b.i].label), x: b.x, y: b.y, w: b.w, h: b.h })));
   }
 }
 
@@ -231,7 +234,7 @@ export class Cards {
       if (c.sub) P.text(c.sub, cx + cw / 2, cy + h - 12, UI.mute, { align: 'center' });
       this.boxes.push({ i: k, x: cx, y: cy, w: cw, h });
     });
-    P.rec.list(this.id, shown.length, page, this.pages, this.boxes.map(b => ({ label: this.cards[b.i].title, x: b.x, y: b.y, w: b.w, h: b.h })), live);
+    P.rec.list(this.id, shown.length, page, this.pages, this.boxes.map(b => ({ label: str(this.cards[b.i].title), x: b.x, y: b.y, w: b.w, h: b.h })), live);
     return Math.ceil(shown.length / this.cols) * (h + gap) - gap;
   }
 }
