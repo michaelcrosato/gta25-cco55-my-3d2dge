@@ -62,12 +62,24 @@ const FULL = [   // heavy suites join here milestone by milestone (PLAN.md 6.3)
   ['bot gym through a pad', 'node', ['tools/botgym.mjs', '--pad', '--seeds', '1']],
   ['bot campaign (100%)', 'node', ['tools/bot-campaign.mjs', '--seed', '1']],   // (PLAN.md 15.4: a new game played to 100% completion)
 ];
+// A run in parts: --from NAME and --to NAME pick a stretch of the steps by name, both ends included, and --list prints the
+// steps a run would take without running them. (A background command in this project's cloud sessions stops at two
+// hours, and test:full takes longer: D61, amended.)
+const ALL = full ? [...STEPS, ...FULL] : STEPS, NAMES = ALL.map(s => s[0]);
+const end = (flag, d) => {
+  const i = process.argv.indexOf(flag); if (i < 0) return d;
+  const at = NAMES.indexOf(process.argv[i + 1]);
+  if (at < 0) { console.error(`test-run: no step named "${process.argv[i + 1]}" for ${flag}; the steps are:\n  ${NAMES.join('\n  ')}`); process.exit(2); }
+  return at;
+};
+const from = end('--from', 0), to = end('--to', ALL.length - 1), RUN = ALL.slice(from, to + 1);
+if (process.argv.includes('--list')) { for (const [name] of RUN) console.log(name); process.exit(0); }
 let failed = 0;
-for (const [name, cmd, args] of full ? [...STEPS, ...FULL] : STEPS) {
+for (const [name, cmd, args] of RUN) {
   const t = Date.now(), r = spawnSync(cmd, args, { stdio: 'inherit', env, shell: false });
   const s = ((Date.now() - t) / 1000).toFixed(1);
   console.log(`${r.status === 0 ? 'PASS' : 'FAIL'} ${name} (${s}s)`);
   if (r.status !== 0) { failed++; if (!process.argv.includes('--keep-going')) break; }
 }
-console.log(failed ? `\n${failed} step(s) failed` : '\nall steps passed');
+console.log(failed ? `\n${failed} step(s) failed` : RUN.length < ALL.length ? `\nall steps passed: ${from + 1} to ${to + 1} of ${ALL.length}` : '\nall steps passed');
 process.exit(failed ? 1 : 0);
