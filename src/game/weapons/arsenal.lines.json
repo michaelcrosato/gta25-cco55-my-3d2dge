@@ -1,0 +1,38 @@
+{
+  "lines": {
+    "weapon.arsenal.boomtube": "Boom Tube",
+    "weapon.arsenal.buzzsaw": "Buzzsaw",
+    "weapon.arsenal.fists": "Fists",
+    "weapon.arsenal.flaregun": "Flare Gun",
+    "weapon.arsenal.hotmess": "Hot Mess",
+    "weapon.arsenal.nailgun": "Nail Gun",
+    "weapon.arsenal.partystarter": "Party Starter",
+    "weapon.arsenal.persuader": "Persuader",
+    "weapon.arsenal.pineapple": "Pineapple",
+    "weapon.arsenal.slugger": "Lowtown Slugger",
+    "weapon.arsenal.snap": "Snap",
+    "weapon.arsenal.snub38": "Snub .38",
+    "weapon.arsenal.teslacoil": "Tesla Coil",
+    "weapon.arsenal.zapomatic": "Zap-O-Matic"
+  },
+  "notes": {
+    "weapon.arsenal.boomtube": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a rocket launcher.",
+    "weapon.arsenal.buzzsaw": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a submachine gun, named for its noise.",
+    "weapon.arsenal.fists": "A weapon's name (on the HUD and the weapon wheel): bare hands.",
+    "weapon.arsenal.flaregun": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a signal flare pistol; the flare sets what it hits burning.",
+    "weapon.arsenal.hotmess": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a flamethrower. A joke: a \"hot mess\" is slang for a disaster.",
+    "weapon.arsenal.nailgun": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a builder's nail gun, fired like a submachine gun.",
+    "weapon.arsenal.partystarter": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a Molotov cocktail (a bottle of fuel, thrown). A joke: it starts a fire, and a party.",
+    "weapon.arsenal.persuader": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a pump shotgun. A joke: it \"persuades\".",
+    "weapon.arsenal.pineapple": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a hand grenade (slang, for its shape).",
+    "weapon.arsenal.slugger": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a baseball bat. Lowtown is the city.",
+    "weapon.arsenal.snap": "A weapon's name (on the HUD and the weapon wheel): the phone's camera, which takes photos. \"Snap\" as in a quick photo.",
+    "weapon.arsenal.snub38": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a snub-nosed .38 revolver.",
+    "weapon.arsenal.teslacoil": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): a big electric coil whose arc jumps from body to body.",
+    "weapon.arsenal.zapomatic": "A weapon's name (on the HUD, the weapon wheel and in the gun shop): an electric stun gun whose arc jumps from body to body. A made-up brand."
+  },
+  "names": [
+    "Lowtown",
+    "Zap-O-Matic"
+  ]
+}

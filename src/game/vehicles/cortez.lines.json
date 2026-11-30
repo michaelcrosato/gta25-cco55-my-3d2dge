@@ -1,0 +1,15 @@
+{
+  "lines": {
+    "vehicle.cortez.cortez": "Cortez",
+    "vehicle.cortez.fedsedan": "Fed Sedan",
+    "vehicle.cortez.retiree": "Retiree"
+  },
+  "notes": {
+    "vehicle.cortez.cortez": "A vehicle's name (on the HUD and in prompts), a make of car: a four-door family sedan, soft springs, a big bench seat, rear-wheel drive.",
+    "vehicle.cortez.fedsedan": "A vehicle's name (on the HUD and in prompts). An unmarked federal sedan: tinted glass, a big motor, a beacon by the driver and lights behind the grille.",
+    "vehicle.cortez.retiree": "A vehicle's name (on the HUD and in prompts): a pastel station wagon with wood down its sides, soft, slow, and roomy enough for the whole bingo team. Named for the pensioners who drive it."
+  },
+  "names": [
+    "Cortez"
+  ]
+}

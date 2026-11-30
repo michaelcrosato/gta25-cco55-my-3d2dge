@@ -1,0 +1,20 @@
+{
+  "lines": {
+    "district.lowtown.styles.hood.brick": "Brickyard",
+    "district.lowtown.styles.hood.harbor": "Harborfront",
+    "district.lowtown.styles.hood.neon": "Neon Mile",
+    "district.lowtown.styles.hood.palm": "Palm Terraces"
+  },
+  "notes": {
+    "district.lowtown.styles.hood.brick": "A neighbourhood of Lowtown (the city's old downtown: neon, palms, brick and docks): its name on the HUD, the big map and the crew wheel.",
+    "district.lowtown.styles.hood.harbor": "A neighbourhood of Lowtown (the city's old downtown: neon, palms, brick and docks): its name on the HUD, the big map and the crew wheel.",
+    "district.lowtown.styles.hood.neon": "A neighbourhood of Lowtown (the city's old downtown: neon, palms, brick and docks): its name on the HUD, the big map and the crew wheel.",
+    "district.lowtown.styles.hood.palm": "A neighbourhood of Lowtown (the city's old downtown: neon, palms, brick and docks): its name on the HUD, the big map and the crew wheel."
+  },
+  "names": [
+    "Palm Terraces",
+    "Neon Mile",
+    "Brickyard",
+    "Harborfront"
+  ]
+}

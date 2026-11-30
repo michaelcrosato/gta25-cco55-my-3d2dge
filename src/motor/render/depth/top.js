@@ -11,13 +11,17 @@ import { E } from '../../engine.js';
 import { faceTexture, shadeOf, faceColor, FACE_PERIOD } from './textures.js';
 import { texturedFace } from './quads.js';
 import { axesAt } from './side7.js';
+import { lines } from '../../text/lines.js';
+import LINES from './top.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'view');   // (its words: top.lines.json, U6)
 
 const VIEW_STEP = 3;   // (degrees: rigs are drawn through views at the heading in these steps, kept and reused)
 
 export class TopView {
   /** o: { H: 320 (on foot), Hmax: 640, F: 352 (so s = 1.1 px/unit at H 320), lead: .35 } */
   constructor(o = {}) {
-    Object.assign(this, { id: 'top', label: 'TOP-DOWN', x: 0, y: 0, H: 320, Hfoot: 320, Hmax: 640, F: 352, lead: .35, ready: false, zoom: 1, heading: 0,
+    Object.assign(this, { id: 'top', label: 'TOP-DOWN', name: T('top'), x: 0, y: 0, H: 320, Hfoot: 320, Hmax: 640, F: 352, lead: .35, ready: false, zoom: 1, heading: 0,
       views: new Map(), stats: { quads: 0, chunks: 0, actors: 0 } }, o);
   }
   /** follow the focus, leading along its velocity; H eases up with speed (0..1 of top speed). While hold is set

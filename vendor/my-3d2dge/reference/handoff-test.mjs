@@ -6,7 +6,11 @@ import { readFileSync } from 'node:fs';
 
 const ctx = { console };
 vm.createContext(ctx);
-for (const f of ['../my-3d2dge.js', './game.js']) vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), ctx, { filename: f });
+vm.runInContext(readFileSync(new URL('../my-3d2dge.js', import.meta.url), 'utf8'), ctx, { filename: '../my-3d2dge.js' });
+// the game's words: its page's game-lines block (in Node there is no page to read it from), before the game runs
+const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8'), block = /<script type="application\/json" id="game-lines">([\s\S]*?)<\/script>/.exec(page);
+ctx.My3D2dge.lang.load({ lines: block ? JSON.parse(block[1]) : undefined, lang: process.env.LANG_TEST || undefined });   // (LANG_TEST=en-XA node game/test.mjs: a test language)
+vm.runInContext(readFileSync(new URL('./game.js', import.meta.url), 'utf8'), ctx, { filename: './game.js' });
 const E = ctx.My3D2dge, game = E.current, I = game.input, snap = () => game.debug.snapshot();
 let failed = 0;
 const check = (what, ok, detail = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + what + (ok ? '' : ': ' + detail)); if (!ok) failed++; };
@@ -16,12 +20,13 @@ check('the title waits for start', snap().scene === 'title', JSON.stringify(snap
 I.tap('start'); game.advance(.5);
 check('start begins play', snap().scene === 'play', JSON.stringify(snap()));
 
-// climb: stand facing the roof's west wall (cells 7-9 of rows 4-6: x 112-160, y 64-112) and press jump
+// climb: stand facing the roof's west wall (cells 7-9 of rows 4-6: x 112-160, y 64-112), press jump to take hold, then
+// climb with up (up the screen is up the wall) until it pulls up onto the top
 game.debug.teleport(100, 88, 0, 0);
 I.tap('jump'); game.advance(.1);
-check('jump next to a wall starts a climb', snap().climbing, JSON.stringify(snap()));
-game.advance(1);
-check('the climb ends on the roof', !snap().climbing && snap().hero[2] === 32, JSON.stringify(snap()));
+check('jump next to a wall takes hold of it', snap().climbing, JSON.stringify(snap()));
+I.hold('up'); game.advance(.6); I.hold('up', false); game.advance(1);
+check('climbing up pulls up onto the roof', !snap().climbing && snap().hero[2] === 32, JSON.stringify(snap()));
 
 // take the gem (on the roof's middle cell), then hop down into the street with it
 game.debug.teleport(136, 88, 32, 0); game.advance(.1);

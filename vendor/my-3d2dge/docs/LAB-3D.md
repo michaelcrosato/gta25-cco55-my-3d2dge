@@ -1,5 +1,11 @@
 # The 3D Proof and the 3D Prototype: our characters in a fully 3D world
 
+> **Deleted in v0.51.4 (D44).** Both questions were answered, and their parts became the 3D engine
+> (`engine/my-3d2dge-3d.js`, `docs/ENGINE-3D.md`). This file stays as their record. Their code is in git:
+> `git show 3d0dac0:src/lab3d.template.html`, `git ls-tree -r 3d0dac0 src/lab3d src/stress-world`, and the checks
+> `tools/lab3d-test.mjs` and `tools/stress-world-test.mjs` at the same commit. `/lab-3d` and `/stress-world` now lead
+> to `/3d`. The rest of this file describes them as they were.
+
 Two temporary, self-contained experiments on the Labs page: the 3D Proof (`/lab-3d`) and, built after it, the 3D
 Prototype, the stress test as a 3D world (`/stress-world`, [below](#the-3d-prototype-the-stress-test-as-a-3d-world-v0130)).
 Until v0.34.2 they were called the 3D world lab and Stress test: 3D world. The first answers one question:
@@ -54,7 +60,7 @@ runs; only showing the frame is skipped. A real browser shows it.
 3. **Self-contained, but served, not double-clicked.** three.js ships as ES modules, which browsers won't load from a
    file opened straight off the disk. The lab is one built page like the other labs (`examples/lab-3d.html`, the
    engine and the lab's code inlined) that loads the vendored libraries from `/vendor/` through an import map. It
-   works on the site and from any local web server at the repository's root (`npx serve`,
+   works from any local web server at the repository's root (`npx serve`,
    `python3 -m http.server`), not from a double-click.
 4. **"All art by code" rules out the CC0 model kits.** Props, walls and floors are written as code (boxes,
    cylinders, cones, procedural textures), the way our props are today. Agents can write new ones; nobody imports
@@ -145,7 +151,7 @@ tools/lab3d-test.mjs                 the banned-API check; opens the lab on WebG
 
 - `tools/build.mjs` writes `examples/lab-3d.html` (the engine, the mocap player and sets, Dan's body section and the
   lab's module inlined: `@inline-module` joins `src/lab3d/` into one module, `@inline-head` takes the first section of
-  `src/emberdeep/22-char-dan.js`, the class `DanRig`); `vercel.json` serves it at `/lab-3d`; `src/labs.json` lists it
+  `src/emberdeep/22-char-dan.js`, the class `DanRig`); the site served it at `/lab-3d`; `src/labs.json` lists it
   under Temporary with the date and the question. The vendored files are served as they are from `/vendor/`.
 - Our engine (`engine/my-3d2dge.js`) is loaded as is, for the rigs, the animation, the mocap store and the textures.
   The lab only reads from it.
@@ -176,7 +182,8 @@ Side scrolling with depth stays on the 2D stress test (M, or `?view=side&depth=1
 follows the hero sideways and keeps him 110 to 260 units away, so he shrinks walking into the hall and grows coming
 back. The page draws it the SNES way, Mode 7: the floor one screen row at a time, then walls, braziers, telegraphs and
 every character back to front, each drawn by the engine at the size its distance gives, at the screen's own resolution
-so near and far stay sharp. `node tools/stress-test.mjs` checks the 2D page's cameras: a `?cam=` link, a fixed camera
+so near and far stay sharp. Its camera, floor rows, characters' views and resolution are the engine's `mode7` module
+(`E.Mode7`, since v0.68.0). `node tools/stress-test.mjs` checks the 2D page's cameras: a `?cam=` link, a fixed camera
 staying put, side scrolling, and the depth view (the hero shrinks and grows).
 
 ## The 3D Prototype: the stress test as a 3D world (v0.13.0)

@@ -4,15 +4,17 @@
 // patients at an easy pace, level 2 three, quicker, level 3 four, tight. Started on foot (a deep link, a retry after
 // the Medic went down), the hospital lends one at the nearest lane. Proves: a passenger picked up and set down, the
 // ambulance, a job's clock both ways.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './job-paramedic.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.paramedic');   // (its words: job-paramedic.lines.json, U6)
 
-const BOSS = { name: 'Lowtown General', color: '#ff4a4a' };
+const BOSS = { name: T('boss'), color: '#ff4a4a' };
 // where the calls come from: points of interest with a lane close by (the patient at the door, the stop on that lane)
 const CALLS = [
-  ['palm-park', 'Palm Park'], ['greasy-spoke', 'the Greasy Spoke'], ['gnomes-hq', 'Gutterball Lanes'], ['threads', 'Threads'],
-  ['kwik-lux-palm', 'the Kwik-Lux on Lantern Lane'], ['hotel-marquee', 'the Hotel Marquee'], ['pixel-palace', 'the Pixel Palace'],
-  ['bank-door', 'the First Lowtown Bank'], ['kwik-lux-neon', 'the Neon Mile Kwik-Lux'], ['container-ramp', 'the container yard'],
-  ['spray-pray', 'Spray & Pray'], ['car-wash', 'the Palm Car Wash'], ['kwik-lux-harbor', 'the Harbor Kwik-Lux'], ['lead-farm', 'Lead Farm'],
+  ['palm-park', T('place.palm_park')], ['greasy-spoke', T('place.greasy_spoke')], ['gnomes-hq', T('place.gnomes_hq')], ['threads', T('place.threads')],
+  ['kwik-lux-palm', T('place.kwik_lux_palm')], ['hotel-marquee', T('place.hotel_marquee')], ['pixel-palace', T('place.pixel_palace')],
+  ['bank-door', T('place.bank_door')], ['kwik-lux-neon', T('place.kwik_lux_neon')], ['container-ramp', T('place.container_ramp')],
+  ['spray-pray', T('place.spray_pray')], ['car-wash', T('place.car_wash')], ['kwik-lux-harbor', T('place.kwik_lux_harbor')], ['lead-farm', T('place.lead_farm')],
 ].map(([id, name]) => ({ id, name }));
 const MAX = 4;   // (level 3's patients; level n takes n + 1)
 const count = m => Math.min(MAX, 1 + m.level);
@@ -73,36 +75,36 @@ const callStage = k => ({
     neutral(m); ride(m);
     const id = callFor(m, k), door = m.at(id);
     if (!m.one('patient' + k) && !m.data['in' + k]) { const p = m.spawn.ped(['tourist', 'jogger', 'retiree', 'office'][k % 4], door, { tag: 'patient' + k, role: 'idle' }); p.posing = 'kneel'; p.aimable = false; }
-    m.failIf(mm => !inMedic(mm) && !mm.one('ride'), 'the Medic\'s a wreck');
-    m.failIf(mm => { const p = mm.one('patient' + k); return !!p && p.dead; }, 'the patient didn\'t make it');
+    m.failIf(mm => !inMedic(mm) && !mm.one('ride'), T('fail.wreck'));
+    m.failIf(mm => { const p = mm.one('patient' + k); return !!p && p.dead; }, T('fail.died'));
   },
   *run(m) {
     if (k >= count(m)) return;
     const c = CALLS.find(q => q.id === m.data.calls[k]), at = spot(m, c.id), n = count(m), H = spot(m, HOSPITAL);
     if (!m.data['in' + k]) {
-      const T = m.timer(clock(m, at), { label: 'CALL', reason: 'the patient couldn\'t wait' });
-      yield stopAt(m, at, `Patient ${k + 1} of ${n}: ${c.name}`, '#ff4a4a');
-      m.data.spare = Math.min(m.data.spare ?? 1e9, T.left); T.stop();
+      const tm = m.timer(clock(m, at), { label: T('clock.call'), reason: T('fail.late') });
+      yield stopAt(m, at, T('obj.patient', { k: String(k + 1), n: String(n), place: c.name }), '#ff4a4a');   // (k of n: which one, a position, as text)
+      m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();
       const p = m.one('patient' + k); if (p) { p.posing = null; m.place(p, { in: m.one('ride'), seat: 1 }); }
       m.data['in' + k] = true;
-      yield m.say([['Easy now, you\'re in good hands.', 'Hold on, we\'re going.', 'Stay with me. Hospital\'s close.', 'In you get. Mind the bump.'][k % 4]], BOSS);
+      yield m.say([[T('say.aboard.1'), T('say.aboard.2'), T('say.aboard.3'), T('say.aboard.4')][k % 4]], BOSS);
     }
-    const T2 = m.timer(clock(m, H), { label: 'HOSPITAL', reason: 'the patient couldn\'t wait' });
-    yield stopAt(m, H, 'To Lowtown General', '#ffffff');
+    const T2 = m.timer(clock(m, H), { label: T('clock.hospital'), reason: T('fail.late') });
+    yield stopAt(m, H, T('obj.hospital'), '#ffffff');
     m.data.spare = Math.min(m.data.spare ?? 1e9, T2.left); T2.stop();
     const p = m.one('patient' + k); if (p) m.remove(p);
-    if (k < n - 1) yield m.say([['Patient\'s in. There\'s another call.', 'Good drive. Next one\'s on the screen.', 'Admitted. Back out there.'][k % 3]], BOSS);
-    else yield m.say(['That\'s the shift. Lowtown General owes you one.'], BOSS);
+    if (k < n - 1) yield m.say([[T('say.next.1'), T('say.next.2'), T('say.next.3')][k % 3]], BOSS);
+    else yield m.say([T('say.done')], BOSS);
   },
 });
 
 defActivity('job_paramedic', {
-  title: 'Paramedic', kind: 'job', levels: 3, start: { vehicle: ['medic'] },
-  brief: ['Lowtown General: the hurt to the hospital, against the clock.', 'More patients and less time, level by level.'],
+  title: T('title'), kind: 'job', levels: 3, start: { vehicle: ['medic'] },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: level => ({ cash: [0, 500, 1000, 1700][level] || 500 }),
-  bonus: [{ id: 'spare', text: 'Every leg with 10 s to spare', check: m => (m.data.spare ?? 0) >= 10 }],
+  bonus: [{ id: 'spare', text: T('bonus.spare'), check: m => (m.data.spare ?? 0) >= 10 }],
   stages: [
-    { id: 'shift', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([`Lowtown General. ${count(m)} calls coming in.`, 'Each one has a clock. So does the ride back.'], BOSS); } },
+    { id: 'shift', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([T('say.calls', { count: count(m) }), T('say.clocks')], BOSS); } },
     ...Array.from({ length: MAX }, (_, k) => callStage(k)),
   ],
 });

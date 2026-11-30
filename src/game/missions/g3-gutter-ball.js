@@ -6,9 +6,11 @@
 // speedboat from the marina (out to sea past the harbour wall) or by road, in the Gnomes' Brute up Wharf Street to the
 // L's Harbor station. Proves: fire spread, explosions, boats, a gang war. Unlocks the Boom Tube at Lead Farm (its
 // unlock is this mission's id).
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './g3-gutter-ball.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.g3');   // (its words: g3-gutter-ball.lines.json, U6)
 
-const NANA = { name: 'Nana Petunia Gnorr', color: '#ff8ac8' }, GIRL = { name: 'Gnome', color: '#8affc8' };
+const NANA = { name: T('name1'), color: '#ff8ac8' }, GIRL = { name: T('name2'), color: '#8affc8' };
 // the pier's foot: the end of Wharf Street, where the Rats' footbridge goes out to the boathouse pier (the road's
 // asphalt doesn't burn: the place to work from). The quay's sheds either side of the footbridge differ from night to
 // night: the way along the footbridge is the one sure line of sight onto the pier
@@ -27,9 +29,9 @@ const HOLD = [2000, 2232];
 const MOOR = [2290, 1758], SEA = [2520, 1760], STATION = [1296, 2232];
 const KIT = { weapons: ['partystarter', 'hotmess'], ammo: { partystarter: 10, hotmess: 300 }, only: true };
 const WAVES = [
-  { tag: 'w1', from: [[1768, 2216], [1784, 2256], [1800, 2200]], line: 'Here come the Rats, up Wharf Street!' },
-  { tag: 'w2', from: [[2056, 2128], [2072, 2120], [2040, 2140]], line: 'More of them down Dock Road! North!' },
-  { tag: 'w3', from: [[1780, 2232], [2064, 2124], [1800, 2264, 'boss']], line: 'That big one\'s their enforcer. Go on, dear!' },
+  { tag: 'w1', from: [[1768, 2216], [1784, 2256], [1800, 2200]], line: T('line1') },
+  { tag: 'w2', from: [[2056, 2128], [2072, 2120], [2040, 2140]], line: T('line2') },
+  { tag: 'w3', from: [[1780, 2232], [2064, 2124], [1800, 2264, 'boss']], line: T('line3') },
 ];
 // the Rats of the counter-attack: dockside muscle (short bursts, wide of the mark), a fair fight for a player at the
 // pier's foot with the girls beside them. No gang of the city's: a stray hit rallies none of the city's Rats, and a
@@ -71,7 +73,7 @@ function torching(m) {
     fuse(mm);
     const left = mm.tagged('fuel').filter(standing); if (!left.length) return true;
     const t = left[0], k = t.x + ',' + t.y + ':' + left.length; if (key === k) return false; key = k;
-    mm.objective(`Torch the Rats' fuel drums on the boathouse pier (${left.length} left): a Party Starter, or a lick of the Hot Mess`,
+    mm.objective(T('obj', { count: left.length }),
       { hint: { kind: 'goto', at: [t.x, t.y], spray: [t.x, t.y], reach: REACH } });
     return false;
   });
@@ -92,21 +94,21 @@ const war = (m, f = () => {}) => {
 const atFoot = (m, far = 300) => { if (m.dist(FOOT) > far || m.vehicle) m.place('player', FOOT); };
 
 defMission('gnomes_gutter_ball', {
-  title: 'Gutter Ball', giver: { phone: 'gnomes' }, gang: 'gnomes', tier: 3, requires: ['gnomes_bingo_night'], plays: 'any',
-  brief: ['The Harbor Rats tipped off the MPD about bingo night.', 'Burn their boathouse pier, hold off the Rats, and get out.'],
+  title: T('title'), giver: { phone: 'gnomes' }, gang: 'gnomes', tier: 3, requires: ['gnomes_bingo_night'], plays: 'any',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 5000, respect: { gnomes: 20, rats: -15 } },
   bonus: [
-    { id: 'time', text: 'Under 6:00', check: m => m.elapsed < 360 },
-    { id: 'boat', text: 'Away in the Rats\' own speedboat', check: m => !!m.data.byBoat },
+    { id: 'time', text: T('text1'), check: m => m.elapsed < 360 },
+    { id: 'boat', text: T('text2'), check: m => !!m.data.byBoat },
   ],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['The Rats tipped off the MPD about my bingo night, dear.', 'Their boathouse pier is all planks and boat fuel.', 'Lefty\'s left you a crate of Party Starters and his Hot Mess. Burn it.'], NANA);
+      yield m.say([T('say1'), T('say2'), T('say3')], NANA);
     } },
     {
       id: 'arrive',
       setup() {},
-      *run(m) { yield m.reach(FOOT, { foot: true, radius: 20, text: 'Get to the Rats\' boathouse pier, at the end of Wharf Street (on foot for the last of it)' }); },
+      *run(m) { yield m.reach(FOOT, { foot: true, radius: 20, text: T('text3') }); },
     },
     {
       id: 'torch',
@@ -119,7 +121,7 @@ defMission('gnomes_gutter_ball', {
       *run(m) {
         yield m.first([war(m), torching(m)]);
         for (const [x, y] of BLAZE) m.fire([x, y], 36, 40);   // (and the planks between them: the boathouse pier ablaze)
-        yield m.say(['Lovely. That\'s burning nicely, dear.'], NANA);
+        yield m.say([T('say4')], NANA);
       },
     },
     {
@@ -133,12 +135,12 @@ defMission('gnomes_gutter_ball', {
         if (m.data.wave === undefined) m.data.wave = 0;
       },
       *run(m) {
-        m.failIf(m => m.dist(HOLD) > 520, 'you ran from the fight');
-        if (m.dist(HOLD) > 48) yield m.first([war(m), m.reach(HOLD, { foot: true, radius: 40, text: 'Back up Wharf Street to Nana\'s girls at Dock Road\'s corner' })]);
+        m.failIf(m => m.dist(HOLD) > 520, T('fail'));
+        if (m.dist(HOLD) > 48) yield m.first([war(m), m.reach(HOLD, { foot: true, radius: 40, text: T('text4') })]);
         for (let i = m.data.wave; i < WAVES.length; i++) {
           const W = WAVES[i];
           if (!m.tagged(W.tag).length) for (const [x, y, k] of W.from) rat(m, [x, y], W.tag, k);
-          yield m.first([war(m), m.parallel([m.say([W.line], GIRL), m.kill(W.tag, { text: 'Hold Dock Road\'s corner: the Rats are coming' })])]);
+          yield m.first([war(m), m.parallel([m.say([W.line], GIRL), m.kill(W.tag, { text: T('text5') })])]);
           m.data.wave = i + 1;
           if (i + 1 < WAVES.length) m.loadout({ health: 100, armor: 100 });   // (the girls patch you up between them)
         }
@@ -153,11 +155,11 @@ defMission('gnomes_gutter_ball', {
         const at = m.lane([1880, 2232], Math.PI); m.ensure.vehicle('ride', 'brute', at, { heading: at.heading, color: '#ff8ac8' });
       },
       *run(m) {
-        const text = 'Get away: steal the Rats\' speedboat at the marina and head out to sea, or take the Brute up Wharf Street to the L';
+        const text = T('text6');
         // (out at sea only a boat can be: the Rats' moored one, or the marina's own)
         const r = yield m.first([war(m), m.first([m.reach(SEA, { inVehicle: true, radius: 90, text }), m.reach(STATION, { radius: 90, text })])]);
         m.data.byBoat = !!(r.value && r.value.index === 0 && m.vehicle && m.vehicle === m.one('boat'));
-        yield m.say(['Gutter ball, dear! Lead Farm will sell you a Boom Tube now.', 'Tell them Nana sent you.'], NANA);
+        yield m.say([T('say5'), T('say6')], NANA);
       },
     },
   ],

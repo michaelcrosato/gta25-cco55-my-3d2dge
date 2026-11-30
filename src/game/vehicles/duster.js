@@ -3,7 +3,9 @@
 // the brake, the stick steers it on the ground and banks it in the air, R1 climbs and L1 descends. It lifts off past
 // 85 u/s with R1 held, and sets down level, under 125 u/s and gently, on the ground (a street, a yard, the runway).
 // Crop Duster's and the Ironside Air Race's; Short Circuit and Blackout fly it.
-import { def, planeParts } from '../../motor/index.js';
+import { def, planeParts, lines } from '../../motor/index.js';
+import LINES from './duster.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.duster');   // (its words: duster.lines.json, U6)
 
 const YELLOW = '#e8c040', RED = '#c8423a';
 
@@ -14,7 +16,7 @@ def('vehicleModels', 'duster', {
 
 // (handling's width: the fuselage's and the gear's, what it meets things with; its wings pass over a lamp or a car)
 def('vehicles', 'duster', {
-  name: 'Duster', model: 'duster', class: 'plane', role: 'civilian', seats: 2, radio: 'surf', health: 120, horn: 'none',
+  name: T('duster'), model: 'duster', class: 'plane', role: 'civilian', seats: 2, radio: 'surf', health: 120, horn: 'none',
   palette: [YELLOW, RED],
   handling: { width: 14, mass: 900, top: 230, accel: 70, brake: 120, stall: 70, vr: 85, climb: 70, bankMax: .7, rollRate: 1.6, turnG: 360, taxiTurn: 1.4, taxiTop: 60, landSpeed: 125, landSink: 75, ceiling: 320, cruiseZ: 200 },
   spec: { top: 230, stall: 70, vr: 85, climb: 70 },

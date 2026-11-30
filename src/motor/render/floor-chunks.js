@@ -90,9 +90,13 @@ export class FloorChunks {
    *  are asked for too, so a moving camera finds them baked */
   drawIso(r) {
     const v = r.view, g = r.ctx, S = this.size, p = this.pad, cam = v.toGround ? v.toGround(r.ix + r.bw / 2, r.iy + r.bh / 2) : null;
-    this.frame++; this._trim();
+    // (the cap trims after this frame's chunks are asked for, never before: trimmed first, a screen whose chunks and
+    // their margin outnumber the cap (a 617x777 frame at S = 1 asks for 56 of 48) lost the ones asked for last frame
+    // and baked two of them again every frame, a chunk and its projected copy each)
+    this.frame++;
     const pre = this.rangeIso(r, S / 2);
     for (let j = pre[1]; j <= pre[3]; j++) for (let i = pre[0]; i <= pre[2]; i++) this.canvas(i, j);
+    this._trim();
     if (cam) this.pump(cam[0], cam[1]);
     const [i0, j0, i1, j1] = this.rangeIso(r, 0), tag = v.ax + ',' + v.bx + ',' + v.ay + ',' + v.by;
     this._still = tag === this._isoTag ? this._still + 1 : 0; this._isoTag = tag;   // (frames the projection has held)

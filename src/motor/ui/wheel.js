@@ -3,9 +3,16 @@
 // and letting go of the button that opened it picks it; d-pad and arrow taps step round it. The game slows while it is
 // open (TUNE.wheelSlow, the scene applies it) and the slot under the stick shows its name and detail in the middle.
 //   wheel.show(items, selectedIndex)  ·  wheel.update(dt, { dir: [x, y], step: -1 | 0 | 1 })  ·  wheel.draw(pen) (the UI layer)
-//   item: { id, label, sub, color, disabled, angle (its own place on the ring), icon(g, x, y, r, selected) }
+//   item: { id, label, short (shown in its slot where it has no icon), abbr (short's short form, where the slot is too
+//   small for it), sub, color, disabled, angle (its own place on the ring), icon(g, x, y, r, selected) }; a label, short,
+//   abbr, sub or title is text or a Line (U6)
 import { E } from '../engine.js';
 import { knob } from '../core/tune.js';
+import { up, lines } from '../text/lines.js';
+import { lineMore, cutTo } from '../text/measure.js';
+import LINES from './wheel.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'wheel');   // (its words: wheel.lines.json, U6)
 
 knob('UI', 'wheelSlow', 'Wheel slow motion', .3, .05, 1, .05, 'The game\'s speed while a wheel is open (GTA V: about a third)');
 knob('UI', 'wheelHold', 'Wheel hold', .14, 0, .5, .02, 'Seconds the wheel button is held before the wheel opens (a quick tap does nothing)');
@@ -42,14 +49,17 @@ export class Wheel {
       E.px.disc(g, x, y, r + 2, on ? (it.color || '#ffe066') : '#3a3450');
       E.px.disc(g, x, y, r, it.disabled ? '#16121e' : on ? '#2e2440' : '#221c30');
       if (it.icon && !it.disabled) it.icon(g, x, y, r, on);
-      else { const l = (it.short || it.label || '').toUpperCase(), t = P.width(l) <= r * 2 - 4 ? l : l.slice(0, 3); P.text(t, x, y - 3, it.disabled ? '#4a4060' : '#e8e0ff', { align: 'center', outline: false }); }
+      else {   // (its word where the slot holds it, else its short form (abbr: a line of its own), cut to the slot where even that is too wide)
+        const room = r * 2 - 4, l = up(it.short || it.label || ''), a = P.width(l) <= room ? l : it.abbr ? up(it.abbr) : l, t = P.width(a) <= room ? a : cutTo(q => P.width(q), a, room);
+        P.text(t, x, y - 3 - (lineMore(1) >> 1), it.disabled ? '#4a4060' : '#e8e0ff', { align: 'center', outline: false });
+      }
     }
-    const it = this.current;
-    if (this.title) P.text(this.title, cx, cy + 20, '#8a80a8', { align: 'center' });
+    const it = this.current, m = lineMore(1);   // (the middle's three lines apart by the font's: U6 P7)
+    if (this.title) P.text(this.title, cx, cy + 20 + m, '#8a80a8', { align: 'center' });
     if (it) {
-      P.text((it.label || '').toUpperCase(), cx, cy - 12, it.disabled ? '#6a6080' : (it.color || '#ffe066'), { align: 'center' });
+      P.text(up(it.label || ''), cx, cy - 12 - m, it.disabled ? '#6a6080' : (it.color || '#ffe066'), { align: 'center' });
       if (it.sub) P.text(it.sub, cx, cy + 2, '#d8d0f0', { align: 'center' });
-      else if (it.disabled) P.text('EMPTY', cx, cy + 2, '#6a6080', { align: 'center' });
+      else if (it.disabled) P.text(T('empty'), cx, cy + 2, '#6a6080', { align: 'center' });
     }
     g.restore(); g._c = null; E.px.reset(g);
   }

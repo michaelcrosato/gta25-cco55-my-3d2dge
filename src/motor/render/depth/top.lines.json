@@ -1,0 +1,8 @@
+{
+  "lines": {
+    "view.top": "TOP-DOWN"
+  },
+  "notes": {
+    "view.top": "A camera view's name (the HUD's foot names the view in use): the view straight down from above"
+  }
+}

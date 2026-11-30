@@ -106,3 +106,97 @@ test('the show: the reels in turn with a card between, the camera plan\'s three 
   assert.ok(Object.keys(S.reels).length >= 4, 'reels: ' + JSON.stringify(S.reels)); assert.ok(S.cards >= 1, 'a card');
   assert.deepEqual([...S.views].sort(), ['iso', 'side7', 'top']); assert.equal(S.errors, 0); assert.deepEqual(errs, []);
 });
+
+// the attract mode's frames at 1080p, 720p (its UI layer 426 x 240) and HUD size Huge (320 x 180), English and the big
+// languages: PRESS ANY BUTTON (blinking: a frame it shows) and each card, a reel's caption, the kiosk's menu button
+async function shown(o = {}) {
+  const L = await loadGame({ hash: 'attract', query: { ...(o.lang ? { lang: o.lang } : {}), ...(o.kiosk ? { kiosk: '1' } : {}) } }), { game, gtm } = L, M = gtm.motor;
+  if (o.p720) gtm.ui.layer._device = () => ({ w: 1280, h: 720, S: 3, dpr: 1 });   // (a 1280 x 720 canvas, the engine's S = 3 there)
+  if (o.hud) game.settings.set('hudSize', o.hud);
+  game.advance(1); const D = gtm.director, app = { ui: gtm.ui, game, bindings: gtm.bindings };
+  const on = () => { for (let i = 0; i < 200 && Math.floor(L.snap().t * 1.4) % 2; i++) game.advance(STEP); };
+  const frame = () => { on(); M.uiFrame(app, game.scene); return gtm.ui.record(); };
+  const card = id => { D.show.splice(D.i + 1, 0, { kind: 'card', id }); D._next(); game.advance(STEP); return frame(); };
+  return { ...L, M, D, frame, card };
+}
+const SIZES = [['1080p', {}], ['720p', { p720: true }], ['HUD Huge', { p720: true, hud: 2 }]];
+const meets = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0;
+for (const lang of [null, 'zh-XC', 'ar-XB']) for (const [size, o] of SIZES) {
+  test(`the cards and PRESS ANY BUTTON never meet (${lang || 'English'}, ${size}): HOW TO PLAY's rows one block over it`, async () => {
+    const S = await shown({ ...o, lang }), press = S.M.str(S.M.line('attract.press'));
+    for (const id of ['title', 'howto', 'wanted']) {
+      const R = S.card(id), P = R.texts.findLast(t => t.s === press);
+      assert.ok(P, `${id}: PRESS ANY BUTTON drawn (${press})`);
+      assert.deepEqual([...S.M.auditRecord(R)].filter(b => !/unresolved/.test(b)), [], `${id}: ${size}`);   // (the game's arrays are its own realm's: spread)
+      const hit = R.texts.filter(t => t !== P && meets(t, P)); assert.deepEqual([...hit.map(t => t.s)], [], `${id}: nothing meets PRESS ANY BUTTON`);
+      if (id === 'howto') assert.ok(R.texts.filter(t => t !== P).every(t => t.y + t.h <= P.y), 'every row over it, none split round it');
+    }
+  });
+}
+test('a reel\'s caption stands clear of PRESS ANY BUTTON (720p: PRESS at the foot; HUD Huge: the caption under its line)', async () => {
+  for (const [size, o] of SIZES.slice(1)) {
+    const S = await shown(o);
+    for (let i = 0; i < 400 && !(S.D.caption && S.D.caption.t > .5 && S.D.caption.title); i++) S.game.advance(STEP);
+    assert.ok(S.D.caption, size + ': a caption'); const R = S.frame();
+    const C = R.texts.find(t => t.scale === 3), P = R.texts.findLast(t => t.s === S.M.str(S.M.line('attract.press')));
+    assert.ok(C && P, size); assert.equal(meets(C, P), false, `${size}: "${C.s}" and "${P.s}"`);
+  }
+});
+test('the kiosk\'s menu button inside the safe area at its top right, where its demo draws no weapon', async () => {
+  for (const [size, o] of SIZES) {
+    const S = await shown({ ...o, kiosk: true }), R = S.frame(), b = S.gtm.kioskButton(), [x0, y0, x1, y1] = R.safe;
+    assert.ok(b[0] >= x0 && b[1] >= y0 && b[0] + b[2] <= x1 + .5 && b[1] + b[3] <= y1, `${size}: ${b} in ${R.safe}`);
+    const menu = R.texts.find(t => t.x >= b[0] && t.y >= b[1] && t.x + t.w <= b[0] + b[2]); assert.ok(menu, size);
+    assert.deepEqual([...R.texts.filter(t => t !== menu && meets(t, { x: b[0], y: b[1], w: b[2], h: b[3] })).map(t => t.s)], [], `${size}: nothing under it (no weapon)`);
+  }
+});
+
+// CAT-8 (PLAN-52IN1.md 3.5; 52in1's README: PS, and Create + Options, are the hub's): holding PS (button 16) opens the
+// hub's bar, and so does holding Create and Options (8 and 9) together. Where MOTOR reads the pads raw (the demo's
+// wake, wokeBy; the idle clock, the Activity monitor over the engine's activity clock) neither is the player's input,
+// on 52in1 and on the game's own page alike (D55): PS never; Create as the game's own presses read it (held back a
+// quarter second: a tap as it is let go, held after that), never with Options, and Options never while Create is held.
+// Any other button still wakes the demo
+const holdPad = (game, P, steps) => { for (const [s, held] of steps) { P[0] = pad(0, { pressed: held }); game.advance(s); } };
+for (const [what, steps, query] of [
+  ['PS held', [[1.5, [16]]]],
+  ['Create and Options held together', [[1.5, [8, 9]]]],
+  ['Create, then Options within its quarter second', [[.1, [8]], [1.5, [8, 9]]]],
+  ['Create and Options, Options let go first', [[1.2, [8, 9]], [.4, [8]]]],
+  ['PS, then Create and Options with it', [[.3, [16]], [1.2, [16, 8, 9]], [.2, [16]]]],
+  ['PS held, on a kiosk', [[1.5, [16]]], { kiosk: '1' }],
+]) test(`52in1's buttons leave the demo up and its idle clock as it was (CAT-8): ${what}`, async () => {
+  const P = [pad(0)], { game, gtm, snap } = await loadGame({ hash: 'attract', pads: P, query });
+  game.advance(1); assert.equal(snap().scene, 'attract'); const last = gtm.activity.last;
+  holdPad(game, P, [...steps, [.5, []]]);
+  assert.equal(snap().scene, 'attract'); assert.equal(snap().leaving, null, JSON.stringify(snap()));
+  assert.equal(gtm.activity.last, last, 'the idle clock never moved'); assert.ok(gtm.activity.idle() > 2, 'idle since the demo began: ' + gtm.activity.idle());
+});
+test('PS held, or Create and Options, on the title: the attract mode still starts after 10 s idle (CAT-8)', async () => {
+  for (const held of [[16], [8, 9]]) {
+    const P = [pad(0)], { game, snap } = await loadGame({ pads: P });
+    game.advance(.05); P[0] = pad(0, { pressed: held }); game.advance(5);
+    assert.equal(snap().scene, 'title'); assert.ok(snap().idle >= 4.9, held + ': idle on the title: ' + snap().idle);
+    game.advance(5.5); assert.equal(snap().scene, 'attract', held + ': ' + JSON.stringify(snap()));
+  }
+});
+const pressFor = (n, o = {}) => (game, P) => { P[0] = pad(0, { pressed: [n], ...o }); game.advance(1 / 60); P[0] = pad(0); game.advance(STEP); };
+for (const [what, act] of [
+  ...[0, 3, 4, 12, 17].map(n => [`button ${n}`, pressFor(n)]),
+  ['R2 a little way', pressFor(null, { values: { 7: .3 } })],
+  ['Options alone', pressFor(9)],
+  ['a tap of Create, as it is let go', (game, P, snap) => {
+    P[0] = pad(0, { pressed: [8] }); game.advance(.1); assert.equal(snap().leaving, null, 'held back while it may be the chord');
+    P[0] = pad(0); game.advance(STEP);
+  }],
+  ['Create held, after its quarter second', (game, P, snap) => {
+    P[0] = pad(0, { pressed: [8] }); game.advance(.2); assert.equal(snap().leaving, null, 'held back while it may be the chord');
+    game.advance(.1);
+  }],
+]) test(`any other button still wakes the demo (CAT-8): ${what}`, async () => {
+  const P = [pad(0)], { game, snap } = await loadGame({ hash: 'attract', pads: P });
+  game.advance(1); assert.equal(snap().scene, 'attract');
+  act(game, P, snap);
+  assert.equal(snap().leaving, 'pad', JSON.stringify(snap()));
+  game.advance(.5); assert.equal(snap().scene, 'title');
+});

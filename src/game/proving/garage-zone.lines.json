@@ -1,0 +1,15 @@
+{
+ "lines": {
+  "dev.proving.garage.none": "GARAGE: NO VEHICLES",
+  "dev.proving.garage.spec": "SPEC {spec}  HEALTH {health}  SEATS {seats}",
+  "dev.proving.garage.title": "Garage",
+  "dev.proving.garage.vehicle": "{name}  ({id})  {class}  {role}  MODEL {model}  {n}/{of}",
+  "dev.proving.garage.vehicle_kit": "{name}  ({id})  {class}  {role}  MODEL {model} + {kit}  {n}/{of}"
+ },
+ "notes": {
+  "dev.proving.garage.spec": "The garage's readout: the vehicle's spec (its keys and numbers), its health and its seats.",
+  "dev.proving.garage.title": "A developer test zone: every vehicle parked in a showroom.",
+  "dev.proving.garage.vehicle": "The garage's readout: the vehicle's name, its id, class, role and model (ids), and which of how many it is.",
+  "dev.proving.garage.vehicle_kit": "As the readout without a kit, for a vehicle whose model has a kit of parts added: {kit}."
+ }
+}

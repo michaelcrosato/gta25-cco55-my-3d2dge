@@ -15,12 +15,12 @@ test('the Proving Ground never writes: no SAVE at its town\'s safehouse, and the
   const C = gtm.career, mem = gtm.motor.memoryBackend(); C.saves.backend = mem;   // (headless: storage in memory, as tools/bot.mjs keeps it)
   const real = { schema: 1, game: 'GrandTheftMoto-5S', slot: '1', label: 'Lowtown', crewFund: 98765, missions: { done: ['prologue', 'saints_holy_rollers'], medals: {} }, savedAt: 1 };
   mem.set(C.saves.key('1'), JSON.stringify(real));
-  const prompt = C.prompt ? C.prompt.text : null;
+  const prompt = C.prompt ? gtm.motor.str(C.prompt.text) : null;   // (the prompt's line, shown in English)
   // what a player does at that prompt: △, SLOT 1, SAVE OVER IT
   if (C.prompt) C.prompt.act();
   const U = gtm.ui.screens;
   if (U.top && U.top.cards) U.top.cards.cards.find(c => c.slot === '1').act();
-  const yes = U.top && U.top.list && U.top.list.items.find(i => /SAVE OVER/.test(i.label)); if (yes) yes.act();
+  const yes = U.top && U.top.list && U.top.list.items.find(i => /SAVE OVER/.test(gtm.motor.str(i.label))); if (yes) yes.act();   // (the answer's line, shown in English)
   const now = JSON.parse(mem.get(C.saves.key('1')));
   const saveOffered = /\{onFoot:interact\} SAVE\b/.test(prompt || '');
   assert.deepEqual({ saveOffered, writes: C.saves.writes, fund: now.crewFund, done: now.missions.done.length }, { saveOffered: false, writes: 0, fund: 98765, done: 2 },

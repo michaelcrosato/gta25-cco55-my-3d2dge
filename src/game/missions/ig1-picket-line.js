@@ -8,9 +8,11 @@
 // health, a blockade.
 //   Each stage's setup restores what it needs (s1-holy-rollers.js is the template): the van at its curb (the same spot
 //   every time: kept in m.data), the blockade fresh for each try at the drive.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './ig1-picket-line.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.ig1');   // (its words: ig1-picket-line.lines.json, U6)
 
-const BRAMBLE = { name: 'Shop Steward Bramble', color: '#ff8ac8' }, PICKET = { name: 'Picket captain', color: '#8affc8' };
+const BRAMBLE = { name: T('who.bramble'), color: '#ff8ac8' }, PICKET = { name: T('who.picket'), color: '#8affc8' };
 const VAN = { def: 'hauler', color: '#f0e4c8' };   // (the strikers' soup van: cream, a pink stripe of tape)
 // the picket: Union Street's north lane alongside the rail yard's gates (the street, rows 28-32, one-way west: the way
 // in is from the east, past the blockade between Ironside Avenue and the gates)
@@ -39,21 +41,21 @@ function blockade(m) {
 }
 
 defMission('gnomes_picket_line', {
-  title: 'Picket Line', giver: { phone: 'gnomes', at: 'phone-union' }, gang: 'gnomes', tier: 1, requires: ['heist_big_withdrawal'], district: 'ironside',
-  brief: ['The Gnomes\' strikers at the rail yard haven\'t eaten since Tuesday.', 'Drive the soup van through the Monks\' blockade on Union Street. Whole.'],
+  title: T('title'), giver: { phone: 'gnomes', at: 'phone-union' }, gang: 'gnomes', tier: 1, requires: ['heist_big_withdrawal'], district: 'ironside',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 3000, respect: { gnomes: 15, monks: -10 } },
   bonus: [
-    { id: 'time', text: 'Under 4:00', check: m => m.elapsed < 240 },
-    { id: 'clean', text: 'The van above 80%', check: m => (m.data.health ?? 0) > .8 },
+    { id: 'time', text: T('bonus.time'), check: m => m.elapsed < 240 },
+    { id: 'clean', text: T('bonus.clean'), check: m => (m.data.health ?? 0) > .8 },
   ],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['Bramble here, shop steward. The strike\'s on at the rail yard gates.', 'Our lot haven\'t eaten since Tuesday, and the Monks have Union Street blocked.', 'The soup van\'s outside the hall. Get it through. Don\'t spill it.'], BRAMBLE);
+      yield m.say([T('say1'), T('say2'), T('say3')], BRAMBLE);
     } },
     {
       id: 'van',
       setup(m) { const v = van(m); if (m.dist(v) > 700) m.place('player', [v.x - 30, v.y - 40]); },   // (a deep link: on the forecourt beside it)
-      *run(m) { yield m.enter('van', { text: 'Take the soup van outside the Union Hall', lost: 'the van\'s gone' }); },
+      *run(m) { yield m.enter('van', { text: T('obj1'), lost: T('fail.gone') }); },
     },
     {
       id: 'picket',
@@ -66,12 +68,12 @@ defMission('gnomes_picket_line', {
       },
       *run(m) {
         yield m.parallel([
-          m.say(['The Monks are on Union Street, a block short of the gates.', 'Keep your foot down and your head lower.'], BRAMBLE),
-          m.deliver({ what: 'van', to: DROP, radius: DROP_R, stopped: true, health: WHOLE, lost: 'the van\'s gone', damaged: 'the soup\'s all over Union Street', text: 'Drive the soup through the blockade to the picket at the rail yard gates (above 50%)' }),
+          m.say([T('say4'), T('say5')], BRAMBLE),
+          m.deliver({ what: 'van', to: DROP, radius: DROP_R, stopped: true, health: WHOLE, lost: T('fail.gone'), damaged: T('fail.spilt'), text: T('obj2') }),
         ]);
         const v = m.one('van'); m.data.health = v ? v.damage.share : 0;
-        yield m.say(['Soup! Real soup! Solidarity, comrade.'], PICKET);
-        yield m.say(['That\'s the picket fed. The Monks will remember that.', 'So will we.'], BRAMBLE);
+        yield m.say([T('say6')], PICKET);
+        yield m.say([T('say7'), T('say8')], BRAMBLE);
       },
     },
   ],

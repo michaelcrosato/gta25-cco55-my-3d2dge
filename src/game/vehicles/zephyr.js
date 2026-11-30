@@ -1,7 +1,9 @@
 // The Zephyr GT (PLAN.md 9.6): the Chrome Saints' sports coupe, the car Heist 1 steals from their showroom. Low and wide
 // on big wheels: a long low nose, a short glass canopy on a raised waist, a slatted engine deck and a wing on the tail.
 // All-wheel drive and sticky tyres: the quickest car off the line and the shortest stop in the slice.
-import { def, carParts } from '../../motor/index.js';
+import { def, carParts, lines } from '../../motor/index.js';
+import LINES from './zephyr.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.zephyr');   // (its words: zephyr.lines.json, U6)
 
 const L = 56, W = 28, H = 17, wheel = 7, cabin = .3, cabinAt = -.06;
 const base = carParts({ length: L, width: W, height: H, cabin, cabinAt, wheel, style: 'coupe', trim: '#24242a' });
@@ -46,7 +48,7 @@ def('vehicleModels', 'zephyr', {
 });
 
 def('vehicles', 'zephyr', {
-  name: 'Zephyr GT', model: 'zephyr', class: 'car', role: 'civilian', seats: 2, radio: 'neon', health: 95, horn: 'car',
+  name: T('zephyr'), model: 'zephyr', class: 'car', role: 'civilian', seats: 2, radio: 'neon', health: 95, horn: 'car',
   palette: ['#d01c1c', '#f0c020', '#ececf0', '#2a5ab0', '#18181c'],
   handling: { mass: 1150, top: 340, accel: 165, brake: 900, grip: 560, drift: .34, steer: .58, drive: 'awd', cgHeight: .2, wheelbase: L * .62 },   // (the model's axles)
   spec: { t200: 1.6, top: 340, brake200: 34 },

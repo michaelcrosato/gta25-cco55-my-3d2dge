@@ -1,0 +1,42 @@
+{
+  "lines": {
+    "act.loop_sprint.bonus.clean": "The car above half at the line",
+    "act.loop_sprint.bonus.win": "First across the line",
+    "act.loop_sprint.brief.1": "Twice round the Loop, up on the deck, against three racers.",
+    "act.loop_sprint.brief.2": "A podium passes. The purse pays by the place: a win pays the most.",
+    "act.loop_sprint.fail.false_start": "a false start",
+    "act.loop_sprint.fail.podium": "off the podium",
+    "act.loop_sprint.flagger": "Flagger",
+    "act.loop_sprint.obj.race": "Loop Sprint: twice round the Loop. Podium or bust",
+    "act.loop_sprint.say.count": "{n}...",
+    "act.loop_sprint.say.first": "First! King of the Loop.",
+    "act.loop_sprint.say.go": "GO!",
+    "act.loop_sprint.say.grid": "Into your slot behind the leader. On the deck, engines on.",
+    "act.loop_sprint.say.second": "Second. Close one.",
+    "act.loop_sprint.say.start": "Twice round, clockwise. Mind the traffic up there.",
+    "act.loop_sprint.say.third": "Third. On the podium, just.",
+    "act.loop_sprint.title": "Loop Sprint"
+  },
+  "notes": {
+    "act.loop_sprint.bonus.clean": "An extra goal on the race's results: the player's car has more than half its health at the finish line.",
+    "act.loop_sprint.bonus.win": "An extra goal on the race's results: finish first.",
+    "act.loop_sprint.brief.1": "The race's card: two laps of the Loop, on its raised road (the deck), against three racers.",
+    "act.loop_sprint.brief.2": "The race's card: finishing in the first three (a podium) passes; the prize money (the purse) depends on the place, the most for first.",
+    "act.loop_sprint.fail.false_start": "Why the race failed (shown in capitals): the player moved before the start.",
+    "act.loop_sprint.fail.podium": "Why the race failed (shown in capitals): the player finished after third place.",
+    "act.loop_sprint.flagger": "A speaker's name in the subtitles: the race's starter, who waves the flag.",
+    "act.loop_sprint.obj.race": "The race's objective: two laps of the Loop; finish in the first three or fail.",
+    "act.loop_sprint.say.count": "The starter's countdown before the race, one number at a time: {n} is 3, 2 or 1.",
+    "act.loop_sprint.say.first": "The starter to the player, who finished first: the best on the Loop.",
+    "act.loop_sprint.say.go": "The starter: the race starts now.",
+    "act.loop_sprint.say.grid": "The starter to the player: drive into your starting place, behind the leading car, up on the raised road.",
+    "act.loop_sprint.say.second": "The starter to the player, who finished second, nearly first.",
+    "act.loop_sprint.say.start": "The starter to the racers before the countdown: two laps, clockwise; take care of the traffic up on the raised road.",
+    "act.loop_sprint.say.third": "The starter to the player, who finished third, the last place on the podium.",
+    "act.loop_sprint.title": "The name of a street race twice round the Loop, a raised ring road (an expressway) above the streets."
+  },
+  "names": [
+    "Loop",
+    "Loop Sprint"
+  ]
+}

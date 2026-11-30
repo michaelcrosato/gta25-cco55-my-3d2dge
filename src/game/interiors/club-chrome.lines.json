@@ -1,0 +1,14 @@
+{
+  "lines": {
+    "interior.club_chrome.name": "Club Chrome",
+    "interior.club_chrome.spot.arcade": "CHROME RAIDERS"
+  },
+  "notes": {
+    "interior.club_chrome.name": "The name of a building the player is inside: on the HUD, where the neighbourhood's name shows out in the street.",
+    "interior.club_chrome.spot.arcade": "The name of the arcade game on the cabinet in Club Chrome, a made-up game: the prompt reads PLAY  CHROME RAIDERS."
+  },
+  "names": [
+    "Club Chrome",
+    "CHROME RAIDERS"
+  ]
+}

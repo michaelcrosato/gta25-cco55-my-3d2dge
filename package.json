@@ -15,11 +15,14 @@
     "desktop": "npm --prefix desktop start",
     "desktop:build": "npm run build && npm --prefix desktop run build"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "acorn": "8.19.0",
     "esbuild": "0.28.2",
-    "eslint": "10.13.0",
+    "eslint": "10.16.0",
     "globals": "17.13.0",
     "playwright": "1.56.1"
   }

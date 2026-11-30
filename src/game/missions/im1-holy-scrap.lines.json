@@ -1,0 +1,51 @@
+{
+  "lines": {
+    "mission.im1.bonus.time": "Under 7:00",
+    "mission.im1.bonus.truck": "The Hookline above 80%",
+    "mission.im1.brief1": "Brother Ferrous has blessed three wrecks about Ironside.",
+    "mission.im1.brief2": "Tow each to the Scrap Cathedral's crusher in the Monks' Hookline.",
+    "mission.im1.crusher1": "Into the crusher with it. Rest in pieces.",
+    "mission.im1.crusher2": "Bless this scrap. Next.",
+    "mission.im1.crusher3": "Three for the crusher. The Lord compacts.",
+    "mission.im1.fail.truck": "the Hookline's a wreck",
+    "mission.im1.fail.wreck": "that wreck is past even a blessing",
+    "mission.im1.say1": "Brother Ferrous of the Rust Monks. Peace be upon your bumpers.",
+    "mission.im1.say2": "Three wrecks lie about Ironside, blessed and waiting.",
+    "mission.im1.say3": "Take our Hookline. The crusher hungers.",
+    "mission.im1.say4": "The Nail Gun is yours to buy at Lead Farm, brother. Tell them the Monks sent you.",
+    "mission.im1.title": "Holy Scrap",
+    "mission.im1.who.ferrous": "Brother Ferrous",
+    "mission.im1.wreck1": "Hook the blessed wreck on Forge Street and tow it to the Scrap Cathedral's gate on Loop Avenue ({n} of {total})",
+    "mission.im1.wreck2": "Hook the blessed wreck on River Road and tow it to the Scrap Cathedral's gate on Loop Avenue ({n} of {total})",
+    "mission.im1.wreck3": "Hook the blessed wreck on Ironside Avenue, south of the Flyover and tow it to the Scrap Cathedral's gate on Loop Avenue ({n} of {total})"
+  },
+  "notes": {
+    "mission.im1.bonus.time": "A bonus objective on the job's card and its results: finish the job in under 7 minutes (7:00 is minutes and seconds).",
+    "mission.im1.bonus.truck": "A bonus objective on the job's card and its results: the Hookline (the Monks' tow truck) ends the job with more than 80% of its health left.",
+    "mission.im1.crusher1": "Ferrous, as the first wreck goes into the crusher. Rest in pieces: a pun on \"rest in peace\".",
+    "mission.im1.crusher2": "Ferrous, as the second wreck goes into the crusher: he blesses it and asks for the next one.",
+    "mission.im1.crusher3": "Ferrous, as the third wreck goes into the crusher. The Lord compacts: a pun on \"the Lord provides\" (a crusher compacts cars).",
+    "mission.im1.fail.truck": "Why the job failed (JOB BLOWN shows it in capitals): the Hookline (the Monks' tow truck) was destroyed.",
+    "mission.im1.fail.wreck": "Why the job failed (JOB BLOWN shows it in capitals): a wreck the player had to tow was destroyed (burnt out). A joke: past even a blessing.",
+    "mission.im1.say1": "Brother Ferrous on the phone to the player, giving the job. Peace be upon your bumpers: a joke on the religious greeting \"peace be upon you\".",
+    "mission.im1.say3": "Ferrous: the crusher (the scrap yard's car crusher) wants wrecks to eat.",
+    "mission.im1.say4": "Ferrous to the player: the gun shop Lead Farm now sells the Nail Gun (a weapon).",
+    "mission.im1.title": "The job's title, on its card, the phone and the map (the Rust Monks' first job): a pun on the exclamation \"holy crap\", and scrap metal that is holy (blessed). Keep a pun if the language has one, else say blessed scrap.",
+    "mission.im1.who.ferrous": "A speaker's name over the subtitles: Brother Ferrous, a monk (a man) of the Rust Monks, a gang of scrap dealers. Brother is his title; Ferrous (of iron) is his name.",
+    "mission.im1.wreck1": "The job's objective: tow the blessed wreck with the Hookline (a tow truck). {n} of {total} counts the wrecks (1 of 3).",
+    "mission.im1.wreck2": "The job's objective: tow the blessed wreck with the Hookline (a tow truck). {n} of {total} counts the wrecks (2 of 3).",
+    "mission.im1.wreck3": "The job's objective: tow the blessed wreck with the Hookline (a tow truck). {n} of {total} counts the wrecks (3 of 3). The Flyover is a raised road."
+  },
+  "names": [
+    "Ferrous",
+    "Flyover",
+    "Forge Street",
+    "Hookline",
+    "Ironside",
+    "Ironside Avenue",
+    "Lead Farm",
+    "Loop Avenue",
+    "River Road",
+    "Scrap Cathedral"
+  ]
+}

@@ -1,29 +1,29 @@
 {
   "upstream": "https://github.com/michaelcrosato/my-3d2dge",
-  "version": "0.46.1",
-  "commit": "cfa866aa45474868350cad1a7fc015e612f9305f",
+  "version": "0.108.11",
+  "commit": "d033d37c4378b04a646356f2cbfd095ebd7c0994",
   "license": "MIT",
   "note": "Pristine hashes of the upstream files. Patched files are listed in PATCHES.md; vendor-check.mjs verifies both.",
   "files": {
     "engine/my-3d2dge.js": {
       "from": "engine/my-3d2dge.js",
-      "sha256": "41b0ea21462c04d6642683c2c874a4b27094e5fcdbaff56b62a56574419f185d"
+      "sha256": "45124c77daf08353d026f73a57666d0fe59d3fa66f533a458fb9daff218cfc33"
     },
     "API.md": {
       "from": "API.md",
-      "sha256": "4ba9b78e3f98890e9c212b9a85ca2f856594371416d6f312811c2d6030ae6718"
+      "sha256": "234c1da81c308c95c33f4a904f4c00fb138aa864850fa4d9053bf53b5b557466"
     },
     "API-INDEX.md": {
       "from": "API-INDEX.md",
-      "sha256": "a5c8da145f5da90ea7983ec189b81a40b4ac7599ee0cb1999f780f9c495ecd6c"
+      "sha256": "4a78ef86ff53cf50ca09809bb276dfd76be1dd2a72bc69dc797e02a493a00af5"
     },
     "AI_GUIDE.md": {
       "from": "AI_GUIDE.md",
-      "sha256": "d5895a873e874dfbd0c73d92752facbb46e30f732c91ce2fd45f32a82105fee6"
+      "sha256": "d1186b130b0dbb29f4e4719e6ad09df235ea3ea01894c1b12481097efa475e48"
     },
     "docs/STANDARD-FEATURES.md": {
       "from": "docs/STANDARD-FEATURES.md",
-      "sha256": "9924e226700b1214ee36a3e8c9cb56591fb2b22a4ce199f02ddd0e1b94909593"
+      "sha256": "31a49920e35359047f9b5baedd0ce3bd9d5ea8af53530c4986ca37df3b9c9eb1"
     },
     "docs/ASSETS.md": {
       "from": "docs/ASSETS.md",
@@ -31,15 +31,39 @@
     },
     "docs/MOCAP.md": {
       "from": "docs/MOCAP.md",
-      "sha256": "9ed54c2769df49db071f371d32edb7a3c679da9efb80ba83ede7b22503af1c4c"
+      "sha256": "180c9fb0ac99e3d01cd3d39d222f08aee735af3d053c9351f823694d898d23f6"
     },
     "docs/LAB-3D.md": {
       "from": "docs/LAB-3D.md",
-      "sha256": "335c8150542624f7200e8bad5af8370e3badb926405c516166fb03212f505de9"
+      "sha256": "bdab9787fe181ca53c5005558269de6c956b930fa22555859406b7a6e69860da"
+    },
+    "docs/LANGUAGES.md": {
+      "from": "docs/LANGUAGES.md",
+      "sha256": "c6cdf6a286ba65360547296110f233c44b701448c7938efd8d961d7a4cdd3b30"
+    },
+    "docs/CONTROLS.md": {
+      "from": "docs/CONTROLS.md",
+      "sha256": "231acbce33986a5197e5166d603638468356a4f51f7762b833e41b19c959a8ca"
+    },
+    "docs/CONTROLS-PAD.md": {
+      "from": "docs/CONTROLS-PAD.md",
+      "sha256": "ab6261ae1b2c2de72cb8deb9c1f2242a00d89adfbee52df9e984bd8d8e870f1f"
+    },
+    "docs/CONTROLS-TV.md": {
+      "from": "docs/CONTROLS-TV.md",
+      "sha256": "a44d62f3fee338d4fc161a1bbba57b434e2cd7995f9e9c10c74454f505441812"
+    },
+    "engine/modules/dualsense.js": {
+      "from": "engine/modules/dualsense.js",
+      "sha256": "f6b479d5071f687bc56a40773ecdb4f899fe0ad2cd3932a98802c2cb27f285da"
+    },
+    "engine/modules/arcade.js": {
+      "from": "engine/modules/arcade.js",
+      "sha256": "199c79e1ce9bd32dee26416b2dce929677aa4a25dbf5f4538a4da86b4967765e"
     },
     "tools/check.mjs": {
       "from": "tools/check.mjs",
-      "sha256": "359519a0d74d24978a5b79d36d447be000cd0e58cf08f1c52558896b23c9d5d3"
+      "sha256": "770fa064388516896d04f1c8d6399f67f80a89abc34defbdf6afc97e6626bd5c"
     },
     "tools/filmstrip.mjs": {
       "from": "tools/filmstrip.mjs",
@@ -47,7 +71,7 @@
     },
     "tools/replay.mjs": {
       "from": "tools/replay.mjs",
-      "sha256": "8713ce79b2cb80028859c4f0ea352ac7bdb07573138a9c608a7b51c1d92eb41b"
+      "sha256": "6fd5a0eb0df3e3e6f0031fc0d68964bc309a59a940c10f472c0f9c087e24ad12"
     },
     "tools/anim-set.mjs": {
       "from": "tools/anim-set.mjs",
@@ -57,13 +81,25 @@
       "from": "tools/mocap-lib.mjs",
       "sha256": "197f4e02509357b76918f39087d27ff41ee43e4121ca41bb18f4d183a4a42701"
     },
+    "tools/lines.mjs": {
+      "from": "tools/lines.mjs",
+      "sha256": "3f6210a09a65330f925089e08569c5d7c73f3c67d803e4d28ecd8080d58b549d"
+    },
+    "tools/engine-lib.mjs": {
+      "from": "tools/engine-lib.mjs",
+      "sha256": "c570964db58d44892ad7e8629f8047dcba50860c3b1898bb68cc099b1623c045"
+    },
+    "tools/lines-scan.mjs": {
+      "from": "tools/lines-scan.mjs",
+      "sha256": "b0fa8eba53a8b0754212107b6bec4434b1641997895461fd0251d500ce893418"
+    },
     "mocap/readable.js": {
       "from": "src/mocap/readable.js",
       "sha256": "627ab2b65c6a4c88fd326c1f5039aba50afabc4a79875085e1d7c54fcc72144e"
     },
     "mocap/mocap.js": {
       "from": "src/mocap/mocap.js",
-      "sha256": "d8b9c91f1b0615df25d078c120e70033e009e8c50e6250722d87d921f7acb73a"
+      "sha256": "2e8d4a91f12dfa4c742b1b77beb640b444f4546eeaf2b988b8ca29a60f3238e0"
     },
     "mocap/catalogs/quaternius.json": {
       "from": "src/mocap/catalogs/quaternius.json",
@@ -83,23 +119,27 @@
     },
     "reference/stress.game.js": {
       "from": "src/stress.game.js",
-      "sha256": "923ba3efe1d0e92bde10db935758af986b756c31c73b1f563f803f929702ae3a"
+      "sha256": "56344a3be002166e9e6104e6c73b602e3f07260354c4a36145fc8cf54fe5d294"
     },
     "reference/starter-30-shooter.js": {
       "from": "src/starter/30-shooter.js",
-      "sha256": "a9df883a04ba421475ba2a13fab0391e190a5127da385dbd72f12eeda6490a41"
+      "sha256": "a0045d52e2e05f890d33cbcc5fb48336eb575be733e684e5b0a7e8db6ec5c2e9"
+    },
+    "reference/starter-30-shooter.lines.json": {
+      "from": "src/starter/30-shooter.lines.json",
+      "sha256": "f21bb859cf4c796d373561a7b01fdf79d1ca5e3c8858e38da4926acfe9ed86bf"
     },
     "reference/starter-50-brawler.js": {
       "from": "src/starter/50-brawler.js",
-      "sha256": "4319e870e7c5a378586232d00aca74aa89b94ecc3d298ed11cbed80b26a87eaa"
+      "sha256": "b08519bfb994d91073b937b870f207cafccb9e06f339d2cb6caf83c122843465"
     },
     "reference/starter-70-stealth.js": {
       "from": "src/starter/70-stealth.js",
-      "sha256": "fb959859ab1d9a95e73d6979d12209a298abc1d163b6e1f213bb65db8ece96a2"
+      "sha256": "c60ab238c708e5a64dfd54b50640ae3e367ee4ceae82ee89a3967106a8a5d2cc"
     },
     "reference/handoff-test.mjs": {
       "from": "src/handoff/game/test.mjs",
-      "sha256": "c800488189567c2c8b7d57e96e100a70e530d7de7603cb09c2e7e1b4d779b633"
+      "sha256": "6b9f66536685fa52ce43a2cb16c3009536460f6cbf8d1e90f9add0322061c7f9"
     },
     "reference/emberdeep-93-autopilot.js": {
       "from": "src/emberdeep/93-autopilot.js",
@@ -111,7 +151,7 @@
     },
     "UPSTREAM-README.md": {
       "from": "README.md",
-      "sha256": "b90ccc091d2fd14c5a4042ba3182ec047fbcf544b02890ceabc6b20cccab2681"
+      "sha256": "d79881bff02aa5dbef36d7a38a99f24f2b8bdcea57b828e35884c770c963de72"
     },
     "mocap/sets/gtm.js": {
       "from": "mocap/sets/quaternius.js + mocap/sets/mesh2motion.js (GTM's cut: tools/mocap-cut.mjs)",

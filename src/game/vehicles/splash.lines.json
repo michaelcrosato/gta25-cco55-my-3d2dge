@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.splash.splash": "Splash"
+  },
+  "notes": {
+    "vehicle.splash.splash": "A vehicle's name (on the HUD and in prompts). A jet-ski for hire at the marina: off the mark like a shot and round a buoy on its own length."
+  },
+  "names": [
+    "Splash"
+  ]
+}

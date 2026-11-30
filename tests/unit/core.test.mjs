@@ -51,3 +51,11 @@ test('the footprint rings are world units around the focus, not the view', () =>
   assert.ok(!f.canSpawn(1100, 1000) && f.canSpawn(1000 + (TUNE.fpSpawnIn + TUNE.fpSpawnOut) / 2, 1000));
   assert.ok(f.shouldDespawn(1000 + TUNE.fpSpawnOut + 1, 1000));
 });
+test('a string field takes a Line as well (U6, D59: a name or a title a player reads is a line): no warning, the Line kept as it is', async () => {
+  const { line } = await import('../../src/motor/text/lines.js');
+  const check = shape({ name: { type: 'string', req: true }, title: 'string' });
+  const spec = { name: line('test.name'), title: line('test.title', { n: 1 }) };
+  assert.deepEqual(check(spec), [], 'a Line is text to show');
+  assert.equal(spec.name.line, 'test.name', 'kept as it is');
+  assert.ok(check({ name: 42 }).length, 'a number is still not a string');
+});

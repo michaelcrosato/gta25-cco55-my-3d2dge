@@ -17,25 +17,33 @@
 // the game, which plays on under them: each card is a model ({ id, title, color, body, items, back, confirm, auto }, the
 // bot's and the tools' handle) shown by cardScreen.
 import { E, all, get, BUS, TUNE, knob, MissionRuntime, AmbientEvents, MissionBot, Economy, CONFIRM_ABOVE, amountOf, completion, Collectibles, StuntJumps, Holdups,
-  RNG, roadsOf, clearIntent, List, UI, settingsScreen, slotsScreen, hudLayout, footWidth, drawSubtitle, wrapLines, setting } from '../../motor/index.js';
+  RNG, roadsOf, clearIntent, List, UI, settingsScreen, slotsScreen, hudLayout, footWidth, drawSubtitle, wrapLines, setting, lines, str, up, num, lineKey, isLine, compareShown, lineStep, lineMore, cutTo } from '../../motor/index.js';
 import { makeSaves, blankSave, normalizeSave, PROTAGONISTS } from '../save.js';
+import LINES from './career.lines.json' with { type: 'json' };
+const T = lines(LINES, 'career');   // (its words: career.lines.json, U6)
 
 knob('Economy', 'cabBase', 'Cab flag fall', 20, 0, 500, 5, 'What a cab costs to start ($)');
 knob('Economy', 'cabRate', 'Cab fare per 100 u', 4, 0, 100, 1, 'What a cab costs per 100 units of the trip ($)');
 knob('Missions', 'giverReach', 'Giver reach', 18, 6, 60, 1, 'How near a mission\'s marker you walk to be offered the job (u)');
 knob('Missions', 'botRetries', 'Bot retries', 4, 0, 10, 1, 'How many times the bot retries a failed stage before it quits (as a player plays it again)');
 const MEDAL = { gold: '#ffd23a', silver: '#d8dce8', bronze: '#d08a4a' };
-const REASON = { wrecked: 'YOU WERE WRECKED', busted: 'YOU WERE NABBED', time: 'OUT OF TIME' };
+const REASON = { wrecked: T('reason.wrecked'), busted: T('reason.busted'), time: T('reason.time') };   // (keyed by the failure's lineKey: a content reason's own words never steer it)
+const MEDALS = { gold: T('medal.gold'), silver: T('medal.silver'), bronze: T('medal.bronze') };
+const WHY = { cash: T('no_cash'), full: T('shop.full'), have: T('shop.fitted'), vehicle: T('shop.drive_in'), none: '—' };   // (a shop row's reason it can't be bought)
+const PLUS = T('cash_plus').line, MINUS = T('cash_minus').line;   // (a pop's money line: a big number)
+const signed = d => num(d, { sign: true });   // (a respect change: +5, -3, in the player's language)
+const gangName = g => (get('gangs', g) || { name: g }).name;
 const SHOP_R = 20, DRIVE_R = 44, PROP_R = 22, START_STOP = 10;   // (START_STOP: an activity's start asks once the vehicle in it is this slow)
 const giverAt = (city, spec) => { const g = spec.giver || {}, gang = g.phone && get('gangs', g.phone), id = g.at || (gang ? gang.phone : null), q = id && city.poi(id); return q ? [q.x, q.y] : null; };
 
 export class Career {
   /** o: { app, world (the play scene's W), save (the save's data, normalized: the scene's own, its respect the gangs'
    *  too), saves (a SaveStore), bot, demo (the attract mode's: the reels its bot plays, no offers, no random events, no
-   *  hold-ups, no cards, nothing ever written) } */
+   *  hold-ups, no cards, nothing ever written), round (a 52in1 round's: nothing written) } */
   constructor(o) {
     this.app = o.app; this.W = o.world; this.save = o.save || normalizeSave(blankSave()); this.saves = o.saves || makeSaves(); this.demo = !!o.demo; this.lab = !!o.lab;   // (lab: a district the career doesn't play, the Proving Ground's: free roam alone, no tokens, hold-ups or random events)
-    this.saves.locked = this.demo || this.lab;   // (neither the demo nor a lab ever writes: PLAN.md 7.8, 8.19)
+    this.round = !!o.round;   // (a 52in1 round: PLAN-52IN1.md U4; its end is the hub's)
+    this.saves.locked = this.demo || this.lab || this.round;   // (neither the demo nor a lab ever writes: PLAN.md 7.8, 8.19; nor a round)
     /** god (?god=1, the bot tools' --god: D29): the crew take no harm, nor what they drive, and their guns never run dry */
     this.god = !!o.god; this._godRides = new Set();
     const W = this.W, fund = { get: () => W.crew.fund, add: (n, why) => { W.crew.fund = Math.max(0, W.crew.fund + n); BUS.emit('cash', { amount: n, reason: why }); } };
@@ -107,19 +115,21 @@ export class Career {
     if (this.bot && this.R.state === 'running' && !ctx.busy && !ctx.down) { const B = this.bot.update(dt, p, this.R, { t: W.life ? W.life.t : 0, pedsNear: W.life ? (x, y, r) => W.life.pedsNear(x, y, r) : null, wet: W.weather.wet, wanted: W.wanted(), police: W.life && W.life.police, inside: ctx.inside, heat: W.combat && W.combat.fire ? (x, y) => W.combat.fire.heatAt(x, y) : null, respray: this._respray(), arcade: W.arcade ? W.arcade() : null }); if (this.padMode) this.botI = B; else I = B; }
     if (this.card) I = clearIntent(I);   // (the card's own input is the screens': MOTOR's step wrapper gave it first)
     this.R.update(dt);   // (WRECKED or NABBED fails the job at once; JOB BLOWN waits for the card)
-    if (this.demo) { const v = p.seat && p.seat.vehicle, st = this.stunts.update(dt, v && v.driver === p ? v : null); if (st && st.ok) this.pop('STUNT  ' + st.name.toUpperCase(), st.score + ' PTS', '#5af0ff'); return I; }   // (the attract mode: its director sees a reel's end; a stunt still shows)
-    if (this.R.state === 'failed' && !ctx.down && !this.card) this._blown();
-    if (this.R.state === 'passed' && !this.card) this._jobDone();
+    if (this.demo) { const v = p.seat && p.seat.vehicle, st = this.stunts.update(dt, v && v.driver === p ? v : null); if (st && st.ok) this.pop(T('stunt', { name: up(st.name) }), T('pts', { score: st.score }), '#5af0ff'); return I; }   // (the attract mode: its director sees a reel's end; a stunt still shows)
+    // (in a 52in1 round no JOB BLOWN or JOB DONE: nothing to retry or quit, no screen after it; the play scene reports the
+    // job's end to the hub and holds the world, SES-7, SES-8)
+    if (this.R.state === 'failed' && !ctx.down && !this.card && !this.round) this._blown();
+    if (this.R.state === 'passed' && !this.card && !this.round) this._jobDone();
     if (this.R.choosing && !this.card && !this.R.picked) this._choice();
     if (!this.lab) this.events.update(dt, { free: !this.R.active && !ctx.inside, hold: !!this.card, player: p });
     // free roam: the givers, the starts, the shops, the properties, the safehouse; the stunts and the tokens always
     const v = p.seat && p.seat.vehicle;
     const st = this.stunts.update(dt, v && v.driver === p ? v : null);
-    if (st && st.ok) { if (st.reward) this.econ.fund.add(st.reward, 'stunt'); this.pop(`${st.first ? 'UNIQUE STUNT' : 'STUNT'}  ${st.name.toUpperCase()}`, st.reward ? '+$' + st.reward : st.score + ' PTS', '#5af0ff'); }
+    if (st && st.ok) { if (st.reward) this.econ.fund.add(st.reward, 'stunt'); this.pop(T(st.first ? 'stunt_unique' : 'stunt', { name: up(st.name) }), st.reward ? T('cash_plus', { cash: st.reward }) : T('pts', { score: st.score }), '#5af0ff'); }
     this.prompt = null;
     if (!ctx.inside && !ctx.down && !ctx.busy && !this.card && !p.dead) {
       const hu = this.holdups && this.holdups.update(dt, p, { hours: this.hours, crime: e => { const w = W.wanted(); if (w) w.crime(e); } });
-      if (hu) this.pop('HOLD-UP  ' + hu.name.toUpperCase(), '+$' + hu.cash + ' ON THE COUNTER', '#ff8a5a');
+      if (hu) this.pop(T('holdup', { shop: up(hu.name) }), T('holdup.cash', { cash: hu.cash }), '#ff8a5a');
       if (!this.R.active) this._free(p, v, I);
       else { this.visited = null; const h = this.R.objective && this.R.objective.hint; if (h && h.kind === 'goto' && h.interact && !v) this._doors(p, h.at); }   // (a job's own △ at a door: the prologue's save)
     }
@@ -149,14 +159,14 @@ export class Career {
   // on foot at a door (near only, when given): a shop, a property, the safehouse
   _doors(p, only) {
     const C = this.W.city, near = q => !only || Math.hypot(q.x - only[0], q.y - only[1]) < 30;
-    for (const s of all('shops')) { if (s.drive) continue; const q = C.poi(s.poi); if (q && near(q) && Math.hypot(q.x - p.x, q.y - p.y) < SHOP_R) { this.prompt = { text: `{onFoot:interact} SHOP  ${s.name.toUpperCase()}`, color: s.color, act: () => this._shopCard(s, { ped: p }) }; return; } }
+    for (const s of all('shops')) { if (s.drive) continue; const q = C.poi(s.poi); if (q && near(q) && Math.hypot(q.x - p.x, q.y - p.y) < SHOP_R) { this.prompt = { text: T('prompt.shop', { shop: up(s.name) }), color: s.color, act: () => this._shopCard(s, { ped: p }) }; return; } }
     for (const pr of all('properties')) {
       const q = C.poi(pr.poi); if (!q || !near(q) || Math.hypot(q.x - p.x, q.y - p.y) > PROP_R) continue;
       const own = this.econ.owned(pr.id);
-      if (own) { const n = this.econ.collect(pr.id); if (n) this.pop(pr.name.toUpperCase(), '+$' + n, '#5aff8a'); return; }
-      const price = Math.round(amountOf(pr.price)); this.prompt = { text: `{onFoot:interact} BUY  ${pr.name.toUpperCase()}  $${price.toLocaleString('en-US')}`, color: '#5aff8a', act: () => this._buyProperty(pr) }; return;
+      if (own) { const n = this.econ.collect(pr.id); if (n) this.pop(up(pr.name), T('cash_plus', { cash: n }), '#5aff8a'); return; }
+      const price = Math.round(amountOf(pr.price)); this.prompt = { text: T('prompt.buy', { property: up(pr.name), price }), color: '#5aff8a', act: () => this._buyProperty(pr) }; return;
     }
-    const safe = C.poi('safehouse'); if (safe && !this.lab && !this.demo && near(safe) && Math.hypot(safe.x - p.x, safe.y - p.y) < SHOP_R) this.prompt = { text: '{onFoot:interact} SAVE', color: '#7af0ff', act: () => this.saveScreen() };
+    const safe = C.poi('safehouse'); if (safe && !this.lab && !this.demo && near(safe) && Math.hypot(safe.x - p.x, safe.y - p.y) < SHOP_R) this.prompt = { text: T('prompt.save'), color: '#7af0ff', act: () => this.saveScreen() };
   }
   // god (D29): each step the crew can't be hurt, their rides neither (and a ride left goes back to the world's rules),
   // and the gun in hand is full
@@ -178,7 +188,7 @@ export class Career {
   garaged(id) { const v = this.garage && this.garage[id]; return v && !v.wrecked && this.W.fleet.vehicles.includes(v) ? v : null; }
   /** a pickup walked over: a Moto Token or a mission's item (true: used); null: not the career's */
   take(p, k) {
-    if (k.kind === 'token') { const f = this.tokens && this.tokens.found(k); if (!f) return true; if (f.reward) this.econ.fund.add(f.reward, 'token'); if (f.all) this.econ.fund.add(f.all, 'tokens'); this.pop(`MOTO TOKEN  ${f.of - f.left}/${f.of}`, '+$' + (f.reward + f.all), '#ff7ac8'); return true; }
+    if (k.kind === 'token') { const f = this.tokens && this.tokens.found(k); if (!f) return true; if (f.reward) this.econ.fund.add(f.reward, 'token'); if (f.all) this.econ.fund.add(f.all, 'tokens'); this.pop(T('token', { got: f.of - f.left, of: f.of }), T('cash_plus', { cash: f.reward + f.all }), '#ff7ac8'); return true; }
     if (k.kind === 'item') { BUS.emit('pickup', { item: k.item, by: p.id }); return true; }
     return null;
   }
@@ -191,7 +201,7 @@ export class Career {
     if (this.demo) return;
     if (r.passed && (r.kind === 'mission' || (get('activities', r.id) || {}).kind === 'job') && setting(this.app.game, 'autosave', true)) this.write('auto');   // (the autosave: after missions and jobs, PLAN.md 8.19; Settings, Game, can turn it off)
   }
-  _eventEnded(r) { if (r.passed) { const c = r.rewards && r.rewards.cash; this.pop((r.title || 'NICE').toUpperCase(), c ? '+$' + c : '', '#7aff8a'); } }
+  _eventEnded(r) { if (r.passed) { const c = r.rewards && r.rewards.cash; this.pop(r.title ? up(r.title) : T('nice'), c ? T('cash_plus', { cash: c }) : '', '#7aff8a'); } }
   // ---- the cards: { id, title, color, body: [lines], items: [{ label, sub, right, disabled, act }], sel, legend, back,
   // confirm (no items: ✕ continues), auto (the bot's answer), medal, style ('phone') }, each shown as a screen
   _open(card) {
@@ -201,65 +211,66 @@ export class Career {
   }
   close() { const U = this.app.ui.screens; if (this.card && U.top && U.top.career === this) U.back(); this.card = null; }
   _jobCard(m) {
-    const rw = m.rewards || {}, resp = Object.entries(rw.respect || {}).map(([g, d]) => `${(get('gangs', g) || { name: g }).name} ${d > 0 ? '+' : ''}${d}`).join('   ');
-    this._open({ id: 'job', title: m.title.toUpperCase(), color: (m.gang && get('gangs', m.gang) && get('gangs', m.gang).colors[0]) || '#ffe066',
-      body: [...(m.brief || []), '', `$${(rw.cash || 0).toLocaleString('en-US')}${resp ? '   ' + resp : ''}`, m.plays && m.plays !== 'any' ? 'PLAYS AS ' + (get('characters', m.plays) || { name: m.plays }).name.toUpperCase() : ''].filter((l, i, a) => l !== '' || a[i - 1] !== ''),
-      items: [this._start('START THE JOB', () => this.startMission(m.id)), { label: 'NOT NOW', act: () => this.close() }],
+    // (the pay, then each gang's respect change beside it: whole lines side by side, each its own)
+    const rw = m.rewards || {}, pay = Object.entries(rw.respect || {}).reduce((row, [g, d]) => T('job.and', { a: row, b: T('job.respect', { gang: gangName(g), delta: signed(d) }) }), T('cash', { cash: rw.cash || 0 }));
+    this._open({ id: 'job', title: up(m.title), color: (m.gang && get('gangs', m.gang) && get('gangs', m.gang).colors[0]) || '#ffe066',
+      body: [...(m.brief || []), '', pay, m.plays && m.plays !== 'any' ? T('job.plays_as', { name: up((get('characters', m.plays) || { name: m.plays }).name) }) : ''].filter((l, i, a) => l !== '' || a[i - 1] !== ''),
+      items: [this._start(T('job.start'), () => this.startMission(m.id)), { label: T('not_now'), act: () => this.close() }],
       auto: () => { this.close(); this.startMission(m.id); } });   // (the campaign's bot: its stars lost before it walks up)
   }
   /** a card's START: refused while wanted (a job or an activity never begins with stars on: lose them first, as for a
    *  switch or a cab, so none of their stages' clean slates is a way out of them) */
   _start(label, go, sub) {
     const hot = this._stars() > 0;
-    return { label, sub: hot ? 'NOT WHILE WANTED' : sub, disabled: hot, act: () => { if (this._stars() > 0) return; this.close(); go(); } };
+    return { label, sub: hot ? T('not_wanted') : sub, disabled: hot, act: () => { if (this._stars() > 0) return; this.close(); go(); } };
   }
   _stars() { const w = this.W.wanted(); return w ? w.stars : 0; }
   _activityCard(a) {
     const next = Math.min(a.levels || 1, (this.save.activities[a.id] || 0) + 1), rw = (a.rewardsFor ? a.rewardsFor(next) : a.rewards) || {};
-    this._open({ id: 'activity', title: a.title.toUpperCase(), color: '#5af0ff', body: [...(a.brief || []), '', (a.levels > 1 ? `LEVEL ${next}/${a.levels}   ` : '') + `$${(rw.cash || 0).toLocaleString('en-US')}`],
-      items: [this._start('START', () => this.startMission(a.id, { activity: true, level: next })), { label: 'NOT NOW', act: () => this.close() }],
+    this._open({ id: 'activity', title: up(a.title), color: '#5af0ff', body: [...(a.brief || []), '', a.levels > 1 ? T('act.level_pay', { level: String(next), of: String(a.levels), cash: rw.cash || 0 }) : T('cash', { cash: rw.cash || 0 })],   // (the level: which one, as text)
+      items: [this._start(T('act.start'), () => this.startMission(a.id, { activity: true, level: next })), { label: T('not_now'), act: () => this.close() }],
       auto: () => { this.close(); this.startMission(a.id, { activity: true, level: next }); } });
   }
   _blown() {
     const R = this.R;
     if (this.bot) { if (this.botTries < TUNE.botRetries) { this.botTries++; R.retry(); } else R.quit(); return; }
-    this._open({ id: 'blown', title: 'JOB BLOWN', color: '#ff3a3a', body: [(REASON[R.failure] || String(R.failure || '').toUpperCase())],
-      items: [{ label: 'RETRY THIS STAGE', act: () => { this.close(); R.retry(); } }, { label: 'QUIT TO FREE ROAM', act: () => { this.close(); R.quit(); } }], back: () => { this.close(); R.quit(); } });
+    this._open({ id: 'blown', title: T('blown'), color: '#ff3a3a', body: [(REASON[lineKey(R.failure || '')] || up(R.failure || ''))],
+      items: [{ label: T('retry'), act: () => { this.close(); R.retry(); } }, { label: T('quit'), act: () => { this.close(); R.quit(); } }], back: () => { this.close(); R.quit(); } });
   }
   _jobDone() {
     const R = this.R, r = R.result || {};
     if (this.bot) { R.done(); return; }
     const rw = r.rewards || {}, body = [];
-    if (r.kind === 'activity' && (get('activities', r.id) || {}).levels > 1) body.push(`LEVEL ${r.level} DONE`);
-    body.push({ text: `+$${(rw.cash || 0).toLocaleString('en-US')}`, color: '#7aff8a', scale: 2 });   // (the big number)
-    for (const [g, d] of Object.entries(rw.respect || {})) body.push(`${(get('gangs', g) || { name: g }).name.toUpperCase()}  ${d > 0 ? '+' : ''}${d} RESPECT`);
-    for (const b of r.bonus || []) body.push(`${b.ok ? '[X]' : '[ ]'} ${b.text}`);
-    body.push(`TIME ${Math.floor(r.elapsed / 60)}:${String(Math.floor(r.elapsed % 60)).padStart(2, '0')}`);
-    this._open({ id: 'done', title: 'JOB DONE!', color: '#7aff8a', medal: r.kind === 'mission' ? r.medal : null, body, items: [], confirm: () => { this.close(); R.done(); }, back: () => { this.close(); R.done(); } });
+    if (r.kind === 'activity' && (get('activities', r.id) || {}).levels > 1) body.push(T('done.level', { level: String(r.level) }));   // (the level: which one, as text)
+    body.push({ text: T('cash_plus', { cash: rw.cash || 0 }), color: '#7aff8a', scale: 2 });   // (the big number)
+    for (const [g, d] of Object.entries(rw.respect || {})) body.push(T('done.respect', { gang: up(gangName(g)), delta: signed(d) }));
+    for (const b of r.bonus || []) body.push(T(b.ok ? 'done.bonus_ok' : 'done.bonus_no', { bonus: b.text }));
+    body.push(T('done.time', { time: `${Math.floor(r.elapsed / 60)}:${String(Math.floor(r.elapsed % 60)).padStart(2, '0')}` }));
+    this._open({ id: 'done', title: T('done'), color: '#7aff8a', medal: r.kind === 'mission' ? r.medal : null, body, items: [], confirm: () => { this.close(); R.done(); }, back: () => { this.close(); R.done(); } });
   }
   _choice() {
     const R = this.R, c = R.choosing;
-    this._open({ id: 'choice', title: (c.title || 'CHOOSE').toUpperCase(), color: '#ffe066', body: [], items: c.options.map(o => ({ label: o.text.toUpperCase(), sub: o.sub || '', disabled: o.disabled, act: () => { this.close(); R.picked = o.id; } })), back: () => {} });
+    this._open({ id: 'choice', title: c.title ? up(c.title) : T('choose'), color: '#ffe066', body: [], items: c.options.map(o => ({ label: up(o.text), sub: o.sub || '', disabled: o.disabled, act: () => { this.close(); R.picked = o.id; } })), back: () => {} });
   }
   // ---- shops and properties
   _shopCard(s, ctx) {
     const items = s.items.filter(it => !it.unlock || this.save.missions.done.includes(it.unlock) || it.kind !== 'weapon').map(it => {
-      const c = this.econ.check(it, ctx), why = c.reason === 'none' && it.kind === 'ammo' ? 'NO GUN' : { cash: 'NOT ENOUGH CASH', full: 'FULL', have: 'FITTED', vehicle: 'DRIVE IN', none: '—' }[c.reason] || '';
-      return { label: it.name.toUpperCase(), right: '$' + c.price.toLocaleString('en-US'), sub: c.ok ? '' : why, disabled: !c.ok, act: () => (c.confirm ? this._confirm(s, it, ctx, c.price) : this._buy(s, it, ctx)) };
+      const c = this.econ.check(it, ctx), why = c.reason === 'none' && it.kind === 'ammo' ? T('shop.no_gun') : (Object.hasOwn(WHY, c.reason) && WHY[c.reason]) || '';
+      return { label: up(it.name), right: T('cash', { cash: c.price }), sub: c.ok ? '' : why, disabled: !c.ok, act: () => (c.confirm ? this._confirm(s, it, ctx, c.price) : this._buy(s, it, ctx)) };
     });
-    this._open({ id: 'shop', title: s.name.toUpperCase(), color: s.color, body: [`CASH  $${this.W.crew.fund.toLocaleString('en-US')}`], items, shop: s, ctx, back: () => this.close() });
+    this._open({ id: 'shop', title: up(s.name), color: s.color, body: [T('cash_label', { cash: this.W.crew.fund })], items, shop: s, ctx, back: () => this.close() });
   }
   _buy(s, it, ctx) {
     const r = this.econ.buy(s.id, it, { ...ctx, outfit: i => this.W.outfit && this.W.outfit(i) });
-    if (r.ok) this.pop(it.name.toUpperCase(), '-$' + r.price, s.color);
+    if (r.ok) this.pop(up(it.name), T('cash_minus', { cash: r.price }), s.color);
     const sel = this.card ? this.card.sel : 0; this._shopCard(s, ctx); this.card.sel = sel;   // (the card again: what can be bought now)
   }
   _confirm(s, it, ctx, price) {
-    this._open({ id: 'confirm', title: 'BUY ' + it.name.toUpperCase() + '?', color: s.color, body: [`$${price.toLocaleString('en-US')}`], items: [{ label: 'NO', act: () => this._shopCard(s, ctx) }, { label: 'BUY IT', act: () => this._buy(s, it, ctx) }], back: () => this._shopCard(s, ctx) });
+    this._open({ id: 'confirm', title: T('buy_q', { item: up(it.name) }), color: s.color, body: [T('cash', { cash: price })], items: [{ label: T('no'), act: () => this._shopCard(s, ctx) }, { label: T('buy_it'), act: () => this._buy(s, it, ctx) }], back: () => this._shopCard(s, ctx) });
   }
   _buyProperty(pr) {
-    const price = Math.round(amountOf(pr.price)), go = () => { const r = this.econ.buyProperty(pr.id, pr); this.close(); if (r.ok) this.pop(pr.name.toUpperCase() + ' IS YOURS', '-$' + price.toLocaleString('en-US'), '#5aff8a'); else this.pop('NOT ENOUGH CASH', '$' + price.toLocaleString('en-US'), '#ff5a4a'); };
-    if (price > CONFIRM_ABOVE) this._open({ id: 'confirm', title: 'BUY ' + pr.name.toUpperCase() + '?', color: '#5aff8a', body: [`$${price.toLocaleString('en-US')}`, `PAYS $${Math.round(amountOf(pr.income))} EVERY MIDNIGHT`], items: [{ label: 'NO', act: () => this.close() }, { label: 'BUY IT', act: go }] });
+    const price = Math.round(amountOf(pr.price)), go = () => { const r = this.econ.buyProperty(pr.id, pr); this.close(); if (r.ok) this.pop(T('prop.yours', { property: up(pr.name) }), T('cash_minus', { cash: price }), '#5aff8a'); else this.pop(T('no_cash'), T('cash', { cash: price }), '#ff5a4a'); };
+    if (price > CONFIRM_ABOVE) this._open({ id: 'confirm', title: T('buy_q', { item: up(pr.name) }), color: '#5aff8a', body: [T('cash', { cash: price }), T('prop.pays', { cash: Math.round(amountOf(pr.income)) })], items: [{ label: T('no'), act: () => this.close() }, { label: T('buy_it'), act: go }] });
     else go();
   }
   // ---- the phone (PLAN.md 8.18): CONTACTS (the jobs' givers, Lowtown Cabs), TEXTS, JOBS, SNAP, SETTINGS; a job the
@@ -269,24 +280,24 @@ export class Career {
     const W = this.W, p = W.crew.ped, v = p.seat && p.seat.vehicle, items = []; this._phoneSel = 0;
     for (const a of all('activities').filter(q => q.kind === 'job' && q.start && q.start.vehicle && v && v.driver === p && fits(q.start.vehicle, v))) {
       const next = Math.min(a.levels || 1, (this.save.activities[a.id] || 0) + 1);
-      items.push({ ...this._start(a.title.toUpperCase(), () => this.startMission(a.id, { activity: true, level: next }), `START  LEVEL ${next}/${a.levels || 1}`), label: a.title.toUpperCase(), icon: 'job', color: '#ffd23a' });
+      items.push({ ...this._start(up(a.title), () => this.startMission(a.id, { activity: true, level: next }), T('phone.start_level', { level: String(next), of: String(a.levels || 1) })), label: up(a.title), icon: 'job', color: '#ffd23a' });   // (the level: which one, as text)
     }
     const offers = this.available().length, texts = this._textList().length;
-    items.push({ label: 'CONTACTS', sub: `${offers} JOB${offers === 1 ? '' : 'S'} ON OFFER`, icon: 'contacts', act: this._app(() => this._contacts()) });
-    items.push({ label: 'TEXTS', sub: texts ? `${texts} UNREAD` : 'NOTHING NEW', icon: 'texts', act: this._app(() => this._texts()) });
-    items.push({ label: 'JOBS', sub: 'TAXI, AMBULANCE, MORE', icon: 'jobs', act: this._app(() => this._jobs()) });
-    items.push({ label: 'SNAP', sub: 'PHOTO MODE', icon: 'snap', disabled: !this.W.photo, act: () => { this.close(); if (this.W.photo) this.W.photo(); } });
+    items.push({ label: T('phone.contacts'), sub: T('phone.offers', { count: offers }), icon: 'contacts', act: this._app(() => this._contacts()) });
+    items.push({ label: T('phone.texts'), sub: texts ? T('phone.unread', { count: texts }) : T('phone.nothing_new'), icon: 'texts', act: this._app(() => this._texts()) });
+    items.push({ label: T('phone.jobs'), sub: T('phone.jobs_sub'), icon: 'jobs', act: this._app(() => this._jobs()) });
+    items.push({ label: T('phone.snap'), sub: T('phone.snap_sub'), icon: 'snap', disabled: !this.W.photo, act: () => { this.close(); if (this.W.photo) this.W.photo(); } });
     const bombs = W.fleet.bombsBy(W.crew.order.map(id => W.crew.member(id).ped.id));   // (PLAN.md 8.8: a car bomb set off from the phone)
-    if (bombs.length) items.push({ label: 'DETONATE', sub: bombs.length > 1 ? `${bombs.length} CAR BOMBS` : 'THE ' + bombs[0].def.name.toUpperCase(), icon: 'bomb', color: '#ff5a4a', act: () => { this.close(); for (const v of bombs) W.fleet.detonate(v); } });
-    items.push({ label: 'SETTINGS', icon: 'settings', act: () => this.app.ui.screens.open(settingsScreen(this.app)) });
-    this._open({ id: 'phone', style: 'phone', title: 'PHONE', color: '#7af0ff', body: [], items, legend: '{menu:confirm} OPEN   {menu:back} HANG UP' });
+    if (bombs.length) items.push({ label: T('phone.detonate'), sub: bombs.length > 1 ? T('phone.bombs', { count: bombs.length }) : T('phone.the_car', { car: up(bombs[0].def.name) }), icon: 'bomb', color: '#ff5a4a', act: () => { this.close(); for (const v of bombs) W.fleet.detonate(v); } });
+    items.push({ label: T('phone.settings'), icon: 'settings', act: () => this.app.ui.screens.open(settingsScreen(this.app)) });
+    this._open({ id: 'phone', style: 'phone', title: T('phone.title'), color: '#7af0ff', body: [], items, legend: T('legend.phone') });
   }
   _cabs() {
     const W = this.W, p = W.crew.ped, kinds = new Set(['safehouse', 'shop', 'property', 'gang', 'landmark', 'hospital', 'police', 'marina']), stars = W.wanted() ? W.wanted().stars : 0, v = p.seat && p.seat.vehicle;
-    const dests = W.city.pois.filter(q => kinds.has(q.kind) && q.label).sort((a, b) => a.label.localeCompare(b.label));
-    const why = stars ? 'NOT WHILE WANTED' : v ? 'ON FOOT ONLY' : '';
-    this._open({ id: 'cabs', style: 'phone', title: ((W.city.spec && W.city.spec.name) || 'Lowtown').toUpperCase() + ' CABS', color: '#ffd23a', body: [why || `CASH  $${W.crew.fund.toLocaleString('en-US')}`], back: () => this._contacts(),
-      items: dests.map(q => { const fee = this.cabFee(p, q); return { label: q.label.toUpperCase(), right: '$' + fee, icon: 'cab', disabled: !!why || fee > W.crew.fund, act: () => this.cab(q) }; }) });
+    const dests = W.city.pois.filter(q => kinds.has(q.kind) && q.label).sort((a, b) => compareShown(a.label, b.label));   // (in the order the player reads them, in their language)
+    const why = stars ? T('not_wanted') : v ? T('cabs.on_foot') : '';
+    this._open({ id: 'cabs', style: 'phone', title: T('cabs.title', { city: up((W.city.spec && W.city.spec.name) || 'Lowtown') }), color: '#ffd23a', body: [why || T('cash_label', { cash: W.crew.fund })], back: () => this._contacts(),
+      items: dests.map(q => { const fee = this.cabFee(p, q); return { label: up(q.label), right: T('cash', { cash: fee }), icon: 'cab', disabled: !!why || fee > W.crew.fund, act: () => this.cab(q) }; }) });
   }
   phone_() { const sel = this._phoneSel || 0; this.close(); this.phone(); if (this.card) { this.card.sel = Math.min(sel, this.card.items.length - 1); this._phoneSel = sel; } }   // (back on the app it opened)
   _app(open) { return () => { this._phoneSel = this.card ? this.card.sel : 0; open(); }; }
@@ -299,33 +310,39 @@ export class Career {
     W.fade(() => { p.place(q.x, q.y, 0); p.mover.vx = p.mover.vy = 0; W.snap(); });
     return true;
   }
-  // a giver's name: the gang's, the crew member's, or the planning board
-  _giverName(m) { return m.gang ? (get('gangs', m.gang) || { name: m.gang }).name.toUpperCase() : m.giver && m.giver.at ? (get('characters', String(m.giver.at).split('-')[0]) || { name: 'VIV' }).name.toUpperCase() : 'THE CREW'; }
-  _mark(m) { const at = giverAt(this.W.city, m); this.waypoint = at; this.close(); this.pop('MARKED ON THE MAP', m.title.toUpperCase(), '#7af0ff'); }
+  // a giver's name: the gang's, the crew member's (Viv's, a line, where the job's place names none of them: she plans
+  // them), or the planning board
+  _giverName(m) {
+    if (m.gang) return up(gangName(m.gang));
+    if (!(m.giver && m.giver.at)) return T('phone.crew');
+    const c = get('characters', String(m.giver.at).split('-')[0]);
+    return up(c ? c.name : get('characters', 'viv').short);
+  }
+  _mark(m) { const at = giverAt(this.W.city, m); this.waypoint = at; this.close(); this.pop(T('marked'), up(m.title), '#7af0ff'); }
   _contacts() {
     const stars = this.W.wanted() ? this.W.wanted().stars : 0;
-    const items = [{ label: 'LOWTOWN CABS', sub: stars ? 'NOT WHILE WANTED' : 'A RIDE ANYWHERE', icon: 'cab', color: '#ffd23a', act: () => this._cabs() },
-      ...this.available().map(m => ({ label: this._giverName(m), sub: m.title.toUpperCase(), icon: 'pin', color: (m.gang && get('gangs', m.gang) ? get('gangs', m.gang).colors[0] : '#ffe066'), act: () => this._mark(m) }))];
-    this._open({ id: 'contacts', style: 'phone', title: 'CONTACTS', color: '#7af0ff', body: [], items, back: () => this.phone_() });
+    const items = [{ label: T('phone.cabs'), sub: stars ? T('not_wanted') : T('phone.ride'), icon: 'cab', color: '#ffd23a', act: () => this._cabs() },
+      ...this.available().map(m => ({ label: this._giverName(m), sub: up(m.title), icon: 'pin', color: (m.gang && get('gangs', m.gang) ? get('gangs', m.gang).colors[0] : '#ffe066'), act: () => this._mark(m) }))];
+    this._open({ id: 'contacts', style: 'phone', title: T('phone.contacts'), color: '#7af0ff', body: [], items, back: () => this.phone_() });
   }
   // the texts: a line from each giver with a job on offer
   _textList() { return this.available().filter(m => (m.brief || []).length); }
   _texts() {
-    const list = this._textList(), items = list.map(m => ({ label: this._giverName(m), sub: m.title.toUpperCase(), icon: 'texts', act: () => this._text(m) }));
-    this._open({ id: 'texts', style: 'phone', title: 'TEXTS', color: '#7af0ff', body: items.length ? [] : ['NOTHING NEW'], items, back: () => this.phone_() });
+    const list = this._textList(), items = list.map(m => ({ label: this._giverName(m), sub: up(m.title), icon: 'texts', act: () => this._text(m) }));
+    this._open({ id: 'texts', style: 'phone', title: T('phone.texts'), color: '#7af0ff', body: items.length ? [] : [T('phone.nothing_new')], items, back: () => this.phone_() });
   }
-  _text(m) {
-    this._open({ id: 'text', style: 'phone', title: this._giverName(m), color: (m.gang && get('gangs', m.gang) ? get('gangs', m.gang).colors[0] : '#7af0ff'), body: (m.brief || []).flatMap(l => E.font.wrap(l, 160, {})),
-      items: [{ label: 'MARK IT ON THE MAP', icon: 'pin', act: () => this._mark(m) }], back: () => this._texts() });
+  _text(m) {   // (the brief's lines, wrapped where the phone draws them: wrap)
+    this._open({ id: 'text', style: 'phone', title: this._giverName(m), color: (m.gang && get('gangs', m.gang) ? get('gangs', m.gang).colors[0] : '#7af0ff'), body: [...(m.brief || [])], wrap: 160,
+      items: [{ label: T('phone.mark'), icon: 'pin', act: () => this._mark(m) }], back: () => this._texts() });
   }
   _jobs() {
     const W = this.W, p = W.crew.ped, v = p.seat && p.seat.vehicle;
     const items = all('activities').filter(a => a.kind === 'job' && a.start && a.start.vehicle && a.district === this.district).map(a => {
       const next = Math.min(a.levels || 1, (this.save.activities[a.id] || 0) + 1), ok = !!v && v.driver === p && fits(a.start.vehicle, v), need = [].concat(a.start.vehicle)[0];
-      if (ok) return { ...this._start(a.title.toUpperCase(), () => this.startMission(a.id, { activity: true, level: next }), `START  LEVEL ${next}/${a.levels || 1}`), label: a.title.toUpperCase(), icon: 'job' };
-      return { label: a.title.toUpperCase(), sub: 'IN ' + ((get('vehicles', need) || {}).name || String(need)).toUpperCase(), icon: 'job', disabled: true, act: () => {} };
+      if (ok) return { ...this._start(up(a.title), () => this.startMission(a.id, { activity: true, level: next }), T('phone.start_level', { level: String(next), of: String(a.levels || 1) })), label: up(a.title), icon: 'job' };   // (the level: which one, as text)
+      return { label: up(a.title), sub: T('phone.in_vehicle', { vehicle: up((get('vehicles', need) || {}).name || String(need)) }), icon: 'job', disabled: true, act: () => {} };
     });
-    this._open({ id: 'jobs', style: 'phone', title: 'JOBS', color: '#ffd23a', body: items.length ? [] : ['NO JOBS YET'], items, back: () => this.phone_() });
+    this._open({ id: 'jobs', style: 'phone', title: T('phone.jobs'), color: '#ffd23a', body: items.length ? [] : [T('phone.no_jobs')], items, back: () => this.phone_() });
   }
   // ---- saving
   /** the save from the live world */
@@ -344,7 +361,7 @@ export class Career {
     if (this.demo || this.lab) return { ok: false, reason: this.demo ? 'the demo' : 'a lab' };   // (the attract mode and the Proving Ground never write)
     if (this.R.state === 'running' && this.R.stage && this.R.stage.passOnSave && !this.saves.locked) this.R.pass();   // (a job's own save step, the prologue's last: the job passes first, so the save holds it done and paid)
     const r = this.saves.write(slot, this.snapshot()); if (r.ok) BUS.emit('save', { slot });
-    if (toast) this.pop(r.ok ? 'GAME SAVED' : 'NOT SAVED', r.ok ? 'SLOT ' + slot : (r.reason || '').toUpperCase(), r.ok ? '#7af0ff' : '#ff5a4a');
+    if (toast) this.pop(r.ok ? T('saved') : T('not_saved'), r.ok ? T('slot', { slot: String(slot) }) : up(r.reason || ''), r.ok ? '#7af0ff' : '#ff5a4a');
     return r;
   }
   // a loaded save on the live world: where each one stands, what they carry, who is played, the hour
@@ -415,23 +432,24 @@ export class Career {
     if (R.state === 'running' && R.objective && !this.card && !this.demo && o.objective !== false) {   // (on a band of its own: over a busy street it had blurred into the scene)
       // (a control named in it, '{interact} to hop on': drawn in the player's own glyphs)
       const tok = r => /\{[a-zA-Z]+(:[a-zA-Z]+)?\}/.test(r), wd = r => (tok(r) ? P.promptWidth(r) : P.width(r));
-      const rows = wrapLines(P, R.objective.text, fw - 14).slice(0, 2), bw = Math.min(fw, Math.max(...rows.map(wd)) + 14), y = o.high ? (o.tip && o.tip + 6 > cx - bw / 2 ? L.sy0 + 37 : L.sy0 + 24) : L.sy1 - 78;   // (o.tip: the right edge of the hint's box at the top left; at the top the band goes below it where they would meet)
-      P.fill(cx - bw / 2, y - 3, bw, rows.length * 10 + 5, '#05030c', .6);
-      rows.forEach((r, i) => (tok(r) ? P.prompt(r, cx, y + i * 10, { align: 'center', color: '#f0ecff' }) : P.text(r, cx, y + i * 10, '#f0ecff', { align: 'center' })));
+      const rows = wrapLines(P, str(R.objective.text), fw - 14).slice(0, 2), bw = Math.min(fw, Math.max(...rows.map(wd)) + 14), y = o.high ? (o.tip && o.tip + 6 > cx - bw / 2 ? L.sy0 + 37 + 2 * L.m : L.sy0 + 24 + L.m) : L.objective, LH = lineStep(1);   // (o.tip: the right edge of the hint's box at the top left; at the top the band goes below it where they would meet)   // (its lines the font's: U6 P7)
+      P.fill(cx - bw / 2, y - 3, bw, rows.length * LH + 5, '#05030c', .6);
+      rows.forEach((r, i) => (tok(r) ? P.prompt(r, cx, y + i * LH, { align: 'center', color: '#f0ecff' }) : P.text(r, cx, y + i * LH, '#f0ecff', { align: 'center' })));
     }
-    if (R.timer && R.state === 'running' && !this.demo) { const s = Math.ceil(R.timer.left), txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; P.text((R.timer.label ? R.timer.label + ' ' : '') + txt, L.timer[0], L.timer[1], s <= 10 && Math.floor(t * 3) % 2 ? '#ff5a4a' : '#ffe066', { align: 'right', scale: 2 }); }
-    if (R.course && R.state === 'running' && !this.demo) P.text(`CHECKPOINT ${R.checkpoint + 1 + R.lap * R.course.length}/${R.course.length * (R.laps || 1)}`, L.timer[0], L.timer[1] + (R.timer ? 18 : 0), '#5af0ff', { align: 'right' });
-    const Ls = R.lines || this.events.R.lines; if (Ls && Ls.list[Ls.i] && setting(this.app.game, 'subtitles', true)) drawSubtitle(P, Ls.name, Ls.color, Ls.list[Ls.i], L.sy1 - 48);
-    this.pops.forEach((q, i) => { const y = L.sy0 + 54 + i * 30, a = Math.min(1, q.t * 2), big = /^[+-]\$?[\d,]+$/.test(q.line || ''); P.g.globalAlpha = a; P.text(q.title, cx, y, q.color, { align: 'center' }); if (q.line) P.text(q.line, cx, y + 10, big ? (q.line[0] === '-' ? '#ff8a5a' : '#7aff8a') : '#f0ecff', { align: 'center', scale: big ? 2 : 1 }); P.g.globalAlpha = 1; });   // (a sum of money: a big number)
-    const hp = this.holdups && this.holdups.progress(); if (hp) P.holdPrompt('HOLD {onFoot:aim} ON THE CLERK', cx + 9, L.sy1 - 100, hp.t, { align: 'center', color: '#ff8a5a' });   // (the hold-up: the ring fills while the gun stays on them)
-    if (this.prompt && !this.card && !o.blocked) P.prompt(this.prompt.text, cx, L.sy1 - 10, { align: 'center', color: this.prompt.color });
+    if (R.timer && R.state === 'running' && !this.demo) { const s = Math.ceil(R.timer.left), txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; P.text(R.timer.label ? T('timer', { label: R.timer.label, time: txt }) : txt, L.timer[0], L.timer[1], s <= 10 && Math.floor(t * 3) % 2 ? '#ff5a4a' : '#ffe066', { align: 'right', scale: 2 }); }
+    if (R.course && R.state === 'running' && !this.demo) P.text(T('checkpoint', { n: String(R.checkpoint + 1 + R.lap * R.course.length), of: String(R.course.length * (R.laps || 1)) }), L.timer[0], L.timer[1] + (R.timer ? 18 + lineMore(2) : 0), '#5af0ff', { align: 'right' });   // (the checkpoint ahead: which one, a position, as text)
+    const Ls = R.lines || this.events.R.lines; if (Ls && Ls.list[Ls.i] && setting(this.app.game, 'subtitles', true)) drawSubtitle(P, str(Ls.name), Ls.color, str(Ls.list[Ls.i]), L.sub);   // (the speaker and the line, in the player's language)
+    const popH = 30 + lineMore(1) + lineMore(2);   // (a pop: its title's line and its sum's at scale 2)
+    this.pops.forEach((q, i) => { const y = L.sy0 + 54 + 2 * L.m + i * popH, a = Math.min(1, q.t * 2), cash = isLine(q.line) ? q.line.line : '', big = cash === PLUS || cash === MINUS; P.g.globalAlpha = a; P.text(q.title, cx, y, q.color, { align: 'center' }); if (q.line) P.text(q.line, cx, y + lineStep(1), big ? (cash === MINUS ? '#ff8a5a' : '#7aff8a') : '#f0ecff', { align: 'center', scale: big ? 2 : 1 }); P.g.globalAlpha = 1; });   // (a sum of money, by its line: a big number)
+    const hp = this.holdups && this.holdups.progress(); if (hp) P.holdPrompt(T('holdup.prompt'), cx + (P.rtl ? -9 : 9), L.hold, hp.t, { align: 'center', color: '#ff8a5a' });   // (the hold-up: the ring fills while the gun stays on them; the ring and its words centred together, the ring at the words' start: their right in a right-to-left language)
+    if (this.prompt && !this.card && !o.blocked) P.prompt(this.prompt.text, cx, L.prompt, { align: 'center', color: this.prompt.color });
   }
   /** the career's share of the sim hash */
   hash() { const S = this.save; return [...this.R.hash(), ...this.events.hash(), S.missions.done.length, S.collectibles.length, S.stunts.length, S.properties.length, ...(this.holdups ? this.holdups.hash() : [])]; }
   /** for game.debug.snapshot() */
   debug() {
     const R = this.R;
-    return { mission: R.active || R.state === 'passed' ? R.id : null, state: R.state, stage: R.stage ? R.stage.id : null, objective: R.objective ? R.objective.text : null, hint: R.objective && R.objective.hint ? R.objective.hint.kind : null,
+    return { mission: R.active || R.state === 'passed' ? R.id : null, state: R.state, stage: R.stage ? R.stage.id : null, objective: R.objective ? str(R.objective.text) : null, hint: R.objective && R.objective.hint ? R.objective.hint.kind : null,
       timer: R.timer ? Math.ceil(R.timer.left) : null, card: this.card ? this.card.id : null, event: this.events.active ? this.events.R.id : null, completion: completion(this.save).pct, actors: R.actors ? R.actors.count : 0 };
   }
 }
@@ -445,8 +463,8 @@ function cardScreen(C, card) {
   const back = () => { if (card.back) card.back(); else C.close(); };
   const scr = {
     id: card.id, career: C, title: card.title, color: card.color, w: 320, list, sticky: true,
-    info: [...(card.medal ? [{ text: card.medal.toUpperCase() + ' MEDAL', color: MEDAL[card.medal] || UI.ink, scale: 2 }] : []), ...(card.body || [])],
-    legend: card.legend || (items.length ? (card.back && card.id === 'choice' ? '{menu:confirm} SELECT' : '{menu:confirm} SELECT   {menu:back} BACK') : '{menu:confirm} CONTINUE'),
+    info: [...(card.medal ? [{ text: MEDALS[card.medal] || up(card.medal), color: MEDAL[card.medal] || UI.ink, scale: 2 }] : []), ...(card.body || [])],
+    legend: card.legend || (items.length ? (card.back && card.id === 'choice' ? T('legend.select') : T('legend.select_back')) : T('legend.continue')),
     back: () => { back(); return true; },
     update(nav, mouse) {
       if (nav.close) { back(); return 'back'; }
@@ -457,37 +475,43 @@ function cardScreen(C, card) {
   if (card.style === 'phone') scr.draw = (P, U, live) => drawPhone(P, scr, card, C, live);
   return scr;
 }
-// the phone: a handset at the foot of the screen's right, one column of big rows with an icon each, its time at the top
+// the phone: a handset at the foot of the screen's right, one column of big rows with an icon each, its time at the top;
+// its lines the font's (U6, P7), and in a right-to-left language its rows mirrored: the icon at the right, the words
+// from the right, the time at the top right and the card's name at the top left
 function drawPhone(P, scr, card, C, live = true) {
-  const list = scr.list, [, sy0, sx1, sy1] = P.safe, body = (card.body || []).length, fixed = 44 + body * 10 + (body ? 4 : 0) + 26 + 8;
+  const rows = (card.body || []).flatMap(l => (card.wrap ? E.font.wrap(str(l), card.wrap, {}) : [l]));   // (a text's lines wrapped to the handset, in the player's language)
+  const m = lineMore(1), LH = lineStep(1), list = scr.list, [, sy0, sx1, sy1] = P.safe, body = rows.length, fixed = 44 + m + body * LH + (body ? 4 : 0) + 26 + m + 8;
   // (six rows a page, as tall as the screen allows; at HUD size Large or Huge on 320 x 180 UI pixels, fewer a page: a row
-  // never under 20 for its label and its line under it, the frame inside the safe area)
-  const per = Math.max(2, Math.min(6, Math.floor((sy1 - sy0 - fixed) / 20))); if (list) list.per = per;
+  // never under 20 for its label and its line under it (and the more their lines need), the frame inside the safe area:
+  // one row a page where two would leave it, a language's taller lines at HUD size Huge)
+  const r0 = 20 + 2 * m, per = Math.max(1, Math.min(6, Math.floor((sy1 - sy0 - fixed) / r0))); if (list) list.per = per;
   const items = list ? list.items : [], page = list ? list.page : 0, pages = list ? list.pages : 1, shown = items.slice(page * per, page * per + per);
-  const RH = Math.max(20, Math.min(24, Math.floor((sy1 - sy0 - fixed) / per))), w = 188, h = fixed - 8 + per * RH, x = sx1 - w - 4, y = Math.max(sy0 + 4, sy1 - h - 4);
+  const RH = Math.max(r0, Math.min(r0 + 4, Math.floor((sy1 - sy0 - fixed) / per))), w = 188, h = fixed - 8 + per * RH, x = sx1 - w - 4, y = Math.max(sy0 + 4, sy1 - h - 4), box = [x, x + w];
   P.shade(.35);
   P.panel(x - 4, y - 4, w + 8, h + 8, { kind: 'phone', bg: ['#0c0a16', '#05030c'], border: '#4a4470' });
   P.fill(x + 4, y + 6, w - 8, h - 12, '#141026');
-  P.text(C.W.clock && C.W.clock.label ? C.W.clock.label() : '', x + 10, y + 10, UI.mute);
-  P.text(card.title, x + w - 10, y + 10, card.color || UI.cyan, { align: 'right' });
-  if (pages > 1) P.pages(page, pages, x + w / 2 + 12, y + 10);
-  let yy = y + 26;
-  for (const l of card.body || []) { P.text(l, x + w / 2, yy, UI.dim, { align: 'center' }); yy += 10; }
+  const cw = P.text(C.W.clock && C.W.clock.label ? C.W.clock.label() : '', x + 10, y + 10, UI.mute, { box }).w;
+  // (the page count between the clock and the card's name, 6 clear of each; a name that leaves it no room is cut to)
+  const pw = P.pagesWidth(page, pages), room = w - 20 - cw - (pw ? pw + 12 : 6), title = P.width(card.title) > room ? cutTo(q => P.width(q), str(card.title), room) : card.title;
+  const tw = P.text(title, x + w - 10, y + 10, card.color || UI.cyan, { align: 'right', box }).w;
+  if (pages > 1) P.pages(page, pages, Math.max(x + 16 + cw + pw, Math.min(x + w / 2 + 12, x + w - 16 - tw)), y + 10, box);
+  let yy = y + 26 + m;
+  for (const l of rows) { P.text(l, x + w / 2, yy, UI.dim, { align: 'center' }); yy += LH; }
   if (body) yy += 4;
   if (list) {
     list.rows = [];
     shown.forEach((it, i) => {
       const k = page * per + i, on = k === list.sel, ry = yy + i * RH - (on ? 1 : 0), col = it.disabled ? UI.off : on ? UI.ink : UI.dim;
       if (on && live) P.focus(x + 6, ry - 1, w - 12, RH, card.color || UI.cyan);
-      phoneIcon(P, it.icon || 'dot', x + 12, ry + 4, it.disabled ? UI.off : it.color || card.color || UI.cyan);
-      P.text(it.label, x + 34, ry + 3, col);
-      const sub = it.right !== undefined ? it.right + (it.sub ? '  ' + it.sub : '') : it.sub;
-      if (sub) P.text(sub, x + 34, ry + 13, it.disabled ? UI.off : UI.mute);
+      phoneIcon(P, it.icon || 'dot', P.rtl ? x + w - 28 : x + 12, ry + 4 + (m >> 1), it.disabled ? UI.off : it.color || card.color || UI.cyan);
+      P.text(it.label, x + 34, ry + 3, col, { box });
+      const sub = it.right !== undefined ? (it.sub ? T('phone.row', { right: it.right, sub: it.sub }) : it.right) : it.sub;
+      if (sub) P.text(sub, x + 34, ry + 13 + m, it.disabled ? UI.off : UI.mute, { box });
       list.rows.push({ i: k, x: x + 6, y: yy + i * RH, w: w - 12, h: RH });
     });
-    P.rec.list(list.id, shown.length, page, pages, list.rows.map(r => ({ label: items[r.i].label, x: r.x, y: r.y, w: r.w, h: r.h })), live);
+    P.rec.list(list.id, shown.length, page, pages, list.rows.map(r => ({ label: str(items[r.i].label), x: r.x, y: r.y, w: r.w, h: r.h })), live);
   }
-  P.legend(scr.legend, x + w / 2, y + h - 16);
+  P.legend(scr.legend, x + w / 2, y + h - 16 - m);
 }
 // a phone row's icon, 16 x 16, drawn by code
 function phoneIcon(P, kind, x, y, c) {

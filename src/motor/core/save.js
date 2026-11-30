@@ -6,6 +6,12 @@
 //   const saves = new SaveStore({ game: 'GrandTheftMoto-5S', schema: 1, blank, normalize, migrations });
 //   saves.write('1', data) -> { ok } · saves.read('1') -> { data, error, migrated } · saves.list() · saves.locked = true
 // Each write is stamped afresh (savedAt) and numbered (seq: one more than any stored), so the newest is known.
+// A slot that won't read is listed with a flag (damaged: true), never words; a screen shows it as DAMAGED, the line here.
+import { lines } from '../text/lines.js';
+import LINES from './save.lines.json' with { type: 'json' };
+const T = lines(LINES, 'ui.save');   // (its words: save.lines.json, U6)
+/** what a screen shows for a slot the store lists as damaged (a Line) */
+export const DAMAGED = T('damaged');
 const PREFIX = 'my3d2dge:';
 /** the browser's storage, as E.store keeps it (headless: nothing is stored) */
 function localBackend() {
@@ -49,13 +55,13 @@ export class SaveStore {
     return { data: this.normalize({ ...d, schema: this.schema, game: this.game }), error: null, migrated: from < this.schema ? from : undefined };
   }
   /** the slots that hold a save: [{ slot, label, savedAt, playtime, ...summary(data) }] (o.summary: what the load
-   *  screen's cards show besides, the game's own) */
+   *  screen's cards show besides, the game's own); one that won't read: { slot, label: '', damaged: true } (shown: DAMAGED) */
   list() {
     const out = [];
     for (const s of this.slots) {
       const r = this.backend.get(this.key(s)); if (r === null || r === undefined) continue;
       let d; try { d = JSON.parse(r); } catch (e) { d = null; }
-      if (!d || typeof d !== 'object' || Array.isArray(d)) { out.push({ slot: s, label: '(damaged)', savedAt: 0, seq: 0, playtime: 0, damaged: true }); continue; }   // (CONTINUE and LOAD pass it by, and say so)
+      if (!d || typeof d !== 'object' || Array.isArray(d)) { out.push({ slot: s, label: '', savedAt: 0, seq: 0, playtime: 0, damaged: true }); continue; }   // (CONTINUE and LOAD pass it by, and say so)
       out.push({ slot: s, label: d.label || '', savedAt: d.savedAt || 0, seq: d.seq || 0, playtime: d.playtime || 0, ...(this.summary ? this.summary(d) : {}) });
     }
     return out;

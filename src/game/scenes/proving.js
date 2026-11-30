@@ -5,7 +5,12 @@
 // called after each drawn frame with its own state until it returns { ok, checks }), published as __gtm.selftest for
 // the e2e suite (tests/e2e/selftest.mjs). The title's EXTRAS opens the zone list (provingMenu); over a zone, Options, Esc,
 // P or a browser back opens it again, with RESUME and BACK TO TITLE, the zone standing still under it.
-import { E, def, get, all, expose, List } from '../../motor/index.js';
+// Its words, and the zones', are developer lines (proving.lines.json and each zone's beside it, U6: dev.proving. ids);
+// a zone's hud() gives its readout's Lines, shown in the player's language where the box draws them.
+import { E, def, get, all, expose, List, lines, str, up } from '../../motor/index.js';
+import LINES from './proving.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'dev.proving');   // (its words: proving.lines.json, U6)
 
 /** PLAN.md 8.23's eight zones, in its order */
 export const ZONES = ['handling', 'traffic', 'range', 'wanted', 'views', 'ui', 'bench', 'stress'];
@@ -13,9 +18,9 @@ export const ZONES = ['handling', 'traffic', 'range', 'wanted', 'views', 'ui', '
 export function provingMenu(app, o = {}) {
   const { game } = app, U = app.ui.screens, here = o.here || null;
   const leave = (scene, data) => { U.closeAll(); game.input.consumeAll(); game.go(scene, data); };
-  const items = ZONES.filter(id => get('provingZones', id)).map(id => ({ label: get('provingZones', id).title.toUpperCase(), sub: id === here ? 'HERE' : '', act: () => (id === here ? U.back() : leave('proving', { route: ['proving', id] })) }));
-  if (here) { items.unshift({ label: 'RESUME', act: () => U.back() }); items.push({ label: 'BACK TO TITLE', act: () => leave('title') }); }
-  return { id: 'proving', title: 'PROVING GROUND', w: 260, list: new List({ id: 'proving', items }), pause: !!here, legend: `{menu:confirm} SELECT   {menu:back} ${here ? 'RESUME' : 'BACK'}` };
+  const items = ZONES.filter(id => get('provingZones', id)).map(id => ({ label: up(get('provingZones', id).title), sub: id === here ? T('menu.here') : '', act: () => (id === here ? U.back() : leave('proving', { route: ['proving', id] })) }));
+  if (here) { items.unshift({ label: T('menu.resume'), act: () => U.back() }); items.push({ label: T('menu.title'), act: () => leave('title') }); }
+  return { id: 'proving', title: T('menu.head'), w: 260, list: new List({ id: 'proving', items }), pause: !!here, legend: here ? T('menu.legend_resume') : T('menu.legend_back') };
 }
 
 def('scenes', 'proving', {
@@ -54,15 +59,18 @@ def('scenes', 'proving', {
         const st = game.stats; hud.draw += (st.renderMs - hud.draw) * .1; hud.update += (st.updateMs - hud.update) * .1;
         if (rec) { rec.update.push(+st.updateMs.toFixed(3)); rec.render.push(+st.renderMs.toFixed(3)); rec.frames++; }
         zone.draw(r);
-        const d = stage.depth, title = get('provingZones', id).title.toUpperCase(), lines = [
-          `${title}  ${views.active.toUpperCase()}`,
-          zone.uiHud ? `DRAW ${hud.draw.toFixed(1)}  UPD ${hud.update.toFixed(1)}  ITEMS ${d ? d.stats.items : st.items}` : `DRAW ${hud.draw.toFixed(1)} MS  UPDATE ${hud.update.toFixed(2)} MS  ${d ? `QUADS ${d.stats.quads}  ITEMS ${d.stats.items}` : `ITEMS ${st.items}`}`,   // (the city zones' box is narrower)
+        const d = stage.depth, said = [
+          T('hud.head', { zone: up(get('provingZones', id).title), view: String(views.active).toUpperCase() }),
+          zone.uiHud ? T('hud.perf_box', { draw: hud.draw.toFixed(1), update: hud.update.toFixed(1), items: String(d ? d.stats.items : st.items) })   // (the city zones' box is narrower)
+            : d ? T('hud.perf_quads', { draw: hud.draw.toFixed(1), update: hud.update.toFixed(2), quads: String(d.stats.quads), items: String(d.stats.items) })
+              : T('hud.perf', { draw: hud.draw.toFixed(1), update: hud.update.toFixed(2), items: String(st.items) }),
           ...zone.hud()];
         if (selftest && !selftest.result) { selftest.result = zone.selftest(selftest) || null; selftest.frame++; }
-        if (selftest) lines.push(selftest.result ? `SELF-TEST ${selftest.result.ok ? 'PASSED' : 'FAILED'}` : `SELF-TEST RUNNING (${selftest.frame})`);
+        if (selftest) said.push(selftest.result ? (selftest.result.ok ? T('hud.self_passed') : T('hud.self_failed')) : T('hud.self_running', { frame: String(selftest.frame) }));
+        const shown = said.map(str);   // (the readout in the player's language, where it is drawn)
         // (the box sized to its lines; a zone with the play scene's HUD has it low in the middle, between the radar and the
         // vehicle's panel, its lines wrapped to fit: clear of the HUD's corners, its banner and the player)
-        const side = !!zone.uiHud, maxW = side ? Math.round(r.bw * .44) : r.bw - 8, rows = side ? lines.flatMap((s, i) => E.font.wrap(s, maxW - 8, {}).map(t => [t, i])) : lines.map((s, i) => [s, i]);
+        const side = !!zone.uiHud, maxW = side ? Math.round(r.bw * .44) : r.bw - 8, rows = side ? shown.flatMap((s, i) => E.font.wrap(s, maxW - 8, {}).map(t => [t, i])) : shown.map((s, i) => [s, i]);
         const bw = Math.min(maxW, Math.max(side ? 120 : 220, ...rows.map(([s]) => E.font.width(s) + 8))), bh = rows.length * 9 + 6, bx = side ? Math.round((r.bw - bw) / 2) : 4, by = side ? r.bh - bh - Math.round(r.bh * .13) : 4;
         r.overlay(g => { E.ui.box(g, bx, by, bw, bh, { alpha: .75 }); rows.forEach(([s, i], k) => E.font.text(g, s, bx + 4, by + 4 + k * 9, i ? '#d8e4f0' : '#ffe066')); });
       },

@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.moneybags.moneybags": "Moneybags"
+  },
+  "notes": {
+    "vehicle.moneybags.moneybags": "A vehicle's name (on the HUD and in prompts). The Velvet Syndicate's party yacht: a floating casino with the music up, and in no hurry."
+  },
+  "names": [
+    "Moneybags"
+  ]
+}

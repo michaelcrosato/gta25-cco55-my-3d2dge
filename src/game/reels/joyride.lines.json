@@ -1,0 +1,32 @@
+{
+  "lines": {
+    "reel.joyride.caption.deck": "UP ON THE LOOP",
+    "reel.joyride.caption.jack": "TAKE ANY CAR",
+    "reel.joyride.caption.jump": "THE LOOP GAP",
+    "reel.joyride.caption.weave": "THROUGH THE TRAFFIC",
+    "reel.joyride.obj.car": "Take the car",
+    "reel.joyride.obj.floor": "Floor it",
+    "reel.joyride.obj.gap": "The Gap",
+    "reel.joyride.obj.go": "Go",
+    "reel.joyride.obj.loop": "Up on the Loop",
+    "reel.joyride.shows": "If it has a motor, it's yours",
+    "reel.joyride.title": "Joyride"
+  },
+  "notes": {
+    "reel.joyride.caption.deck": "A caption over the demo (the game playing itself), in capitals: driving up onto the Loop, the city's raised ring road.",
+    "reel.joyride.caption.jack": "A caption over the demo (the game playing itself), in capitals: steal any car you see.",
+    "reel.joyride.caption.jump": "A caption over the demo (the game playing itself), in capitals: the Loop Gap, a gap in the raised road that a car jumps across (a name).",
+    "reel.joyride.caption.weave": "A caption over the demo (the game playing itself), in capitals: driving fast through the traffic.",
+    "reel.joyride.obj.car": "An objective on the HUD while the demo plays itself (an order to the player): steal the car: get into it.",
+    "reel.joyride.obj.floor": "An objective on the HUD while the demo plays itself (an order to the player): push the accelerator all the way down: full speed.",
+    "reel.joyride.obj.gap": "An objective on the HUD while the demo plays itself (an order to the player): drive to the Gap, the gap in the raised road (the Loop Gap).",
+    "reel.joyride.obj.go": "An objective on the HUD while the demo plays itself (an order to the player): drive.",
+    "reel.joyride.obj.loop": "An objective on the HUD while the demo plays itself (an order to the player): drive up onto the Loop, the city's raised ring road.",
+    "reel.joyride.shows": "Under the demo reel's title: what it shows. Any vehicle with a motor is the player's to take.",
+    "reel.joyride.title": "The title of a demo reel (the game playing itself): a stolen car driven fast, for fun."
+  },
+  "names": [
+    "Loop",
+    "Loop Gap"
+  ]
+}

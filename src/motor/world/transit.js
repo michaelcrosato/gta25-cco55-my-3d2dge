@@ -11,6 +11,8 @@
 //   T.trainAt(p) -> { train, car } | null   (a stopped train's car to board, from the platform)
 //   T.board(p, train, car) · T.alight(p) -> bool (only at a stop) · T.update() (carries the riders) · T.riding(p)
 //   T.stationAt(p) -> the station whose platform p stands on, or null · T.towardSide(name, to) -> -1 | 1
+//   T.label(name) -> what a station shows (its deck's label, a Line or text; else its name)
+// A station's name is its identity (the trains', the bot's, a job's); its label, the district's, is what a player reads.
 import { TUNE, knob } from '../core/tune.js';
 
 knob('Vehicles', 'stairsReach', 'L stairs reach', 18, 6, 60, 1, 'How near a station\'s stairs the player stands to take them (u)');
@@ -40,7 +42,7 @@ export class Transit {
           if (!foot) continue;
           sides.push({ side, platform, foot, cells: axis === 'y' ? [p0, along0, p1, along1] : [along0, p0, along1, p1], top: [axis === 'y' ? platform[0] : foot[0], axis === 'y' ? foot[1] : platform[1], d.z] });
         }
-        if (sides.length) this.stations.push({ name: st.name, deck: d, axis, rect: st.rect, sides, z: d.z });
+        if (sides.length) this.stations.push({ name: st.name, label: st.label || st.name, deck: d, axis, rect: st.rect, sides, z: d.z });
       }
     }
     if (fleet) fleet.transit = this;
@@ -55,6 +57,8 @@ export class Transit {
     return null;
   }
   stationAt(p) { const q = this.sideAt(p); return q ? q.station : null; }
+  /** what the station named name shows: its label (a Line or text), else the name itself (a station no deck has too) */
+  label(name) { const st = this.stations.find(s => s.name === name); return st ? st.label : name; }
   /** stairs within reach of a body on foot: up from a sidewalk's foot, down from the platform's top */
   stairsAt(p) {
     if (!p || p.seat || p.dead || this.riders.has(p)) return null;

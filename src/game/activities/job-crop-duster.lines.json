@@ -1,0 +1,41 @@
+{
+  "lines": {
+    "act.crop_duster.bonus.spare": "Done with 10 s to spare",
+    "act.crop_duster.brief.1": "The Allotment Society: dust the beans before the rain.",
+    "act.crop_duster.brief.2": "Through the rings over the rows, in order. More rings and less time, level by level.",
+    "act.crop_duster.fail.down": "the Duster's down",
+    "act.crop_duster.fail.rain": "the rain came first",
+    "act.crop_duster.obj.ring": "Ring {k} of {n}: fly through it",
+    "act.crop_duster.rings": "RINGS {done}/{n}",
+    "act.crop_duster.say.done.1": "The beans thank you.",
+    "act.crop_duster.say.done.2": "Lovely even coat. The Society is pleased.",
+    "act.crop_duster.say.done.3": "Best dusting in years. Same time next week?",
+    "act.crop_duster.say.mind": "Mind the Flyover. And the pylons.",
+    "act.crop_duster.say.rings": {
+      "one": "{count} ring over the beans. Low and steady.",
+      "other": "{count} rings over the beans. Low and steady."
+    },
+    "act.crop_duster.society": "The Allotment Society",
+    "act.crop_duster.title": "Crop Duster"
+  },
+  "notes": {
+    "act.crop_duster.bonus.spare": "An extra goal on the job's results: finish with 10 seconds or more left on the clock. s is seconds.",
+    "act.crop_duster.brief.1": "The job's card. The Allotment Society is a club of gardeners who hire the player.",
+    "act.crop_duster.brief.2": "The job's card: the plane is flown through rings in the air, in order. A level is a harder round of the same job.",
+    "act.crop_duster.fail.down": "Why the job failed (shown in capitals): the plane (the Duster) crashed or was lost.",
+    "act.crop_duster.fail.rain": "Why the job failed (shown in capitals): the clock ran out before the beans were dusted.",
+    "act.crop_duster.obj.ring": "An objective: fly the plane through ring {k} of {n}.",
+    "act.crop_duster.rings": "On the HUD, beside the job's clock: {done} rings flown through of {n}. Short.",
+    "act.crop_duster.say.done.1": "The Allotment Society to the pilot, after a good level 1.",
+    "act.crop_duster.say.done.2": "The Allotment Society to the pilot, after a good level 2. The coat is the dust on the beans.",
+    "act.crop_duster.say.done.3": "The Allotment Society to the pilot, after a good level 3.",
+    "act.crop_duster.say.mind": "The Allotment Society to the pilot: the Flyover (a raised road) and the electricity pylons are in the way.",
+    "act.crop_duster.say.rings": "The Allotment Society to the pilot, before the flight. {count} is how many rings to fly through.",
+    "act.crop_duster.society": "A speaker's name in the subtitles: the Allotment Society, a club of gardeners.",
+    "act.crop_duster.title": "The name of a job: flying a crop-dusting plane (the Duster) through rings over a field."
+  },
+  "names": [
+    "Duster",
+    "Flyover"
+  ]
+}

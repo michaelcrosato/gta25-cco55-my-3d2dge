@@ -10,10 +10,12 @@
 //     airstrip, where the Gnomes roll it into the hangar and the police lose it.
 // Every stage's setup puts the world as it needs it (the crew where they are, the Bucket, the Duster), so a retry and
 // #mission/heist_blackout/<stage> start it. Proves: three protagonists, an interior, a plane, three stars.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './ih3-blackout.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.ih3');   // (its words: ih3-blackout.lines.json, U6)
 
-const VIV = { name: 'Viv', color: '#3ad0c8' }, DEX = { name: 'Dex', color: '#ff5a4a' }, GUS = { name: 'Gus', color: '#ff9a2a' };
-const BRAMBLE = { name: 'Shop Steward Bramble', color: '#ff8ac8' };
+const VIV = { name: T('who.viv'), color: '#3ad0c8' }, DEX = { name: T('who.dex'), color: '#ff5a4a' }, GUS = { name: T('who.gus'), color: '#ff9a2a' };
+const BRAMBLE = { name: T('who.bramble'), color: '#ff8ac8' };
 const LINE = [1504, 680], PYLON = [1568, 672];   // (the curb under the line: The Lineman's; the pylon whose line Gus cuts)
 const DOOR = 'power-door', DOOR_WAIT = [1600, 432];   // (the station's front door; where Viv waits for the line, along Union Street)
 // inside (cells of 16 u, power-station.js): the valves' cells, the floor south of each where she shuts it, the doors'
@@ -58,9 +60,9 @@ const plan = {
     stand(m, 'dex', [q[0] - 22, q[1] + 6]); stand(m, 'gus', [q[0] + 22, q[1] + 6]);
   },
   *run(m) {
-    yield m.reach('ironside-board', { text: 'To the planning board', foot: true, radius: 20 });
-    yield m.say(['Thursday. The Power Company\'s payroll sleeps in the airstrip\'s hangar.', 'Its alarm runs off the grid. So we take the grid away.', 'Gus cuts the line. I shut the turbines. Dex flies the money out.'], VIV);
-    yield m.say(['The Gnomes take a cut for their strike fund. They\'ll hide the Duster after.'], DEX);
+    yield m.reach('ironside-board', { text: T('obj1'), foot: true, radius: 20 });
+    yield m.say([T('say1'), T('say2'), T('say3')], VIV);
+    yield m.say([T('say4')], DEX);
   },
 };
 // Gus raises the Bucket under the line and cuts it
@@ -76,13 +78,13 @@ const line = {
   },
   *run(m) {
     const q = m.data.curb ||= spot(m, LINE);
-    m.objective('Park the Bucket under the line and raise it to the wires', { hint: { kind: 'goto', at: [q.x, q.y], radius: 40, vehicle: 'bucket' } });
+    m.objective(T('obj2'), { hint: { kind: 'goto', at: [q.x, q.y], radius: 40, vehicle: 'bucket' } });
     m.marker([q.x, q.y], { color: '#ffd23a', r: 24 });
     yield Object.assign(m.waitUntil(mm => { const v = mm.one('bucket'); return !!v && mm.vehicle === v && v.speed < 5 && Math.hypot(v.x - q.x, v.y - q.y) < 40; }), { nav: () => [q.x, q.y] });
-    m.objective('Raising the bucket', {});
-    yield m.parallel([m.say(['Going up. Mind the wires, Gus. Mind them a lot.'], VIV), m.wait(3)]);
+    m.objective(T('obj3'), {});
+    yield m.parallel([m.say([T('say5')], VIV), m.wait(3)]);
     m.blast(PYLON, { damage: 0, splash: 4, z: 88, fire: false });   // (the line parts in a shower of sparks)
-    yield m.say(['Line\'s cut! The station\'s on its own now. No cameras.'], GUS);
+    yield m.say([T('say6')], GUS);
   },
 };
 // Viv in at the station's front door: the night watch, the three valves, out again
@@ -102,7 +104,7 @@ const turbines = {
     m.loadout({ weapons: ['buzzsaw'], ammo: { buzzsaw: 600 }, select: 'buzzsaw', health: 100, armor: 100, only: true });
     m.allowWanted();
     const door = m.at(DOOR);
-    m.objective('In at the Power Station\'s front door', { hint: { kind: 'goto', at: door, radius: 16, foot: true, interact: true } });
+    m.objective(T('obj4'), { hint: { kind: 'goto', at: door, radius: 16, foot: true, interact: true } });
     m.marker(door, { color: '#ffe066', r: 12 });
     let tow = 0;
     yield m.waitUntil(mm => { if (!mm.inside && mm.stageTime >= tow) { tow = mm.stageTime + 1; mm.clearSpot(door, 10); } return !!mm.inside; });
@@ -111,8 +113,8 @@ const turbines = {
     m.on('spot', e => { const i = ['valve1', 'valve2', 'valve3'].indexOf(e.spot); if (i >= 0) m.data.valves[i] = true; });
     // the night watch: the hint's point follows the nearest still up (the bot holds the trigger on it)
     const P0 = [m.player.x, m.player.y], hint = { kind: 'goto', at: P0, radius: 600, spray: [P0[0], P0[1] - 60], reach: 640 };
-    m.objective('Put the night watch down', { hint });
-    yield m.parallel([m.say(['Lights are on, cameras off. Hello, boys.'], VIV), m.waitUntil(mm => {
+    m.objective(T('obj5'), { hint });
+    yield m.parallel([m.say([T('say7')], VIV), m.waitUntil(mm => {
       const up = guardsUp(mm); if (!up) return false;
       if (!up.length) return true;
       const P = mm.player; let g = up[0], gd = 1e9; for (const q of up) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (d < gd) { gd = d; g = q; } }
@@ -121,12 +123,12 @@ const turbines = {
     })]);
     for (let i = 0; i < 3; i++) {
       if (m.data.valves[i]) continue;
-      m.objective(`Shut turbine ${i + 1} at its valve`, { hint: { kind: 'goto', at: VALVES[i], radius: 16, foot: true, interact: true, path: i === 0 ? TO_HALL : undefined } });
+      m.objective(T('obj6', { turbine: String(i + 1) }), { hint: { kind: 'goto', at: VALVES[i], radius: 16, foot: true, interact: true, path: i === 0 ? TO_HALL : undefined } });   // (the turbine's number: a name, as text)
       m.marker(VALVES[i], { color: '#ff5a4a', r: 10 });
       yield Object.assign(m.waitUntil(mm => mm.data.valves[i]), { nav: () => VALVES[i] });
     }
-    yield m.say(['Three turbines, spinning down. Say goodnight, Ironside.'], VIV);
-    m.objective('Out by the front door', { hint: { kind: 'goto', at: FRONT_OUT, radius: 16, foot: true, interact: true, path: TO_DOOR } });
+    yield m.say([T('say8')], VIV);
+    m.objective(T('obj7'), { hint: { kind: 'goto', at: FRONT_OUT, radius: 16, foot: true, interact: true, path: TO_DOOR } });
     yield m.waitUntil(mm => !mm.inside);
     m.objective('', {});
   },
@@ -148,36 +150,36 @@ const payroll = {
     yield m.switchTo('dex');
     m.loadout({ health: 100 });
     if (!m.data.haul) {
-      yield m.parallel([m.say(['Lights out across the river. The hangar\'s dark. Go, Dex.'], VIV), m.collect('payroll', { text: 'Take the payroll from the hangar\'s door' })]);
+      yield m.parallel([m.say([T('say9')], VIV), m.collect('payroll', { text: T('obj8') })]);
       m.data.haul = true;
     }
     m.wanted.set(3);   // (the hangar's battery: its alarm, straight to the precinct)
     m.allowWanted();
-    yield m.parallel([m.say(['That\'s the battery alarm. Three stars, and the Duster\'s faster than any of them.'], DEX), m.enter('duster', { text: 'Into the Duster', lost: 'the Duster\'s gone' })]);
-    m.failIf(mm => !mm.one('duster'), 'the Duster\'s a wreck');
-    m.objective('Fly the Gnomes\' cut to the Union Hall: low over its forecourt', { hint: { kind: 'goto', at: CUT, radius: CUT_R, vehicle: 'duster' } });
+    yield m.parallel([m.say([T('say10')], DEX), m.enter('duster', { text: T('obj9'), lost: T('fail.gone') })]);
+    m.failIf(mm => !mm.one('duster'), T('fail.wreck'));
+    m.objective(T('obj10'), { hint: { kind: 'goto', at: CUT, radius: CUT_R, vehicle: 'duster' } });
     m.marker(CUT, { color: '#ff8ac8', r: 28 });
     yield Object.assign(m.waitUntil(mm => { const v = mm.vehicle; return !!v && v === mm.one('duster') && !v.body.landed && v.body.z < LOW && Math.hypot(v.x - CUT[0], v.y - CUT[1]) < CUT_R; }), { nav: () => CUT });
-    yield m.say(['Strike fund, delivered. Bring her home, lad. The hangar door\'s open.'], BRAMBLE);
-    m.objective('Land the Duster on the airstrip', { hint: { kind: 'goto', at: LAND, radius: 60, vehicle: 'duster', land: LAND_H } });
+    yield m.say([T('say11')], BRAMBLE);
+    m.objective(T('obj11'), { hint: { kind: 'goto', at: LAND, radius: 60, vehicle: 'duster', land: LAND_H } });
     m.marker(LAND, { color: '#7aff8a', r: 28 });
     yield Object.assign(m.waitUntil(mm => { const v = mm.one('duster'); return !!v && mm.vehicle === v && v.body.landed && v.speed < 8 && onStrip(v); }), { nav: () => LAND });
-    m.objective('Taxi into the hangar', { hint: { kind: 'goto', at: HANGAR, radius: 48, vehicle: 'duster', taxi: true } });
+    m.objective(T('obj12'), { hint: { kind: 'goto', at: HANGAR, radius: 48, vehicle: 'duster', taxi: true } });
     m.marker(HANGAR, { color: '#7aff8a', r: 24 });
     yield Object.assign(m.waitUntil(mm => { const v = mm.one('duster'); return !!v && mm.vehicle === v && v.body.landed && v.speed < 8 && Math.hypot(v.x - HANGAR[0], v.y - HANGAR[1]) < 48; }), { nav: () => HANGAR });
     m.wanted.clear();   // (the Gnomes roll the doors shut: the police drive past)
-    yield m.say(['Doors shut. Cops drove right past.', 'That\'s Blackout, crew. Ironside\'s ours.'], DEX);
-    yield m.say(['Ironside: done.', 'Across the bay the Velvet Syndicate is asking after the crew: the Loop Causeway to Glass Heights is open.'], { name: 'Blackout', color: '#ffe066', per: 3 });   // (EXPANSION.md 2.1, X5: it opens the Causeway)
+    yield m.say([T('say12'), T('say13')], DEX);
+    yield m.say([T('say14'), T('say15')], { name: T('title'), color: '#ffe066', per: 3 });   // (EXPANSION.md 2.1, X5: it opens the Causeway)
   },
 };
 
 defMission('heist_blackout', {
-  title: 'Blackout', giver: { at: 'ironside-board' }, tier: 3, requires: ['heist_lineman'], district: 'ironside', plays: 'viv', allowSwitch: true,
-  brief: ['The Power Company\'s payroll sleeps in the airstrip\'s hangar.', 'Cut the line, shut the turbines, fly the money out.'],
+  title: T('title'), giver: { at: 'ironside-board' }, tier: 3, requires: ['heist_lineman'], district: 'ironside', plays: 'viv', allowSwitch: true,
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 30000, respect: { gnomes: 10, volts: -15 } },
   bonus: [
-    { id: 'time', text: 'Under 12:00', check: m => m.elapsed < 720 },
-    { id: 'clean', text: 'The Duster home unhurt', check: m => { const d = m.one('duster'); return !!d && d.damage.share > .95; } },
+    { id: 'time', text: T('bonus.time'), check: m => m.elapsed < 720 },
+    { id: 'clean', text: T('bonus.clean'), check: m => { const d = m.one('duster'); return !!d && d.damage.share > .95; } },
   ],
   stages: [plan, line, turbines, payroll],
 });

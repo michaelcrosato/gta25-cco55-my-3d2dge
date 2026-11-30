@@ -1,0 +1,46 @@
+{
+  "lines": {
+    "mission.s1.brief1": "Father Fender needs three cars blessed by midnight.",
+    "mission.s1.brief2": "Above 60%, or the blessing is off.",
+    "mission.s1.damaged": "the car is a wreck: no blessing",
+    "mission.s1.name1": "Father Fender",
+    "mission.s1.say1": "Bless this ride.",
+    "mission.s1.say2": "Three for three. The Lord drives a Zephyr.",
+    "mission.s1.say3": "My son. Three cars need blessing tonight.",
+    "mission.s1.say4": "Bring them to the garage. Gently.",
+    "mission.s1.text1": "Steal the Zephyr GT by Palm Park",
+    "mission.s1.text2": "Take the Saint at the Fish Market",
+    "mission.s1.text3": "Steal the Gnomes' Brute at Gutterball Lanes",
+    "mission.s1.text4": "To the Saints' garage at Club Chrome (above 60%)",
+    "mission.s1.text5": "Under 8:00",
+    "mission.s1.text6": "Every car above 90%",
+    "mission.s1.title": "Holy Rollers",
+    "mission.s1.to_go": {
+      "one": "{count} to go.",
+      "other": "{count} to go."
+    }
+  },
+  "notes": {
+    "mission.s1.damaged": "Why the job failed: shown in capitals under JOB BLOWN. The car was damaged too badly.",
+    "mission.s1.name1": "The speaker over his lines: Father Fender, a priest who runs the Chrome Saints (a gang). He speaks to the player (any of the three protagonists); \"my son\" is how he calls them.",
+    "mission.s1.say1": "Father Fender, as a car is brought to the Saints' garage.",
+    "mission.s1.say2": "Father Fender: the Zephyr is a car model.",
+    "mission.s1.text1": "The objective: the Zephyr GT is a car model.",
+    "mission.s1.text2": "The objective: the Saint is a car model.",
+    "mission.s1.text3": "The objective: the Brute is a car model; the Gnomes are a gang.",
+    "mission.s1.text4": "The objective: the car above 60% of its health.",
+    "mission.s1.text5": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The job done in under eight minutes (8:00).",
+    "mission.s1.text6": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. Every car above 90% of its health.",
+    "mission.s1.title": "The job's title: a pun (holy rollers: fervent worshippers; here, cars).",
+    "mission.s1.to_go": "Father Fender: {count} is how many cars are still to bring."
+  },
+  "names": [
+    "Club Chrome",
+    "Father Fender",
+    "Fish Market",
+    "Gutterball Lanes",
+    "Palm Park",
+    "Zephyr",
+    "Zephyr GT"
+  ]
+}

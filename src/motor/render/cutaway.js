@@ -1,11 +1,20 @@
 // The player-relative cut-away (PLAN.md 5.1), for ISO: a building between the camera and the player, near enough to hide
-// them, drops to low stubs (its type's cutH) through the patched TileMap's cutAt hook (GTM-PATCH 1). A building drops
+// them, drops to low stubs (its type's cutH) through map.cutAt, which the walls ask first (cutFirst). A building drops
 // whole (its lot), never a hole in it, and only while it hides the player; MODE 7 cuts its own spans and TOP needs none.
 // The engine's own cut rule (the camera-facing row of every 'cut' type) is turned off: the hook answers for every cell.
 // Indoors (o.room: an interior's map, PLAN.md 5.4) the cut is a dollhouse's: every wall on the camera's side of the
 // player within the radius drops, so the room round them reads whole (an interior's wall cells are each their own lot).
 //   Cut and whole blocks are cached side by side (GTM-PATCH 2), so a building that drops and comes back bakes once. The
 //   cut is worked out per view: a view about to be used (a quarter turn, a zoom step) prebakes with its own cut.
+/** the walls ask map.cutAt (cx, cy, view: true cuts the cell to its type's cutH, false keeps it whole, null leaves it to
+ *  the engine) first and the engine's own rule after: map.isFront is a map's to replace since my-3D2dge v0.52.0, which
+ *  retired GTM-PATCH 1's cutAt hook in the engine (U1, D54). Returns the map */
+export function cutFirst(map) {
+  const own = Object.getPrototypeOf(map).isFront;
+  map.isFront = function (cx, cy, view) { const v = this.cutAt ? this.cutAt(cx, cy, view) : null; return v !== undefined && v !== null ? !!v : own.call(this, cx, cy, view); };
+  return map;
+}
+
 export class CutAway {
   /** city: a CityMap (its lot grid names each wall cell's building) */
   constructor(city, o = {}) {
@@ -14,6 +23,7 @@ export class CutAway {
       const set = view.inv && !view.isTop ? this.sets.get(view) : null; if (!set) return false;
       const lot = city.lot[cy * city.w + cx]; return lot >= 0 && set.has(lot);
     };
+    cutFirst(city.map);
   }
   /** this frame's cut for the view being drawn, round a body at (x, y, z). Call each ISO frame, before the walls are
    *  queued; it forgets the cuts of other views */

@@ -1,0 +1,50 @@
+{
+  "lines": {
+    "mission.gs2.bonus.clean": "The Zephyr above 75%",
+    "mission.gs2.bonus.time": "Under 1:10 down the hill",
+    "mission.gs2.brief1": "The Yacht Club call the Saints soft.",
+    "mission.gs2.brief2": "A High Mass: race their Zephyrs down Cathedral Hill to the marina. First across the line.",
+    "mission.gs2.fail1": "a jump start: no blessing",
+    "mission.gs2.fail2": "second: the Club go home smug",
+    "mission.gs2.fail3": "off the pace",
+    "mission.gs2.lost": "the Zephyr's gone",
+    "mission.gs2.name.commodore": "The Commodore",
+    "mission.gs2.name.fender": "Father Fender",
+    "mission.gs2.say1": "The Yacht Club say we drive like we pray: slowly.",
+    "mission.gs2.say10": "First! The Lord drives downhill like the devil.",
+    "mission.gs2.say11": "The Yacht Club can row home.",
+    "mission.gs2.say2": "High Mass, my child. Summit Road to the marina, against three of their Zephyrs.",
+    "mission.gs2.say3": "Mine is on the grid. Make them eat their blazers.",
+    "mission.gs2.say4": "Gentlemen. Try to keep up.",
+    "mission.gs2.say5": "Lord, guide these wheels downhill.",
+    "mission.gs2.say6": "Three...",
+    "mission.gs2.say7": "Two...",
+    "mission.gs2.say8": "One...",
+    "mission.gs2.say9": "GO!",
+    "mission.gs2.text1": "Take the Saints' Zephyr GT on the grid, Summit Road",
+    "mission.gs2.text2": "High Mass: down Cathedral Hill to the marina. First across the line",
+    "mission.gs2.title": "High Mass"
+  },
+  "notes": {
+    "mission.gs2.bonus.clean": "A bonus goal, listed with the job's result. The car kept above 75% of its health.",
+    "mission.gs2.bonus.time": "A bonus goal, listed with the job's result: drive the race down the hill in under 1:10 (minutes:seconds).",
+    "mission.gs2.fail1": "Why the job failed: shown in capitals on the JOB BLOWN card. The player drove off before the race's start.",
+    "mission.gs2.fail2": "Why the job failed: shown in capitals on the JOB BLOWN card. The player finished the race second.",
+    "mission.gs2.fail3": "Why the job failed: shown in capitals on the JOB BLOWN card. The player finished the race third or later.",
+    "mission.gs2.lost": "Why the job failed: shown in capitals on the JOB BLOWN card.",
+    "mission.gs2.name.commodore": "The Commodore, the Yacht Club's boss (a man): a pompous old sailor, very posh.",
+    "mission.gs2.name.fender": "Father Fender, the Chrome Saints' priest and boss (a man). He talks like a priest to his flock (\"my child\").",
+    "mission.gs2.say4": "The Commodore, to the racers on the grid before the start.",
+    "mission.gs2.say6": "Father Fender's countdown to the race's start.",
+    "mission.gs2.say7": "Father Fender's countdown to the race's start.",
+    "mission.gs2.say8": "Father Fender's countdown to the race's start.",
+    "mission.gs2.say9": "Father Fender: the race starts.",
+    "mission.gs2.title": "The job's title: a mission's name, shown on its card, in the phone's job list and over its result. A race named after the church service."
+  },
+  "names": [
+    "Cathedral Hill",
+    "Fender",
+    "Summit Road",
+    "Zephyr"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "lines": {
+    "event.police_chase.brief": "A police chase passing: stop the getaway car, or help it get away.",
+    "event.police_chase.fail.away": "they got away",
+    "event.police_chase.fail.brute": "the Brute's gone",
+    "event.police_chase.obj": "A police chase! Stop the getaway car: ram it, box it in",
+    "event.police_chase.obj.brute": "Get in the Brute at the curb",
+    "event.police_chase.say.crook": "Ha! Owe you one, pal. Here, your cut.",
+    "event.police_chase.say.dispatch": "All units: a dark Cortez, two suspects, heading away from the scene. Unit 12 in pursuit.",
+    "event.police_chase.say.thanks": "Suspects stopped. Much obliged, citizen: the MPD's reward is on its way.",
+    "event.police_chase.speaker.crook": "Getaway driver",
+    "event.police_chase.speaker.dispatch": "MPD dispatch",
+    "event.police_chase.title": "Police Chase"
+  },
+  "notes": {
+    "event.police_chase.brief": "What the random event is about, shown when the game is paused during it.",
+    "event.police_chase.fail.away": "The reason a random event ended, written in lower case: the criminals escaped.",
+    "event.police_chase.fail.brute": "The reason a random event ended, written in lower case: the Brute, the car the player was to drive, is destroyed.",
+    "event.police_chase.obj": "The objective on the HUD during a random event in the city: stop the criminals' car by hitting it with yours, or by blocking it in.",
+    "event.police_chase.obj.brute": "The objective on the HUD during a random event in the city: get into the Brute (a model of car in the game, a name) parked at the side of the road.",
+    "event.police_chase.say.crook": "The getaway driver, after the player put the police car out of the chase: he gives the player money.",
+    "event.police_chase.say.dispatch": "The police dispatcher on the radio. A Cortez is a model of car in the game (a name); unit 12 is a police car.",
+    "event.police_chase.say.thanks": "The police dispatcher thanks the player, a citizen, for stopping the criminals.",
+    "event.police_chase.speaker.crook": "Who speaks: the driver of the getaway car, a criminal. Shown before what he says.",
+    "event.police_chase.speaker.dispatch": "Who speaks on the police radio: the dispatcher of the MPD, the city's police. Shown before what they say.",
+    "event.police_chase.title": "The name of a random event in the city: the police chase a getaway car."
+  },
+  "names": [
+    "Brute",
+    "Cortez",
+    "MPD"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "lines": {
+    "reel.heist_tease.caption.getaway": "THE GETAWAY",
+    "reel.heist_tease.caption.lobby": "THE FIRST LOWTOWN BANK",
+    "reel.heist_tease.caption.loop": "UP ON THE LOOP",
+    "reel.heist_tease.caption.out": "A TAKEDOWN",
+    "reel.heist_tease.obj.car": "The car",
+    "reel.heist_tease.obj.door": "To the door",
+    "reel.heist_tease.obj.go": "Go",
+    "reel.heist_tease.obj.guard": "Take the guard",
+    "reel.heist_tease.obj.loop": "Up on the Loop",
+    "reel.heist_tease.obj.out": "Out",
+    "reel.heist_tease.shows": "The First Lowtown Bank",
+    "reel.heist_tease.title": "Heist Tease"
+  },
+  "notes": {
+    "reel.heist_tease.caption.getaway": "A caption over the demo (the game playing itself), in capitals: the escape, in a car.",
+    "reel.heist_tease.caption.lobby": "A caption over the demo (the game playing itself), in capitals: the bank's name.",
+    "reel.heist_tease.caption.loop": "A caption over the demo (the game playing itself), in capitals: driving up onto the Loop, the city's raised ring road.",
+    "reel.heist_tease.caption.out": "A caption over the demo (the game playing itself), in capitals: Viv puts a guard down from behind, quietly, without a fight.",
+    "reel.heist_tease.obj.car": "An objective on the HUD while the demo plays itself (an order to the player): get into the getaway car.",
+    "reel.heist_tease.obj.door": "An objective on the HUD while the demo plays itself (an order to the player): go to the door.",
+    "reel.heist_tease.obj.go": "An objective on the HUD while the demo plays itself (an order to the player): drive away.",
+    "reel.heist_tease.obj.guard": "An objective on the HUD while the demo plays itself (an order to the player): put the guard down, quietly.",
+    "reel.heist_tease.obj.loop": "An objective on the HUD while the demo plays itself (an order to the player): drive up onto the Loop, the city's raised ring road.",
+    "reel.heist_tease.obj.out": "An objective on the HUD while the demo plays itself (an order to the player): go out of the bank.",
+    "reel.heist_tease.shows": "Under the demo reel's title: what it shows, the bank (the First Lowtown Bank: a made-up bank, a name).",
+    "reel.heist_tease.title": "The title of a demo reel (the game playing itself): Viv robs a bank. A tease is a short preview of something to come."
+  },
+  "names": [
+    "First Lowtown Bank",
+    "Loop",
+    "Lowtown"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "lines": {
+    "reel.hot_pursuit.caption.chase": "THREE STARS",
+    "reel.hot_pursuit.caption.respray": "SPRAY & PRAY",
+    "reel.hot_pursuit.obj.away": "Away, another colour",
+    "reel.hot_pursuit.obj.run": "Run",
+    "reel.hot_pursuit.shows": "Three stars, one way out",
+    "reel.hot_pursuit.title": "Hot Pursuit"
+  },
+  "notes": {
+    "reel.hot_pursuit.caption.chase": "A caption over the demo (the game playing itself), in capitals: the wanted level, three stars of five.",
+    "reel.hot_pursuit.caption.respray": "A caption over the demo (the game playing itself), in capitals: the name of a made-up paint shop that paints a car another colour, so the police lose it (a name).",
+    "reel.hot_pursuit.obj.away": "An objective on the HUD while the demo plays itself (an order to the player): drive away in the car, now painted another colour.",
+    "reel.hot_pursuit.obj.run": "An objective on the HUD while the demo plays itself (an order to the player): drive away from the police.",
+    "reel.hot_pursuit.shows": "Under the demo reel's title: what it shows. The stars are the wanted level: how hard the police are after the player.",
+    "reel.hot_pursuit.title": "The title of a demo reel (the game playing itself): a police chase at night."
+  },
+  "names": [
+    "Spray & Pray"
+  ]
+}

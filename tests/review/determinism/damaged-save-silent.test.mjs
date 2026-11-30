@@ -17,8 +17,8 @@ test('CONTINUE on a damaged save tells the player (and does not drop them into a
   const store = storage(); store.setItem(slotKey('1'), '{"schema":1,"game":"GrandTheftMoto-5S","crewFund":48000,"missions":{"done":["prologue","saints_holy');   // (cut short: a full disk, a crash mid-write)
   const { game, gtm, snap } = await bootWithStorage({ hash: '', query: { seed: '1', time: 'day', weather: 'clear' }, store });
   game.advance(.5);
-  const cont = gtm.ui.screens.top.list.items.find(i => i.label === 'CONTINUE');
-  const offered = { disabled: !!cont.disabled, sub: cont.sub };
+  const cont = gtm.ui.screens.top.list.items.find(i => gtm.motor.str(i.label) === 'CONTINUE');   // (a row's words: Lines, U6)
+  const offered = { disabled: !!cont.disabled, sub: gtm.motor.str(cont.sub) };
   cont.act(); game.advance(.6);
   // three seconds of what the UI layer draws (the HUD's toasts and pops, any screen): headless it still lays out and records
   const said = new Set();

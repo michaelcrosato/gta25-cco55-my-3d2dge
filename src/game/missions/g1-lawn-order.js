@@ -6,9 +6,11 @@
 // switchboard busy (the heat piles up, but no car is sent), and once the eighth is done a call gets through (a star):
 // lose the police, or get back to the lanes, where the girls hide Gus in the back. Proves: melee against vehicles,
 // property-damage heat, the timer. Unlocks the Pineapple at Lead Farm (its unlock is this mission's id).
-import { defMission, boxDistance } from '../../motor/index.js';
+import { defMission, boxDistance, lines } from '../../motor/index.js';
+import LINES from './g1-lawn-order.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.g1');   // (its words: g1-lawn-order.lines.json, U6)
 
-const NANA = { name: 'Nana Petunia Gnorr', color: '#ff8ac8' };
+const NANA = { name: T('name'), color: '#ff8ac8' };
 const START = 'phone-gnomes';
 // the lanes' door on Loop Avenue (the way in at the back is the girls' business): within reach of the avenue's lanes, so
 // a car driven up to it is there
@@ -31,7 +33,7 @@ const CARS = [
 const N = CARS.length, TIME = 120, WORN = .75, AT = 10, OFF = 24;
 const standing = v => !v.out && !v.wrecked && !(v.damage && v.damage.burning);
 const left = m => m.tagged('saints').filter(standing).length;
-const aim = n => `Smash the Saints' cars about Palm Terraces with the bat: ${n} to go`;
+const aim = n => T('aim', { count: n });   // (how many cars are left: its plural forms)
 // the objective as the smashing goes: how many are left, and the way to the next (the nearest standing). Until Gus is
 // up against it the hint walks him over (the sidewalks, round the lamp posts and the passers-by); against it, it is
 // the bat's
@@ -57,16 +59,16 @@ const switchboard = m => Object.assign(m.waitUntil(() => false), { start: mm => 
 const oneCall = m => Object.assign(m.waitUntil(() => false), { start: mm => mm.wanted.cap(1), end: mm => mm.wanted.cap(5) });
 
 defMission('gnomes_lawn_order', {
-  title: 'Lawn Order', giver: { phone: 'gnomes' }, gang: 'gnomes', tier: 1, requires: ['prologue'], plays: 'gus',
-  brief: ['The Chrome Saints keep parking on Nana\'s lawn.', 'Smash eight of their cars in Palm Terraces with a bat. Two minutes.'],
+  title: T('title'), giver: { phone: 'gnomes' }, gang: 'gnomes', tier: 1, requires: ['prologue'], plays: 'gus',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 2500, respect: { gnomes: 15, saints: -5 } },
   bonus: [
-    { id: 'spare', text: 'Thirty seconds to spare', check: m => (m.data.spare ?? 0) >= 30 },
-    { id: 'light', text: 'Not one of them in flames', check: m => !m.data.burnt },
+    { id: 'spare', text: T('text1'), check: m => (m.data.spare ?? 0) >= 30 },
+    { id: 'light', text: T('text2'), check: m => !m.data.burnt },
   ],
   stages: [
     { id: 'call', setup(m) { m.as('gus'); }, *run(m) {
-      yield m.say(['Gus, dear. Nana here.', 'The Saints keep parking their tin cans on my lawn.', 'Teach them some manners. With a bat.'], NANA);
+      yield m.say([T('say1'), T('say2'), T('say3')], NANA);
     } },
     {
       id: 'smash',
@@ -93,11 +95,11 @@ defMission('gnomes_lawn_order', {
         // before a brawl eats the two minutes: it runs, and its troupe with it
         m.on('hit', e => { if (m.player && e.target === m.player.id) m.shoo(e.by); });
         yield m.first([switchboard(m), smashing(m), m.parallel([
-          m.say(['Eight of them. Two minutes.', 'Chrome dents lovely.'], NANA),
+          m.say([T('say4'), T('say5')], NANA),
           m.kill('saints', { count: N, text: aim(N) }),
         ])]);
         m.objective('');   // (the count's objective is the smashing's own: done with it)
-        const T = m.countdown; m.data.spare = T ? T.left : 0; if (T) T.stop();
+        const clock = m.countdown; m.data.spare = clock ? clock.left : 0; if (clock) clock.stop();
         if (m.tagged('saints').some(v => v.wrecked || (v.damage && v.damage.burning))) m.data.burnt = true;
       },
     },
@@ -108,14 +110,14 @@ defMission('gnomes_lawn_order', {
       setup(m) { m.as('gus'); },
       *run(m) {
         if (m.stars > 0) {
-          const text = 'The street called the police: lose them, or get back to Gutterball Lanes and the girls will hide you';
+          const text = T('text3');
           m.allowWanted();   // (the way back is made with the star on)
           yield m.first([oneCall(m), m.parallel([
-            m.say(['That\'s eight. Lovely work, dear.', 'The girls let a call through to the precinct now.', 'Lose the fuzz, or come back to the lanes and we\'ll hide you.'], NANA),
+            m.say([T('say6'), T('say7'), T('say8')], NANA),
             m.first([m.evade({ text }), m.sequence([m.reach(DOOR, { radius: HIDE, text }), m.waitUntil(mm => { mm.wanted.clear(); return true; })])]),
           ])]);
-        } else { m.wanted.cap(5); yield m.say(['That\'s eight. Lovely work, dear.'], NANA); }
-        yield m.say(['Lead Farm will sell you a Pineapple now.', 'Tell them Nana sent you.'], NANA);
+        } else { m.wanted.cap(5); yield m.say([T('say6')], NANA); }
+        yield m.say([T('say9'), T('say10')], NANA);
       },
     },
   ],

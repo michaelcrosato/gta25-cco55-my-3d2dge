@@ -1,0 +1,21 @@
+{
+  "lines": {
+    "mission.x1.title": "Pizza Run",
+    "mission.x1.brief1": "The Greasy Spoke's delivery kid quit.",
+    "mission.x1.brief2": "Three pies to the Palm Car Wash, hot.",
+    "mission.x1.bonus_time": "Under 3:00",
+    "mission.x1.cook": "Cook",
+    "mission.x1.order": "Three large. The car wash. Go!",
+    "mission.x1.obj_scooter": "Get on the scooter outside the Greasy Spoke",
+    "mission.x1.obj_deliver": "Take the pies to the Palm Car Wash",
+    "mission.x1.done": "Still warm. Good kid."
+  },
+  "notes": {
+    "mission.x1.cook": "The speaker's name on a subtitle: the diner's cook.",
+    "mission.x1.bonus_time": "A mission's bonus: finished in under three minutes."
+  },
+  "names": [
+    "Greasy Spoke",
+    "Palm Car Wash"
+  ]
+}

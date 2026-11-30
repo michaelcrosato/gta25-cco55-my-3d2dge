@@ -8,12 +8,17 @@
 //   #  the outer walls (concrete)   +  inner walls   c  the consoles   m  the plans on the wall   e  the engineers' desk
 //   x  transformers   T  a turbine's casing   G  its generator   1 2 3  the valves   p  pillars   k  lockers
 //   d  reception's desk   ,  linoleum (the control room)   .  concrete   :  gravel   _  the hall's steel   D  the doors
-import { def } from '../../motor/index.js';
+import { def, lines, english } from '../../motor/index.js';
+import LINES from './power-station.lines.json' with { type: 'json' };
+const T = lines(LINES, 'interior.power_station');   // (its words: power-station.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 const wall = (side, top, o = {}) => ({ side, top, face: 'plaster', roof: 'plain', ...o });
 
-def('interiors', 'power-station', {
-  name: 'Ironside Power Station',
+defNamed('interiors', 'power-station', {
+  name: T('name'),
   blocks: [
     '####################################',
     '#,ccccc,+::::::::::::::::::::::::::#',
@@ -64,7 +69,7 @@ def('interiors', 'power-station', {
   ],
   doors: [{ id: 'front', from: 'power-door', at: [2, 20], mark: 'front' }],
   // the valves (△ at one: a mission listens for it) and the plans (the Snap's)
-  spots: [1, 2, 3].map(i => ({ id: 'valve' + i, mark: 'valve' + i, verb: 'SHUT', label: 'TURBINE ' + i })),
+  spots: [1, 2, 3].map(i => ({ id: 'valve' + i, mark: 'valve' + i, verb: T('verb.shut'), label: T('spot.turbine', { n: String(i) }) })),   // (n: the turbine's number, as text)
   guards: [
     { arch: 'volt-grunt', route: [[3, 14], [3, 9], [2, 9], [2, 14]] },   // (round the corridor's west aisle, up its east side and down its west: the wall down its middle hides the east aisle)
     { arch: 'volt-grunt', route: [[10, 15], [33, 15], [33, 19], [10, 19]] },

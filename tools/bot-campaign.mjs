@@ -21,6 +21,8 @@ import { loadGame } from '../tests/harness.mjs';
 const TRIES = 3;   // (an item that fails is tried again, after the rest: three times in all)
 const STALL = 120;   // (seconds at the wheel within 40 u before a rescue: rescue())
 
+/** the completion checklist as the report prints it (M: the game's MOTOR): each row with its label as text (a Line) */
+export const checklist = (M, save) => M.completion(save).items.map(q => ({ ...q, label: M.str(q.label) }));
 /** one campaign: { pct, tenths, items (the checklist), steps: [{ what, id, ok, secs, why, fails }], secs (game time), fund,
  *  errors }. prep(gtm, save): a probe's, once the new game is up; only: ids to play (the rest passed over); onStep(t, g):
  *  a probe's, each step */
@@ -143,7 +145,7 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
     const dmg = {}, add = (k, n) => { dmg[k] = (dmg[k] || 0) + n; }, us = id => { const v = P().seat && P().seat.vehicle; return id === P().id || (v && id === v.id); };   // (the player or their car: not ours(), which is the item running)
     const who = e => { const b = gtm.combat.bodies.find(q => q.id === e.by), v = !b && gtm.fleet.vehicles.find(q => q.id === e.by); const q = b || v; return q ? (q.gang || (q.owner === 'mission' ? 'job:' + (q.missionTag || '?') : null) || q.faction || q.role || (q.def && q.def.role) || 'ped') : e.by == null ? 'world' : String(e.by); };
     const top = () => Object.entries(dmg).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} ${Math.round(n)}`).join(', ');
-    const fails = [], uns = [gtm.BUS.on('stageFail', e => { fails.push(`${e.stage}: ${e.reason}${Object.keys(dmg).length ? ' [' + top() + ']' : ''}`); for (const k in dmg) delete dmg[k]; }, 'global'),
+    const fails = [], uns = [gtm.BUS.on('stageFail', e => { fails.push(`${e.stage}: ${M.str(e.reason)}${Object.keys(dmg).length ? ' [' + top() + ']' : ''}`); for (const k in dmg) delete dmg[k]; }, 'global'),
       gtm.BUS.on('hit', e => { if (us(e.target) && e.damage > 0) add(`${e.kind || 'hit'}:${who(e)}`, e.damage); }, 'global'),
       gtm.BUS.on('vehicleDamage', e => { if (us(e.vehicle)) add('crash', e.amount); }, 'global')], un = () => uns.forEach(f => f());
     // (a long one says where it stands every 5 minutes: a stall shows what holds it)
@@ -154,15 +156,15 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
       else if (t - still.t > STALL) { rescue(id, v); still = { at: [P().x, P().y], t }; }
       if (t >= next) {
         next += 300; const B = C().bot, a = B && B.auto, p = P(), v = p.seat && p.seat.vehicle, st = R().stage, o = R().objective;
-        say(`  ${id} at ${Math.round(t - t0)} s: ${st ? st.id : '-'}, "${o && o.text ? o.text.slice(0, 50) : ''}", the bot ${a ? a.state : '-'} at ${[p.x, p.y, p.z || 0].map(Math.round)}, ${v ? `in the ${v.def.id} (${Math.round(v.damage.share * 100)}%) at ${Math.round(v.speed)}` : 'on foot'}, ${stars()} star(s)`);
+        say(`  ${id} at ${Math.round(t - t0)} s: ${st ? st.id : '-'}, "${o && o.text ? M.str(o.text).slice(0, 50) : ''}", the bot ${a ? a.state : '-'} at ${[p.x, p.y, p.z || 0].map(Math.round)}, ${v ? `in the ${v.def.id} (${Math.round(v.damage.share * 100)}%) at ${Math.round(v.speed)}` : 'on foot'}, ${stars()} star(s)`);
       }
       return R().state === 'idle';
     };
     if (!run(max, watch) && R().active) { R().quit('over the campaign\'s ' + max + ' s'); run(1); }   // (out at the cap: what comes next starts clean)
     un();
     const r = R().result || {}, ok = !!r.passed;
-    steps.push({ what, id, ok, secs: Math.round(t - t0), medal: r.medal || null, retries: r.retries ?? null, why: ok ? '' : r.failure || r.reason || 'not passed', fails });
-    say(`${what} ${id}: ${ok ? 'passed' + (r.medal ? ' ' + r.medal : '') : 'NOT passed (' + (r.failure || r.reason || 'quit') + ')'} in ${Math.round(t - t0)} s${fails.length ? '; fails: ' + fails.join(', ') : ''}`);
+    steps.push({ what, id, ok, secs: Math.round(t - t0), medal: r.medal || null, retries: r.retries ?? null, why: ok ? '' : M.str(r.failure || r.reason) || 'not passed', fails });
+    say(`${what} ${id}: ${ok ? 'passed' + (r.medal ? ' ' + r.medal : '') : 'NOT passed (' + (M.str(r.failure || r.reason) || 'quit') + ')'} in ${Math.round(t - t0)} s${fails.length ? '; fails: ' + fails.join(', ') : ''}`);
     run(2); return ok;
   };
   const onlySet = only ? new Set(only) : null, mine = id => !onlySet || onlySet.has(id);
@@ -176,7 +178,7 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
   const left = d => {
     const done = S().missions.done, A3 = S().activities, can = k => (tried.get(k) || 0) < TRIES && mine(k.split(':')[1]);
     return M.all('missions').some(q => q.district === d && !done.includes(q.id) && (q.requires || []).every(r => done.includes(r)) && can('m:' + q.id))
-      || M.all('activities').some(a => a.district === d && a.kind !== 'event' && (A3[a.id] || 0) < (a.kind === 'job' ? a.levels || 1 : 1) && (a.kind === 'job' ? can(`a:${a.id}:${(A3[a.id] || 0) + 1}`) : can(`a:${a.id}:1`)))
+      || M.all('activities').some(a => a.district === d && a.kind !== 'event' && a.kind !== 'moment' && (A3[a.id] || 0) < (a.kind === 'job' ? a.levels || 1 : 1) && (a.kind === 'job' ? can(`a:${a.id}:${(A3[a.id] || 0) + 1}`) : can(`a:${a.id}:1`)))
       || M.Collectibles.spots().some(s => tokenIn(s) === d && !S().collectibles.includes(s.id) && can('t:' + s.id))
       || M.all('stunts').some(s => s.district === d && !S().stunts.includes(s.id) && can('s:' + s.id))
       || M.all('properties').some(q => q.district === d && !owned(q.id) && can('p:' + q.id));
@@ -213,8 +215,8 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
     if (!v) { why = 'no ' + [].concat(a.start.vehicle).join('/') + ' about'; return false; } if (!aboard) { why = 'could not board the ' + v.def.id; return false; }
     if (!cool()) { why = 'wanted after taking the ' + v.def.id; return false; }   // (a police car broken into is a crime a cop may see, and a job never starts while wanted: the stars lost in it first, as a player would)
     if (C().card) C().close();   // (a drive-in shop's card, opened by stopping at its door: the phone waits for no card)
-    C().phone(); const it = C().card && C().card.items.find(q => q.label === a.title.toUpperCase());
-    if (!it) { why = 'not on the phone (' + (C().card ? C().card.items.map(q => q.label).join(', ') : 'no phone') + ')'; C().close(); return false; } it.act(); run(1); return ours(null);
+    C().phone(); const it = C().card && C().card.items.find(q => M.str(q.label) === M.up(a.title));   // (the phone's row as it reads: a title may be a Line)
+    if (!it) { why = 'not on the phone (' + (C().card ? C().card.items.map(q => M.str(q.label)).join(', ') : 'no phone') + ')'; C().close(); return false; } it.act(); run(1); return ours(null);
   });
   // (arrived is within reach, not yet stopped: held a moment for the start's card, which asks a stopped car)
   // (held: a car on its handbrake; a boat, which no handbrake holds, its way taken off it, astern while it makes way
@@ -303,7 +305,7 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
   const owned = id => S().properties.some(q => q.id === id);
   const property = pr => {
     const t0 = t, q = city.poi(pr.poi); roaming(true); teleport(q.x, q.y); walk(q.x, q.y, { secs: 60, until: () => !!C().prompt });
-    if (C().prompt) { press(); run(.5); if (C().card && C().card.id === 'confirm') { C().card.items.find(q => /^BUY/.test(q.label)).act(); run(.5); } }
+    if (C().prompt) { press(); run(.5); if (C().card && C().card.id === 'confirm') { C().card.items.find(q => M.lineKey(q.label) === 'career.buy_it').act(); run(.5); } }   // (the question's BUY IT by its line, in any language)
     const ok = owned(pr.id); steps.push({ what: 'property', id: pr.id, ok, secs: Math.round(t - t0), why: ok ? '' : `${C().prompt ? 'not bought' : 'no prompt'} (stood at ${[P().x, P().y, P().z || 0].map(Math.round)}, ${Math.round(Math.hypot(q.x - P().x, q.y - P().y))} u from its door${P().seat ? ', in the ' + P().seat.vehicle.def.id : ''}${C().card ? ', the ' + C().card.id + ' card up' : ''})` }); say(`property ${pr.id}: ${ok ? 'bought' : 'NOT bought'}`);
     roaming(false); return ok;
   };
@@ -315,7 +317,7 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
   while (t < limit) {
     const c = M.completion(S()), G = gtm.life && gtm.life.gangs; say(`completion ${c.pct.toFixed(1)}%  $${gtm.crew.fund}  ${here()}${G ? '  respect ' + M.all('gangs').map(q => q.id + ' ' + Math.round(G.get(q.id))).join(', ') : ''}`); if (c.tenths >= 1000) break;
     const m = C().available().find(q => again('m:' + q.id)); if (m) { mission(m); continue; }
-    const A2 = S().activities, todo = M.all('activities').filter(a => a.kind !== 'event' && a.district === here() && (A2[a.id] || 0) < (a.kind === 'job' ? a.levels || 1 : 1));
+    const A2 = S().activities, todo = M.all('activities').filter(a => a.kind !== 'event' && a.kind !== 'moment' && a.district === here() && (A2[a.id] || 0) < (a.kind === 'job' ? a.levels || 1 : 1));
     const key = q => `a:${q.id}:${(A2[q.id] || 0) + 1}`, n = q => tried.get(key(q)) || 0;
     const a = [...todo].sort((x, y) => n(x) - n(y)).find(q => again(key(q)));   // (one that failed waits behind the rest, as TRIES says: tried back to back, a job had met the same jam on the Harborfront's streets three times over)
     if (a) { if (a.kind === 'job' && a.start.vehicle) job(a, (A2[a.id] || 0) + 1); else activity(a); continue; }   // (a job started on foot, at its marker: L Courier's at Palm station, as an activity's start)
@@ -330,9 +332,9 @@ export async function campaign({ seed = 1, hours = 8, verbose = false, out = con
     const away = elsewhere(); if (away && cross(away)) continue;   // (nothing left here: over a bridge to what's left there)
     break;   // (nothing left that might still go)
   }
-  const c = M.completion(S()), fund = gtm.crew.fund, errors = [...R().errors.map(e => String(e.err && e.err.message || e.err)), ...gtm.BUS.errors.map(e => String(e.err && e.err.message || e.err))];
+  const c = M.completion(S()), items = checklist(M, S()), fund = gtm.crew.fund, errors = [...R().errors.map(e => String(e.err && e.err.message || e.err)), ...gtm.BUS.errors.map(e => String(e.err && e.err.message || e.err))];
   game.dispose && game.dispose();
-  return { pct: c.pct, tenths: c.tenths, items: c.items, steps, secs: Math.round(t), fund, errors, rescues };
+  return { pct: c.pct, tenths: c.tenths, items, steps, secs: Math.round(t), fund, errors, rescues };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

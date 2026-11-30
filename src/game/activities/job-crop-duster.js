@@ -6,10 +6,12 @@
 // east of the Flyover and west of the pylons. Started on foot (a deep link, a retry after the Duster went down), the
 // Society lends theirs on the apron, the player at the stick. Proves: the player's plane, flown through points in the
 // air, low and round and round.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './job-crop-duster.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.crop_duster');   // (its words: job-crop-duster.lines.json, U6)
 
-const SOC = { name: 'The Allotment Society', color: '#7aff8a' };
-const T = 16, C = (x, y, z) => [x * T + 8, y * T + 8, z];
+const SOC = { name: T('society'), color: '#7aff8a' };
+const TILE = 16, C = (x, y, z) => [x * TILE + 8, y * TILE + 8, z];
 // once round the field: west along the runway, north over Crusher Lane, up the allotments' rows and round east, south
 // over Crusher Lane again and round over the runway's east end. Each ring is flown at with nothing tall on in front
 // (the Flyover west, the pylons east): the bot's lookout, and a player's, climbs for what stands ahead
@@ -35,26 +37,26 @@ const ringAt = k => LAP[k % LAP.length];
 const through = (m, q) => inDuster(m) && Math.hypot(m.vehicle.x - q[0], m.vehicle.y - q[1]) < R && Math.abs((m.vehicle.z || 0) - q[2]) < H;
 
 defActivity('job_crop_duster', {
-  title: 'Crop Duster', kind: 'job', levels: 3, district: 'ironside', start: { vehicle: ['duster'] },
-  brief: ['The Allotment Society: dust the beans before the rain.', 'Through the rings over the rows, in order. More rings and less time, level by level.'],
+  title: T('title'), kind: 'job', levels: 3, district: 'ironside', start: { vehicle: ['duster'] },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: level => ({ cash: [0, 700, 1400, 2300][level] || 700 }),
-  bonus: [{ id: 'spare', text: 'Done with 10 s to spare', check: m => (m.data.left ?? 0) >= 10 }],
+  bonus: [{ id: 'spare', text: T('bonus.spare'), check: m => (m.data.left ?? 0) >= 10 }],
   stages: [
-    { id: 'brief', setup(m) { ride(m); }, *run(m) { yield m.say([`${COUNT[m.level]} rings over the beans. Low and steady.`, 'Mind the Flyover. And the pylons.'], SOC); } },
+    { id: 'brief', setup(m) { ride(m); }, *run(m) { yield m.say([T('say.rings', { count: COUNT[m.level] }), T('say.mind')], SOC); } },
     {
       id: 'dust',
-      setup(m) { ride(m); m.failIf(mm => !inDuster(mm) && !mm.one('ride'), 'the Duster\'s down'); },
+      setup(m) { ride(m); m.failIf(mm => !inDuster(mm) && !mm.one('ride'), T('fail.down')); },
       *run(m) {
-        const n = COUNT[m.level], clock = m.timer(SECS[m.level], { label: `RINGS 0/${n}`, reason: 'the rain came first' });
+        const n = COUNT[m.level], clock = m.timer(SECS[m.level], { label: T('rings', { done: 0, n }), reason: T('fail.rain') });
         for (let k = 0; k < n; k++) {
           const q = ringAt(k), p = k ? ringAt(k - 1) : PAD, h = Math.atan2(q[1] - p[1], q[0] - p[0]);
-          m.objective(`Ring ${k + 1} of ${n}: fly through it`, { hint: { kind: 'goto', at: q, radius: 30, vehicle: 'ride', speed: DUST } });
+          m.objective(T('obj.ring', { k: String(k + 1), n: String(n) }), { hint: { kind: 'goto', at: q, radius: 30, vehicle: 'ride', speed: DUST } });
           const mk = m.marker(q, { color: '#7aff8a', r: 34, hoop: { h }, ring: false });
           yield m.waitUntil(mm => through(mm, q));
-          mk.remove(); clock.label = `RINGS ${k + 1}/${n}`;
+          mk.remove(); clock.label = T('rings', { done: k + 1, n });   // (the rings passed: a count; the objective's ring k of n, a position, as text)
         }
         m.data.left = clock.left; clock.stop();
-        yield m.say([['', 'The beans thank you.', 'Lovely even coat. The Society is pleased.', 'Best dusting in years. Same time next week?'][m.level]], SOC);
+        yield m.say([['', T('say.done.1'), T('say.done.2'), T('say.done.3')][m.level]], SOC);
       },
     },
   ],

@@ -12,9 +12,11 @@
 // sight, so the convoy finds its lane clear next time round). The cars' people are the mission's own, each seated by
 // the script (they ride in their seats, where a shot finds them). The north side of town keeps the job off the
 // precinct's beat.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './s2-confession-booth.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.s2');   // (its words: s2-confession-booth.lines.json, U6)
 
-const FENDER = { name: 'Father Fender', color: '#5af0ff' }, IKE = { name: 'Brother Ike', color: '#c8c8d0' };
+const FENDER = { name: T('name1'), color: '#5af0ff' }, IKE = { name: T('name2'), color: '#c8c8d0' };
 const CHROME = '#c8c8d0', CYAN = '#5af0ff', RAT = '#e8c040';
 const W = Math.PI;
 // Sunset Strip (one way, west): its lane; the Hotel Marquee, where Ike takes the escort's wheel; St. Christopher's back
@@ -37,7 +39,7 @@ const REACH = 240;   // (the window's reach: a Brute further off is let come, no
 const GONE_R = 420;   // (out of the player's sight: a Brute out of it this far off towed, one held up this far off replaced)
 const JAM_T = 20;   // (the booth stood this long on the way to the chapel, the fight over: Fender walks the last of it)
 const QUIET_T = 45;   // (no Brute in the window's reach this long, the convoy held up in a jam with no lane behind it clear for the next: the Rats left lose it, and the fight is over)
-const LOST = 'you lost the booth', DEAD = 'Father Fender is dead', WRECK = 'the booth went up';
+const LOST = T('lost1'), DEAD = T('dead'), WRECK = T('wreck');
 
 // ---- the places (the same for every stage and retry: kept in m.data)
 // the booth parked at the curb behind Club Chrome, the Saints' car behind it
@@ -169,16 +171,16 @@ const blessed = (m, f = () => {}) => {
 };
 
 defMission('saints_confession_booth', {
-  title: 'Confession Booth', giver: { phone: 'saints' }, gang: 'saints', tier: 2, requires: ['saints_holy_rollers'], plays: 'any',
-  brief: ['Father Fender hears confession at St. Christopher\'s. The Rats know.', 'Ride escort on his booth from the club to the chapel.'],
+  title: T('title'), giver: { phone: 'saints' }, gang: 'saints', tier: 2, requires: ['saints_holy_rollers'], plays: 'any',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 3500, respect: { saints: 15, rats: -10 } },
   bonus: [
-    { id: 'time', text: 'Under 4:00', check: m => m.elapsed < 240 },
-    { id: 'booth', text: 'The booth above 75%', check: m => (m.data.health ?? 0) > .75 },
+    { id: 'time', text: T('text1'), check: m => m.elapsed < 240 },
+    { id: 'booth', text: T('text2'), check: m => (m.data.health ?? 0) > .75 },
   ],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['My son. Thursday is confession night at St. Christopher\'s.', 'Bilge\'s rats have been reading my mail.', 'My booth needs an escort. Behind the club, on Sunset Strip.'], FENDER);
+      yield m.say([T('say1'), T('say2'), T('say3')], FENDER);
     } },
     {
       id: 'car',
@@ -191,8 +193,8 @@ defMission('saints_confession_booth', {
         if (m.dist([P.escort.x, P.escort.y]) > 1400) m.place('player', 'phone-saints');
       },
       *run(m) {
-        yield m.enter('escort', { text: 'Take the Saints\' armoured Saint behind Club Chrome, on Sunset Strip', lost: 'the Saints\' car is gone' });
-        yield m.say(['Bless you, my son. Stay on my bumper.', 'Brother Ike meets us at the Hotel Marquee.'], FENDER);
+        yield m.enter('escort', { text: T('text3'), lost: T('lost2') });
+        yield m.say([T('say4'), T('say5')], FENDER);
       },
     },
     {
@@ -207,7 +209,7 @@ defMission('saints_confession_booth', {
       *run(m) {
         m.failIf(mm => !boothOk(mm), WRECK);
         const past = mm => { const v = mm.one('booth'); return !!v && v.x < HOTEL_X && mm.dist(v) < 320; };
-        yield m.first([m.follow('booth', { text: 'Follow Father Fender\'s booth west along Sunset Strip', dist: 110, lose: 560, grace: 8, reason: LOST, lost: WRECK, until: past }),
+        yield m.first([m.follow('booth', { text: T('text4'), dist: 110, lose: 560, grace: 8, reason: LOST, lost: WRECK, until: past }),
           m.protect('fender', { reason: DEAD }), blessed(m)]);
       },
     },
@@ -229,27 +231,27 @@ defMission('saints_confession_booth', {
       },
       *run(m) {
         m.failIf(mm => !boothOk(mm), WRECK);
-        m.failIf(mm => !mm.one('escort'), 'the escort is wrecked');
+        m.failIf(mm => !mm.one('escort'), T('fail'));
         // (the bot's targets: the Brutes still in it, within the window's reach, with no bystander's car in the way)
-        const hint = { kind: 'kill', targets: 'rats', done: v => doneFor(v) || Math.hypot(v.x - m.mover.x, v.y - m.mover.y) > REACH || blocked(m, v) }, aim = n => `The Rats, behind! Shoot them off the booth: ${n} left`;
+        const hint = { kind: 'kill', targets: 'rats', done: v => doneFor(v) || Math.hypot(v.x - m.mover.x, v.y - m.mover.y) > REACH || blocked(m, v) }, aim = n => T('aim', { count: n });
         let n = -1;
         const fight = blessed(m, (mm, dt) => { rats(mm, dt); tow(mm); const k = left(mm); if (k !== n) { n = k; mm.objective(aim(k), { hint }); } });
-        yield m.first([m.parallel([m.waitUntil(mm => left(mm) === 0), m.sequence([m.say(['Ike drives. You take the window, my son.'], FENDER),
-          m.say(['Rats! Bilge\'s boys, coming up behind!'], IKE)])]), m.protect('fender', { reason: DEAD }), fight]);
+        yield m.first([m.parallel([m.waitUntil(mm => left(mm) === 0), m.sequence([m.say([T('say6')], FENDER),
+          m.say([T('say7')], IKE)])]), m.protect('fender', { reason: DEAD }), fight]);
         for (let i = 0; i < RATS; i++) for (const p of [m.one('ratwheel' + i), m.one('ratgun' + i)]) if (p && !p.seat) m.remove(p);   // (legged it)
         const v = m.one('booth'); m.data.health = v ? v.damage.share : 0;
         // round to the chapel's back door, where Fender gets out (held up in a jam a good while, or a long way round, he
         // walks the last of it); the window's watch kept with nothing left to shoot (the Brutes done for are all counted
         // out: the bot holds its fire)
-        m.objective('Ride round to St. Christopher\'s with Fender', { hint });
+        m.objective(T('obj'), { hint });
         const there = mm => { const b = mm.one('booth'); return !b || Math.hypot(b.x - CHAPEL[0], b.y - CHAPEL[1]) < 90; };
         let held = 0, last = m.stageTime;
         const jammed = mm => { const b = mm.one('booth'), t = mm.stageTime; held = b && b.speed < 3 ? held + t - last : 0; last = t; return held > JAM_T; };
-        yield m.first([m.parallel([m.say(['That\'s the last of them. The chapel, Ike.'], FENDER), m.waitUntil(mm => there(mm) || jammed(mm), { timeout: 60 })]),
+        yield m.first([m.parallel([m.say([T('say8')], FENDER), m.waitUntil(mm => there(mm) || jammed(mm), { timeout: 60 })]),
           m.protect('fender', { reason: DEAD }), blessed(m, tow)]);
         const walk = !there(m), f = m.one('fender'); if (f) m.remove(f);   // (in at the back door, or out to walk it)
         m.objective('');
-        yield m.say([walk ? 'Let me out here, Ike. I\'ll walk the last block.' : 'Here\'s my door. Confession won\'t hear itself.', 'Bless you, my son. Go with God. And with a Buzzsaw.'], FENDER);
+        yield m.say([walk ? T('say9') : T('say10'), T('say11')], FENDER);
       },
     },
   ],

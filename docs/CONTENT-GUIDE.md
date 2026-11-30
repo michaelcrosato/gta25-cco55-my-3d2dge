@@ -14,6 +14,27 @@ Content is part of the simulation, so it keeps its rules (the lint enforces them
 the rest with MOTOR's deterministic Math (D33), the same in Node and in every browser. Write `Math.pow(x, y)` (or
 `sq(x)` for a square), never `x ** y`, which bypasses it.
 
+**Words a player reads are lines** (AI Hub Languages v1; D59). A content file's words live in a lines file beside it,
+`<file>.lines.json` (`{ "lines": { "<prefix>.<id>": "English" }, "notes": { id: "who says it, where it shows" },
+"names": ["Dex", "Neon Mile"], "max": { id: n } }`), which the file imports and registers:
+`import LINES from './h1-getaway.lines.json' with { type: 'json' };` then `const T = lines(LINES, 'mission.h1');`
+(`lines` from `src/motor/index.js`), and it gives `T('obj1')` wherever a string went (a title, a brief, an objective,
+a subtitle, a name). A sentence is one whole line with its `{blanks}` (`T('steal', { car: v.name })`, never
+`'Steal the ' + name`); a count takes plural forms (`{ "one": "{count} to go", "other": "{count} to go" }` with
+`{ count: n }`); an amount (money, a price, a count, a score, seconds, a share in per cent) goes in as a number, which
+the player's language writes (12,500 in English, 12.500 in German: LNG-2), with its places after the point or its sign
+as `num(n, { places: 1 })` or `num(d, { sign: true })`, and drawn by itself, in no line, through `amount(n)`; a number
+that is not an amount (a slot, a code, a version, the clock, which one of several: `Parcel {k} of {n}`) goes in as text
+(`String(n)`), never grouped. Another module's name may be a Line: never call a string method on it; show it with
+`up()` or `str()`, compare it by id or `lineKey()`. A short line gets a note; people, places and brands go in `names`. Ids, keys, codes,
+debug text and a moment's `goal` (the hub's tag, read by the build) stay plain. `node tools/lines-move.mjs <file>`
+moves an existing file's literals for you and lists the sentences it leaves to you; `node tools/build.mjs &&
+node vendor/my-3d2dge/tools/lines.mjs dist/index.html --check` checks the page's block, and `node tests/e2e/en-ledger.mjs`
+that the English drawn is as recorded. The mission recipe's fixture is written so (`tests/recipes/fixtures/mission.js`
+and its `mission.lines.json`, which its test bundles beside it), and every kind below keeps its words the same way, in
+the lines file beside the file its recipe names. (A string still works wherever a line does, and shows in English in
+every language: the other recipes' fixtures give text, to keep each short.)
+
 ## Recipes
 
 | Content | Recipe | Test |
@@ -44,6 +65,8 @@ the rest with MOTOR's deterministic Math (D33), the same in Node and in every br
 | A landmark | `def('landmarks', id, { district, name, lots: [{ rect, kind: 'building' \| 'park' \| 'plaza' \| 'yard' \| 'water' \| 'pier', storeys, look, surface, sign }], pois: [{ id, kind, at, label, ... }], props })`: it claims its lots in a block before the neighbourhood fills the rest; its id is unique across every district (the registry's one namespace: one named as another district's takes that one's place) | the shop, property, gang and interior tests above; `node --test tests/sim/lowtown.test.mjs` |
 | Moto Tokens, stunt jumps | `def('collectibles', id, { name, district, reward, bonus, spots: [{ id, at: [x, y, z], via }] })`, `def('stunts', id, { name, district, takeoff, r, landing, minDist, minAir, reward, approach })` (district: where they are; Lowtown's when unsaid) (registered in order: the first takeoff circle holding an airborne point owns the jump); a stunt's ramps are a landmark's `decks` of kind `ramp` (`def('landmarks', id, { district, name, decks: [{ id, kind: 'ramp', z, width, path, ramps, openEnd }] })`: terrain only, no lanes and nothing piled on them) | `node --test tests/sim/side-content.test.mjs` (Ironside's: `tests/sim/ironside-side.test.mjs`); the bot campaign (`--only <ids> --ready`: it crosses to the district they are in) |
 | A scene | `def('scenes', id, { make({ game, views, links }) { return { enter, update, draw, ... } } })` in `src/game/scenes/` | `npm test` (`#<id>` opens it) |
+| A 52in1 round (U4, D57) | `def('rounds', id, { mode: 'parallel', pick(rng) -> { route, level } (the job a round plays, dealt by the round's seed: the play scene's `#mission` route), progress(R) -> { score, label } (higher ahead), result(R) -> { score, stats: { name: number } } (up to six stats, names of 16 letters at most) })` in `src/game/rounds/` | `node --test tests/sim/hub-round.test.mjs`, `node tests/e2e/hub-harness.mjs` |
+| A 52in1 moment (U5, D58) | `defMoment(id, { verb (one of the protocol's: `MOTOR.MOMENT_VERBS`), seconds (3-60, whole), goal (what clears it, 60 characters at most), from: [<an activity or mission>, <its stage>, <level>], setup(m, rng) (after the stage's own; draws from rng, the same on every copy), cleared(m) (it clears by this alone; unsaid: when the stage's run is done), failed(m), label(m) (the countdown's words), objective (the stage's objective in the moment's words), during(m) (after each step: what the HUD reads), lasts (won by lasting), lines (keep the stage's spoken lines) })` in a file under `src/game/moments/` that imports its stretch's file first (id: lowercase letters, digits and hyphens, 24 at most; kept once published). The stage plays as it is, opened straight in, its clock held to the moment's; pick a count and seconds the mission bot clears on seeds 1-3 with a third to spare and a player who does nothing never does. The build writes its `hub:moment` tag | `node --test tests/recipes/moment.test.mjs`, `node --test tests/sim/moments.test.mjs`; `node tools/bot.mjs --mission moment_<id> --seeds 1,2,3` |
 | A small test map | `def('maps', id, { build() { return new E.TileMap({...}) } })` | `npm test` |
 | A screen (M9) | a plain object for `app.ui.screens.open(screen)`: `{ id, title, list: new List({ items }), tabs, cards, info, body, legend, pause, back() }` drawn by the 10-foot kit (`src/motor/ui/`); MOTOR's own: `confirmScreen`, `settingsScreen`, `slotsScreen`, `guideScreen`, `docScreen`, `tabbedScreen`, `mapPage` | `node tools/ui-audit.mjs` (add the screen to its walk) |
 | A first-time hint (M9) | `{ id, text, when(ctx) }` in `src/game/ui/tips.js` (glyph tokens name their context: `{onFoot:interact}`) | `node --test tests/sim/ui.test.mjs` |

@@ -5,18 +5,20 @@
 // hook), several targets.
 //   Each wreck's stage puts what it needs back (the truck, the wreck where it was dumped at the kerb: the truck backs in
 //   on it at a slant from the lane beside it); one already in is passed over.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './im1-holy-scrap.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.im1');   // (its words: im1-holy-scrap.lines.json, U6)
 
-const FERROUS = { name: 'Brother Ferrous', color: '#d8903a' };
+const FERROUS = { name: T('who.ferrous'), color: '#d8903a' };
 // the Cathedral's yard gate on Loop Avenue (two-way: reached from either way; the crusher's own gate, on Crusher Lane
 // one way east, had a truck from the east tow round the whole map to it); in: the wreck within a truck's length of it,
 // on the hook behind the truck pulled up there, in either carriageway
 const GATE = [752, 904], IN = 130;
 const WRECKS = [
-  { at: [512, 1120], def: 'cortez', color: '#6a5a4a', where: 'on Forge Street' },
-  { at: [800, 1600], def: 'brute', color: '#4a4a52', where: 'on River Road' },
-  { at: [1024, 1488], def: 'cruiser', color: '#3a4458', where: 'on Ironside Avenue, south of the Flyover' },
-];
+  { at: [512, 1120], def: 'cortez', color: '#6a5a4a', obj: 'wreck1' },    // (on Forge Street)
+  { at: [800, 1600], def: 'brute', color: '#4a4a52', obj: 'wreck2' },     // (on River Road)
+  { at: [1024, 1488], def: 'cruiser', color: '#3a4458', obj: 'wreck3' },  // (on Ironside Avenue, south of the Flyover)
+];   // (obj: its objective's line, the wreck's place in it: a whole sentence for each, n of total its blanks)
 const truckSpot = m => (m.data.truckAt ||= (q => ({ x: Math.round(q.x), y: Math.round(q.y), heading: +q.heading.toFixed(3) }))(m.curb('phone-monks')));
 const inTruck = m => !!m.vehicle && m.vehicle === m.one('truck');
 // the Hookline: where it was left, or at its curb by the payphone (a deep link, a wreck of a truck)
@@ -34,30 +36,30 @@ const wreckStage = (w, k) => ({
     truck(m);
     if (!m.one('wreck' + k)) { const q = m.data['at' + k] ||= (c => ({ x: Math.round(c.x), y: Math.round(c.y), heading: +c.heading.toFixed(3) }))(m.curb(w.at)); m.spawn.vehicle(w.def, q, { tag: 'wreck' + k, heading: q.heading, color: w.color, health: .45 }); }   // (smoking, dented: past driving, short of burning; at the kerb, where it died: left in the lane, the traffic shoved it down the street into a junction and wrecked it for good)
     const v = m.one('wreck' + k); if (v && v.damage) v.damage.toughness = 0;   // (while it's the job's, nothing more can happen to it: a wreck that burnt out on the hook would be a job no one could finish)
-    m.failIf(mm => !inTruck(mm) && !mm.one('truck'), 'the Hookline\'s a wreck');
-    m.failIf(mm => !mm.data['in' + k] && !mm.one('wreck' + k), 'that wreck is past even a blessing');
+    m.failIf(mm => !inTruck(mm) && !mm.one('truck'), T('fail.truck'));
+    m.failIf(mm => !mm.data['in' + k] && !mm.one('wreck' + k), T('fail.wreck'));
   },
   *run(m) {
     if (m.data['in' + k]) return;
     const tag = 'wreck' + k;
-    m.objective(`Hook the blessed wreck ${w.where} and tow it to the Scrap Cathedral's gate on Loop Avenue (${k + 1} of ${WRECKS.length})`, { hint: { kind: 'deliver', what: tag, to: GATE, tow: 'truck' } });
+    m.objective(T(w.obj, { n: String(k + 1), total: String(WRECKS.length) }), { hint: { kind: 'deliver', what: tag, to: GATE, tow: 'truck' } });   // (k of n: which one, a position, as text)
     m.marker(GATE, { color: '#d8903a', r: 28 });
     yield Object.assign(m.waitUntil(mm => { const c = mm.one(tag); return !!c && !!c.towedBy && Math.hypot(c.x - GATE[0], c.y - GATE[1]) < IN; }), { nav: mm => { const c = mm.one(tag); return c && !c.towedBy ? c : GATE; } });
     m.data['in' + k] = true; m.remove(m.one(tag));   // (the crusher's: off the hook)
-    yield m.say([['Into the crusher with it. Rest in pieces.', 'Bless this scrap. Next.', 'Three for the crusher. The Lord compacts.'][k]], FERROUS);
+    yield m.say([[T('crusher1'), T('crusher2'), T('crusher3')][k]], FERROUS);
   },
 });
 
 defMission('monks_holy_scrap', {
-  title: 'Holy Scrap', giver: { phone: 'monks' }, gang: 'monks', tier: 1, requires: ['heist_big_withdrawal'], district: 'ironside',
-  brief: ['Brother Ferrous has blessed three wrecks about Ironside.', 'Tow each to the Scrap Cathedral\'s crusher in the Monks\' Hookline.'],
+  title: T('title'), giver: { phone: 'monks' }, gang: 'monks', tier: 1, requires: ['heist_big_withdrawal'], district: 'ironside',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 3000, respect: { monks: 15, volts: -5 } },
-  bonus: [{ id: 'time', text: 'Under 7:00', check: m => m.elapsed < 420 }, { id: 'truck', text: 'The Hookline above 80%', check: m => { const t = m.one('truck'); return !!t && t.damage.share > .8; } }],
+  bonus: [{ id: 'time', text: T('bonus.time'), check: m => m.elapsed < 420 }, { id: 'truck', text: T('bonus.truck'), check: m => { const t = m.one('truck'); return !!t && t.damage.share > .8; } }],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['Brother Ferrous of the Rust Monks. Peace be upon your bumpers.', 'Three wrecks lie about Ironside, blessed and waiting.', 'Take our Hookline. The crusher hungers.'], FERROUS);
+      yield m.say([T('say1'), T('say2'), T('say3')], FERROUS);
     } },
     ...WRECKS.map(wreckStage),
-    { id: 'amen', setup() {}, *run(m) { yield m.say(['The Nail Gun is yours to buy at Lead Farm, brother. Tell them the Monks sent you.'], FERROUS); } },
+    { id: 'amen', setup() {}, *run(m) { yield m.say([T('say4')], FERROUS); } },
   ],
 });

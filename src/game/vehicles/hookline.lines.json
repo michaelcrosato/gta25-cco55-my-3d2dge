@@ -1,0 +1,16 @@
+{
+  "lines": {
+    "vehicle.hookline.drillrig": "Drill Rig",
+    "vehicle.hookline.hookline": "Hookline",
+    "vehicle.hookline.scrapper": "Scrapper"
+  },
+  "notes": {
+    "vehicle.hookline.drillrig": "A vehicle's name (on the HUD and in prompts). A flatbed carrying a drilling rig: a yellow frame, a lattice mast high over the cab, the bit hung behind it. Top-heavy and slow.",
+    "vehicle.hookline.hookline": "A vehicle's name (on the HUD and in prompts). Gus's wrecker: slow off the line, heavy in the corners, and the fire button drops the hook on whatever is behind it.",
+    "vehicle.hookline.scrapper": "A vehicle's name (on the HUD and in prompts). The Rust Monks' crane truck: rust paint, a cube of scrap on the deck and a scrap magnet swinging off the back."
+  },
+  "names": [
+    "Hookline",
+    "Scrapper"
+  ]
+}

@@ -18,6 +18,6 @@ test('the radio\'s words: the station tuned in, at the play clock', async () => 
   game.advance(.3);
   const R = gtm.radio, T = R.timelines.get('crash'), dj = T.segs.find(s => s.kind === 'dj');
   assert.ok(T.length > 100, 'CRASH FM\'s timeline: its songs, its DJ, its ads, its jingle');
-  const ln = R.line('crash', dj.t0 + .5); assert.equal(ln.name, 'Captain Static');
+  const ln = R.line('crash', dj.t0 + .5); assert.equal(gtm.motor.str(ln.name), 'Captain Static', 'its DJ (a line, shown in English)');
   assert.deepEqual(R.timelines.get('lowdown').segs.filter(s => s.kind === 'talk').length, 6, 'LOWDOWN TALK\'s six segments');
 });

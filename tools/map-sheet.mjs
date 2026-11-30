@@ -41,7 +41,7 @@ try {
     const hoodColor = { palm: '#ff9ad8', neon: '#5af0ff', brick: '#ff9a5a', harbor: '#ffe05a' };
     for (const z of C.zones.filter(z => z.kind === 'hood')) {
       const [x0, y0, x1, y1] = z.rect; g.strokeStyle = hoodColor[z.hood] || '#fff'; g.globalAlpha = .7; g.strokeRect(x0 * T + 3, y0 * T + 3, (x1 - x0 + 1) * T - 6, (y1 - y0 + 1) * T - 6);
-      g.globalAlpha = .85; g.fillStyle = hoodColor[z.hood] || '#fff'; const h = C.hoods.find(h => h.id === z.hood); g.fillText(h.name.toUpperCase(), (x0 + x1 + 1) / 2 * T, (y0 + 4) * T + 40); g.globalAlpha = 1;
+      g.globalAlpha = .85; g.fillStyle = hoodColor[z.hood] || '#fff'; const h = C.hoods.find(h => h.id === z.hood); g.fillText(M.up(h.name), (x0 + x1 + 1) / 2 * T, (y0 + 4) * T + 40); g.globalAlpha = 1;
     }
     // points of interest: a pin and the name
     g.font = 'bold 26px monospace';
@@ -49,7 +49,7 @@ try {
     for (const p of C.pois) {
       g.fillStyle = '#000'; g.beginPath(); g.arc(p.x, p.y, 12, 0, 6.3); g.fill();
       g.fillStyle = pinColor[p.kind] || '#fff'; g.beginPath(); g.arc(p.x, p.y, 9, 0, 6.3); g.fill();
-      if (p.label) { g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText(p.label, p.x, p.y - 18); g.fillText(p.label, p.x, p.y - 18); }
+      if (p.label) { const l = M.str(p.label); g.lineWidth = 6; g.strokeStyle = '#000'; g.strokeText(l, p.x, p.y - 18); g.fillText(l, p.x, p.y - 18); }   // (a label may be a Line: the game's own str)
     }
     // road names along the roads
     g.font = 'bold 22px monospace'; g.fillStyle = '#f0f0f0';

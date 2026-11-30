@@ -17,7 +17,7 @@ test('a station from one new file (a genre of its own): its timeline laid out; o
   game.advance(.2);
   const v = boardParked(g, 'cortez'); assert.equal(gtm.crew.ped.seat && gtm.crew.ped.seat.vehicle, v, 'in the car');
   for (let i = 0; i < 8 && v.radio !== 'brickfm'; i++) tap(game, 'Period', .1);
-  assert.equal(v.radio, 'brickfm', 'on the dial'); assert.equal(M.stationLabel(v.radio), 'BRICK FM  93.3', 'as the HUD names it');
+  assert.equal(v.radio, 'brickfm', 'on the dial'); assert.equal(M.str(M.stationLabel(v.radio)), 'BRICK FM  93.3', 'as the HUD names it (a line, shown in English)');
   const ad = T.segs.find(s => s.kind === 'ad' && s.ad === 'mortar-mart'), line = gtm.radio.line('brickfm', ad.t0 + 1);
   assert.ok(line && /Mortar Mart/.test(line.text), 'its ad\'s words: ' + JSON.stringify(line));
 });

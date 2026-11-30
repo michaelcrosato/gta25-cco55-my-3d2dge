@@ -1,0 +1,8 @@
+{
+  "lines": {
+    "wheel.empty": "EMPTY"
+  },
+  "notes": {
+    "wheel.empty": "A radial wheel's slot (the weapon wheel's, the character wheel's) with nothing in it"
+  }
+}

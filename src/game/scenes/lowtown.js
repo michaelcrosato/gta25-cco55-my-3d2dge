@@ -12,4 +12,6 @@ export function cityFor(id, seed, open = []) {
 /** Lowtown's for a seed */
 export const lowtown = seed => cityFor('lowtown', seed);
 /** the seed a page asks for */
-export const citySeed = links => +(links.query.get('seed') || 1999);
+/** Lowtown's seed: the page's ?seed= (a test's), else the city as made; links null (a 52in1 round: its world never
+ *  reads the page's address, PLAN-52IN1.md SES-4), the city as made */
+export const citySeed = links => +((links && links.query.get('seed')) || 1999);

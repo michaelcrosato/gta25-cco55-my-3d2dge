@@ -8,6 +8,7 @@
 //   tap } (a finger's tap is a click where it landed: the menus answer a phone's taps)
 import { E } from '../engine.js';
 import { UIRecord } from './record.js';
+import { rtl } from '../text/measure.js';
 
 /** the safe area's margin on each side, a share of the screen (PLAN.md 8.18: 5%) */
 export const SAFE = .05;
@@ -45,10 +46,14 @@ export class UILayer {
     if (W !== this.W || H !== this.H || !this._sized) {
       this.W = W; this.H = H; this._sized = true;
       this.cv.width = W; this.cv.height = H; this.g = this.cv.getContext('2d'); this.g.imageSmoothingEnabled = false;
-      if (this.page && this.cv.style) {   // (whole device pixels a UI pixel, centred: the remainder is under k pixels)
-        const s = this.cv.style, cw = W * k / D.dpr, ch = H * k / D.dpr;
-        s.width = cw + 'px'; s.height = ch + 'px'; s.left = Math.floor((D.w - W * k) / 2) / D.dpr + 'px'; s.top = Math.floor((D.h - H * k) / 2) / D.dpr + 'px';
-      }
+    }
+    // its box on the page: whole device pixels a UI pixel, centred (the remainder is under k pixels); again whenever the
+    // window, the scale or the device's pixels change, not only the UI's size (a window halved, or the page zoomed to
+    // 200 %, keeps 480 x 270 at another scale)
+    const b = this._box || (this._box = [0, 0, 0, 0]);
+    if (this.page && this.cv.style && (b[0] !== k || b[1] !== D.w || b[2] !== D.h || b[3] !== D.dpr)) {
+      const s = this.cv.style, cw = W * k / D.dpr, ch = H * k / D.dpr; b[0] = k; b[1] = D.w; b[2] = D.h; b[3] = D.dpr;
+      s.width = cw + 'px'; s.height = ch + 'px'; s.left = Math.floor((D.w - W * k) / 2) / D.dpr + 'px'; s.top = Math.floor((D.h - H * k) / 2) / D.dpr + 'px';
     }
     return this;
   }
@@ -58,7 +63,7 @@ export class UILayer {
   frame(dt = 0) {
     this.t += dt; this.layout();
     const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, this.W, this.H); g._c = null;
-    this.rec.begin(this.W, this.H, this.safe);
+    this.rec.begin(this.W, this.H, this.safe, rtl() ? 'rtl' : 'ltr');   // (the direction: the audit's rule on rows' labels, U6 P7)
     return g;
   }
   /** the mouse in UI pixels (null before it has moved over the game), whether it moved, a click this step (a fresh left

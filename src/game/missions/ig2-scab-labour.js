@@ -7,9 +7,11 @@
 // ramming.
 //   The stops, the times each bus waits there and its way in are fixed (the same for every try); a retry starts the
 //   buses at their stops again, and Gus in the Brute across Loop Avenue from the hall.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './ig2-scab-labour.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.ig2');   // (its words: ig2-scab-labour.lines.json, U6)
 
-const BRAMBLE = { name: 'Shop Steward Bramble', color: '#ff8ac8' };
+const BRAMBLE = { name: T('who.bramble'), color: '#ff8ac8' };
 const GATES = [848, 880], ARRIVE = 96;   // (the Smelting Co.'s gates: Loop Avenue's lane in front of them)
 const HALL = [304, 952];   // (across Loop Avenue from the Union Hall: the Brute at the eastbound curb, facing the way to the buses)
 // each bus: its stop (a lane point near it: it waits there, scabs aboard) and how long it waits before it pulls out
@@ -24,19 +26,19 @@ const BUS = { def: 'hauler', color: '#f0f0ec', health: .5 };   // (a hired bus, 
 const PICKET = [1400, 890];   // (the middle of Loop Avenue's stretch from the stops to the gates: its traffic cleared as the stage starts)
 const RAMS = 1, BLOW = 60;   // (how many rams stop a bus; how fast the two must close for a ram to count)
 const stopped = b => b.out || b.wrecked || !!(b.damage && b.damage.burning);
-const aim = n => `Ram the scab buses off the road before they reach the Smelting Co.: ${n} to go`;
+const aim = n => T('obj1', { count: n });   // (n buses to go: its plural forms)
 
 defMission('gnomes_scab_labour', {
-  title: 'Scab Labour', giver: { phone: 'gnomes', at: 'phone-union' }, gang: 'gnomes', tier: 2, requires: ['gnomes_picket_line'], district: 'ironside', plays: 'gus',
-  brief: ['The Volt Boys are bussing scabs in to break the strike.', 'Wreck all three buses before any of them reaches the Smelting Co.'],
+  title: T('title'), giver: { phone: 'gnomes', at: 'phone-union' }, gang: 'gnomes', tier: 2, requires: ['gnomes_picket_line'], district: 'ironside', plays: 'gus',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 4000, respect: { gnomes: 15, volts: -10 } },
   bonus: [
-    { id: 'time', text: 'Under 3:00', check: m => m.elapsed < 180 },
-    { id: 'stops', text: 'Two of them stopped at their stops', check: m => (m.data.atStop ?? 0) >= 2 },
+    { id: 'time', text: T('bonus.time'), check: m => m.elapsed < 180 },
+    { id: 'stops', text: T('bonus.stops'), check: m => (m.data.atStop ?? 0) >= 2 },
   ],
   stages: [
     { id: 'call', setup(m) { m.as('gus'); }, *run(m) {
-      yield m.say(['Gus, is it? Bramble. The Volt Boys are bussing scabs to the Smelting Co.', 'Three buses. None of them gets there.', 'The Brute\'s yours for the night. Mind the paint. Or don\'t.'], BRAMBLE);
+      yield m.say([T('say1'), T('say2'), T('say3')], BRAMBLE);
     } },
     {
       id: 'buses',
@@ -55,7 +57,7 @@ defMission('gnomes_scab_labour', {
       *run(m) {
         const buses = BUSES.map((_, i) => m.one('bus' + (i + 1)));
         // each bus pulls out from its stop when its wait is up, slowly, for the gates; one there breaks the strike
-        m.failIf(() => buses.some(b => !stopped(b) && Math.hypot(b.x - GATES[0], b.y - GATES[1]) < ARRIVE), 'the scabs got to the Smelting Co.');
+        m.failIf(() => buses.some(b => !stopped(b) && Math.hypot(b.x - GATES[0], b.y - GATES[1]) < ARRIVE), T('fail.scabs'));
         // each step: a bus pulls out when its wait is up; a ram by the Brute (the two touching, closing fast: H4's count)
         // breaks it down (its scabs bail out, its driver runs)
         const watch = m.waitUntil(mm => {
@@ -74,10 +76,10 @@ defMission('gnomes_scab_labour', {
         // the nearest had let the first drive on to the gates while he rammed a bus still parked)
         const each = buses.map((b, i) => m.kill('bus' + (i + 1), { text: aim(buses.length - i), vehicle: 'ride', done: stopped }));
         yield m.first([watch, m.parallel([
-          m.say(['They\'re lined up on Loop Avenue by the Substation. Go!'], BRAMBLE),
+          m.say([T('say4')], BRAMBLE),
           m.sequence(each),
         ])]);
-        yield m.say(['Three buses, no scabs. The Smelting Co. stays shut.', 'You\'re a natural on a picket line, Gus.'], BRAMBLE);
+        yield m.say([T('say5'), T('say6')], BRAMBLE);
       },
     },
   ],

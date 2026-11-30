@@ -19,7 +19,7 @@ test('the Proving Ground, entered from the title by pad, can be left by pad, by 
   const { game, gtm, snap } = await loadGame({ hash: 'title', pads });
   game.advance(.5);
   const U = gtm.ui.screens, press = (b, secs = 1 / 20) => { pads[0] = pad(0, { pressed: [b] }); game.advance(secs); pads[0] = pad(0); game.advance(1 / 15); };
-  const focused = () => (U.top && U.top.list ? U.top.list.current && U.top.list.current.label : null);
+  const focused = () => (U.top && U.top.list ? U.top.list.current && gtm.motor.str(U.top.list.current.label) : null);   // (a row's words: Lines, U6)
   const to = (label, step) => { for (let i = 0; i < 16 && focused() !== label; i++) step(); return focused(); };
   // in: EXTRAS, PROVING GROUND (the zone list), the first zone
   assert.equal(to('EXTRAS', () => press(DOWN)), 'EXTRAS');

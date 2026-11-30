@@ -21,7 +21,12 @@
 // decks (the extras worker's MOTOR request: world/district.js, nav/roadgraph.js, world/builder.js); until then those
 // two can't be jumped. Their slopes are a third and a half (a long Saint climbs them), and nothing of theirs stands on a
 // road or a lane.
-import { def } from '../../motor/index.js';
+import { def, lines, english } from '../../motor/index.js';
+import LINES from './jumps.lines.json' with { type: 'json' };
+const T = lines(LINES, 'stunt.jumps');   // (its words: jumps.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 def('landmarks', 'stunt-ramps', {
   district: 'lowtown', name: 'Stunt ramps',
@@ -36,8 +41,8 @@ def('landmarks', 'stunt-ramps', {
   ],
 });
 
-def('stunts', 'loop-gap', { name: 'The Loop Gap', takeoff: [224, 1456], r: 44, minDist: 55, minAir: .38, reward: 750, approach: [456, 1456, 64] });
-def('stunts', 'container-ramp', { name: 'The Container Stack', takeoff: [1760, 1488], r: 40, minDist: 45, minAir: .3, reward: 500, approach: [1760, 1650] });
-def('stunts', 'garage-roof', { name: 'The Car Park Roof', takeoff: [224, 1528], r: 40, minDist: 50, minAir: .35, reward: 500, approach: [456, 1528] });   // (the run-up from the site's frontage, off Chapel Street: from the street a car parked at its kerb had stood across it)
-def('stunts', 'canal', { name: 'Back Across the Canal', takeoff: [2056, 2198], r: 150, minDist: 50, minAir: .4, reward: 1000, approach: [2056, 2330] });
-def('stunts', 'drawbridge', { name: 'The Drawbridge', takeoff: [2036, 2040], r: 48, minDist: 100, minAir: .4, reward: 1000, approach: [2036, 1700] });
+defNamed('stunts', 'loop-gap', { name: T('loop_gap'), takeoff: [224, 1456], r: 44, minDist: 55, minAir: .38, reward: 750, approach: [456, 1456, 64] });
+defNamed('stunts', 'container-ramp', { name: T('container_ramp'), takeoff: [1760, 1488], r: 40, minDist: 45, minAir: .3, reward: 500, approach: [1760, 1650] });
+defNamed('stunts', 'garage-roof', { name: T('garage_roof'), takeoff: [224, 1528], r: 40, minDist: 50, minAir: .35, reward: 500, approach: [456, 1528] });   // (the run-up from the site's frontage, off Chapel Street: from the street a car parked at its kerb had stood across it)
+defNamed('stunts', 'canal', { name: T('canal'), takeoff: [2056, 2198], r: 150, minDist: 50, minAir: .4, reward: 1000, approach: [2056, 2330] });
+defNamed('stunts', 'drawbridge', { name: T('drawbridge'), takeoff: [2036, 2040], r: 48, minDist: 100, minAir: .4, reward: 1000, approach: [2036, 1700] });

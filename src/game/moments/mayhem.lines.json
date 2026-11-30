@@ -1,0 +1,21 @@
+{
+  "lines": {
+    "moment.mayhem.boom_gangs.goal": "Blow up six gang cars with the Boom Tube",
+    "moment.mayhem.count": "{label} {n}/{need}",
+    "moment.mayhem.flare_limos.goal": "Set four Velvet limos burning with the Flare Gun",
+    "moment.mayhem.nail_scrappers.goal": "Wreck five Scrapper trucks with the Nail Gun",
+    "moment.mayhem.saints_cars.goal": "Bat two Chrome Saints cars until they burn",
+    "moment.mayhem.zap_rats.goal": "Zap six Harbor Rats on the Fish Market quay"
+  },
+  "notes": {
+    "moment.mayhem.boom_gangs.goal": "A short timed challenge's goal, an order to the player (its objective and its title): blow up six of the gangs' cars with the Boom Tube (a rocket launcher).",
+    "moment.mayhem.count": "On the HUD, beside a short challenge's countdown: {label} is what is counted (RATS, LIMOS), {n} done of {need}.",
+    "moment.mayhem.flare_limos.goal": "A short timed challenge's goal, an order to the player (its objective and its title): set four of the Velvet Syndicate gang's limousines on fire with the Flare Gun.",
+    "moment.mayhem.nail_scrappers.goal": "A short timed challenge's goal, an order to the player (its objective and its title): wreck five of the Rust Monks gang's Scrapper crane trucks with the Nail Gun.",
+    "moment.mayhem.saints_cars.goal": "A short timed challenge's goal, an order to the player (its objective and its title): hit two of the Chrome Saints gang's cars with a baseball bat until they catch fire.",
+    "moment.mayhem.zap_rats.goal": "A short timed challenge's goal, an order to the player (its objective and its title): zap six members of the Harbor Rats gang with an electric gun, on the Fish Market's quay."
+  },
+  "names": [
+    "Fish Market"
+  ]
+}

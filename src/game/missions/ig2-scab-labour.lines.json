@@ -1,0 +1,38 @@
+{
+  "lines": {
+    "mission.ig2.bonus.stops": "Two of them stopped at their stops",
+    "mission.ig2.bonus.time": "Under 3:00",
+    "mission.ig2.brief1": "The Volt Boys are bussing scabs in to break the strike.",
+    "mission.ig2.brief2": "Wreck all three buses before any of them reaches the Smelting Co.",
+    "mission.ig2.fail.scabs": "the scabs got to the Smelting Co.",
+    "mission.ig2.obj1": {
+      "one": "Ram the scab buses off the road before they reach the Smelting Co.: {count} to go",
+      "other": "Ram the scab buses off the road before they reach the Smelting Co.: {count} to go"
+    },
+    "mission.ig2.say1": "Gus, is it? Bramble. The Volt Boys are bussing scabs to the Smelting Co.",
+    "mission.ig2.say2": "Three buses. None of them gets there.",
+    "mission.ig2.say3": "The Brute's yours for the night. Mind the paint. Or don't.",
+    "mission.ig2.say4": "They're lined up on Loop Avenue by the Substation. Go!",
+    "mission.ig2.say5": "Three buses, no scabs. The Smelting Co. stays shut.",
+    "mission.ig2.say6": "You're a natural on a picket line, Gus.",
+    "mission.ig2.title": "Scab Labour",
+    "mission.ig2.who.bramble": "Shop Steward Bramble"
+  },
+  "notes": {
+    "mission.ig2.bonus.stops": "A bonus objective on the job's card and its results: stop at least two of the three buses before they leave their bus stops.",
+    "mission.ig2.bonus.time": "A bonus objective on the job's card and its results: finish the job in under 3 minutes (3:00 is minutes and seconds).",
+    "mission.ig2.fail.scabs": "Why the job failed (JOB BLOWN shows it in capitals): a bus of strike-breakers (scabs) got to the Smelting Co., a company's smelting works.",
+    "mission.ig2.obj1": "The job's objective: {count} is how many of the strike-breakers' buses are still to be stopped. The Smelting Co. is a company's name.",
+    "mission.ig2.say1": "Bramble on the phone to Gus (the player here), giving the job. Scabs: workers brought in to break the strike.",
+    "mission.ig2.say3": "Bramble to Gus: the Brute (a car) is the Gnomes', lent to him. Mind the paint. Or don't: a joke, since he is to ram buses with it.",
+    "mission.ig2.title": "The job's title, on its card, the phone and the map (the Lawn Gnomes' second job): scab labour is the workers brought in to break a strike.",
+    "mission.ig2.who.bramble": "A speaker's name over the subtitles: Bramble, the Lawn Gnomes' shop steward (the strikers' union officer). Shop Steward is the job; Bramble is the name."
+  },
+  "names": [
+    "Bramble",
+    "Brute",
+    "Gus",
+    "Loop Avenue",
+    "Smelting Co."
+  ]
+}

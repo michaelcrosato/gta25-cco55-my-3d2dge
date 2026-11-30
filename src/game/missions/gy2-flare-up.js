@@ -4,15 +4,17 @@
 // which brings two stars; a Splash waits at the shore off Bluewater Drive, below the park, and the police don't follow a boat out onto
 // the water: lose them there. Proves: fire (a flare sets a car burning), an evasion by water.
 //   Every stage's setup puts the world as it needs it: the meet fresh for each try, the Splash at the shore.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './gy2-flare-up.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.gy2');   // (its words: gy2-flare-up.lines.json, U6)
 
-const COMMODORE = { name: 'The Commodore', color: '#7ab0ff' }, T = 16, C = (x, y) => [(x + .5) * T, (y + .5) * T];
+const COMMODORE = { name: T('name.commodore'), color: '#7ab0ff' }, CELL = 16, C = (x, y) => [(x + .5) * CELL, (y + .5) * CELL];
 // the meet: three of the Saints' cars on the park's lawn in a row, three Saints admiring them from behind (in front of
 // them they had taken the flares meant for the cars)
 const CARS = [{ def: 'saint', at: C(99, 23), color: '#d8dce4' }, { def: 'zephyr', at: C(104, 23), color: '#5af0ff' }, { def: 'saint', at: C(109, 23), color: '#c8c8d0' }];
 const SAINTS = [C(100, 21), C(104, 21), C(108, 21)];
-const SHORE = { x: 122.45 * T, y: 23 * T, heading: Math.PI / 2 };   // (the Splash in the sea off Bluewater Drive's east walk, straight down from the meet, alongside: its door on the walk)
-const LANDING = [121.5 * T, 23 * T];   // (the walk beside it)
+const SHORE = { x: 122.45 * CELL, y: 23 * CELL, heading: Math.PI / 2 };   // (the Splash in the sea off Bluewater Drive's east walk, straight down from the meet, alongside: its door on the walk)
+const LANDING = [121.5 * CELL, 23 * CELL];   // (the walk beside it)
 const KIT = { weapons: ['flaregun'], ammo: { flaregun: 40 }, select: 'flaregun', only: true };   // (the Club's gun and nothing else: the job's done with it)
 
 const burning = a => !!(a.wrecked || (a.damage && a.damage.burning));
@@ -27,13 +29,13 @@ function splash(m) {
 }
 
 defMission('yacht_flare_up', {
-  title: 'Flare Up', giver: { phone: 'yacht' }, gang: 'yacht', tier: 2, requires: ['yacht_overboard'], district: 'glass-heights', plays: 'dex',
-  brief: ['The Saints\' car meet in the Observatory\'s park: chrome as far as the eye can see.', 'Flare every car. Then lose the police by water: a Splash waits at the shore below.'],
+  title: T('title'), giver: { phone: 'yacht' }, gang: 'yacht', tier: 2, requires: ['yacht_overboard'], district: 'glass-heights', plays: 'dex',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 5000, respect: { yacht: 15, saints: -15 } },
-  bonus: [{ id: 'time', text: 'Under 3:00', check: m => m.elapsed < 180 }, { id: 'clean', text: 'Above 50% health', check: m => (m.data.health ?? 0) > 50 }],
+  bonus: [{ id: 'time', text: T('bonus.time'), check: m => m.elapsed < 180 }, { id: 'clean', text: T('bonus.clean'), check: m => (m.data.health ?? 0) > 50 }],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['The Chrome Saints are showing off their motor cars in the Observatory\'s park.', 'Vulgar. Let\'s add some colour. The Club\'s Flare Gun, my boy: one for every car.', 'A Splash waits at the shore below. The police never did learn to swim.'], COMMODORE);
+      yield m.say([T('say1'), T('say2'), T('say3')], COMMODORE);
     } },
     {
       id: 'meet',
@@ -43,8 +45,8 @@ defMission('yacht_flare_up', {
         if (m.dist(CARS[1].at) > 1200) m.place('player', 'observatory');
       },
       *run(m) {
-        yield m.kill('meet', { done: burning, text: 'Set the Saints\' cars alight with the Flare Gun' });
-        yield m.say(['Lovely. Now: to the water.'], COMMODORE);
+        yield m.kill('meet', { done: burning, text: T('text1') });
+        yield m.say([T('say4')], COMMODORE);
       },
     },
     {
@@ -56,12 +58,12 @@ defMission('yacht_flare_up', {
         m.wanted.cap(0);   // (the police on their way: aboard, two stars and no more, the Eye at home)
       },
       *run(m) {
-        yield m.enter('splash', { text: 'Run for the Splash at the shore below the meet', lost: 'the Splash is gone' });
+        yield m.enter('splash', { text: T('text2'), lost: T('lost') });
         m.wanted.cap(2); m.wanted.set(2);
-        yield m.evade({ below: 1, vehicle: 'splash', text: 'Take the Splash at the shore below the meet and lose the police on the water' });
+        yield m.evade({ below: 1, vehicle: 'splash', text: T('text3') });
         m.wanted.cap(5);
         m.data.health = m.player.vitals.health;
-        yield m.say(['Smoke over the hill for an hour. The Saints will be furious. Marvellous.'], COMMODORE);
+        yield m.say([T('say5')], COMMODORE);
       },
     },
   ],

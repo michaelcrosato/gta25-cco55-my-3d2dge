@@ -1,0 +1,50 @@
+{
+  "lines": {
+    "act.ironside_air.bonus.win": "Fastest on the board",
+    "act.ironside_air.brief.1": "Once round the works in the Duster, through twelve gates, against the club's best three.",
+    "act.ironside_air.brief.2": "Beat the third for a podium. The purse pays by the place: a win pays the most.",
+    "act.ironside_air.clock": "GATE {done}/{n}",
+    "act.ironside_air.fail.closed": "the Tower closed the course",
+    "act.ironside_air.fail.down": "the Duster's down",
+    "act.ironside_air.fail.false_start": "a false start",
+    "act.ironside_air.fail.podium": "off the podium",
+    "act.ironside_air.obj.gate": "Gate {k} of {n}: fly through it",
+    "act.ironside_air.say.count": "{n}...",
+    "act.ironside_air.say.first": "{time} s. Fastest on the board! Ace Malone's buying the drinks.",
+    "act.ironside_air.say.go": "GO!",
+    "act.ironside_air.say.off_board": "{time} s. Not on the board this time.",
+    "act.ironside_air.say.second": "{time} s. Second, behind Ace.",
+    "act.ironside_air.say.start": "Twelve gates, once round. Mind the stacks on the power station.",
+    "act.ironside_air.say.third": "{time} s. Third on the board, just ahead of Old Biggles.",
+    "act.ironside_air.title": "Ironside Air Race",
+    "act.ironside_air.tower": "The Tower"
+  },
+  "notes": {
+    "act.ironside_air.bonus.win": "An extra goal on the race's results: the best time on the flying club's board.",
+    "act.ironside_air.brief.1": "The race's card: one lap round the works (the factories) in the Duster (a crop-dusting plane), through twelve gates in the air, against the flying club's three best times.",
+    "act.ironside_air.brief.2": "The race's card: beat the third best time to reach the podium; the prize money (the purse) depends on the place, the most for first.",
+    "act.ironside_air.clock": "On the HUD, beside the race's clock: {done} gates flown through of {n}. Short.",
+    "act.ironside_air.fail.closed": "Why the race failed (shown in capitals): the clock ran out and the control tower closed the race's course.",
+    "act.ironside_air.fail.down": "Why the race failed (shown in capitals): the plane (the Duster) crashed or was lost.",
+    "act.ironside_air.fail.false_start": "Why the race failed (shown in capitals): the player moved before the start.",
+    "act.ironside_air.fail.podium": "Why the race failed (shown in capitals): the pilot's time is not among the three best.",
+    "act.ironside_air.obj.gate": "The race's objective: fly the plane through gate {k} of {n}.",
+    "act.ironside_air.say.count": "The Tower's countdown before the race, one number at a time: {n} is 3, 2 or 1.",
+    "act.ironside_air.say.first": "The Tower to the pilot, who beat the club's best time: Ace Malone, who held it, pays for everyone's drinks. {time} is the pilot's time in seconds (s.), with one decimal.",
+    "act.ironside_air.say.go": "The Tower: the race starts now.",
+    "act.ironside_air.say.off_board": "The Tower to the pilot, whose time is not among the three best. {time} is the pilot's time in seconds.",
+    "act.ironside_air.say.second": "The Tower to the pilot, who is second, behind Ace (Ace Malone). {time} is the pilot's time in seconds.",
+    "act.ironside_air.say.start": "The Tower to the pilot before the countdown: twelve gates, one lap; take care of the power station's tall chimneys (stacks).",
+    "act.ironside_air.say.third": "The Tower to the pilot, who is third, just before Old Biggles. {time} is the pilot's time in seconds.",
+    "act.ironside_air.title": "The name of an air race once round Ironside's industrial works, in a small plane.",
+    "act.ironside_air.tower": "A speaker's name in the subtitles: the Tower, the airstrip's control tower on the radio."
+  },
+  "names": [
+    "Ace",
+    "Ace Malone",
+    "Duster",
+    "Ironside",
+    "Ironside Air Race",
+    "Old Biggles"
+  ]
+}

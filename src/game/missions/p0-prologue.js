@@ -8,10 +8,12 @@
 // Proves: the onboarding (walk, sprint, getting in and out, a bike), the GPS, a timer, one star and the evade, saving.
 // Every stage's setup puts the world back as it starts (the moped where that stage finds it, the player near it), so a
 // retry and #mission/prologue/<stage> start it.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './p0-prologue.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.p0');   // (its words: p0-prologue.lines.json, U6)
 
-const VIV = { name: 'Viv', color: '#3ad0c8' }, DEX = { name: 'Dex', color: '#ff5a4a' }, GUS = { name: 'Gus', color: '#ff9a2a' };
-const MPD = { name: 'MPD', color: '#5a9aff' };
+const VIV = { name: T('name1'), color: '#3ad0c8' }, DEX = { name: T('name2'), color: '#ff5a4a' }, GUS = { name: T('name3'), color: '#ff9a2a' };
+const MPD = { name: T('name4'), color: '#5a9aff' };
 const NORTH = -Math.PI / 2, EAST = 0, WEST = Math.PI;
 const DOOR = 'safehouse';             // (the chapel's door, on its lawn north of Lantern Lane: where Dex starts and saves)
 const STREET = [296, 824];            // (the sidewalk at the chapel's gate, on Lantern Lane)
@@ -100,12 +102,12 @@ function saveAtDoor(m, text) {
 }
 
 defMission('prologue', {
-  title: 'Two Wheels, No Brakes', giver: { intro: true, at: 'safehouse' }, tier: 1, requires: [], plays: 'dex',
-  brief: ['Gus wants his lunch hot, and Dex owes him.', 'Borrow a moped, beat the clock, and stay out of trouble. Mostly.'],
+  title: T('title'), giver: { intro: true, at: 'safehouse' }, tier: 1, requires: [], plays: 'dex',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 500 },
   bonus: [
-    { id: 'hot', text: 'Lunch delivered with 20 s to spare', check: m => (m.data.spare ?? 0) >= 20 },
-    { id: 'shook', text: 'Lost the cop in under 30 s', check: m => (m.data.lostIn ?? 1e9) < 30 },
+    { id: 'hot', text: T('text1'), check: m => (m.data.spare ?? 0) >= 20 },
+    { id: 'shook', text: T('text2'), check: m => (m.data.lostIn ?? 1e9) < 30 },
   ],
   stages: [
     {
@@ -122,8 +124,8 @@ defMission('prologue', {
         const riding = mm => !!mm.vehicle;
         yield m.first([
           m.parallel([
-            m.say(['Dex. You up? Gus wants his lunch.', 'The Greasy Spoke has it bagged, and he wants it hot.'], VIV),
-            m.reach(STREET, { foot: true, radius: 20, text: 'Walk out of the chapel to the street' }),
+            m.say([T('say1'), T('say2')], VIV),
+            m.reach(STREET, { foot: true, radius: 20, text: T('text3') }),
           ]),
           m.waitUntil(riding),
         ]);
@@ -131,8 +133,8 @@ defMission('prologue', {
         const v = m.one('moped'), at = v ? [Math.round(v.x), Math.round(v.y)] : pt(mopedSpot(m));
         yield m.first([
           m.parallel([
-            m.say(['Your bike\'s in hock, I know. There\'s a moped at the curb.'], VIV),
-            m.reach(at, { foot: true, radius: 36, text: 'Hold {sprint} to sprint to the moped at the curb' }),
+            m.say([T('say3')], VIV),
+            m.reach(at, { foot: true, radius: 36, text: T('text4') }),
           ]),
           m.waitUntil(riding),
         ]);
@@ -149,7 +151,7 @@ defMission('prologue', {
         if (!m.vehicle && m.dist(v) > 200) m.place('player', [at.x - 30, at.y - 70]);
       },
       *run(m) {
-        yield m.enter('moped', { text: 'Steal the moped: {interact} to hop on', lost: 'the moped\'s a wreck' });
+        yield m.enter('moped', { text: T('text5'), lost: T('lost1') });
       },
     },
     {
@@ -162,16 +164,16 @@ defMission('prologue', {
         m.spawn.pickup('item', BAG, { item: 'lunch', tag: 'bag' });
       },
       *run(m) {
-        m.failIf(mm => !mm.one('moped'), 'the moped\'s a wreck');
+        m.failIf(mm => !mm.one('moped'), T('lost1'));
         yield m.first([
           m.parallel([
-            m.say(['Borrowing. It\'s called borrowing.'], DEX),
-            m.reach(pt(spokeLane(m)), { vehicle: 'moped', stopped: true, radius: 40, text: 'Ride to the Greasy Spoke, east on Lantern Lane: {vehicle:throttle} to go, {vehicle:brake} to stop' }),
+            m.say([T('say4')], DEX),
+            m.reach(pt(spokeLane(m)), { vehicle: 'moped', stopped: true, radius: 40, text: T('text6') }),
           ]),
           m.waitUntil(taken),
         ]);
-        yield grab(m, 'Hop off with {interact} and grab the lunch by the diner\'s door');
-        yield m.say(['Chili dogs. Two. Get them to the car wash hot, Dex.'], VIV);
+        yield grab(m, T('grab'));
+        yield m.say([T('say5')], VIV);
       },
     },
     {
@@ -183,14 +185,14 @@ defMission('prologue', {
         const at = spokeLane(m), v = m.one('moped');
         if (!v || Math.hypot(v.x - at.x, v.y - at.y) > 300) mopedAt(m, at, { far: 0, seat: true });   // (in the lane at the door: the Vandal the city parks there has the curb)
         m.data.T ||= Math.max(45, Math.min(120, Math.round((m.eta(pt(washLane(m))) ?? 15) * 3 + 15)));
-        m.timer(m.data.T, { reason: 'the lunch went cold', label: 'LUNCH' });
+        m.timer(m.data.T, { reason: T('reason'), label: T('label') });
       },
       *run(m) {
-        m.failIf(mm => !mm.one('moped'), 'the moped\'s a wreck');
-        if (!onMoped(m)) yield m.enter('moped', { text: 'Back on the moped: {interact}', lost: 'the moped\'s a wreck' });
-        yield m.reach(pt(washLane(m)), { vehicle: 'moped', stopped: true, radius: 40, text: 'Get the lunch to Gus at the Palm Car Wash, on Canal Street: {vehicle:handbrake} to slide round corners' });
-        const T = m.countdown; m.data.spare = T ? T.left : 0; if (T) T.stop();
-        yield m.say(['Still warm. The universe provides.', 'Tell Viv we\'re square. She\'ll know I\'m lying.'], GUS);
+        m.failIf(mm => !mm.one('moped'), T('lost1'));
+        if (!onMoped(m)) yield m.enter('moped', { text: T('text7'), lost: T('lost1') });
+        yield m.reach(pt(washLane(m)), { vehicle: 'moped', stopped: true, radius: 40, text: T('text8') });
+        const clock = m.countdown; m.data.spare = clock ? clock.left : 0; if (clock) clock.stop();
+        yield m.say([T('say6'), T('say7')], GUS);
       },
     },
     {
@@ -219,7 +221,7 @@ defMission('prologue', {
         yield m.first([
           m.waitUntil(past),
           m.waitUntil(mm => near(mm, corner, 56) || near(mm, FRONT, 64)),
-          m.deliver({ what: 'moped', to: corner, radius: 56, lost: 'the moped\'s a wreck', text: 'Ride home: west on Canal Street, then up Chapel Street to Lantern Lane' }),
+          m.deliver({ what: 'moped', to: corner, radius: 56, lost: T('lost1'), text: T('text9') }),
         ]);
         const c = cop(); if (c) c.siren = true;
         m.wanted.cap(1); m.wanted.set(1);
@@ -238,12 +240,12 @@ defMission('prologue', {
       },
       *run(m) {
         yield m.parallel([
-          m.say(['That light was red, courier! Pull over!'], MPD),
-          m.evade({ text: 'Lose the cops: stay out of their sight till the star goes out' }),
+          m.say([T('say8')], MPD),
+          m.evade({ text: T('text10') }),
         ]);
         m.data.lostIn = m.stageTime;
         const c = m.one('cop'); if (c) c.siren = false;
-        yield m.say(['Two wheels, no brakes, no ticket.'], DEX);
+        yield m.say([T('say9')], DEX);
       },
     },
     {
@@ -255,10 +257,10 @@ defMission('prologue', {
       passOnSave: true,
       setup(m) { dex(m, 1); },
       *run(m) {
-        if (m.dist(DOOR) > 700) yield m.first([m.waitUntil(mm => near(mm, FRONT, 64)), m.reach(pt(cornerLane(m)), { radius: 56, text: 'Ride home: up Chapel Street to Lantern Lane' })]);
+        if (m.dist(DOOR) > 700) yield m.first([m.waitUntil(mm => near(mm, FRONT, 64)), m.reach(pt(cornerLane(m)), { radius: 56, text: T('text11') })]);
         m.data.saved = false;
-        yield saveAtDoor(m, 'Save the game: {interact} at the chapel door');
-        yield m.say(m.data.saved ? ['Saved. Rent\'s paid. For today.'] : ['Home. Rent\'s paid. For today.'], DEX);
+        yield saveAtDoor(m, T('saveatdoor'));
+        yield m.say(m.data.saved ? [T('say10')] : [T('say11')], DEX);
       },
     },
   ],

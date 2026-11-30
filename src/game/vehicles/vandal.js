@@ -8,7 +8,9 @@
 //   wheel, the forks, the nose, its screen and lamps), and the back (the wheel, the swingarm, the can, the saddle and
 //   the hump). An outside part sitting on another sorts over it only if the two share a middle, so the saddle and the
 //   hump each sit on a base of their own length.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './vandal.lines.json' with { type: 'json' };
+const TL = lines(LINES, 'vehicle.vandal');   // (its words: vandal.lines.json, U6)
 
 const L = 32, W = 8, H = 15;
 const r = 4.8, fx = 11, rx = -11;   // the wheels' radius; the front and rear axles (the handling's wheelbase, 22)
@@ -63,7 +65,7 @@ def('vehicleModels', 'vandal', {
 });
 
 def('vehicles', 'vandal', {
-  name: 'Vandal 600', model: 'vandal', class: 'bike', role: 'civilian', seats: 1, radio: 'off', health: 70, horn: 'bike',
+  name: TL('vandal'), model: 'vandal', class: 'bike', role: 'civilian', seats: 1, radio: 'off', health: 70, horn: 'bike',
   palette: ['#84d22a', '#d42a2a', '#1c1c22', '#ececf0', '#2a5ad0'],
   // (the model's axles; the rider's weight back and a grippy locked rear, so its handbrake slide at speed stays catchable)
   handling: { mass: 220, top: 320, accel: 140, brake: 700, grip: 475, drift: .82, steer: .45, steerRate: 4, drive: 'rwd', wheelbase: 22, cg: .62, reverseTop: 30, gears: 6 },

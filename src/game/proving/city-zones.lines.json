@@ -1,0 +1,18 @@
+{
+ "lines": {
+  "dev.proving.city.floor": "FLOOR {chunks} CHUNKS ({drawn} DRAWN, {waiting} WAITING)",
+  "dev.proving.city.lap": "LAP {speed} U/S",
+  "dev.proving.city.scale": "Scale yard",
+  "dev.proving.city.views": "View lab",
+  "dev.proving.city.walk": "WALK",
+  "dev.proving.city.walls": "WALLS {blocks} BLOCKS {px}M PX  SOLIDS {solids}"
+ },
+ "notes": {
+  "dev.proving.city.floor": "A developer readout: the floor's image chunks kept, drawn this frame and waiting to be made.",
+  "dev.proving.city.lap": "A developer readout: the camera drives a lap of the town at this speed (units a second).",
+  "dev.proving.city.scale": "A developer test zone: a large town to measure the drawing's cost.",
+  "dev.proving.city.views": "A developer test zone: a small town to compare the camera views.",
+  "dev.proving.city.walk": "A developer readout: the player walks (the lap is off).",
+  "dev.proving.city.walls": "A developer readout: the wall images kept, their size in millions of pixels, and the solid shapes."
+ }
+}

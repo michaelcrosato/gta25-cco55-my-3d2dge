@@ -11,9 +11,11 @@
 // Saint, up the yard's west street and along Loop Avenue: take the Rats' Brute, waiting in that street, and ram him,
 // box him in or set his car going. Proves: combat waves, cover-lite, Molotovs and barrels, fire, the chase. Unlocks the
 // Hot Mess at Lead Farm (its unlock is this mission's id).
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './r3-crane-game.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.r3');   // (its words: r3-crane-game.lines.json, U6)
 
-const BILGE = { name: 'Mama Bilge', color: '#ffd23a' }, RAT = { name: 'Rat', color: '#ffd23a' };
+const BILGE = { name: T('name1'), color: '#ffd23a' }, RAT = { name: T('name2'), color: '#ffd23a' };
 const YARD = [1864, 1464], HOLD_R = 520;   // (the container yard's middle; stray farther and the yard is lost)
 // the yard's gate on Brick Lane, where the Rats wait; the post they hold, at the yard's east side over Dock Road (the
 // Saints come at it from the cranes and down Dock Road, so the shots that miss fly out over the quay and the harbour)
@@ -33,7 +35,7 @@ const RED = { parts: [{ box: [-3.2, -3.2, 0, 3.2, 3.2, 10], color: '#b8322a', ro
 // fire engines; the captain pulls out ahead of it and runs up the street and west along Loop Avenue (where it ends, he
 // stops)
 const NORTH = -Math.PI / 2, RIDE = [1662, 1540], RUN = [[1450, 1234], [1000, 1234]];
-const LEFT = 'you left the yard';
+const LEFT = T('left');
 
 // ---- the yard's places
 // a spot near p a body can stand on: a walkable cell with no solid on it (the yard's containers and crates differ by seed)
@@ -127,25 +129,25 @@ function unload(m, dt) {
 const caught = m => { const L = m.tagged('leader')[0]; return !!L && (L.wrecked || !!(L.damage && (L.damage.burning || L.damage.share < .5))); };
 
 defMission('rats_crane_game', {
-  title: 'Crane Game', giver: { phone: 'rats' }, gang: 'rats', tier: 3, requires: ['rats_below_deck'], plays: 'any',
-  brief: ['The Saints are coming for the container yard.', 'Hold it with the Rats, then run their captain down.'],
+  title: T('title'), giver: { phone: 'rats' }, gang: 'rats', tier: 3, requires: ['rats_below_deck'], plays: 'any',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 5000, respect: { rats: 20, saints: -10 } },
   bonus: [
-    { id: 'time', text: 'Under 7:00', check: m => m.elapsed < 420 },
-    { id: 'crew', text: 'Every Rat walked away', check: m => !m.data.lost },
+    { id: 'time', text: T('text1'), check: m => m.elapsed < 420 },
+    { id: 'crew', text: T('text2'), check: m => !m.data.lost },
   ],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['Ahoy. Fender\'s sore about his ledger.', 'He\'s sending the Saints for my container yard tonight.', 'Three of my boys are there, and Lefty\'s guns. Hold it.'], BILGE);
+      yield m.say([T('say1'), T('say2'), T('say3')], BILGE);
     } },
     {
       id: 'yard',
       setup(m) { allies(m); },
       *run(m) {
-        yield m.reach(GATE, { radius: 90, text: 'Get to the container yard\'s gate on Brick Lane: the Rats are waiting' });
-        yield m.reach(clearSpot(m, POST), { foot: true, radius: 40, text: 'Join the Rats at the yard\'s east side' });
+        yield m.reach(GATE, { radius: 90, text: T('text3') });
+        yield m.reach(clearSpot(m, POST), { foot: true, radius: 40, text: T('text4') });
         m.loadout({ ...KIT, armor: 100, health: 100 });
-        yield m.say(['Buzzsaw and a Persuader, from Lefty. Vest on.', 'The precinct\'s been paid. Tonight it\'s just us.', 'Here they come, from the cranes!'], RAT);
+        yield m.say([T('say4'), T('say5'), T('say6')], RAT);
       },
     },
     {
@@ -154,11 +156,11 @@ defMission('rats_crane_game', {
       *run(m) {
         m.failIf(m => m.dist(YARD) > HOLD_R, LEFT);
         // the first three, then two more behind them (once the first are nearly down, or after a while)
-        m.objective('Hold the yard: the Saints coming across from the cranes', { hint: { kind: 'kill', targets: 'e' } });
+        m.objective(T('obj1'), { hint: { kind: 'kill', targets: 'e' } });
         const S = new Map();
         yield m.first([each(m, (mm, dt) => { step(mm, dt); stalls(mm, 'e', S); }), m.waitUntil(mm => standing(mm, 'e') <= 1 || mm.stageTime > 14)]);
         for (const [x, y, k] of EAST2) saint(m, [x, y], 'e', k);
-        yield m.parallel([m.say(['More of them, behind!'], RAT), wave(m, 'e', 'Hold the yard: the Saints coming across from the cranes')]);
+        yield m.parallel([m.say([T('say7')], RAT), wave(m, 'e', T('obj1'))]);
       },
     },
     {
@@ -172,9 +174,9 @@ defMission('rats_crane_game', {
       *run(m) {
         m.failIf(m => m.dist(YARD) > HOLD_R, LEFT);
         // (the crews are the targets: the bot fights the first out while the second car is still coming)
-        m.objective('Two Saints cars, down Dock Road: meet them', { hint: { kind: 'kill', targets: 'w' } });
+        m.objective(T('obj2'), { hint: { kind: 'kill', targets: 'w' } });
         yield m.first([each(m, (mm, dt) => { unload(mm, dt); step(mm, dt); }), m.waitUntil(mm => mm.data.unloaded.every(Boolean))]);
-        yield m.parallel([m.say(['They\'re out of the cars!'], RAT), wave(m, 'w', 'Take out the Saints from the cars')]);
+        yield m.parallel([m.say([T('say8')], RAT), wave(m, 'w', T('wave1'))]);
       },
     },
     {
@@ -182,7 +184,7 @@ defMission('rats_crane_game', {
       setup(m) { hold(m); barrels(m, 'b3'); if (!m.tagged('s').length) for (const [x, y, k] of SOUTH) saint(m, [x, y], 's', k); },
       *run(m) {
         m.failIf(m => m.dist(YARD) > HOLD_R, LEFT);
-        yield m.parallel([m.say(['Over Brick Lane! And round the cranes!', 'That big one\'s their enforcer. Mind the bottles.'], RAT), wave(m, 's', 'Hold the yard: the last of them, over Brick Lane and round the cranes')]);
+        yield m.parallel([m.say([T('say9'), T('say10')], RAT), wave(m, 's', T('wave2'))]);
       },
     },
     {
@@ -201,11 +203,11 @@ defMission('rats_crane_game', {
           mm.spawn.vehicle('saint', at, { tag: 'leader', heading: at.heading, color: '#e8e8ec', driver: 'saint-enforcer', drive: { route: RUN, style: 'fast' } });
         } });
         yield m.first([each(m, () => {}), m.sequence([
-          m.parallel([m.say(['Their captain! In Fender\'s Saint, on the west street!', 'Take the Brute. Run him off the road.'], RAT),
-            m.enter('ride', { text: 'Take the Rats\' Brute on the yard\'s west street', lost: 'the Brute\'s gone' })]),
+          m.parallel([m.say([T('say11'), T('say12')], RAT),
+            m.enter('ride', { text: T('text5'), lost: T('lost') })]),
           pullOut,
-          m.parallel([m.say(['Box him in and he\'s ours. Lead Farm sells you a Hot Mess after.'], BILGE),
-            m.first([m.chase('leader', { reach: 72, text: 'Catch the Saints\' captain: ram him, box him in' }), m.waitUntil(caught)])]),
+          m.parallel([m.say([T('say13')], BILGE),
+            m.first([m.chase('leader', { reach: 72, text: T('text6') }), m.waitUntil(caught)])]),
         ])]);
         yield m.reward();   // (caught, or wrecked: the job's done there, and what blows up after is the city's business)
       },

@@ -1,0 +1,42 @@
+{
+  "lines": {
+    "mission.r2.brief1": "The Saints chop cars in Club Chrome's lot after hours.",
+    "mission.r2.brief2": "Photograph Fender's ledger. Nobody sees you.",
+    "mission.r2.fail": "they made you",
+    "mission.r2.name1": "Mama Bilge",
+    "mission.r2.name2": "Viv",
+    "mission.r2.name3": "Rats lookout",
+    "mission.r2.obj1": "Sneak in round the back: down the club's east side and along its front wall to the bench. Stay behind them",
+    "mission.r2.obj2": "Get out the way you came",
+    "mission.r2.say1": "Viv, sweetheart. You were a cop once. Go below deck for me.",
+    "mission.r2.say2": "The Saints chop cars in Club Chrome's lot. Fender's ledger is on the bench by the door.",
+    "mission.r2.say3": "One photo. Nobody sees you.",
+    "mission.r2.say4": "They watch the street, not the wall. Come in round the back.",
+    "mission.r2.say5": "Got it.",
+    "mission.r2.say6": "Fender keeps neat books. Bless him.",
+    "mission.r2.say7": "Lovely work, Viv. The Saints will be paying the Rats' bills for a while.",
+    "mission.r2.text1": "Under 4:00",
+    "mission.r2.text2": "Took the bench guard down quietly",
+    "mission.r2.text3": "Meet the lookout on the corner north of Club Chrome",
+    "mission.r2.text4": "Photograph the ledger on the bench (the Snap)",
+    "mission.r2.title": "Below Deck"
+  },
+  "notes": {
+    "mission.r2.fail": "Why the job failed: shown in capitals under JOB BLOWN. The guards saw the player (\"made\": spotted and known).",
+    "mission.r2.name1": "The speaker over her lines: Mama Bilge, the woman who runs the Harbor Rats (a gang). She speaks to Viv, a woman, one of the three protagonists, once a police officer.",
+    "mission.r2.name2": "The speaker over her line: Viv, a woman, one of the three protagonists (the player plays her here).",
+    "mission.r2.name3": "The speaker over the line: a lookout of the Harbor Rats (a gang).",
+    "mission.r2.say1": "Mama Bilge: \"go below deck\" means sneak in unseen.",
+    "mission.r2.say5": "Viv, having taken the photo.",
+    "mission.r2.text1": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The job done in under four minutes (4:00).",
+    "mission.r2.text2": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The guard by the bench knocked out from behind.",
+    "mission.r2.text4": "The objective: the Snap is the phone's camera.",
+    "mission.r2.title": "The job's title: a sailor's phrase (under a ship's deck), from the Harbor Rats (a gang): the job is a sneak below notice."
+  },
+  "names": [
+    "Club Chrome",
+    "Fender",
+    "Mama Bilge",
+    "Viv"
+  ]
+}

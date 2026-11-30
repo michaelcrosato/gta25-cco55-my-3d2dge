@@ -1,0 +1,12 @@
+{
+  "lines": {
+    "stunt.ironside.crusher_yard": "The Crusher Yard",
+    "stunt.ironside.flyover_end": "The Flyover's End",
+    "stunt.ironside.slag_heap": "The Slag Heap"
+  },
+  "notes": {
+    "stunt.ironside.crusher_yard": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name}).",
+    "stunt.ironside.flyover_end": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name}).",
+    "stunt.ironside.slag_heap": "A stunt jump's name: shown when the player lands the jump (UNIQUE STUNT  {name}, STUNT  {name})."
+  }
+}

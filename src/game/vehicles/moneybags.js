@@ -5,7 +5,9 @@
 // over it (the sky lounge, its aft end open: the helm), each wrapped in a band of dark glass under a gold rail, the
 // radar arch and its dome over the lounge; sunpads on the foredeck, loungers on the aft deck. Boarded from the swim
 // platform (a door aft): whoever is aboard is inside, as in a car.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './moneybags.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.moneybags');   // (its words: moneybags.lines.json, U6)
 
 const L = 120, W = 36, H = 34;   // the collision box
 const l = L / 2, w = W / 2;
@@ -55,7 +57,7 @@ def('vehicleModels', 'moneybags', {
 });
 
 def('vehicles', 'moneybags', {
-  name: 'Moneybags', model: 'moneybags', class: 'boat', role: 'special', seats: 2, radio: 'velvet', health: 420, horn: 'boat',
+  name: T('moneybags'), model: 'moneybags', class: 'boat', role: 'special', seats: 2, radio: 'velvet', health: 420, horn: 'boat',
   palette: ['#f6f4ee'],
   handling: { mass: 7000, top: 126, accel: 24, rolling: .04, brake: 60, rudder: 1.1, keel: 4.6 },
   spec: { t100: 8.4, top: 125 },

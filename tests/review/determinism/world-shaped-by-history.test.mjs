@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { loadGame, holdCode } from '../../harness.mjs';
 
 const Q = { seed: '7', time: 'day', weather: 'clear' };
-const newGame = (game, gtm) => { gtm.ui.screens.top.list.items.find(i => i.label === 'NEW GAME').act(); game.advance(.6); };
+const newGame = (game, gtm) => { gtm.ui.screens.top.list.items.find(i => gtm.motor.str(i.label) === 'NEW GAME').act(); game.advance(.6); };
 // fifteen seconds of a new game's world: the protagonist's id, the traffic and crowd round it, and the sim hash
 function sample(game, gtm) {
   const id = gtm.crew.ped.id; game.advance(15);

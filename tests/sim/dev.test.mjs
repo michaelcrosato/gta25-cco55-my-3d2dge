@@ -6,19 +6,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadGame, holdCode } from '../harness.mjs';
 
-const row = (list, label) => list.items.find(i => i.label === label);
+let shown = String;   // (a row's words as drawn: its Line in English, U6; the game's str once it is loaded)
+const row = (list, label) => list.items.find(i => shown(i.label) === label);
 
 test('the dev menu: only with ?dev=1; the tuning pages, the overlays, the world tools and GO', async () => {
   { const { game, gtm } = await loadGame({ hash: '#play/greasy-spoke', query: { seed: '1999', time: 'day', weather: 'clear' } });
     game.advance(.5); holdCode(game, 'Backquote');
     assert.equal(gtm.ui.screens.top, null, 'no dev menu without ?dev=1'); }
-  const { game, gtm } = await loadGame({ hash: '#play/greasy-spoke', query: { seed: '1999', time: 'day', weather: 'clear', dev: '1' } });
+  const { game, gtm } = await loadGame({ hash: '#play/greasy-spoke', query: { seed: '1999', time: 'day', weather: 'clear', dev: '1' } }); shown = gtm.motor.str;
   game.advance(.5); holdCode(game, 'Backquote');
   const S = gtm.ui.screens, dev = S.top; assert.equal(dev && dev.id, 'dev', '` opens it');
   // TUNING: a section's knobs, a slider each, live
   const sec = dev.list.items[0]; sec.act(); const page = S.top; assert.equal(page.id, 'dev-knobs');
   const k = page.list.items[0], v0 = k.get(), to = v0 === k.max ? k.min : k.max; k.set(to); assert.equal(k.get(), to, 'the knob moved'); assert.notEqual(k.get(), v0);
-  S.back(); row(dev.list, 'ALL TO DEFAULTS').act(); S.top.list.items.find(i => i.label === 'DEFAULTS').act();
+  S.back(); row(dev.list, 'ALL TO DEFAULTS').act(); row(S.top.list, 'DEFAULTS').act();
   assert.equal(k.get(), v0, 'DEFAULTS put it back');
   // OVERLAYS
   dev.show('overlays'); const lanes = row(dev.list, 'LANES'); lanes.set(true); assert.equal(lanes.get(), true, 'the lanes overlay on');

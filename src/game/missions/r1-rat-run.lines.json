@@ -1,0 +1,50 @@
+{
+  "lines": {
+    "mission.r1.brief1": "Mama Bilge needs a van of \"seafood\" taken to Lefty, off Chapel Street.",
+    "mission.r1.brief2": "The MPD is watching it. Lose them before the drop.",
+    "mission.r1.fail": "they saw you arrive",
+    "mission.r1.label": "Spray & Pray",
+    "mission.r1.lost1": "the van's gone",
+    "mission.r1.name1": "Mama Bilge",
+    "mission.r1.name2": "Lefty",
+    "mission.r1.say1": "Ahoy, sweetheart. Bilge here.",
+    "mission.r1.say2": "My van by the boathouse is full of seafood. Mostly.",
+    "mission.r1.say3": "Lefty's buying, at the building site off Chapel Street.",
+    "mission.r1.say4": "That's the stakeout! Lose them.",
+    "mission.r1.say5": "Spray & Pray paints a van for a hundred bucks. No questions.",
+    "mission.r1.say6": "And nobody follows you to Lefty.",
+    "mission.r1.say7": "Smells like low tide. Bilge's usual, then.",
+    "mission.r1.say8": "Not a whisker on you. That's my rat.",
+    "mission.r1.say9": "Lead Farm will sell you a Persuader now. Tell them Bilge sent you.",
+    "mission.r1.text1": "Under 5:00",
+    "mission.r1.text2": "The van above 75%",
+    "mission.r1.text3": "Lost them at Spray & Pray",
+    "mission.r1.text4": "Take Mama Bilge's van at the end of Wharf Street",
+    "mission.r1.text5": "Lose the police, then pull up at the building site on Chapel Street",
+    "mission.r1.title": "Rat Run"
+  },
+  "notes": {
+    "mission.r1.brief1": "The \"seafood\" is not really seafood: the quotation marks are a wink.",
+    "mission.r1.fail": "Why the job failed: shown in capitals under JOB BLOWN. The buyer saw the police follow the player.",
+    "mission.r1.label": "A shop on the map: Spray & Pray, a paint shop that resprays cars.",
+    "mission.r1.lost1": "Why the job failed: shown in capitals under JOB BLOWN. The van is gone.",
+    "mission.r1.name1": "The speaker over her lines: Mama Bilge, the woman who runs the Harbor Rats (a gang). She speaks to the player (any of the three protagonists); \"sweetheart\" is how she calls them.",
+    "mission.r1.name2": "The speaker over his line: Lefty, a dealer in guns and stolen goods, who buys the van.",
+    "mission.r1.say8": "Mama Bilge: not a scratch on the player. \"My rat\" is praise.",
+    "mission.r1.say9": "Mama Bilge: Lead Farm is a gun shop; the Persuader is a shotgun it sells.",
+    "mission.r1.text1": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The job done in under five minutes (5:00).",
+    "mission.r1.text2": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The van above 75% of its health.",
+    "mission.r1.text3": "A bonus objective of the job (met, it earns a better medal), listed on the JOB DONE card. The police lost by a respray at the Spray & Pray paint shop.",
+    "mission.r1.title": "The job's title: a run for the Harbor Rats (a gang)."
+  },
+  "names": [
+    "Bilge",
+    "Chapel Street",
+    "Lead Farm",
+    "Lefty",
+    "MPD",
+    "Mama Bilge",
+    "Spray & Pray",
+    "Wharf Street"
+  ]
+}

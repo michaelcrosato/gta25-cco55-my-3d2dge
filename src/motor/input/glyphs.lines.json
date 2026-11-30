@@ -1,0 +1,17 @@
+{
+  "lines": {
+    "glyph.lmb": "LMB",
+    "glyph.pad": "PAD",
+    "glyph.rmb": "RMB"
+  },
+  "notes": {
+    "glyph.lmb": "A small button badge in a prompt: the mouse's left button (short for Left Mouse Button)",
+    "glyph.pad": "A small button badge in a prompt: a controller's touchpad, which is pressed as a button",
+    "glyph.rmb": "A small button badge in a prompt: the mouse's right button (short for Right Mouse Button)"
+  },
+  "max": {
+    "glyph.lmb": 4,
+    "glyph.pad": 5,
+    "glyph.rmb": 4
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "lines": {
+    "crew.dex.name": "Dex Moreno",
+    "crew.dex.short": "DEX",
+    "crew.dex.vignette": "Easy, girl. Daddy just needs to bleed the brakes.",
+    "crew.gus.name": "Gus Pilchard",
+    "crew.gus.short": "GUS",
+    "crew.gus.vignette": "You took my quarter. I took philosophy. We are not the same.",
+    "crew.viv.name": "Viv Okafor",
+    "crew.viv.short": "VIV",
+    "crew.viv.vignette": "Third coffee. The cook is lying about the pie."
+  },
+  "notes": {
+    "crew.dex.name": "Dex Moreno, one of the three characters the player plays: a man, a motorcycle courier and getaway driver who owes everyone money.",
+    "crew.dex.short": "Dex's first name in capitals: on the HUD beside the cash, and as the speaker of the subtitles.",
+    "crew.dex.vignette": "Dex says this when the player switches to him (a subtitle), kneeling by his motorbike at the garage. He talks to the bike as if to a horse or a pet (\"girl\"), and calls himself \"Daddy\": a joke. To bleed the brakes is a mechanic's job (letting the air out of the brake lines).",
+    "crew.gus.name": "Gus Pilchard, one of the three characters the player plays: a man, a tow-truck driver who reads philosophy (Seneca) and loses his temper.",
+    "crew.gus.short": "Gus's first name in capitals: on the HUD beside the cash, and as the speaker of the subtitles.",
+    "crew.gus.vignette": "Gus says this when the player switches to him (a subtitle), hands on his hips, to a parking meter that took his coin (a quarter: a 25-cent coin). A joke on the saying \"We are not the same\", said to a machine as if to a rival.",
+    "crew.viv.name": "Viv Okafor, one of the three characters the player plays: a woman, an ex-detective fired from the city police for noticing too much.",
+    "crew.viv.short": "Viv's first name in capitals: on the HUD beside the cash, as the speaker of the subtitles, and on the phone as the contact who offers the crew's own jobs.",
+    "crew.viv.vignette": "Viv says this to herself when the player switches to her (a subtitle), in a booth at the diner. A joke: still a detective at heart, she suspects the cook of lying about the pie."
+  },
+  "names": [
+    "DEX",
+    "Dex Moreno",
+    "GUS",
+    "Gus Pilchard",
+    "VIV",
+    "Viv Okafor"
+  ]
+}

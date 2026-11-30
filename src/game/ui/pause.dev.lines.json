@@ -1,0 +1,9 @@
+{
+  "lines": {
+    "dev.pause.menu": "DEV MENU",
+    "dev.pause.menu.help": "Tuning, overlays, the world, any job or zone (?dev=1)"
+  },
+  "notes": {
+    "dev.pause.menu": "The pause's row that opens the developer menu (shown with ?dev=1 only)."
+  }
+}

@@ -2,14 +2,17 @@
 // known occluder): a tall block stands between MODE 7's camera and a magenta marker the height of a body. Drawn back to
 // front, the block must hide the marker whole; stepped out to one side, the marker must show. ?selftest=1 counts the
 // marker's pixels in the drawn frame both ways (?side=1 starts it stepped out).
-import { E, def, FloorChunks } from '../../motor/index.js';
+import { E, def, FloorChunks, lines } from '../../motor/index.js';
+import LINES from './occluder-zone.lines.json' with { type: 'json' };
 
-const T = 16, N = 24;
-const BEHIND = [12 * T, 4 * T], ASIDE = [21.5 * T, 4 * T];   // (the marker: right behind the block, and out past its east end)
+const T = lines(LINES, 'dev.proving.occluder');   // (its words: occluder-zone.lines.json, U6)
+
+const TILE = 16, N = 24;
+const BEHIND = [12 * TILE, 4 * TILE], ASIDE = [21.5 * TILE, 4 * TILE];   // (the marker: right behind the block, and out past its east end)
 const isMarker = (d, i) => d[i] > 200 && d[i + 1] < 80 && d[i + 2] > 200;   // (magenta, through any tint the frame puts on it)
 
 def('provingZones', 'occluder', {
-  title: 'Occluder',
+  title: T('title'),
   make(app) {
     const { game, links, stage } = app;
     let map, floor, focus, marker;
@@ -18,12 +21,12 @@ def('provingZones', 'occluder', {
       enter() {
         const cells = new Array(N * N).fill(0);
         for (let y = 9; y <= 11; y++) for (let x = 6; x <= 17; x++) cells[y * N + x] = 1;   // (the block: 12 x 3 cells, 64 high)
-        map = new E.TileMap({ w: N, h: N, cells, floor: new Array(N * N).fill('#4a4a52'), types: { 1: { name: 'block', h: 64, side: '#8a7a6a', top: '#5a5060', face: 'brick' } } });
-        floor = new FloorChunks({ w: N * T, h: N * T, paint: (g, x0, y0, x1, y1) => {
-          for (let cy = Math.floor(y0 / T); cy < Math.ceil(y1 / T); cy++) for (let cx = Math.floor(x0 / T); cx < Math.ceil(x1 / T); cx++) { g.fillStyle = (cx + cy) & 1 ? '#4a4a52' : '#56565e'; g.fillRect(cx * T, cy * T, T, T); }
+        map = new E.TileMap({ w: N, h: N, cells, light: E.V3.norm([-.6, -.8, 0]), floor: new Array(N * N).fill('#4a4a52'), types: { 1: { name: 'block', h: 64, side: '#8a7a6a', top: '#5a5060', face: 'brick' } } });
+        floor = new FloorChunks({ w: N * TILE, h: N * TILE, paint: (g, x0, y0, x1, y1) => {
+          for (let cy = Math.floor(y0 / TILE); cy < Math.ceil(y1 / TILE); cy++) for (let cx = Math.floor(x0 / TILE); cx < Math.ceil(x1 / TILE); cx++) { g.fillStyle = (cx + cy) & 1 ? '#4a4a52' : '#56565e'; g.fillRect(cx * TILE, cy * TILE, TILE, TILE); }
         } });
         stage.setWorld({ map, floor });
-        focus = [12 * T, 19 * T]; marker = { x: (links.query.get('side') === '1' ? ASIDE : BEHIND)[0], y: BEHIND[1] };   // (the camera south of the focus, looking north at the block)
+        focus = [12 * TILE, 19 * TILE]; marker = { x: (links.query.get('side') === '1' ? ASIDE : BEHIND)[0], y: BEHIND[1] };   // (the camera south of the focus, looking north at the block)
         game.cam.bounds = v => map.bounds(v);
         stage.side7.setHeading(0, focus[0], focus[1]);
         if (!game.headless) floor.warm(focus[0], focus[1], 400);
@@ -39,7 +42,7 @@ def('provingZones', 'occluder', {
         });
         stage.end();
       },
-      hud() { return [marker.x === BEHIND[0] ? 'THE MARKER BEHIND THE BLOCK' : 'THE MARKER STEPPED OUT']; },
+      hud() { return [marker.x === BEHIND[0] ? T('behind') : T('aside')]; },
       snapshot() { return { marker: [marker.x, marker.y] }; },
       perf() { return {}; },
       stateHash() { return [marker.x, marker.y]; },

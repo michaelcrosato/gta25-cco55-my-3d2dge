@@ -12,12 +12,17 @@
 //   t  blackjack tables   o  roulette   p P  gold pillars   B  the bar's counter   r  the back bar   a  the roof's plant
 //   ,  carpet   .  concrete (the staff's)   _  the vault's steel floor   :  the roof's gravel   ~  marble
 //   D  the front doors   R  the fire escape's door
-import { def } from '../../motor/index.js';
+import { def, lines, english } from '../../motor/index.js';
+import LINES from './velvet-casino.lines.json' with { type: 'json' };
+const T = lines(LINES, 'interior.velvet_casino');   // (its words: velvet-casino.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 const wall = (side, top, o = {}) => ({ side, top, face: 'plaster', roof: 'plain', ...o });
 
-def('interiors', 'velvet-casino', {
-  name: 'The Velvet Casino',
+defNamed('interiors', 'velvet-casino', {
+  name: T('name'),
   blocks: [
     '########################################',
     '#,,,,,,,,,,,V_$$__TT__$$__V+:::::::::::#',
@@ -81,7 +86,7 @@ def('interiors', 'velvet-casino', {
   ],
   doors: [{ id: 'front', from: 'casino-door', at: [19, 24], mark: 'front' }, { id: 'roof', from: 'casino-back', at: [37, 4], mark: 'roof' }],
   // the vault's door (cracked: a job's) and the take on its pallet (bagged), △ at either told on the BUS (spot)
-  spots: [{ id: 'vault', mark: 'vault-door', verb: 'CRACK', label: 'THE VAULT' }, { id: 'take', mark: 'take', verb: 'BAG', label: 'THE TAKE' }],
+  spots: [{ id: 'vault', mark: 'vault-door', verb: T('verb.crack'), label: T('spot.vault') }, { id: 'take', mark: 'take', verb: T('verb.bag'), label: T('spot.take') }],
   // the Syndicate's hoods: round the floor (past the cage's window, along the bar's front, by the staff door), up and
   // down the corridor, across the cage behind the counting tables; a snub each under a dinner jacket (the house's: the
   // Syndicate's Buzzsaws and Persuaders stay on the street)

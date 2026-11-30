@@ -21,7 +21,7 @@ export class Rumble {
   shake(k, secs) {
     const G = this.game; if (G.headless || this.off() || !G.input || !G.input.rumble || !(k > 0)) return false;
     this.played.push([+k.toFixed(2), +secs.toFixed(2)]); if (this.played.length > 16) this.played.shift();   // (the last few, for the tests)
-    const H = G.haptics; if (H && H.connected) { const q = Math.min(1, k) * Math.max(0, Math.min(1, G.input.rumbleScale ?? .6)); return q > 0 && H.motors(q, Math.min(1, q * 1.25), secs); }   // (a DualSense opened by WebHID: its own report, L7)
+    const H = G.haptics; if (H && H.connected && H.hasMotors !== false) { const q = Math.min(1, k) * Math.max(0, Math.min(1, G.input.rumbleScale ?? .6)); return q > 0 && H.motors(q, Math.min(1, q * 1.25), secs); }   // (a DualSense opened by WebHID: its own report, L7; inside 52in1 the Gamepad API, which the hub scales)
     return G.input.rumble(Math.min(1, k), secs);
   }
   /** listen to the game's events (the scene's scope: gone with the scene) */

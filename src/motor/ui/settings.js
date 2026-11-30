@@ -12,13 +12,17 @@ import { tuneSet } from '../core/tune.js';
 import { PROMPTS } from '../input/prompts.js';
 import { SCHEMES, startingScheme } from '../input/bindings.js';
 import { MARKERS } from './radar.js';
+import { lines, str, up, amount } from '../text/lines.js';
+import LINES from './settings.lines.json' with { type: 'json' };
+const T = lines(LINES, 'settings');   // (its words: settings.lines.json, U6)
 
+/** the tabs, each one's label a Line (it becomes text where it is drawn) */
 export const SETTING_TABS = [
-  { id: 'controls', label: 'CONTROLS', keys: ['controlScheme', 'deadzone', 'invertY', 'rumble', 'haptics', 'promptStyle'] },
-  { id: 'display', label: 'DISPLAY', keys: ['defaultView', 'quality', 'freeCamera', 'autoRail', 'sharpSide7', 'hudSize', 'subtitles', 'colorblind', 'speedometer', 'shake', 'flashes', 'motion'] },
-  { id: 'audio', label: 'AUDIO', keys: ['sound', 'volume', 'music', 'radio', 'effects', 'djChatter'] },
-  { id: 'game', label: 'GAME', keys: ['difficulty', 'aimAssist', 'autosave'] },
-  { id: 'access', label: 'ACCESS', keys: ['holdSprint', 'holdAim', 'holdCrouch', 'holdWheel'] },
+  { id: 'controls', label: T('tab.controls'), keys: ['controlScheme', 'deadzone', 'invertY', 'rumble', 'haptics', 'promptStyle'] },
+  { id: 'display', label: T('tab.display'), keys: ['defaultView', 'quality', 'freeCamera', 'autoRail', 'sharpSide7', 'hudSize', 'subtitles', 'colorblind', 'speedometer', 'shake', 'flashes', 'motion'] },
+  { id: 'audio', label: T('tab.audio'), keys: ['sound', 'volume', 'music', 'radio', 'effects', 'djChatter'] },
+  { id: 'game', label: T('tab.game'), keys: ['difficulty', 'aimAssist', 'autosave'] },
+  { id: 'access', label: T('tab.access'), keys: ['holdSprint', 'holdAim', 'holdCrouch', 'holdWheel'] },
 ];
 /** the damage the player takes, by difficulty */
 export const DIFFICULTY = { easy: .7, normal: 1, hard: 1.35 };
@@ -27,37 +31,42 @@ export const DIFFICULTY = { easy: .7, normal: 1, hard: 1.35 };
  *  animation rate and the rain's density for frame time (drawing only: the simulation is the same either way) */
 export const QUALITY = [['lightRes', 2, 3], ['depthLightRes', 4, 6], ['crowdEvery', 4, 6], ['rainDrops', 1, .5]];
 export const HOLDS = { holdSprint: ['sprint'], holdAim: ['aim'], holdCrouch: ['crouch'], holdWheel: ['wheel', 'switch'] };
-// the engine's settings as the 10-foot screen names them, and a tip where the engine gives none
-const LABELS = { deadzone: 'Stick dead zone', invertY: 'Invert aim', rumble: 'Vibration', volume: 'Master volume', sound: 'Sound', music: 'Music', effects: 'Effects', shake: 'Screen shake', flashes: 'Screen flashes', motion: 'Reduce motion' };
-const TIPS = { deadzone: 'How far a stick moves before it counts (twin-stick aim has no speed to scale)', invertY: 'The right stick\'s up and down swapped when aiming', rumble: 'How hard the controller shakes',
-  volume: 'Everything at once', sound: 'All sound on or off', music: 'The menus\' music', effects: 'Guns, engines, crashes and the menus\' clicks', shake: 'How much the screen shakes', flashes: 'How bright explosions and camera flashes get' };
+// the engine's settings as the 10-foot screen names them, and their tips (the screen's words, MOTOR's lines)
+const LABELS = { deadzone: T('deadzone'), invertY: T('invert_y'), rumble: T('rumble'), volume: T('volume'), sound: T('sound'), music: T('music'), effects: T('effects'), shake: T('shake'), flashes: T('flashes'), motion: T('motion') };
+const TIPS = { deadzone: T('deadzone.help'), invertY: T('invert_y.help'), rumble: T('rumble.help'), volume: T('volume.help'), sound: T('sound.help'), music: T('music.help'), effects: T('effects.help'),
+  shake: T('shake.help'), flashes: T('flashes.help'), motion: T('motion.help') };
+// (the control schemes' names: bindings.js's SCHEMES, each its label, a Line)
 
-/** add MOTOR's settings to the game's store (once; their saved values load and apply) */
+/** add MOTOR's settings to the game's store (once; their saved values load and apply). Their labels, tips and choices'
+ *  names are Lines: the store keeps them, the settings screen shows them (settingRows) */
 export function defineSettings(game) {
   const S = game.settings; if (!S || !S.define) return null;
   const def = sp => { if (!S.spec(sp.key)) S.define(sp); };
-  def({ key: 'controlScheme', group: 'Controller', label: 'Control scheme', type: 'select', value: startingScheme(), options: Object.entries(SCHEMES).map(([id, s]) => [id, s.label]),
-    help: 'Modern: the right stick turns the camera, L2 aims with it. Original: the right stick aims, R3 held turns the camera', apply: (g, v) => { if (g.bindings) g.bindings.setScheme(v); } });
-  def({ key: 'promptStyle', group: 'Controller', label: 'Button symbols', type: 'select', value: 'auto', options: [['auto', 'Auto'], ['playstation', 'PlayStation'], ['xbox', 'Xbox'], ['nintendo', 'Nintendo'], ['keyboard', 'Keyboard']],
-    help: 'Auto: the symbols of the controller in use, or the keys', apply: (g, v) => { PROMPTS.keys = v === 'keyboard'; if (g.input) g.input.glyphs = v === 'keyboard' ? 'auto' : v; } });
-  def({ key: 'haptics', group: 'Controller', label: 'DualSense haptics', type: 'toggle', value: true, help: 'A DualSense\'s triggers and light bar (in Chrome or Edge, the first time: a key or a click, and the browser asks which)',
+  def({ key: 'controlScheme', group: 'Controller', label: T('control_scheme'), type: 'select', value: startingScheme(), options: Object.entries(SCHEMES).map(([id, s]) => [id, s.label]),
+    help: T('control_scheme.help'), apply: (g, v) => { if (g.bindings) g.bindings.setScheme(v); } });
+  def({ key: 'promptStyle', group: 'Controller', label: T('prompt_style'), type: 'select', value: 'auto',
+    options: [['auto', T('prompt_style.auto')], ['playstation', T('prompt_style.playstation')], ['xbox', T('prompt_style.xbox')], ['nintendo', T('prompt_style.nintendo')], ['keyboard', T('prompt_style.keyboard')]],
+    help: T('prompt_style.help'), apply: (g, v) => { PROMPTS.keys = v === 'keyboard'; if (g.input) g.input.glyphs = v === 'keyboard' ? 'auto' : v; } });
+  def({ key: 'haptics', group: 'Controller', label: T('haptics'), type: 'toggle', value: true, help: T('haptics.help'),
     apply: (g, v) => { const H = g.haptics; if (!H) return; if (v) H.connect(true); else H.close(); } });   // (a key or a click grants the browser's prompt; a pad's button can't)
-  def({ key: 'defaultView', group: 'Display', label: 'Default view', type: 'select', value: 'iso', options: [['iso', 'ISO'], ['top', 'Top-down'], ['side7', 'Mode 7'], ['chase', 'Chase']], help: 'The view a game starts in' });
-  def({ key: 'freeCamera', group: 'Display', label: 'Free camera', type: 'toggle', value: false, help: 'Try it: the right stick turns every view smoothly and leaves it there, up and down tilting it; in CHASE (R3 cycles the views) it orbits you as a modern open-city game\'s camera does',
+  def({ key: 'defaultView', group: 'Display', label: T('default_view'), type: 'select', value: 'iso', options: [['iso', T('default_view.iso')], ['top', T('default_view.top')], ['side7', T('default_view.side7')], ['chase', T('default_view.chase')]], help: T('default_view.help') });
+  def({ key: 'freeCamera', group: 'Display', label: T('free_camera'), type: 'toggle', value: false, help: T('free_camera.help'),
     apply: (g, v) => tuneSet('freeCam', v ? 1 : 0) });
-  def({ key: 'autoRail', group: 'Display', label: 'Auto-rail', type: 'toggle', value: true, help: 'MODE 7 in a vehicle: the rail turns to the way you have held', apply: (g, v) => tuneSet('autoRail', v ? 1 : 0) });
-  def({ key: 'quality', group: 'Display', label: 'Graphics', type: 'select', value: 'full', options: [['full', 'Full'], ['fast', 'Fast']], help: 'Fast, for a slower machine: a coarser light, the crowd animated less often, half the rain', apply: (g, v) => { for (const [k, full, fast] of QUALITY) tuneSet(k, v === 'fast' ? fast : full); } });
-  def({ key: 'sharpSide7', group: 'Display', label: 'Sharp MODE 7', type: 'toggle', value: false, help: 'MODE 7 drawn at the screen\'s own resolution: crisp instead of the pixel look' });
-  def({ key: 'hudSize', group: 'Display', label: 'HUD size', type: 'select', value: 0, options: [[0, 'Standard'], [1, 'Large'], [2, 'Huge']], help: 'The HUD and the menus, bigger' });
-  def({ key: 'subtitles', group: 'Display', label: 'Subtitles', type: 'toggle', value: true, help: 'What people say, at the foot of the screen' });
-  def({ key: 'speedometer', group: 'Display', label: 'Speedometer', type: 'toggle', value: false, help: 'The speed in the vehicle\'s panel' });
-  def({ key: 'colorblind', group: 'Display', label: 'Colourblind markers', type: 'toggle', value: false, help: 'Markers and blips in colours everyone tells apart', apply: (g, v) => { MARKERS.cvd = !!v; } });
-  def({ key: 'radio', group: 'Sound', label: 'Radio', type: 'slider', value: .8, help: 'The car radio\'s volume' });
-  def({ key: 'djChatter', group: 'Sound', label: 'DJ chatter', type: 'toggle', value: true, help: 'The DJs\' and the ads\' lines between songs' });
-  def({ key: 'difficulty', group: 'Game', label: 'Difficulty', type: 'select', value: 'normal', options: [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], help: 'How much the street hurts' });
-  def({ key: 'aimAssist', group: 'Game', label: 'Aim assist', type: 'select', value: 'standard', options: [['off', 'Off'], ['low', 'Low'], ['standard', 'Standard']], help: 'How far free aim is pulled toward a target' });
-  def({ key: 'autosave', group: 'Game', label: 'Autosave', type: 'toggle', value: true, help: 'After every mission and job' });
-  for (const [k, l, v] of [['holdSprint', 'Sprint', 'hold'], ['holdAim', 'Aim', 'hold'], ['holdCrouch', 'Crouch', 'toggle'], ['holdWheel', 'Wheels', 'hold']]) def({ key: k, group: 'Access', label: l, type: 'select', value: v, options: [['hold', 'Hold'], ['toggle', 'Toggle']], help: `Hold the button, or press once to start and again to stop (${l.toLowerCase()})` });
+  def({ key: 'autoRail', group: 'Display', label: T('auto_rail'), type: 'toggle', value: true, help: T('auto_rail.help'), apply: (g, v) => tuneSet('autoRail', v ? 1 : 0) });
+  def({ key: 'quality', group: 'Display', label: T('quality'), type: 'select', value: 'full', options: [['full', T('quality.full')], ['fast', T('quality.fast')]], help: T('quality.help'), apply: (g, v) => { for (const [k, full, fast] of QUALITY) tuneSet(k, v === 'fast' ? fast : full); } });
+  def({ key: 'sharpSide7', group: 'Display', label: T('sharp_side7'), type: 'toggle', value: false, help: T('sharp_side7.help') });
+  def({ key: 'hudSize', group: 'Display', label: T('hud_size'), type: 'select', value: 0, options: [[0, T('hud_size.standard')], [1, T('hud_size.large')], [2, T('hud_size.huge')]], help: T('hud_size.help') });
+  def({ key: 'subtitles', group: 'Display', label: T('subtitles'), type: 'toggle', value: true, help: T('subtitles.help') });
+  def({ key: 'speedometer', group: 'Display', label: T('speedometer'), type: 'toggle', value: false, help: T('speedometer.help') });
+  def({ key: 'colorblind', group: 'Display', label: T('colorblind'), type: 'toggle', value: false, help: T('colorblind.help'), apply: (g, v) => { MARKERS.cvd = !!v; } });
+  def({ key: 'radio', group: 'Sound', label: T('radio'), type: 'slider', value: .8, help: T('radio.help') });
+  def({ key: 'djChatter', group: 'Sound', label: T('dj_chatter'), type: 'toggle', value: true, help: T('dj_chatter.help') });
+  def({ key: 'difficulty', group: 'Game', label: T('difficulty'), type: 'select', value: 'normal', options: [['easy', T('difficulty.easy')], ['normal', T('difficulty.normal')], ['hard', T('difficulty.hard')]], help: T('difficulty.help') });
+  def({ key: 'aimAssist', group: 'Game', label: T('aim_assist'), type: 'select', value: 'standard', options: [['off', T('aim_assist.off')], ['low', T('aim_assist.low')], ['standard', T('aim_assist.standard')]], help: T('aim_assist.help') });
+  def({ key: 'autosave', group: 'Game', label: T('autosave'), type: 'toggle', value: true, help: T('autosave.help') });
+  const holds = [['hold', T('hold')], ['toggle', T('toggle')]];
+  for (const [k, label, help, v] of [['holdSprint', T('hold_sprint'), T('hold_sprint.help'), 'hold'], ['holdAim', T('hold_aim'), T('hold_aim.help'), 'hold'], ['holdCrouch', T('hold_crouch'), T('hold_crouch.help'), 'toggle'],
+    ['holdWheel', T('hold_wheel'), T('hold_wheel.help'), 'hold']]) def({ key: k, group: 'Access', label, type: 'select', value: v, options: holds, help });
   return S;
 }
 /** a setting's value, or its fallback where the store or the setting is missing (headless, a test) */
@@ -67,15 +76,17 @@ export function setting(game, key, fallback) { const S = game && game.settings; 
 export function flashScale(game) { const k = Math.max(0, Math.min(1, +setting(game, 'flashes', 1) || 0)); return game && game.reduceMotion ? k * .4 : k; }
 /** the actions a toggle latches now (the ACCESS tab) */
 export function toggled(game) { const out = new Set(); for (const [k, acts] of Object.entries(HOLDS)) if (setting(game, k, k === 'holdCrouch' ? 'toggle' : 'hold') === 'toggle') for (const a of acts) out.add(a); return out; }
-/** the List rows for settings by key (those the store has): a toggle, a slider or a left-right choice each, with its tip */
+/** the List rows for settings by key (those the store has): a toggle, a slider or a left-right choice each, with its tip.
+ *  A spec's words may be text or Lines (MOTOR's, the engine's, a game's): the label and the choices' names in capitals
+ *  (up), the tip as text (the screen wraps it at its spaces), each in the player's language as the screen is made */
 export function settingRows(game, keys) {
   const S = game.settings, out = [];
   for (const key of keys) {
     const sp = S && S.spec && S.spec(key); if (!sp) continue;
-    const label = (LABELS[key] || sp.label || key).toUpperCase(), help = TIPS[key] || sp.help || '', get = () => S[key], set = v => S.set(key, v);
+    const label = up(LABELS[key] || sp.label || key), help = str(TIPS[key] || sp.help || ''), get = () => S[key], set = v => S.set(key, v);
     if (sp.type === 'toggle') out.push({ kind: 'toggle', key, label, help, get, set });
-    else if (sp.type === 'slider') { const min = sp.min ?? 0, max = sp.max ?? 1; out.push({ kind: 'slider', key, label, help, get, set, min, max, step: sp.step || (max - min) / 20, format: max <= 1 ? v => Math.round(v * 100) + '%' : v => String(+v.toFixed(2)) + (sp.unit || '') }); }
-    else if (sp.type === 'select') out.push({ kind: 'choice', key, label, help, get, set, options: (sp.options || []).map(o => (Array.isArray(o) ? o : [o, String(o)])) });
+    else if (sp.type === 'slider') { const min = sp.min ?? 0, max = sp.max ?? 1; out.push({ kind: 'slider', key, label, help, get, set, min, max, step: sp.step || (max - min) / 20, format: max <= 1 ? v => T('percent', { n: Math.round(v * 100) }) : v => amount(+v.toFixed(2)) + str(sp.unit || '') }); }   // (the value an amount, in the player's language; its unit as written)
+    else if (sp.type === 'select') out.push({ kind: 'choice', key, label, help, get, set, options: (sp.options || []).map(o => (Array.isArray(o) ? [o[0], up(o[1])] : [o, up(String(o))])) });
   }
   return out;
 }

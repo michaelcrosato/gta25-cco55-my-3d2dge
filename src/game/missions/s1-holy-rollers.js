@@ -4,13 +4,15 @@
 // health, or the blessing is off. Proves: several targets, parked cars and a carjack, damage, the garage drop-off.
 // The reference mission for the content recipe (docs/CONTENT-GUIDE.md): each stage's setup restores what it needs
 // (the car it is about, the player near enough to it), so a retry or #mission/saints_holy_rollers/<stage> starts it.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './s1-holy-rollers.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.s1');   // (its words: s1-holy-rollers.lines.json, U6)
 
 const GARAGE = 'saints-hq';
 const CARS = [
-  { tag: 'zephyr', def: 'zephyr', near: 'palm-park', color: '#e8e8ec', text: 'Steal the Zephyr GT by Palm Park' },
-  { tag: 'saint', def: 'saint', near: 'fish-market', color: '#c8c8d0', driver: 'docker', text: 'Take the Saint at the Fish Market' },
-  { tag: 'brute', def: 'brute', near: 'gnomes-hq', color: '#8ad02a', text: 'Steal the Gnomes\' Brute at Gutterball Lanes' },
+  { tag: 'zephyr', def: 'zephyr', near: 'palm-park', color: '#e8e8ec', text: T('text1') },
+  { tag: 'saint', def: 'saint', near: 'fish-market', color: '#c8c8d0', driver: 'docker', text: T('text2') },
+  { tag: 'brute', def: 'brute', near: 'gnomes-hq', color: '#8ad02a', text: T('text3') },
 ];
 // a car's stage: the car parked (or idling) where it waits, unless it is still about; then in, and to the garage
 const carStage = (c, i) => ({
@@ -22,20 +24,20 @@ const carStage = (c, i) => ({
   },
   *run(m) {
     yield m.enter(c.tag, { text: c.text });
-    yield m.deliver({ what: c.tag, to: GARAGE, radius: 60, stopped: true, health: .6, damaged: 'the car is a wreck: no blessing', text: 'To the Saints\' garage at Club Chrome (above 60%)' });
+    yield m.deliver({ what: c.tag, to: GARAGE, radius: 60, stopped: true, health: .6, damaged: T('damaged'), text: T('text4') });
     m.data.health = Math.min(m.data.health ?? 1, m.one(c.tag).damage.share);
     m.remove(m.one(c.tag));   // (the garage takes it)
-    yield m.say(i < 2 ? ['Bless this ride.', `${2 - i} to go.`] : ['Three for three. The Lord drives a Zephyr.'], { name: 'Father Fender', color: '#5af0ff' });
+    yield m.say(i < 2 ? [T('say1'), T('to_go', { count: 2 - i })] : [T('say2')], { name: T('name1'), color: '#5af0ff' });
   },
 });
 
 defMission('saints_holy_rollers', {
-  title: 'Holy Rollers', giver: { phone: 'saints' }, gang: 'saints', tier: 1, requires: ['prologue'],
-  brief: ['Father Fender needs three cars blessed by midnight.', 'Above 60%, or the blessing is off.'],
+  title: T('title'), giver: { phone: 'saints' }, gang: 'saints', tier: 1, requires: ['prologue'],
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 2500, respect: { saints: 15, rats: -5 } },
-  bonus: [{ id: 'time', text: 'Under 8:00', check: m => m.elapsed < 480 }, { id: 'clean', text: 'Every car above 90%', check: m => (m.data.health ?? 0) > .9 }],
+  bonus: [{ id: 'time', text: T('text5'), check: m => m.elapsed < 480 }, { id: 'clean', text: T('text6'), check: m => (m.data.health ?? 0) > .9 }],
   stages: [
-    { id: 'call', setup() {}, *run(m) { yield m.say(['My son. Three cars need blessing tonight.', 'Bring them to the garage. Gently.'], { name: 'Father Fender', color: '#5af0ff' }); } },
+    { id: 'call', setup() {}, *run(m) { yield m.say([T('say3'), T('say4')], { name: T('name1'), color: '#5af0ff' }); } },
     ...CARS.map(carStage),
   ],
 });

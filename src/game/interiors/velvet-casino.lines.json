@@ -1,0 +1,19 @@
+{
+  "lines": {
+    "interior.velvet_casino.name": "The Velvet Casino",
+    "interior.velvet_casino.spot.take": "THE TAKE",
+    "interior.velvet_casino.spot.vault": "THE VAULT",
+    "interior.velvet_casino.verb.bag": "BAG",
+    "interior.velvet_casino.verb.crack": "CRACK"
+  },
+  "notes": {
+    "interior.velvet_casino.name": "The name of a building the player is inside: on the HUD, where the neighbourhood's name shows out in the street.",
+    "interior.velvet_casino.spot.take": "What the player acts on at a spot in the casino's vault: the stolen money on its pallet. The prompt reads BAG  THE TAKE.",
+    "interior.velvet_casino.spot.vault": "What the player acts on at a spot in the casino: its vault's door. The prompt reads CRACK  THE VAULT.",
+    "interior.velvet_casino.verb.bag": "An order on a prompt, a verb: put (the money) into bags. The prompt reads BAG  THE TAKE.",
+    "interior.velvet_casino.verb.crack": "An order on a prompt, a verb: break open (the vault's door). The prompt reads CRACK  THE VAULT."
+  },
+  "names": [
+    "Velvet"
+  ]
+}

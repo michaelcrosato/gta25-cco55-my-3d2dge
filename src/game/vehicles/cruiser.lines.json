@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.cruiser.cruiser": "MPD Cruiser"
+  },
+  "notes": {
+    "vehicle.cruiser.cruiser": "A vehicle's name (on the HUD and in prompts). The MPD patrol car: heavier than a Cortez and faster, with a bar on the nose for pushing you off the road."
+  },
+  "names": [
+    "MPD"
+  ]
+}

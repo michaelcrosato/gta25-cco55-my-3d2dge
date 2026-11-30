@@ -1,0 +1,42 @@
+{
+  "lines": {
+    "fail.damaged": "too much damage",
+    "fail.error": "error",
+    "fail.failed": "failed",
+    "fail.gone": "it's gone",
+    "fail.lost": "lost them",
+    "fail.seen": "they saw you",
+    "fail.they_died": "they didn't make it",
+    "fail.vehicle_gone": "the vehicle's gone",
+    "obj.chase": "Stop them",
+    "obj.collect": "Pick it up",
+    "obj.deliver": "Deliver it",
+    "obj.enter": "Get in",
+    "obj.evade": "Lose the cops",
+    "obj.follow": "Follow them",
+    "obj.kill": "Take them out",
+    "obj.photo": "Take a photo",
+    "obj.race": "Race",
+    "obj.reach": "Go there"
+  },
+  "notes": {
+    "fail.damaged": "Why a job failed (JOB BLOWN shows it in capitals): the vehicle the player had to deliver took too much damage.",
+    "fail.error": "Why a job failed (JOB BLOWN shows it in capitals): the job itself went wrong. A noun.",
+    "fail.failed": "Why a job failed (JOB BLOWN shows it in capitals), when the job gives no reason of its own.",
+    "fail.gone": "Why a job failed (JOB BLOWN shows it in capitals): the thing the player had to deliver was destroyed or lost.",
+    "fail.lost": "Why a job failed (JOB BLOWN shows it in capitals): the player lost the people they were following.",
+    "fail.seen": "Why a job failed (JOB BLOWN shows it in capitals): the people the player was following saw the player.",
+    "fail.they_died": "Why a job failed (JOB BLOWN shows it in capitals): the person the player had to protect died.",
+    "fail.vehicle_gone": "Why a job failed (JOB BLOWN shows it in capitals): the vehicle the player needed was destroyed or lost.",
+    "obj.chase": "A job's objective, an order to the player: catch the people who flee and stop them.",
+    "obj.collect": "A job's objective, an order to the player: pick up the item.",
+    "obj.deliver": "A job's objective, an order to the player: take the thing to the marked place.",
+    "obj.enter": "A job's objective, an order to the player: get into the marked vehicle.",
+    "obj.evade": "A job's objective, an order to the player: escape from the police until they stop the chase.",
+    "obj.follow": "A job's objective, an order to the player: follow the people at a distance.",
+    "obj.kill": "A job's objective, an order to the player: defeat the marked enemies.",
+    "obj.photo": "A job's objective, an order to the player: take a photo with the phone.",
+    "obj.race": "A job's objective, an order to the player: drive the race through its checkpoints. A verb.",
+    "obj.reach": "A job's objective, an order to the player: go to the marked place."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "lines": {
+    "view.iso": "ISO"
+  },
+  "notes": {
+    "view.iso": "A camera view's name (the HUD's foot names the view in use): the isometric view, seen from above at an angle"
+  }
+}

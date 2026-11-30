@@ -6,12 +6,14 @@
 // down the side street out of their sight. Seen, the game's blown. Proves: a stealth escort (a follower, sight cones).
 //   The Saints' watch stands its posts (mission guards: a sight cone each, the building in the way of its view); Dolores
 //   follows Viv (an ally).
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './gv2-loaded-dice.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.gv2');   // (its words: gv2-loaded-dice.lines.json, U6)
 
-const VELOUR = { name: 'Madame Velour', color: '#c87aff' }, DOLORES = { name: 'Dolores', color: '#ff8af0' }, VIV = { name: 'Viv', color: '#3ad0c8' };
-const T = 16, C = (x, y) => [(x + .5) * T, (y + .5) * T];
-const CASINO = [50 * T, 59.5 * T];   // (the limo's curb at the casino's forecourt)
-const DROP = [30 * T, 7.5 * T];   // (Summit Road, behind the cathedral to the west: the limo out of the watch's sight)
+const VELOUR = { name: T('name.velour'), color: '#c87aff' }, DOLORES = { name: T('name.dolores'), color: '#ff8af0' }, VIV = { name: T('name.viv'), color: '#3ad0c8' };
+const CELL = 16, C = (x, y) => [(x + .5) * CELL, (y + .5) * CELL];
+const CASINO = [50 * CELL, 59.5 * CELL];   // (the limo's curb at the casino's forecourt)
+const DROP = [30 * CELL, 7.5 * CELL];   // (Summit Road, behind the cathedral to the west: the limo out of the watch's sight)
 const DOOR = C(42, 16);   // (the crypt's side door, on Velvet Row's walk by the cathedral's west face)
 // in: across Summit Road's walk to the corner, down Velvet Row's east walk to the door; out the same way back
 const IN = [C(31, 9), C(41, 9), C(42, 12), DOOR], OUT = [C(42, 12), C(41, 9), C(31, 9)];
@@ -27,7 +29,7 @@ function limo(m, near = CASINO) {
 // Dolores: in the limo's back seat on the way, on foot at Viv's heels at the cathedral
 function dolores(m, v = null) {
   let d = m.one('dolores'); if (d && d.dead) { m.remove(d); d = null; }
-  if (!d) d = m.spawn.ped('clubber', v ? [v.x, v.y] : [m.player.x + 20, m.player.y], { tag: 'dolores', name: 'Dolores', role: 'ally', health: 100 });
+  if (!d) d = m.spawn.ped('clubber', v ? [v.x, v.y] : [m.player.x + 20, m.player.y], { tag: 'dolores', name: T('name.dolores'), role: 'ally', health: 100 });
   if (v && !d.seat) m.place(d, { in: v, seat: 2 });
   return d;
 }
@@ -47,13 +49,13 @@ function sneak(m, text, path) {
 }
 
 defMission('velvet_loaded_dice', {
-  title: 'Loaded Dice', giver: { phone: 'velvet' }, gang: 'velvet', tier: 2, requires: ['velvet_comp'], district: 'glass-heights', plays: 'viv',
-  brief: ['The Saints\' bingo at St. Chrome\'s needs a new caller: Velour\'s Dolores.', 'Walk her in by the side door and out again. If the Saints see you, it\'s off.'],
+  title: T('title'), giver: { phone: 'velvet' }, gang: 'velvet', tier: 2, requires: ['velvet_comp'], district: 'glass-heights', plays: 'viv',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 4000, respect: { velvet: 15, saints: -10 } },
-  bonus: [{ id: 'time', text: 'Under 4:00', check: m => m.elapsed < 240 }],
+  bonus: [{ id: 'time', text: T('bonus.time'), check: m => m.elapsed < 240 }],
   stages: [
     { id: 'call', setup(m) { m.as('viv'); }, *run(m) {
-      yield m.say(['Thursday is bingo night at St. Chrome\'s, darling. The Saints\' little goldmine.', 'Dolores calls the numbers tonight. She calls them the way I like.', 'In by the crypt\'s side door, out the same way. Not a Saint sees her.'], VELOUR);
+      yield m.say([T('say1'), T('say2'), T('say3')], VELOUR);
     } },
     {
       id: 'drive',
@@ -65,10 +67,10 @@ defMission('velvet_loaded_dice', {
         m.loadout({ weapons: ['fists'], only: true, select: 'fists' });
       },
       *run(m) {
-        m.failIf(lost, 'Dolores is dead');
+        m.failIf(lost, T('fail1'));
         yield m.parallel([
-          m.say(['Velvet Row\'s the way. Behind the church, never past the front.'], DOLORES),
-          m.reach(DROP, { vehicle: 'limo', radius: 90, stopped: true, text: 'Drive Dolores to Summit Road, behind St. Chrome\'s (keep off the cathedral\'s front)' }),
+          m.say([T('say4')], DOLORES),
+          m.reach(DROP, { vehicle: 'limo', radius: 90, stopped: true, text: T('text1') }),
         ]);
       },
     },
@@ -85,17 +87,17 @@ defMission('velvet_loaded_dice', {
         watch(m); m.wanted.clear(); m.data.inside = false;
       },
       *run(m) {
-        m.failIf(lost, 'Dolores is dead');
-        m.failIf(seen, 'the Saints saw you');
-        yield m.parallel([m.say(['Quietly, now. Stay close.'], VIV), sneak(m, 'Walk Dolores down Velvet Row to the crypt\'s side door, out of the Saints\' sight', IN)]);
-        yield m.say(['Wish me luck, honey. B-nine. Again.'], DOLORES);
+        m.failIf(lost, T('fail1'));
+        m.failIf(seen, T('fail2'));
+        yield m.parallel([m.say([T('say5')], VIV), sneak(m, T('sneak1'), IN)]);
+        yield m.say([T('say6')], DOLORES);
         m.data.inside = true; const d = m.one('dolores'); if (d) m.remove(d);
         m.data.fixed = m.elapsed + GAME_T;
-        m.objective('Wait by the side door while Dolores calls the game', { hint: { kind: 'stealth', path: [DOOR] } });
+        m.objective(T('obj'), { hint: { kind: 'stealth', path: [DOOR] } });
         yield m.waitUntil(mm => mm.elapsed >= mm.data.fixed);
         dolores(m); m.data.inside = false;
-        yield m.say(['Full house for the house. Let\'s go.'], DOLORES);
-        yield sneak(m, 'Walk Dolores back to the limo on Summit Road, unseen', OUT);
+        yield m.say([T('say7')], DOLORES);
+        yield sneak(m, T('sneak2'), OUT);
       },
     },
     {
@@ -105,11 +107,11 @@ defMission('velvet_loaded_dice', {
         for (const a of m.tagged('watch')) m.remove(a);   // (the watch back inside for the game: one put on its guard had shot the limo up on its way)
       },
       *run(m) {
-        m.failIf(lost, 'Dolores is dead');
+        m.failIf(lost, T('fail1'));
         const v = m.one('limo'), d = m.one('dolores'); if (d && !d.seat) m.place(d, { in: v, seat: 2 });
-        yield m.enter('limo', { text: 'Back in the limo', lost: 'the limo\'s gone' });
-        yield m.reach(CASINO, { vehicle: 'limo', radius: 100, stopped: true, text: 'Dolores back to the Velvet Casino' });
-        yield m.say(['The Saints paid out their own bingo to Velour\'s shills all night.', 'Delicious. Come back soon, darling.'], VELOUR);
+        yield m.enter('limo', { text: T('text2'), lost: T('lost') });
+        yield m.reach(CASINO, { vehicle: 'limo', radius: 100, stopped: true, text: T('text3') });
+        yield m.say([T('say8'), T('say9')], VELOUR);
       },
     },
   ],

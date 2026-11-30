@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "interior.bank.name": "First Lowtown Bank"
+  },
+  "notes": {
+    "interior.bank.name": "The name of a building the player is inside: on the HUD, where the neighbourhood's name shows out in the street."
+  },
+  "names": [
+    "Lowtown"
+  ]
+}

@@ -22,7 +22,7 @@ const snap = () => page.evaluate(() => window.__gtm.game.debug.snapshot());
 // UI pixels to page pixels
 const at = (x, y) => page.evaluate(([x, y]) => { const L = window.__gtm.ui.layer, r = document.getElementById('ui').getBoundingClientRect(); return [r.left + x * r.width / L.W, r.top + y * r.height / L.H]; }, [x, y]);
 const tap = async (x, y) => { const [px, py] = await at(x, y); await page.touchscreen.tap(px, py); await frames(.05); };
-const rowOf = label => page.evaluate(l => { const t = window.__gtm.ui.screens.top, r = t && t.list && t.list.rows.find(q => t.list.items[q.i] && t.list.items[q.i].label === l); return r ? [r.x + r.w / 2, r.y + r.h / 2] : null; }, label);
+const rowOf = label => page.evaluate(l => { const t = window.__gtm.ui.screens.top, r = t && t.list && t.list.rows.find(q => t.list.items[q.i] && window.__gtm.motor.str(t.list.items[q.i].label) === l); return r ? [r.x + r.w / 2, r.y + r.h / 2] : null; }, label);
 
 await frames(1);
 let s = await snap();

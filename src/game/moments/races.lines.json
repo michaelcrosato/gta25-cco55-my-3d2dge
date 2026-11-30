@@ -1,0 +1,15 @@
+{
+  "lines": {
+    "moment.races.air_gates.goal": "Fly the Duster through all twelve gates in order",
+    "moment.races.duster_rings.goal": "Take off and fly the Duster through all twelve rings",
+    "moment.races.regatta_buoys.goal": "Round all ten buoys in order on the jet-ski"
+  },
+  "notes": {
+    "moment.races.air_gates.goal": "A short timed challenge's goal, an order to the player (its title): fly the plane (the Duster) through all twelve gates in the air, in order.",
+    "moment.races.duster_rings.goal": "A short timed challenge's goal, an order to the player (its title): take off and fly the plane (the Duster) through all twelve rings in the air.",
+    "moment.races.regatta_buoys.goal": "A short timed challenge's goal, an order to the player (its title): steer the jet-ski round all ten buoys, in order."
+  },
+  "names": [
+    "Duster"
+  ]
+}

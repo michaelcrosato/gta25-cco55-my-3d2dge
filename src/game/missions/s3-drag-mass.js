@@ -5,9 +5,11 @@
 // system, racer AI, decks, ramps. Unlocks the Zap-O-Matic at Lead Farm (its unlock is this mission's id).
 //   The checkpoints up on the deck are points with a height ([x, y, 64]: counted up there, and the racers' and the
 // bot's GPS route up the ramp to them), each snapped to the deck's lane running the course's way.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './s3-drag-mass.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.s3');   // (its words: s3-drag-mass.lines.json, U6)
 
-const FENDER = { name: 'Father Fender', color: '#5af0ff' };
+const FENDER = { name: T('name'), color: '#5af0ff' };
 const DECK = 64, W = Math.PI, N = -Math.PI / 2, E = 0, S = Math.PI / 2;
 // the course: [x, y, heading, z] (z: the deck's). Up the north-east ramp onto the north leg, twice round the outer
 // lanes, and the line on the north leg under the L (well short of the north-west corner, where the queue at the ramp
@@ -38,16 +40,16 @@ function grid(m) { RACERS.forEach((r, i) => { const q = slot(m, i + 1); m.ensure
 const blessed = m => Object.assign(m.waitUntil(() => false), { start: mm => mm.wanted.cap(0), end: mm => mm.wanted.clear() });
 
 defMission('saints_drag_mass', {
-  title: 'Drag Mass', giver: { phone: 'saints' }, gang: 'saints', tier: 3, requires: ['saints_confession_booth'], plays: 'any',
-  brief: ['The Drag Mass: twice round the Loop against three of the Saints\' best.', 'Fender\'s own Zephyr GT. Cross the line first.'],
+  title: T('title'), giver: { phone: 'saints' }, gang: 'saints', tier: 3, requires: ['saints_confession_booth'], plays: 'any',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 5000, respect: { saints: 20 } },
   bonus: [
-    { id: 'time', text: 'Under 1:30 on the Loop', check: m => (m.data.lap ?? 1e9) < 90 },
-    { id: 'clean', text: 'The Zephyr above 75%', check: m => (m.data.health ?? 0) > .75 },
+    { id: 'time', text: T('text1'), check: m => (m.data.lap ?? 1e9) < 90 },
+    { id: 'clean', text: T('text2'), check: m => (m.data.health ?? 0) > .75 },
   ],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['My son. Tonight I say the Drag Mass.', 'Three of my faithful against my own Zephyr GT, twice round the Loop.', 'You drive it. Seawall Drive, above the ramp.'], FENDER);
+      yield m.say([T('say1'), T('say2'), T('say3')], FENDER);
     } },
     {
       id: 'grid',
@@ -57,7 +59,7 @@ defMission('saints_drag_mass', {
         zephyr(m); grid(m);
         if (m.dist(slot(m, 0)) > 1400) m.place('player', 'phone-saints');
       },
-      *run(m) { yield m.enter('ride', { text: 'Take Fender\'s Zephyr GT on the grid, Seawall Drive', lost: 'Fender\'s Zephyr is gone' }); },
+      *run(m) { yield m.enter('ride', { text: T('text3'), lost: T('lost') }); },
     },
     {
       id: 'race',
@@ -75,8 +77,8 @@ defMission('saints_drag_mass', {
         // the blessing and the count (held at the line: a jump start is no start), then the Saints away
         const P0 = [m.mover.x, m.mover.y];
         m.data.go = false;
-        m.failIf(mm => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, 'a jump start: no blessing');
-        yield m.say(['Bless these wheels, and the fools who drive them.', 'Three...', 'Two...', 'One...'], { ...FENDER, per: 1.2 });
+        m.failIf(mm => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, T('fail1'));
+        yield m.say([T('say4'), T('say5'), T('say6'), T('say7')], { ...FENDER, per: 1.2 });
         m.data.go = true;
         RACERS.forEach((r, i) => {
           const g = m.one('grid' + i); if (!g) return;
@@ -84,11 +86,11 @@ defMission('saints_drag_mass', {
           m.spawn.vehicle(r.def, [at.x, at.y], { tag: 'racer', heading: at.heading, color: r.color, driver: r.driver, drive: { race: line, laps: 1, style: 'race' } });
         });
         const t0 = m.elapsed;
-        const r = yield m.first([m.parallel([m.say(['GO!'], FENDER), m.race({ line, laps: 1 }, { racers: 'racer', text: 'The Drag Mass: up the ramp, twice round the Loop, the line under the L. First across it' })]), blessed(m)]);
+        const r = yield m.first([m.parallel([m.say([T('say8')], FENDER), m.race({ line, laps: 1 }, { racers: 'racer', text: T('text4') })]), blessed(m)]);
         const place = r.value[1];
         m.data.lap = m.elapsed - t0; m.data.health = m.vehicle ? m.vehicle.damage.share : 0;
-        if (place > 1) { m.failIf(() => true, place === 2 ? 'second: the Mass goes to the faithful' : 'off the pace'); yield m.wait(1); }
-        yield m.say(['First across the line! The Lord drives a Zephyr.', 'Lead Farm will sell you a Zap-O-Matic now. Tell them Fender sent you.'], FENDER);
+        if (place > 1) { m.failIf(() => true, place === 2 ? T('fail2') : T('fail3')); yield m.wait(1); }
+        yield m.say([T('say9'), T('say10')], FENDER);
       },
     },
   ],

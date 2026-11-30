@@ -38,7 +38,7 @@ const snap = page => page.evaluate(() => window.__gtm.game.debug.snapshot());
 // the title menu's NEW GAME row, centred, in page pixels
 async function newGameRow(page) {
   const r = await page.evaluate(() => {
-    const G = window.__gtm, L = G.ui.layer, top = G.ui.screens.top, row = top && top.list && top.list.rows.find(q => top.list.items[q.i] && top.list.items[q.i].label === 'NEW GAME');
+    const G = window.__gtm, L = G.ui.layer, top = G.ui.screens.top, row = top && top.list && top.list.rows.find(q => top.list.items[q.i] && G.motor.str(top.list.items[q.i].label) === 'NEW GAME');
     if (!row) return null;
     const b = document.getElementById('ui').getBoundingClientRect();
     return { x: b.left + (row.x + row.w / 2) * b.width / L.W, y: b.top + (row.y + row.h / 2) * b.height / L.H };
@@ -88,12 +88,12 @@ const HZ = 120;
   await frames(page, .5, hz);
   const row = await newGameRow(page);
   await page.mouse.move(row.x, row.y); await frames(page, .1, hz);
-  const sel0 = await page.evaluate(() => { const l = window.__gtm.ui.screens.top.list; return l.sel + ' (' + l.items[l.sel].label + ')'; });
+  const sel0 = await page.evaluate(() => { const l = window.__gtm.ui.screens.top.list; return l.sel + ' (' + window.__gtm.motor.str(l.items[l.sel].label) + ')'; });
   await toDemo(page, hz);
   await page.mouse.wheel(0, 120);
   await frames(page, 1 / hz, hz); const woke = await snap(page);
   await frames(page, 1, hz);
-  const after = await snap(page), sel1 = await page.evaluate(() => { const t = window.__gtm.ui.screens.top, l = t && t.list; return l ? l.sel + ' (' + l.items[l.sel].label + (l.items[l.sel].disabled ? ', disabled' : '') + ')' : null; });
+  const after = await snap(page), sel1 = await page.evaluate(() => { const t = window.__gtm.ui.screens.top, l = t && t.list; return l ? l.sel + ' (' + window.__gtm.motor.str(l.items[l.sel].label) + (l.items[l.sel].disabled ? ', disabled' : '') + ')' : null; });
   report('60 Hz, a wheel notch that wakes the demo leaves the title menu where it was', after.scene === 'title' && !!sel1 && sel1.split(' ')[0] === sel0.split(' ')[0],
     `title menu row before the demo ${sel0}; next step leaving: ${woke.leaving}; after: scene ${after.scene}, row ${sel1}`);
   await ctx.close();

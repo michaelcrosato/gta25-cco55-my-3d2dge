@@ -9,14 +9,21 @@
 //     watch (the dev overlays help: ?dev=1, `);
 //   - bench: the mission bench (bench.js): one tiny job per kind of objective, played by the bot one after another;
 //   - stress: the stress pad: up to 200 cars and 300 peds round the focus.
-import { def, all, TUNE, tuneSet, knobs, handle, makeIntent, clearIntent } from '../../motor/index.js';
+// Their words are developer lines (lab-zones.lines.json, U6: dev.proving.lab. ids); a zone's title and its sliders'
+// labels are Lines, its hud() its readout's Lines; the self-tests' checks are a report's, not a player's.
+import { def, all, TUNE, tuneSet, knobs, handle, makeIntent, clearIntent, lines, str } from '../../motor/index.js';
 import { PLAY } from '../scenes/play.js';
 import { TRACK } from '../districts/proving/track.js';
+import LINES from './lab-zones.lines.json' with { type: 'json' };
+
+const T = lines(LINES, 'dev.proving.lab');   // (its words: lab-zones.lines.json, U6)
 
 const KNOB = id => knobs().find(k => k.id === id);
 const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
+/** a city zone: labZone(id, title (a Line), o { district, bot, hold, sliders: [{ knob, label (a Line), set, step }], enter,
+ *  update, exit, hud (its readout's Lines), snapshot, selftest }) */
 export function labZone(id, title, o) {
   def('provingZones', id, {
     title,
@@ -49,7 +56,7 @@ export function labZone(id, title, o) {
         draw(r) { play.draw(r); },
         uiHud(P) { play.hud(P); },
         hud() {
-          return [...sliders.map((s, i) => `${i === sel ? '> ' : '  '}${s.label}  < ${Math.round(TUNE[s.knob] * 100) / 100} >`), ...(o.hud ? o.hud(app, play, Z) : [])];
+          return [...sliders.map((s, i) => T('slider.row', { mark: i === sel ? '> ' : '  ', label: s.label, value: String(Math.round(TUNE[s.knob] * 100) / 100) })), ...(o.hud ? o.hud(app, play, Z) : [])];   // (the mark: the slider the arrows move)
         },
         snapshot() { const h = W(); return { district, cars: h.fleet ? h.fleet.vehicles.length : 0, ...(o.snapshot ? o.snapshot(app, play, Z) : {}) }; },
         perf() { return {}; },
@@ -65,7 +72,9 @@ export function labZone(id, title, o) {
 // ---- the handling ground ----
 const SK = TRACK.skidpad, SL = TRACK.slalom, KI = TRACK.kicker, ST = TRACK.strips, BA = TRACK.basin;
 const stripY = k => (ST.row + ST.rows * k + ST.rows / 2) * 16;
-const NAMES = { road: 'DRY', wet: 'WET', grass: 'GRASS', sand: 'SAND', oil: 'OIL', ice: 'ICE', deep: 'WATER', water: 'WATER' };
+// each surface's name in the readout, and in the trials' ids
+const NAMES = { road: T('surface.dry'), wet: T('surface.wet'), grass: T('surface.grass'), sand: T('surface.sand'), oil: T('surface.oil'), ice: T('surface.ice'), deep: T('surface.water'), water: T('surface.water') };
+const KEYS = { road: 'dry', wet: 'wet', grass: 'grass', sand: 'sand', oil: 'oil', ice: 'ice', deep: 'water', water: 'water' };
 // a ped into a vehicle's driving seat (out of the one it was in), as a mission's place does
 function seat(p, v) { if (p.seat && p.seat.vehicle === v) return; if (p.seat) p.seat.vehicle.unseat(p); p.boarding = null; p.held = null; v.sit(p, 0); p.place(v.x, v.y, v.z); }
 // a vehicle put down at a point, a heading and a speed along it, patched up
@@ -73,7 +82,7 @@ function put(v, x, y, heading, speed = 0) { const b = v.body; b.x = x; b.y = y; 
 // the course's trials (the self-test drives them in turn; each its own numbers): a stop from 180 on each strip, a lap of
 // the skidpad, the slalom, the kicker, the boat
 function trials() {
-  const L = ST.surfaces.map((s, k) => ({ id: 'stop on ' + NAMES[s].toLowerCase(), surface: s,
+  const L = ST.surfaces.map((s, k) => ({ id: 'stop on ' + KEYS[s], surface: s,
     start: Z => { put(Z.car, ST.x0 + 40, stripY(k), 0, 180); Z.x0 = Z.car.x; },
     drive: (I, Z) => { I.brake = 1; },
     done: (Z, t) => (Z.car.speed < 2 || t > 8) && { value: Math.round(Z.car.x - Z.x0) } }));
@@ -105,13 +114,13 @@ function trials() {
     done: (Z, t) => t > 3 && { value: Math.round(Z.boat.x - Z.x0) + ' u in 3 s', ok: Z.boat.x - Z.x0 > 80 && !Z.boat.sunk && !Z.boat.wrecked } });
   return L;
 }
-labZone('handling', 'Handling ground', {
+labZone('handling', T('handling.title'), {
   district: 'proving-track', hold: { trafficCars: 0, crowdDensity: 0 },
   enter: app => {
     const F = handle.fleet, car = F.spawn('cortez', SK.x + SK.r, SK.y, Math.PI / 2, { owner: 'world' }), boat = F.spawn('bilgerat', BA.x, BA.y, 0, { owner: 'world' });
     seat(handle.crew.ped, car);
     const Z = { car, boat, results: [], list: null, i: -1, t: 0, I: makeIntent(), self: app.links.query.get('selftest') === '1' };
-    if (Z.self) { Z.list = trials(); Z.speed = 2; handle.pilot(() => { clearIntent(Z.I); const T = Z.list[Z.i]; if (T) T.drive(Z.I, Z, Z.t); return Z.I; }); }
+    if (Z.self) { Z.list = trials(); Z.speed = 2; handle.pilot(() => { clearIntent(Z.I); const trial = Z.list[Z.i]; if (trial) trial.drive(Z.I, Z, Z.t); return Z.I; }); }
     return Z;
   },
   update: (dt, app, play, Z) => {
@@ -122,14 +131,14 @@ labZone('handling', 'Handling ground', {
       return;
     }
     if (Z.i >= Z.list.length) return;
-    const T = Z.list[Z.i];
-    if (T) { Z.t += dt; const r = T.done(Z, Z.t); if (!r) return; Z.results.push({ id: T.id, surface: T.surface, ...r }); }
+    const trial = Z.list[Z.i];
+    if (trial) { Z.t += dt; const r = trial.done(Z, Z.t); if (!r) return; Z.results.push({ id: trial.id, surface: trial.surface, ...r }); }
     if (++Z.i < Z.list.length) { seat(p, Z.car); Z.t = 0; Z.list[Z.i].start(Z); app.game.cam.snap = true; }
   },
   hud: (app, play, Z) => {
     const p = handle.crew.ped, v = (p.seat && p.seat.vehicle) || Z.car, C = handle.city, s = C ? C.surfaceAtPoint(v.x, v.y) : '';
-    const last = Z.results.filter(r => r.surface).map(r => `${NAMES[r.surface]} ${r.value}`).join('  ');
-    return [`1-4: SKIDPAD STRIPS SLALOM BOAT`, `${Math.round(v.speed)} U/S  SLIP ${Math.round(v.body.felt.slip * 57.3)} DEG  ON ${(NAMES[s] || String(s)).toUpperCase()}`, ...(last ? ['STOPS FROM 180: ' + last] : [])];
+    const last = Z.results.filter(r => r.surface).map(r => str(T('handling.stop', { surface: NAMES[r.surface], distance: String(r.value) }))).join('  ');   // (a list of the stops, drawn now)
+    return [T('handling.keys'), T('handling.drive', { speed: String(Math.round(v.speed)), slip: String(Math.round(v.body.felt.slip * 57.3)), surface: NAMES[s] || String(s).toUpperCase() }), ...(last ? [T('handling.stops', { stops: last })] : [])];   // (a surface without a name: its id)
   },
   snapshot: (app, play, Z) => ({ handling: Z.results }),
   // ?selftest=1: the stops shorten with the grip, dry to ice; the skidpad held; the slalom clean; off the kicker and
@@ -145,11 +154,11 @@ labZone('handling', 'Handling ground', {
 
 // ---- the town's zones ----
 // the traffic and crowd lab
-labZone('traffic', 'Traffic and crowd lab', {
-  sliders: [{ knob: 'trafficCars', label: 'CARS' }, { knob: 'crowdDensity', label: 'CROWD', step: .25 }],
+labZone('traffic', T('traffic.title'), {
+  sliders: [{ knob: 'trafficCars', label: T('slider.cars') }, { knob: 'crowdDensity', label: T('slider.crowd'), step: .25 }],
   enter: () => ({ used: new Set(), moving: [], peds: [] }),
   update: (dt, app, play, Z) => { const L = handle.life; if (!L) return; for (const [rid, R] of L.junctions.regions) if (R.holders.size) Z.used.add(rid); },
-  hud: (app, play, Z) => { const L = handle.life; return L ? [`TRAFFIC ${L.traffic.cars.length}  CROWD ${L.crowd ? L.crowd.members.length : 0}  JUNCTIONS USED ${Z.used.size}/9`] : []; },
+  hud: (app, play, Z) => { const L = handle.life; return L ? [T('traffic.hud', { cars: String(L.traffic.cars.length), crowd: String(L.crowd ? L.crowd.members.length : 0), used: String(Z.used.size), of: '9' })] : []; },
   // ?selftest=1: ten seconds of the town: cars on the move, a crowd on the sidewalks, the junctions letting them through
   selftest: (st, app, play, Z) => {
     const L = handle.life, F = handle.fleet; if (!L) return null;
@@ -162,8 +171,8 @@ labZone('traffic', 'Traffic and crowd lab', {
 });
 
 // the wanted sandbox
-labZone('wanted', 'Wanted sandbox', {
-  sliders: [{ knob: 'trafficCars', label: 'CARS' }],
+labZone('wanted', T('wanted.title'), {
+  sliders: [{ knob: 'trafficCars', label: T('slider.cars') }],
   enter: () => ({ units: 0, after: null, want: 2, hold: true, changed: true }),
   update: (dt, app, play, Z) => {   // (two stars to begin with, held there; [ less, ] more; H lets the search run its course)
     const w = handle.life && handle.life.wanted; if (!w) return;
@@ -171,7 +180,11 @@ labZone('wanted', 'Wanted sandbox', {
     if (!Z.want) { if (w.stars) w.clear(); } else if (Z.hold ? w.stars !== Z.want : Z.changed) w.set(Z.want);
     Z.changed = false;
   },
-  hud: (app, play, Z) => { const L = handle.life, P = L && L.police; return P ? [`STARS ${L.wanted.stars} ([ ] SET IT, H ${Z.hold ? 'HELD' : 'SEARCHING'})`, `UNITS ${P.units.length}  COPS ${P.cops.length}${P.heli ? '  EYE UP' : ''}`] : []; },
+  hud: (app, play, Z) => {
+    const L = handle.life, P = L && L.police; if (!P) return [];
+    const stars = { stars: String(L.wanted.stars) }, units = { units: String(P.units.length), cops: String(P.cops.length) };
+    return [Z.hold ? T('wanted.held', stars) : T('wanted.searching', stars), P.heli ? T('wanted.units_heli', units) : T('wanted.units', units)];
+  },
   // ?selftest=1: two stars bring units; cleared, they stand down
   selftest: (st, app, play, Z) => {
     const L = handle.life, P = L && L.police; if (!P) return null;
@@ -184,7 +197,7 @@ labZone('wanted', 'Wanted sandbox', {
 });
 
 // the mission bench: every bench job in turn, the bot at the controls
-labZone('bench', 'Mission bench', {
+labZone('bench', T('bench.title'), {
   bot: true, hold: { trafficCars: 14 },   // (a quiet town: the getaway of the evade job is not a queue at a light with a cop at the door)
   enter: app => { const only = app.links.query.get('job'); return { list: all('bench').map(b => b.id).filter(id => !only || id === 'bench_' + only), i: -1, wait: 1, results: [], speed: app.links.query.get('selftest') === '1' ? 6 : 1 }; },   // (?job=collect: that one alone)
   update: (dt, app, play, Z) => {
@@ -194,11 +207,11 @@ labZone('bench', 'Mission bench', {
     if ((Z.wait -= dt) > 0 || Z.i >= Z.list.length - 1) return;
     Z.i++; C.botTries = 0; C.R.start(Z.list[Z.i], { bench: true });
   },
-  hud: (app, play, Z) => [`JOB ${Math.max(0, Z.i) + 1}/${Z.list.length}  ${(Z.list[Z.i] || '').replace('bench_', '').toUpperCase()}  PASSED ${Z.results.filter(r => r && r.ok).length}`],
+  hud: (app, play, Z) => [T('bench.hud', { n: String(Math.max(0, Z.i) + 1), of: String(Z.list.length), job: (Z.list[Z.i] || '').replace('bench_', '').toUpperCase(), passed: String(Z.results.filter(r => r && r.ok).length) })],   // (the job: its id)
   snapshot: (app, play, Z) => ({ bench: Z.results }),
   selftest: (st, app, play, Z) => {
     if (Z.results.filter(Boolean).length < Z.list.length) return null;
-    const checks = Z.results.map(r => ({ check: r.id.replace('bench_', ''), value: r.ok ? 'passed' : r.why || 'failed', ok: r.ok }));
+    const checks = Z.results.map(r => ({ check: r.id.replace('bench_', ''), value: r.ok ? 'passed' : str(r.why) || 'failed', ok: r.ok }));   // (a job's reason, for the report)
     return { ok: checks.every(c => c.ok), checks };
   },
 });
@@ -206,14 +219,14 @@ labZone('bench', 'Mission bench', {
 // the stress pad: the sliders to their tops (200 cars, a crowd of 300). The town's lanes hold about fifty cars in
 // traffic (its six avenues, a car's length and a gap apiece, the queues at the lights): the CARS slider is the most the
 // spawner asks for, the HUD says what the town took
-labZone('stress', 'Stress pad', {
-  sliders: [{ knob: 'trafficCars', label: 'CARS', set: 200, step: 10 }, { knob: 'crowdMax', label: 'PEDS (CAP)', set: 300, step: 10 }, { knob: 'crowdDensity', label: 'CROWD', set: 6, step: .25 }],
+labZone('stress', T('stress.title'), {
+  sliders: [{ knob: 'trafficCars', label: T('slider.cars'), set: 200, step: 10 }, { knob: 'crowdMax', label: T('slider.peds_cap'), set: 300, step: 10 }, { knob: 'crowdDensity', label: T('slider.crowd'), set: 6, step: .25 }],
   enter: () => { handle.clock.set(12); handle.weather.set('clear'); return { cars: [], peds: [], ms: [], upd: [], fillT: 0 }; },   // (the busiest hour, dry)
   update: (dt, app, play, Z) => {   // (the traffic topped up to the slider anywhere on the lanes, a second at a time: never on a ped crossing)
     const L = handle.life, C = handle.city; if (!L || (Z.fillT -= dt) > 0) return; Z.fillT = 1;
     L.traffic.fill(TUNE.trafficCars, { pedsNear: (x, y, r) => L.pedsNear(x, y, r).filter(q => C.surfaceAtPoint(q.x, q.y) === 'road') });
   },
-  hud: app => { const L = handle.life; return L ? [`CARS ${handle.fleet.vehicles.length} (${L.traffic.cars.length} DRIVING)  PEDS ${L.crowd ? L.crowd.members.length : 0}`] : []; },
+  hud: app => { const L = handle.life; return L ? [T('stress.hud', { cars: String(handle.fleet.vehicles.length), driving: String(L.traffic.cars.length), peds: String(L.crowd ? L.crowd.members.length : 0) })] : []; },
   // ?selftest=1: the sliders at their tops, ten seconds: the town's lanes full, the crowd near its cap, every frame
   // drawn (the draw and update times reported)
   selftest: (st, app, play, Z) => {

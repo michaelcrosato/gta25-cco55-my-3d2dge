@@ -1,0 +1,14 @@
+{
+  "lines": {
+    "map.all": "ALL",
+    "map.legend": "{menu:confirm} WAYPOINT   {menu:secondary} LEGEND   {menu:tertiary} FILTER   {menu:zoomOut}{menu:zoomIn} ZOOM",
+    "map.lowtown": "LOWTOWN",
+    "map.showing": "SHOWING {filter}   {zoom}%"
+  },
+  "notes": {
+    "map.all": "The map's filter of its blips: every kind of blip is shown",
+    "map.legend": "The map screen's button legend: set a waypoint, show the map's legend (its key of symbols), change which blips show, zoom out and in. Its parts are three spaces apart (a narrow screen breaks the legend there): keep the three spaces",
+    "map.lowtown": "The city's name (a place), at the map's foot where no neighbourhood is under the cross",
+    "map.showing": "At the map's top right: which blips the map shows ({filter}, such as ALL) and its zoom, a percentage"
+  }
+}

@@ -1,0 +1,16 @@
+{
+ "lines": {
+  "dev.proving.range.bench": "{weapon} {dps} DPS  SPEC {spec}  {ratio}%",
+  "dev.proving.range.hud": "{weapon}  {rounds}  KILLS {kills}  FIRE {fires}",
+  "dev.proving.range.name": "RANGE",
+  "dev.proving.range.rounds": "{mag}/{total}",
+  "dev.proving.range.title": "Combat range"
+ },
+ "notes": {
+  "dev.proving.range.bench": "The combat range's weapons bench: a weapon's measured damage per second (DPS) against its spec, and the ratio.",
+  "dev.proving.range.hud": "The combat range's readout: the weapon in hand, its rounds, the kills and the fires burning.",
+  "dev.proving.range.name": "The combat range's name on the HUD, where a protagonist's name shows in play.",
+  "dev.proving.range.rounds": "The rounds in the magazine and the rounds in all.",
+  "dev.proving.range.title": "A developer test zone: a firing range with targets."
+ }
+}

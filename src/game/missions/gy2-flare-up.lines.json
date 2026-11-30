@@ -1,0 +1,27 @@
+{
+  "lines": {
+    "mission.gy2.bonus.clean": "Above 50% health",
+    "mission.gy2.bonus.time": "Under 3:00",
+    "mission.gy2.brief1": "The Saints' car meet in the Observatory's park: chrome as far as the eye can see.",
+    "mission.gy2.brief2": "Flare every car. Then lose the police by water: a Splash waits at the shore below.",
+    "mission.gy2.lost": "the Splash is gone",
+    "mission.gy2.name.commodore": "The Commodore",
+    "mission.gy2.say1": "The Chrome Saints are showing off their motor cars in the Observatory's park.",
+    "mission.gy2.say2": "Vulgar. Let's add some colour. The Club's Flare Gun, my boy: one for every car.",
+    "mission.gy2.say3": "A Splash waits at the shore below. The police never did learn to swim.",
+    "mission.gy2.say4": "Lovely. Now: to the water.",
+    "mission.gy2.say5": "Smoke over the hill for an hour. The Saints will be furious. Marvellous.",
+    "mission.gy2.text1": "Set the Saints' cars alight with the Flare Gun",
+    "mission.gy2.text2": "Run for the Splash at the shore below the meet",
+    "mission.gy2.text3": "Take the Splash at the shore below the meet and lose the police on the water",
+    "mission.gy2.title": "Flare Up"
+  },
+  "notes": {
+    "mission.gy2.bonus.clean": "A bonus goal, listed with the job's result. The player kept above 50% of their health.",
+    "mission.gy2.bonus.time": "A bonus goal, listed with the job's result: finish the whole job in under 3:00 (minutes:seconds).",
+    "mission.gy2.lost": "Why the job failed: shown in capitals on the JOB BLOWN card. The Splash is the player's motorboat.",
+    "mission.gy2.name.commodore": "The Commodore, the Yacht Club's boss (a man): a pompous old sailor, very posh.",
+    "mission.gy2.say4": "The Commodore, on the phone, once every car is burning.",
+    "mission.gy2.title": "The job's title: a mission's name, shown on its card, in the phone's job list and over its result. A pun: the job is done with a flare gun, and \"flare up\" also means to burst into flames."
+  }
+}

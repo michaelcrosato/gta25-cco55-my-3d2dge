@@ -6,14 +6,16 @@
 // the clock and the fares' patience tighter each level. Started on foot (a deep link, a retry after the car was
 // wrecked), Heights Limousines lends theirs at the Grand Palms' curb. Proves: a fare job (picked up, carried, set down),
 // a ride judged by its smoothness.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './job-limo.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.limo');   // (its words: job-limo.lines.json, U6)
 
-const BOSS = { name: 'Heights Limousines', color: '#e8e4dc' };
+const BOSS = { name: T('boss'), color: '#e8e4dc' };
 // the doors: points of interest on the Heights' streets (the marker on the lane outside)
 const DOORS = [
-  ['grand-palms', 'the Grand Palms'], ['hotel-riviera', 'the Hotel Riviera'], ['velvet-casino', 'the Velvet Casino'], ['glass-tower', 'the Glass Tower'],
-  ['st-chrome', 'St. Chrome\'s'], ['observatory', 'the Observatory'], ['yacht-club', 'the Yacht Club'], ['hospital', 'Heights General'],
-  ['safehouse', 'the Bellevue'], ['marina', 'the Marina'], ['precinct', 'Heights PD'], ['villa-marisol', 'Villa Marisol'],
+  ['grand-palms', T('place.grand_palms')], ['hotel-riviera', T('place.hotel_riviera')], ['velvet-casino', T('place.velvet_casino')], ['glass-tower', T('place.glass_tower')],
+  ['st-chrome', T('place.st_chrome')], ['observatory', T('place.observatory')], ['yacht-club', T('place.yacht_club')], ['hospital', T('place.hospital')],
+  ['safehouse', T('place.safehouse')], ['marina', T('place.marina')], ['precinct', T('place.precinct')], ['villa-marisol', T('place.villa_marisol')],
 ].map(([id, name]) => ({ id, name }));
 const FARES = [0, 2, 3, 4], KNOCK = [0, 260, 320, 360];   // (KNOCK: the patience a whole car's worth of damage costs)
 const SLACK = [0, 4.8, 4.5, 4.2], GRACE = [0, 52, 50, 48];   // (looser than the tow's: a limo driven gently is slow, stopping at the reds, a van's turning circle round the Heights' one-way blocks. At 3.0 and 32 s, level 3, the bot had been late with a fare a light short of the door; at 3.8 and 40 s, hours into a campaign, in the evening's traffic, with fare after fare)
@@ -69,36 +71,37 @@ const fareStage = k => ({
   *run(m) {
     if (k >= FARES[m.level]) return;
     const L = m.data.legs[k], meet = spot(m, L.meet), to = spot(m, L.to);
-    m.failIf(mm => !mm.one('ride'), 'the limo\'s a wreck');
-    yield m.deliver({ what: 'ride', to: meet, radius: R, stopped: true, health: .05, style: 'smooth', text: `Fare ${k + 1} of ${FARES[m.level]}: pick up at ${L.meetName}` });
+    m.failIf(mm => !mm.one('ride'), T('fail.wreck'));
+    yield m.deliver({ what: 'ride', to: meet, radius: R, stopped: true, health: .05, style: 'smooth', text: T('obj.pickup', { k: String(k + 1), n: String(FARES[m.level]), place: L.meetName }) });   // (k of n: which one, a position, as text)
     const f = m.one('fare'), v = m.one('ride'); if (f && v) m.place(f, { in: v, seat: 2 });   // (in the back)
-    yield m.say([['To ' + L.toName + ', please. And gently.', 'Take me to ' + L.toName + '. No rush. No bumps.', L.toName + '. I have a weak stomach, driver.', L.toName + ', and step on it. Smoothly.'][k % 4]], { name: 'Your fare', color: '#c8c8d0' });
+    const dest = { place: L.toName };   // (the door the fare names)
+    yield m.say([[T('say.to.1', dest), T('say.to.2', dest), T('say.to.3', dest), T('say.to.4', dest)][k % 4]], { name: T('fare'), color: '#c8c8d0' });
     // the ride: its clock, and the fare's patience, which every knock to the car wears down
-    const T = m.timer(clock(m, to, v || meet), { label: 'FARE', reason: 'the fare was late and got out' });
+    const tm = m.timer(clock(m, to, v || meet), { label: T('clock'), reason: T('fail.late') });
     let share = v ? v.damage.share : 1;
     const comfort = m.waitUntil(mm => {
       const c = mm.one('ride'); if (!c) return false;
       const d = share - c.damage.share; if (d > 0) { mm.data.comfort -= d * KNOCK[mm.level]; share = c.damage.share; }
-      T.label = `FARE  ${Math.max(0, Math.round(mm.data.comfort))}%`;
+      tm.label = T('clock.comfort', { comfort: Math.max(0, Math.round(mm.data.comfort)) });
       return false;
     });
-    m.failIf(mm => mm.data.comfort <= 0, 'the fare had enough of the bumps');
-    yield m.first([comfort, m.deliver({ what: 'ride', to, radius: R, stopped: true, health: .05, style: 'smooth', text: `Drive your fare to ${L.toName}, smoothly` })]);
-    m.data.left = (m.data.left || 0) + T.left; T.stop();
+    m.failIf(mm => mm.data.comfort <= 0, T('fail.bumps'));
+    yield m.first([comfort, m.deliver({ what: 'ride', to, radius: R, stopped: true, health: .05, style: 'smooth', text: T('obj.drive', dest) })]);
+    m.data.left = (m.data.left || 0) + tm.left; tm.stop();
     const g = m.one('fare'); if (g) m.place(g, m.at(L.to));   // (out at the door)
     m.data.smooth = Math.min(m.data.smooth ?? 100, m.data.comfort);
     m.data.tips = (m.data.tips || 0) + Math.round(Math.max(0, m.data.comfort) * 2);
-    yield m.say([m.data.comfort > 85 ? 'Like floating. Here, for you.' : m.data.comfort > 50 ? 'Fine. Just fine.' : 'I\'ll walk next time.'], { name: 'Your fare', color: '#c8c8d0' });
+    yield m.say([m.data.comfort > 85 ? T('say.tip.smooth') : m.data.comfort > 50 ? T('say.tip.fine') : T('say.tip.bumpy')], { name: T('fare'), color: '#c8c8d0' });
   },
 });
 
 defActivity('job_limo', {
-  title: 'Limo', kind: 'job', levels: 3, district: 'glass-heights', start: { vehicle: ['limo', 'velvetlimo'] },
-  brief: ['Heights Limousines: fares to the doors they name, smoothly.', 'A fare minds the bumps. More fares, less time and less patience, level by level.'],
+  title: T('title'), kind: 'job', levels: 3, district: 'glass-heights', start: { vehicle: ['limo', 'velvetlimo'] },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: (level, m) => ({ cash: ([0, 800, 1500, 2400][level] || 800) + ((m && m.data.tips) || 0) }),
-  bonus: [{ id: 'smooth', text: 'Every ride above 80%', check: m => (m.data.smooth ?? 0) > 80 }],
+  bonus: [{ id: 'smooth', text: T('bonus.smooth'), check: m => (m.data.smooth ?? 0) > 80 }],
   stages: [
-    { id: 'brief', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([`${FARES[m.level]} fares tonight. Doors to doors.`, 'They pay for smooth. Mind the kerbs.'], BOSS); } },
+    { id: 'brief', setup(m) { neutral(m); ride(m); }, *run(m) { yield m.say([T('say.fares', { count: FARES[m.level] }), T('say.smooth')], BOSS); } },
     ...[0, 1, 2, 3].map(fareStage),
   ],
 });

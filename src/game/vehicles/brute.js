@@ -4,7 +4,9 @@
 //   The parts are hand-listed in layers, as the Cortez's are (cortez.js says why): the bumpers and pipes under the
 //   body's ends, the body's lower box, the haunches on its sides, its ends again, what sits on them (the lamps' lenses
 //   too), the lid over it all, then trim, glass and roof on top, and the lamps' lit parts round the top corners.
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './brute.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.brute');   // (its words: brute.lines.json, U6)
 
 const L = 60, W = 27, H = 19;
 const l = L / 2, w = W / 2, cl = L * .36, cx = L * -.13;   // half sizes; the cabin's length and centre (set back)
@@ -58,7 +60,7 @@ def('vehicleModels', 'brute', {
 });
 
 def('vehicles', 'brute', {
-  name: 'Brute', model: 'brute', class: 'car', role: 'civilian', seats: 2, radio: 'crash', health: 110, horn: 'car',
+  name: T('brute'), model: 'brute', class: 'car', role: 'civilian', seats: 2, radio: 'crash', health: 110, horn: 'car',
   palette: ['#e8742a', '#222226', '#8ad02a', '#2a6ae8', '#c41a2a'],
   handling: { mass: 1350, top: 295, accel: 152, brake: 560, grip: 440, drift: .22, steer: .58, drive: 'rwd', wheelbase: 37.5, cg: .46 },
   spec: { t200: 2.0, top: 295, brake200: 45 },

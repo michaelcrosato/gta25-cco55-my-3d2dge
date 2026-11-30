@@ -14,7 +14,9 @@
 //   still ordered by height. Hence: nothing runs the full width across an end (no rail across the transom), the
 //   stripe's band shares the cockpit floor's height, the dash stands from the floor to the deck, and the bow's deck
 //   steps up only .2 a section (so the rails' bands overlap).
-import { def } from '../../motor/index.js';
+import { def, lines } from '../../motor/index.js';
+import LINES from './bilgerat.lines.json' with { type: 'json' };
+const T = lines(LINES, 'vehicle.bilgerat');   // (its words: bilgerat.lines.json, U6)
 
 const L = 56, W = 22, H = 12;   // the collision box
 const l = L / 2, w = W / 2;
@@ -81,7 +83,7 @@ def('vehicleModels', 'bilgerat', {
 });
 
 def('vehicles', 'bilgerat', {
-  name: 'Bilge Rat', model: 'bilgerat', class: 'boat', role: 'civilian', seats: 2, radio: 'crash', health: 90, horn: 'boat',
+  name: T('bilgerat'), model: 'bilgerat', class: 'boat', role: 'civilian', seats: 2, radio: 'crash', health: 90, horn: 'boat',
   palette: ['#ecece8', '#e8c030', '#2a9a96'],
   handling: { mass: 800, top: 230, accel: 42.5, rolling: .03, brake: 170, rudder: 2.4, keel: 3.2 },
   spec: { t100: 2.6, top: 230 },

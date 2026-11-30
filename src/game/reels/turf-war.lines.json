@@ -1,0 +1,20 @@
+{
+  "lines": {
+    "reel.turf_war.caption.molotov": "A MOLOTOV",
+    "reel.turf_war.caption.shootout": "TURF WAR",
+    "reel.turf_war.obj.back": "Back",
+    "reel.turf_war.obj.burn": "Burn them out",
+    "reel.turf_war.obj.hold": "Hold the corner",
+    "reel.turf_war.shows": "Every block belongs to somebody",
+    "reel.turf_war.title": "Turf War"
+  },
+  "notes": {
+    "reel.turf_war.caption.molotov": "A caption over the demo (the game playing itself), in capitals: a Molotov cocktail, a bottle of fuel set alight and thrown.",
+    "reel.turf_war.caption.shootout": "A caption over the demo (the game playing itself), in capitals: a fight between gangs for their streets.",
+    "reel.turf_war.obj.back": "An objective on the HUD while the demo plays itself (an order to the player): move back, away from the fire.",
+    "reel.turf_war.obj.burn": "An objective on the HUD while the demo plays itself (an order to the player): set the gang members on fire with the Molotov cocktail.",
+    "reel.turf_war.obj.hold": "An objective on the HUD while the demo plays itself (an order to the player): defend the street corner against the gang.",
+    "reel.turf_war.shows": "Under the demo reel's title: what it shows. Every street is held by some gang.",
+    "reel.turf_war.title": "The title of a demo reel (the game playing itself): Gus fights a gang for its streets. Turf is the streets a gang holds."
+  }
+}

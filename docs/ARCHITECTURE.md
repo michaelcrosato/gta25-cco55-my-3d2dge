@@ -8,7 +8,8 @@ the **frozen contracts**, which are frozen in M1.
 ```
 src/game     content (maps, scenes, vehicles, missions...): data and scripts. Imports only src/motor/index.js.
 src/motor    MOTOR: generic open-city systems over my-3D2dge's public API (plus the patches in vendor/my-3d2dge/PATCHES.md).
-vendor/      my-3D2dge v0.46.1 @ cfa866a, vendored with checksums (VERSION.json); patched minimally.
+vendor/      my-3D2dge v0.108.11 @ d033d37 (from v0.46.1 @ cfa866a: U1, D54), vendored with checksums (VERSION.json);
+             patched minimally. vendor/52in1-hub: 52in1's session client, harness, checker and protocol pages (U0, D53).
 src/about.js the Source Information and the engine summary: one source for the page header and Credits & About.
 ```
 
@@ -42,6 +43,8 @@ A rebuild of an unchanged tree is byte-identical: the build checks this, and so 
 | Per-context bindings over raw devices (GTM-PATCH 4), the activity monitor, glyphs, `{action}` prompts | `src/motor/input/` | M1 |
 | The HumanController (bindings → a world-space Intent) | `src/motor/input/human.js` | M1 |
 | The DualSense by WebHID (its output report by USB and by Bluetooth: the adaptive triggers, the motors, the light bar, the player lights) and what plays on it (R2 and L2 by what the player holds, the light bar the character's colour and the stars); the rumble by it while it is open, else by the Gamepad API | `src/motor/input/dualsense-hid.js`, `haptics.js`, `rumble.js` | L7 |
+| The DualSense inside 52in1: its light bar and adaptive triggers through the hub's own channel (`AIHubSettings.dualsense`), never WebHID there; the rumble by the Gamepad API, which the hub scales | `src/motor/input/hub-dualsense.js` | U3 (D56) |
+| 52in1's sessions: `HubSession` over the hub's client (`window.AIHub`: connect, the round's seed and streams, ready, the hub's clock, progress, one result, time-up, end, leave, one fail) and the `rounds` kind; `guardStart`, from `main.js` in a session, sends that fail for an error that stops the game starting before the round says ready (SES-6); the session scene and the play scene's round in `src/game/scenes/` | `src/motor/hub/session.js` | U4 (D57) |
 | The desktop wrapper (Electron: the page unchanged, full screen, a DualSense granted with no chooser, nothing let off the machine; packed per platform) | `desktop/` | L7 |
 | Actor, Intent, the footprint rings | `src/motor/sim/actor.js`, `intent.js`, `footprint.js` | M1 |
 | The view manager (`iso`, `top`, `side7`; emits `view`) | `src/motor/render/view-manager.js` | M0, M1 |

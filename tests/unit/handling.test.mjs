@@ -13,15 +13,17 @@ for (const f of readdirSync(new URL('../../src/game/vehicles/', import.meta.url)
 const { all } = await import('../../src/motor/core/registry.js');
 const { measureHandling, handlingChecks } = await import('../../src/motor/sim/vehicle/handling.js');
 const { checkModel, modelWithKit } = await import('../../src/motor/sim/vehicle/model.js');
+const { isLine, fillEnglish } = await import('../../src/motor/text/lines.js');
+const en = x => (isLine(x) ? fillEnglish(x.line, x.vars) : String(x));   // (a vehicle's name is a Line: its English, as text, in the titles)
 const only = (process.env.GTM_VEHICLES || '').split(',').filter(Boolean);
 const defs = all('vehicles').filter(d => !only.length || only.includes(d.id));
 
 for (const d of defs) {
-  test(`${d.id} (${d.name}): handling within its spec`, () => {
+  test(`${d.id} (${en(d.name)}): handling within its spec`, () => {
     const m = measureHandling(d.id), checks = handlingChecks(d.id, m), bad = checks.filter(c => !c.ok);
     assert.equal(bad.length, 0, bad.map(c => `${c.check}: ${c.value} (want ${c.want})`).join('; '));
   });
-  test(`${d.id} (${d.name}): its model's data is sound`, () => {
+  test(`${d.id} (${en(d.name)}): its model's data is sound`, () => {
     const m = modelWithKit(d.model, d.kit), problems = checkModel(m);
     assert.deepEqual(problems, []);
     assert.ok(m.class === (d.class || m.class), 'the definition\'s class matches its model\'s');

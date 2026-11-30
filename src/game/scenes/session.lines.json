@@ -1,0 +1,14 @@
+{
+  "lines": {
+    "session.failed": "THIS ROUND COULD NOT START",
+    "session.no_mode": "THIS MODE ISN'T THE GAME'S",
+    "session.no_moment": "THIS MOMENT ISN'T THE GAME'S",
+    "session.ready": "GETTING THE ROUND READY{dots}"
+  },
+  "notes": {
+    "session.failed": "On the screen before an online round: the round failed to start.",
+    "session.no_mode": "On the screen before an online round: the hub asked for a kind of round this game does not have.",
+    "session.no_moment": "On the screen before an online round: the hub asked for a short challenge (a moment) this game does not have.",
+    "session.ready": "On the screen before an online round, while the game sets the round up. {dots} is one to three dots, animated."
+  }
+}

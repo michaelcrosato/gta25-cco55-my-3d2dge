@@ -1,0 +1,31 @@
+{
+  "lines": {
+    "event.stalled_car.brief": "A stalled car blocking the road: push it to the curb, or jack it.",
+    "event.stalled_car.fail.hurt": "its owner is hurt",
+    "event.stalled_car.fail.scrap": "it's scrap now",
+    "event.stalled_car.obj": "A stalled car: get it out of the lane, to the curb",
+    "event.stalled_car.say.ask": "Can you get it out of the lane? Push it, drive it, anything.",
+    "event.stalled_car.say.died": "Darn thing died on me!",
+    "event.stalled_car.say.jacked": "Hey! That's my car!",
+    "event.stalled_car.say.thanks": "That's the stuff! Here, for your trouble.",
+    "event.stalled_car.say.tow": "I'll call a tow.",
+    "event.stalled_car.speaker.owner": "Mr. Okonkwo",
+    "event.stalled_car.title": "Stalled Car"
+  },
+  "notes": {
+    "event.stalled_car.brief": "What the random event is about, shown when the game is paused during it. Jack it: steal it.",
+    "event.stalled_car.fail.hurt": "The reason a random event ended, written in lower case: the car's owner is hurt.",
+    "event.stalled_car.fail.scrap": "The reason a random event ended, written in lower case: the broken-down car is wrecked or burnt out.",
+    "event.stalled_car.obj": "The objective on the HUD during a random event in the city: move the broken-down car out of the lane, to the side of the road.",
+    "event.stalled_car.say.ask": "The car's owner asks the player to move his car out of the road's lane.",
+    "event.stalled_car.say.died": "The car's owner, about his car: it has broken down. Darn is a mild curse.",
+    "event.stalled_car.say.jacked": "The car's owner shouts it as the player drives off in his car.",
+    "event.stalled_car.say.thanks": "The car's owner thanks the player and gives them some money.",
+    "event.stalled_car.say.tow": "The car's owner will phone for a tow truck to take his car away.",
+    "event.stalled_car.speaker.owner": "Who speaks: the old man whose car has broken down (a name). Shown before what he says.",
+    "event.stalled_car.title": "The name of a random event in the city: a car has broken down in the road."
+  },
+  "names": [
+    "Mr. Okonkwo"
+  ]
+}

@@ -2,7 +2,8 @@
 // check): it fills defaults in place and returns the problems as strings (the registry warns once per problem and keeps
 // going, so one bad spec never stops a game). A rule is a type name ('number' 'string' 'boolean' 'function' 'object'
 // 'array' 'any') or { type, req, def, min, max, oneOf }. A def that is plain data is copied, so specs never share it.
-const is = (v, t) => t === 'any' || (t === 'array' ? Array.isArray(v) : t === 'object' ? v !== null && typeof v === 'object' && !Array.isArray(v) : typeof v === t);
+import { isLine } from '../text/lines.js';
+const is = (v, t) => t === 'any' || (t === 'array' ? Array.isArray(v) : t === 'object' ? v !== null && typeof v === 'object' && !Array.isArray(v) : t === 'string' ? typeof v === 'string' || isLine(v) : typeof v === t);   // (a 'string' is text or a Line: a name or a title a player reads, U6, D59)
 const copy = v => (v && typeof v === 'object') ? JSON.parse(JSON.stringify(v)) : v;
 
 /** a check function for declare(kind, check), built from field rules */

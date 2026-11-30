@@ -1,0 +1,41 @@
+{
+  "lines": {
+    "act.lcourier.bonus.spare": "Every parcel with 15 s to spare",
+    "act.lcourier.boss": "Overhead Express",
+    "act.lcourier.brief.1": "Overhead Express: parcels across Lowtown by the L.",
+    "act.lcourier.brief.2": "Up the stairs, aboard, off at the stop. More parcels, less time.",
+    "act.lcourier.clock": "PARCEL",
+    "act.lcourier.fail.late": "the parcel's late",
+    "act.lcourier.obj.parcel": "Parcel {k} of {n}: take the L to {station}",
+    "act.lcourier.say.done": "That's the round. Overhead Express thanks you.",
+    "act.lcourier.say.how": "Up the stairs, on the L, off at the stop.",
+    "act.lcourier.say.next.1": "Overhead Express? Ta. Here's the next one.",
+    "act.lcourier.say.next.2": "Right on time. This one's going further.",
+    "act.lcourier.say.next.3": "Signed for. Another's come in.",
+    "act.lcourier.say.round": {
+      "one": "Overhead Express. {count} parcel on the round.",
+      "other": "Overhead Express. {count} parcels on the round."
+    },
+    "act.lcourier.title": "L Courier"
+  },
+  "notes": {
+    "act.lcourier.bonus.spare": "An extra goal on the job's results: every parcel delivered with 15 seconds or more left on its clock. s is seconds.",
+    "act.lcourier.boss": "A speaker's name in the subtitles: Overhead Express, the courier company that hires the player.",
+    "act.lcourier.brief.1": "The job's card. Overhead Express is a courier company. The L is the city's elevated train.",
+    "act.lcourier.brief.2": "The job's card: up a station's stairs, onto the train, off at the right stop. More parcels, less time: each level is harder.",
+    "act.lcourier.clock": "On the HUD, beside the job's clock: the time left to deliver the parcel. A noun, short.",
+    "act.lcourier.fail.late": "Why the job failed (shown in capitals): the clock ran out before the parcel arrived.",
+    "act.lcourier.obj.parcel": "An objective: take the L (the elevated train) to the station {station}, the parcel's stop. {station} is a station's name (Palm, Neon Mile, Brickyard, Harbor); this is parcel {k} of {n}.",
+    "act.lcourier.say.done": "Overhead Express's runner at the last stop: the job is done.",
+    "act.lcourier.say.how": "Overhead Express to the player: how the job is done (the station's stairs, the train, the stop).",
+    "act.lcourier.say.next.1": "Overhead Express's runner at the stop, taking a parcel. Ta is British slang for thank you.",
+    "act.lcourier.say.next.2": "Overhead Express's runner at the stop, taking a parcel and handing over the next.",
+    "act.lcourier.say.next.3": "Overhead Express's runner at the stop, taking a parcel and handing over the next.",
+    "act.lcourier.say.round": "Overhead Express to the player, as the job starts. {count} is how many parcels to deliver.",
+    "act.lcourier.title": "The name of a job: carrying parcels between stations on the L, the city's elevated train."
+  },
+  "names": [
+    "Lowtown",
+    "Overhead Express"
+  ]
+}

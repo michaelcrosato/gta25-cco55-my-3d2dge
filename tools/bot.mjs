@@ -18,7 +18,7 @@ export async function botRun({ id, seed = 1, pad = false, stage = null, level = 
   if (C.saves) C.saves.backend = M.memoryBackend();   // (no localStorage headless: a save in memory, written as a player's is)
   const pilot = P ? new M.PadPilot(P, gtm.bindings, gtm.views, game.input) : null, idle = M.makeIntent();
   const fails = []; let t = 0, last = '', lastStage = R.stage ? R.stage.id : null;
-  const un = gtm.BUS.on('stageFail', e => fails.push(`${e.stage}: ${e.reason}`), 'global');
+  const un = gtm.BUS.on('stageFail', e => fails.push(`${e.stage}: ${M.str(e.reason)}`), 'global');   // (a reason may be a Line: MOTOR's own)
   const step = pilot ? 1 / 120 : .25;
   while (t < secs) {
     game.advance(step); t += step;

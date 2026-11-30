@@ -1,0 +1,16 @@
+{
+  "lines": {
+    "cabinet.again": "✕: AGAIN",
+    "cabinet.game_over": "GAME OVER",
+    "cabinet.hi": "HI {score}",
+    "cabinet.insert_coin": "INSERT COIN: ✕",
+    "cabinet.score": "SCORE {score}"
+  },
+  "notes": {
+    "cabinet.again": "On an arcade cabinet's GAME OVER screen: press the ✕ button to play again. Keep the ✕ symbol.",
+    "cabinet.game_over": "An arcade cabinet's screen after a play ends.",
+    "cabinet.hi": "On an arcade cabinet's screen: the best score so far (HI: the high score). {score} is seven digits.",
+    "cabinet.insert_coin": "An arcade cabinet's title screen, blinking: press the ✕ button to start a play. Keep the ✕ symbol.",
+    "cabinet.score": "On an arcade cabinet's GAME OVER screen: the score of the play that just ended. {score} is seven digits."
+  }
+}

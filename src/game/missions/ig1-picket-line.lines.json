@@ -1,0 +1,41 @@
+{
+  "lines": {
+    "mission.ig1.bonus.clean": "The van above 80%",
+    "mission.ig1.bonus.time": "Under 4:00",
+    "mission.ig1.brief1": "The Gnomes' strikers at the rail yard haven't eaten since Tuesday.",
+    "mission.ig1.brief2": "Drive the soup van through the Monks' blockade on Union Street. Whole.",
+    "mission.ig1.fail.gone": "the van's gone",
+    "mission.ig1.fail.spilt": "the soup's all over Union Street",
+    "mission.ig1.obj1": "Take the soup van outside the Union Hall",
+    "mission.ig1.obj2": "Drive the soup through the blockade to the picket at the rail yard gates (above 50%)",
+    "mission.ig1.say1": "Bramble here, shop steward. The strike's on at the rail yard gates.",
+    "mission.ig1.say2": "Our lot haven't eaten since Tuesday, and the Monks have Union Street blocked.",
+    "mission.ig1.say3": "The soup van's outside the hall. Get it through. Don't spill it.",
+    "mission.ig1.say4": "The Monks are on Union Street, a block short of the gates.",
+    "mission.ig1.say5": "Keep your foot down and your head lower.",
+    "mission.ig1.say6": "Soup! Real soup! Solidarity, comrade.",
+    "mission.ig1.say7": "That's the picket fed. The Monks will remember that.",
+    "mission.ig1.say8": "So will we.",
+    "mission.ig1.title": "Picket Line",
+    "mission.ig1.who.bramble": "Shop Steward Bramble",
+    "mission.ig1.who.picket": "Picket captain"
+  },
+  "notes": {
+    "mission.ig1.bonus.clean": "A bonus objective on the job's card and its results: deliver the soup van with more than 80% of its health left.",
+    "mission.ig1.bonus.time": "A bonus objective on the job's card and its results: finish the job in under 4 minutes (4:00 is minutes and seconds).",
+    "mission.ig1.fail.gone": "Why the job failed (JOB BLOWN shows it in capitals): the soup van was destroyed or lost.",
+    "mission.ig1.fail.spilt": "Why the job failed (JOB BLOWN shows it in capitals): the soup van took too much damage, and the soup in it spilled out onto the street (Union Street).",
+    "mission.ig1.obj2": "The job's objective. (above 50%): the van must keep more than half of its health.",
+    "mission.ig1.say1": "Bramble on the phone to the player, giving the job. The strikers stand at the rail yard's gates.",
+    "mission.ig1.say6": "The picket captain to the player, who has brought the soup. Comrade: what union members call each other.",
+    "mission.ig1.say8": "Bramble, after the picket is fed: the Monks will remember it, and so will the Gnomes (we). A threat to the Monks, a thank-you to the player.",
+    "mission.ig1.title": "The job's title, on its card, the phone and the map (the Lawn Gnomes' first job in Ironside): a picket line is the line of strikers at a workplace's gates.",
+    "mission.ig1.who.bramble": "A speaker's name over the subtitles: Bramble, the Lawn Gnomes' shop steward (the strikers' union officer). Shop Steward is the job; Bramble is the name.",
+    "mission.ig1.who.picket": "A speaker's name over the subtitles: the captain of the strikers' picket line at the rail yard (not named)."
+  },
+  "names": [
+    "Bramble",
+    "Union Hall",
+    "Union Street"
+  ]
+}

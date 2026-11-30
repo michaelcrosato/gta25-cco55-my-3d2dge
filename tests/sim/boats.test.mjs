@@ -44,3 +44,42 @@ test('the Heights Regatta clears its course of what was left standing on it, and
   const b = gtm.crew.ped.seat && gtm.crew.ped.seat.vehicle;
   assert.ok(b && b.cls === 'boat' && Math.abs(Math.atan2(Math.sin(b.heading - Math.PI / 2), Math.cos(b.heading - Math.PI / 2))) < .1, 'at the helm on the line, bow south');
 });
+
+// a boat at its moorings is boarded from the pier beside it, as a player boards it (walked up to the edge by a door, △)
+// and as the bots do (the AutoPlayer from the walk nearest it): the boarding's walk to the door goes no further than the
+// ground does, so a door more than a stride off the edge is out of everyone's reach. The marina's two Splashes, moored
+// mid-gap between their piers with both doors 12 u out over the water, had been boarded by nobody but a bot that hopped
+// (airborne past the edge, within reach): the campaign's Heights Regatta found no boat it could get into, three tries.
+test('Glass Heights\' boats and its seaplane at their moorings are boarded from the pier beside them: a player\'s △ at the edge, and the AutoPlayer', async () => {
+  const g = await loadGame({ hash: '#play', query: Q }); g.game.advance(.5);
+  const { game, gtm } = g, M = gtm.motor, F = gtm.fleet, C = gtm.city, p = gtm.crew.ped, idle = M.makeIntent(), roads = M.roadsOf(C);
+  const boats = F.vehicles.filter(v => v.cls === 'boat' || !!(v.def.handling && v.def.handling.water));   // (the boats, and the Gull: a seaplane moored at the Club's pier)
+  assert.deepEqual(Array.from(boats, v => v.def.id).sort(), ['gull', 'regatta', 'splash', 'splash']);
+  const doorAt = (v, d) => { const c = Math.cos(v.heading), s = Math.sin(v.heading); return [v.x + d.x * c - d.y * s, v.y + d.x * s + d.y * c]; };
+  const ground = (x, y) => { let best = null, bd = 1e9; const cx = Math.floor(x / T), cy = Math.floor(y / T);   // (the walkable cell's middle nearest a point)
+    for (let j = cy - 4; j <= cy + 4; j++) for (let i = cx - 4; i <= cx + 4; i++) { if (!C.walkable(i, j)) continue; const q = [(i + .5) * T, (j + .5) * T], d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = q; } }
+    return best; };
+  const off = () => { if (p.seat) p.seat.vehicle.unseat(p); p.boarding = null; if (gtm.career.card) gtm.career.close(); };   // (and a card a △ opened shut: the Marina berth's BUY, on the walk above the gap)
+  const aboard = (v, secs) => { for (let t = 0; t < secs; t += 1 / 30) { game.advance(1 / 30); if (p.seat && p.seat.vehicle === v) return true; } return false; };
+  const missed = [];
+  for (const v of boats) {
+    // a player: on the pier by each door in turn, walked at it till the edge stops them (2 s), then △
+    let ok = false;
+    for (const d of v.model.doors) {
+      if (ok) break; off();
+      const door = doorAt(v, d), at = ground(...door); gtm.teleport(at[0], at[1]); game.advance(.3); p.place(at[0], at[1], 0);
+      let s = 0, pressed = false; gtm.pilot(dt => { const I = M.clearIntent(idle), dx = door[0] - p.x, dy = door[1] - p.y, l = Math.hypot(dx, dy) || 1; s += dt;
+        if (pressed) return I; if (s < 2 && l > 3) { I.move[0] = dx / l; I.move[1] = dy / l; } else { pressed = true; I.tap.interact = true; I.down.interact = true; } return I; });
+      ok = aboard(v, 7); gtm.pilot(null);
+    }
+    if (!ok) missed.push(`${v.def.id}#${v.id} at ${Math.round(v.x)},${Math.round(v.y)}: no door a player at the edge gets in by`);
+    // the AutoPlayer, from the walk nearest it (the campaign's and the mission bot's way aboard)
+    off(); const node = roads.walks.nearestNode(v.x, v.y, 400); gtm.teleport(node.x, node.y); game.advance(.3);
+    const A = new M.AutoPlayer({ city: C, roads, fleet: F, junctions: gtm.life.junctions }); A.board(v); gtm.pilot((dt, q) => A.update(dt, q, {}));
+    if (!aboard(v, 30)) missed.push(`${v.def.id}#${v.id}: the AutoPlayer not aboard in 30 s (at ${Math.round(p.x)},${Math.round(p.y)})`);
+    gtm.pilot(null);
+  }
+  off();
+  assert.deepEqual(missed, []);
+  assert.equal((game.errors || []).length, 0, JSON.stringify(game.errors));
+});

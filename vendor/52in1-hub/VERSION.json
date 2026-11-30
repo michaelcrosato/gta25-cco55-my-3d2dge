@@ -1,0 +1,51 @@
+{
+  "upstream": "https://github.com/michaelcrosato/52in1 (lib/hub/; published at https://52in1.com/lib/hub/)",
+  "commit": "40dc02bf48f89004b900b96532e83e0b37d87521",
+  "date": "2026-11-29T15:34:38+00:00",
+  "protocols": {
+    "session": "AI Hub Session Protocol v1",
+    "client": "1.4.0",
+    "catalogue": "AI Hub Catalogue v1",
+    "languages": "AI Hub Languages v1"
+  },
+  "license": "MIT (lib/hub/LICENSE)",
+  "note": "Never patched: tools/vendor-check.mjs holds each file to its hash. The build pastes session.js into the page unmodified.",
+  "files": {
+    "session.js": {
+      "from": "lib/hub/session.js",
+      "sha256": "6ab6be43898e2db069bc21a94757d77d9c3f2a0cb76f01186490d3bd88d8717a"
+    },
+    "harness.html": {
+      "from": "lib/hub/harness.html",
+      "sha256": "ed5a9f2a8fdd216fc041fa2ca4316c76a34a75bfcdfe3d84e1f9a816bb4d66f4"
+    },
+    "bridge.js": {
+      "from": "lib/hub/bridge.js",
+      "sha256": "1b2c0e237bc19d9d2e14a8ff1176aebf9cc4ab066fb6ef9461b43254f362aca3"
+    },
+    "round.js": {
+      "from": "lib/hub/round.js",
+      "sha256": "c94ec4c58b70584a634b90b8d2b8cb7afe71b5022dfda2a0ef331189ab92d39d"
+    },
+    "catalogue-check.mjs": {
+      "from": "lib/hub/catalogue-check.mjs",
+      "sha256": "1f4e9fab3dbe2fa4ba3a42deacb551cb43bfd7e22ad68a80d01873586b9364ad"
+    },
+    "README.md": {
+      "from": "lib/hub/README.md",
+      "sha256": "c5c412503b510abfbbaedd3b36da1f279e8643290da5796d520727de27cedbe4"
+    },
+    "catalogue.md": {
+      "from": "lib/hub/catalogue.md",
+      "sha256": "4bbadd05f679328f9166fd432145b8755e9632570897f25cb694fa0b327f95c0"
+    },
+    "languages.md": {
+      "from": "lib/hub/languages.md",
+      "sha256": "5a1cab0a4489798448a618a2201b11b495b8fe403533b2e3a3184aeac69a563d"
+    },
+    "LICENSE": {
+      "from": "lib/hub/LICENSE",
+      "sha256": "8cef5e5cd1e7e5310ae7ed27b245d5abc3f8e8e4bc05e1731dcfa710d58d2d53"
+    }
+  }
+}

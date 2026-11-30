@@ -11,9 +11,11 @@
 // m.data, so every stage and retry uses the same; whatever Dex leaves is parked there by hand (m.place) as he steps off
 // onto the sidewalk, so nothing is left standing in a lane. The bouncers who chase him off the lot give up once he has
 // shaken the alarm's star.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './h1-getaway.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.h1');   // (its words: h1-getaway.lines.json, U6)
 
-const VIV = { name: 'Viv', color: '#3ad0c8' }, LEFTY = { name: 'Lefty', color: '#ff5a3a' };
+const VIV = { name: T('name1'), color: '#3ad0c8' }, LEFTY = { name: T('name2'), color: '#ff5a3a' };
 // the gang chains whose third job unlocks the heist (PLAN.md 9.4)
 const CHAINS = [['saints_holy_rollers', 'saints_confession_booth', 'saints_drag_mass'], ['rats_rat_run', 'rats_below_deck', 'rats_crane_game'],
   ['gnomes_lawn_order', 'gnomes_bingo_night', 'gnomes_gutter_ball']];
@@ -45,15 +47,15 @@ function keepGetaway(m) {
 }
 
 defMission('heist_getaway', {
-  title: 'Setup: Getaway', giver: { at: 'greasy-spoke' }, tier: 1, requires: ['prologue'], plays: 'dex',
+  title: T('title'), giver: { at: 'greasy-spoke' }, tier: 1, requires: ['prologue'], plays: 'dex',
   unlock: save => CHAINS.some(chain => chain.every(id => save.missions.done.includes(id))),
-  brief: ['Viv needs wheels nobody in Lowtown can catch.', 'The Saints keep a Zephyr GT in the window at Club Chrome.'],
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 2000 },
-  bonus: [{ id: 'time', text: 'Under 7:00', check: m => m.elapsed < 420 }, { id: 'clean', text: 'The Zephyr in the garage above 80%', check: m => (m.data.zephyr ?? 0) > .8 }],
+  bonus: [{ id: 'time', text: T('text1'), check: m => m.elapsed < 420 }, { id: 'clean', text: T('text2'), check: m => (m.data.zephyr ?? 0) > .8 }],
   stages: [
     { id: 'call', setup(m) { m.as('dex'); },
       *run(m) {
-        yield m.say(['Dex. The bank job needs wheels nobody can catch.', 'The Saints keep a Zephyr GT in the window at Club Chrome.', 'Bring it to Lefty at the Boom Box. Then a bike by the Loop, in case.'], VIV);
+        yield m.say([T('say1'), T('brief2'), T('say2')], VIV);
       } },
     { id: 'showroom',
       setup(m) {
@@ -65,9 +67,9 @@ defMission('heist_getaway', {
         if (m.data.tries > 1 && m.dist(SHOWROOM) > 900) m.place('player', ACROSS);   // (a retry: back across the street from the club)
       },
       *run(m) {
-        yield m.enter('zephyr', { text: 'Steal the Zephyr GT from the Club Chrome showroom', lost: 'the Zephyr\'s gone' });
+        yield m.enter('zephyr', { text: T('text3'), lost: T('lost1') });
         m.wanted.set(1);   // (the showroom's alarm)
-        yield m.evade({ text: 'The showroom\'s alarm: lose the cops before you go near the garage' });
+        yield m.evade({ text: T('text4') });
         for (const b of m.tagged('bouncer')) m.remove(b);   // (the bouncers give up the chase)
       } },
     { id: 'garage',
@@ -81,14 +83,14 @@ defMission('heist_getaway', {
       *run(m) {
         const q = spot(m, 'curb', GARAGE);
         if (!m.garaged('getaway')) {
-          yield m.deliver({ what: 'zephyr', to: [q.x, q.y], radius: 48, stopped: true, lost: 'the getaway car is gone', text: 'Take the Zephyr to Lefty, at the curb by the Boom Box Garage' });
+          yield m.deliver({ what: 'zephyr', to: [q.x, q.y], radius: 48, stopped: true, lost: T('lost2'), text: T('text5') });
           const v = m.one('zephyr');
           m.data.zephyr = v.damage.share;
           v.showLights = false;
           park(m, v, q, 'getaway');
         }
-        yield m.reach(m.one('lefty') || by(q, 30, 30), { foot: true, radius: 26, text: 'Leave the keys with Lefty' });
-        yield m.say(['Nice paint. Nobody sees it till the day.', 'Your Vandal\'s right here. Don\'t drop her.'], LEFTY);
+        yield m.reach(m.one('lefty') || by(q, 30, 30), { foot: true, radius: 26, text: T('text6') });
+        yield m.say([T('say3'), T('say4')], LEFTY);
       } },
     { id: 'bike',
       setup(m) {
@@ -100,11 +102,11 @@ defMission('heist_getaway', {
         if (m.dist(m.one('lefty')) > 300) m.place('player', by(q, 10, 40));   // (a deep link: with Lefty)
       },
       *run(m) {
-        yield m.enter('vandal', { text: 'Take Lefty\'s Vandal 600', lost: 'the Vandal is gone' });
+        yield m.enter('vandal', { text: T('text7'), lost: T('lost3') });
         const q = spot(m, 'rampCurb', RAMP);
-        yield m.deliver({ what: 'vandal', to: [q.x, q.y], radius: 40, stopped: true, lost: 'the Vandal is gone', text: 'Leave it at the curb by the foot of the Loop\'s east ramp' });
+        yield m.deliver({ what: 'vandal', to: [q.x, q.y], radius: 40, stopped: true, lost: T('lost3'), text: T('text8') });
         park(m, m.one('vandal'), q, 'vandal');
-        yield m.say(['Wheels with Lefty, a bike by the Loop.', 'Next: the plans. Mine.'], VIV);
+        yield m.say([T('say5'), T('say6')], VIV);
       } },
   ],
 });

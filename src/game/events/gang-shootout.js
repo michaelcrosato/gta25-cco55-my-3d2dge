@@ -9,7 +9,9 @@
 // Street and Lantern Lane, the player at the safehouse. The tip is for a hand in it: the crew winning on its own (the
 // player looking on, or nowhere near) ends it quietly, as the crew wiped out does (test:full's gang sim had found an
 // idle player's respect moved by one).
-import { defActivity, get } from '../../motor/index.js';
+import { defActivity, get, lines } from '../../motor/index.js';
+import LINES from './gang-shootout.lines.json' with { type: 'json' };
+const T = lines(LINES, 'event.gang_shootout');   // (its words: gang-shootout.lines.json, U6)
 
 const HOME = [520, 872];   // (a deep link's spot: Chapel Street and Lantern Lane, the safehouse a block off)
 const GANGS = ['saints', 'rats', 'gnomes'];
@@ -62,8 +64,8 @@ const quiet = m => Object.assign(m.waitUntil(() => false), {
 });
 
 defActivity('event_gang_shootout', {
-  title: 'Gang Shoot-out', kind: 'event', levels: 1, start: {},
-  brief: ['A gang shoot-out in progress: help the crew drive its rivals off.'],
+  title: T('title'), kind: 'event', levels: 1, start: {},
+  brief: [T('brief')],
   rewardsFor: (level, m) => ({ cash: 200, respect: m && m.data.side ? { [m.data.side]: 3, [m.data.foe]: -2 } : {} }),
   where,
   stages: [
@@ -77,20 +79,20 @@ defActivity('event_gang_shootout', {
         m.data.coverAt.forEach(q => m.spawn.prop('crate', q, { tag: 'cover', heading: toward(q, mid) }));
         at.forEach((q, i) => m.spawn.ped(i ? S.peds.grunt : S.peds.enforcer, q, { tag: 'crew', role: 'ally', follow: 'cover', health: 220, armor: 60, weapons: ['fists', 'snub38'], facing: toward(q, mid) }));
         rv.forEach((q, i) => m.spawn.ped(i === 1 ? F.peds.enforcer : F.peds.grunt, q, { tag: 'rivals', role: 'enemy', attack: true, profile: AIM, health: i === 1 ? 110 : 75, weapons: ['fists', 'snub38'], facing: toward(q, at[0]) }));
-        m.failIf(mm => !mm.one('crew'), 'the crew\'s all down');
+        m.failIf(mm => !mm.one('crew'), T('fail.crew_down'));
         // (the player's hand in it: a rival hit by them, a gun's, a fist's or their car's)
         m.data.won = false; m.data.helped = false;
         m.on('hit', e => { if (e.by === m.player.id && e.damage > 0 && m.tagged('rivals').some(a => a.id === e.target)) m.data.helped = true; });
-        m.failIf(mm => mm.data.won && !mm.data.helped, 'the crew won it on its own');
+        m.failIf(mm => mm.data.won && !mm.data.helped, T('fail.alone'));
       },
       *run(m) {
         const S = get('gangs', m.data.side), F = get('gangs', m.data.foe), BOSS = { name: S.name, color: S.colors[0] };
         yield m.first([quiet(m), m.parallel([
-          m.say([`The ${F.name} jumped us! Give us a hand here!`], BOSS),
-          m.kill('rivals', { text: `A gang shoot-out: help the ${S.name} drive off the ${F.name}` }),
+          m.say([T('say.jumped', { rivals: F.name })], BOSS),
+          m.kill('rivals', { text: T('obj', { crew: S.name, rivals: F.name }) }),
         ])]);
         m.data.won = true; yield m.wait(.1);   // (won with no hand of the player's: it ends there, quietly)
-        yield m.say(['Ha! That\'ll teach them.', `The ${S.name} don't forget a friend. Here.`], BOSS);
+        yield m.say([T('say.teach'), T('say.friend', { crew: S.name })], BOSS);
       },
     },
   ],

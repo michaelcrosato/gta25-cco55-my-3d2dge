@@ -12,6 +12,10 @@ import { BUS } from '../core/bus.js';
 import { TUNE, knob } from '../core/tune.js';
 import { flashScale } from '../ui/settings.js';
 import { E } from '../engine.js';
+import { lines } from '../text/lines.js';
+import { lineMore } from '../text/measure.js';
+import LINES from './photo.lines.json' with { type: 'json' };
+const T = lines(LINES, 'photo');   // (its words: photo.lines.json, U6)
 
 const mkCanvas = (w, h) => E.mkCanvas(w, h);
 
@@ -20,14 +24,15 @@ knob('Photo', 'photoReach', 'Photo camera reach', 320, 80, 1200, 20, 'How far fr
 knob('Photo', 'photoFrame', 'Photo frame', 140, 40, 400, 10, 'How near the middle of the picture (u, at zoom 1) a subject must be to be in the photo');
 const ZOOM = [.5, 2.5];
 /** the looks a photo can take (R1 / F cycles them): a CSS filter over the frame, then an overlay of its own (a vignette,
- *  scanlines, a wash of colour). Presentation only: drawn over the frame, in the picture and its PNG */
+ *  scanlines, a wash of colour). Presentation only: drawn over the frame, in the picture and its PNG. A look's label is
+ *  its line (photo.look.<id>), shown where the legend draws it */
 export const LOOKS = [
-  { id: 'none', label: 'AS IT IS' },
-  { id: 'noir', label: 'NOIR', filter: 'grayscale(1) contrast(1.3) brightness(.95)', vignette: .55 },
-  { id: 'sepia', label: 'SEPIA', filter: 'sepia(.9) contrast(1.05) brightness(1.02)', vignette: .4 },
-  { id: 'vapor', label: 'VAPOR', filter: 'saturate(1.5) hue-rotate(-18deg)', wash: ['rgba(255,80,200,.18)', 'rgba(40,220,255,.16)'] },
-  { id: 'crt', label: 'ARCADE', filter: 'saturate(1.25) contrast(1.1)', scan: .28, vignette: .35 },
-  { id: 'postcard', label: 'POSTCARD', filter: 'saturate(1.35) sepia(.22) brightness(1.06)', vignette: .3, wash: ['rgba(255,190,90,.12)', 'rgba(255,120,60,.06)'] },
+  { id: 'none', label: T('look.none') },
+  { id: 'noir', label: T('look.noir'), filter: 'grayscale(1) contrast(1.3) brightness(.95)', vignette: .55 },
+  { id: 'sepia', label: T('look.sepia'), filter: 'sepia(.9) contrast(1.05) brightness(1.02)', vignette: .4 },
+  { id: 'vapor', label: T('look.vapor'), filter: 'saturate(1.5) hue-rotate(-18deg)', wash: ['rgba(255,80,200,.18)', 'rgba(40,220,255,.16)'] },
+  { id: 'crt', label: T('look.crt'), filter: 'saturate(1.25) contrast(1.1)', scan: .28, vignette: .35 },
+  { id: 'postcard', label: T('look.postcard'), filter: 'saturate(1.35) sepia(.22) brightness(1.06)', vignette: .3, wash: ['rgba(255,190,90,.12)', 'rgba(255,120,60,.06)'] },
 ];
 
 export class PhotoMode {
@@ -114,9 +119,10 @@ export class PhotoMode {
   legend(P) {
     if (!this.active) return;
     const k = flashScale(this.game); if (this.flash > 0 && k > 0) P.fill(0, 0, P.W, P.H, '#ffffff', Math.min(.8, this.flash * 3) * k);   // (Settings: SCREEN FLASHES, REDUCE MOTION)
-    const y = P.safe[3] - 12;
-    P.fill(P.W / 2 - 160, y - 4, 320, 15, '#05030c', .6);
-    P.prompt('{photo:snap} SNAP   {photo:zoomOut}{photo:zoomIn} ZOOM   {photo:view} VIEW   {photo:look} LOOK   {photo:back} BACK', P.W / 2, y, { align: 'center', color: '#f0ecff' });
-    P.text('PHOTO MODE  •  ' + this.lookNow.label + (this.shots ? `  •  ${this.shots} TAKEN` : ''), P.W / 2, P.safe[1], '#ffe066', { align: 'center' });
+    const m = lineMore(1), y = P.safe[3] - 12 - m;   // (its band as tall as its words: U6 P7)
+    P.fill(P.W / 2 - 160, y - 4, 320, 15 + m, '#05030c', .6);
+    P.prompt(T('legend'), P.W / 2, y, { align: 'center', color: '#f0ecff' });
+    const look = this.lookNow.label;
+    P.text(this.shots ? T('title_taken', { look, count: this.shots }) : T('title', { look }), P.W / 2, P.safe[1], '#ffe066', { align: 'center' });
   }
 }

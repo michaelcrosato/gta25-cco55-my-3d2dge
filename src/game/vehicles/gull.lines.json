@@ -1,0 +1,11 @@
+{
+  "lines": {
+    "vehicle.gull.gull": "Gull"
+  },
+  "notes": {
+    "vehicle.gull.gull": "A vehicle's name (on the HUD and in prompts). The Yacht Club's seaplane: off and onto the water only."
+  },
+  "names": [
+    "Gull"
+  ]
+}

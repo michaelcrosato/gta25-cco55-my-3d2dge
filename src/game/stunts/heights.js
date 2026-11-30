@@ -9,7 +9,12 @@
 //     the hotel's newsstand, down on the forecourt's west end.
 // The kickers and the landing are this file's landmark's decks, of kind 'ramp' (terrain: no lanes, nothing piled on or
 // against them).
-import { def } from '../../motor/index.js';
+import { def, lines, english } from '../../motor/index.js';
+import LINES from './heights.lines.json' with { type: 'json' };
+const T = lines(LINES, 'stunt.heights');   // (its words: heights.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 def('landmarks', 'stunt-ramps-heights', {
   district: 'glass-heights', name: 'Stunt ramps',
@@ -25,6 +30,6 @@ def('landmarks', 'stunt-ramps-heights', {
   ],
 });
 
-def('stunts', 'villa-pool', { name: 'The Villa Pool', district: 'glass-heights', takeoff: [1240, 1464], r: 40, minDist: 45, minAir: .3, reward: 750, approach: [1032, 1464] });
-def('stunts', 'velvet-fountain', { name: 'The Velvet Fountain', district: 'glass-heights', takeoff: [856, 1032], r: 40, minDist: 50, minAir: .3, reward: 500, approach: [952, 1032] });   // (the run-up from the avenue's west walk, the kicker's own climb the rest: across the Strip's lanes, its traffic had stopped the car short each try)
-def('stunts', 'palms-newsstand', { name: 'The Palms Newsstand', district: 'glass-heights', takeoff: [1736, 1192], r: 40, minDist: 40, minAir: .3, reward: 500, approach: [1880, 1192] });
+defNamed('stunts', 'villa-pool', { name: T('villa_pool'), district: 'glass-heights', takeoff: [1240, 1464], r: 40, minDist: 45, minAir: .3, reward: 750, approach: [1032, 1464] });
+defNamed('stunts', 'velvet-fountain', { name: T('velvet_fountain'), district: 'glass-heights', takeoff: [856, 1032], r: 40, minDist: 50, minAir: .3, reward: 500, approach: [952, 1032] });   // (the run-up from the avenue's west walk, the kicker's own climb the rest: across the Strip's lanes, its traffic had stopped the car short each try)
+defNamed('stunts', 'palms-newsstand', { name: T('palms_newsstand'), district: 'glass-heights', takeoff: [1736, 1192], r: 40, minDist: 40, minAir: .3, reward: 500, approach: [1880, 1192] });

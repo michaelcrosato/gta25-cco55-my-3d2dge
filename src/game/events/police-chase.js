@@ -7,9 +7,11 @@
 // runtime ends an event the player leaves 900 u behind). The ambient runtime (mission/ambient.js) starts it in free roam
 // with its spot in m.data.at; a deep link without one (the bot's test) parks a Brute at the curb by the safehouse for
 // the player, and the chase sets off 150 u up the street ahead of it once they're at its wheel.
-import { defActivity, laneNear, op } from '../../motor/index.js';
+import { defActivity, laneNear, op, lines } from '../../motor/index.js';
+import LINES from './police-chase.lines.json' with { type: 'json' };
+const T = lines(LINES, 'event.police_chase');   // (its words: police-chase.lines.json, U6)
 
-const DISPATCH = { name: 'MPD dispatch', color: '#7ab0ff' }, CROOK = { name: 'Getaway driver', color: '#c8c8d0' };
+const DISPATCH = { name: T('speaker.dispatch'), color: '#7ab0ff' }, CROOK = { name: T('speaker.crook'), color: '#c8c8d0' };
 const ESCAPE = 900, REACH = 72, NEAR = 200, BEHIND = 56, AHEAD = 150;
 
 // is a world point on the map and on land? (a lane's point at its very end can lie on the cell past it: the sea's, at
@@ -62,7 +64,7 @@ function caught(m) {
 const stopIt = m => op(mm => (caught(mm) ? { value: true } : undefined), {
   nav: mm => mm.one('getaway'),
   start: mm => {
-    mm.objective('A police chase! Stop the getaway car: ram it, box it in', { hint: { kind: 'kill', targets: 'getaway', vehicle: mm.data.deep ? 'ride' : null } });
+    mm.objective(T('obj'), { hint: { kind: 'kill', targets: 'getaway', vehicle: mm.data.deep ? 'ride' : null } });
     const g = mm.one('getaway'); if (g) mm.marker(g, { color: '#ff5a4a' });
   },
 });
@@ -76,8 +78,8 @@ const quiet = m => Object.assign(m.waitUntil(mm => { const g = mm.one('getaway')
 });
 
 defActivity('event_police_chase', {
-  title: 'Police Chase', kind: 'event', levels: 1, start: {},
-  brief: ['A police chase passing: stop the getaway car, or help it get away.'],
+  title: T('title'), kind: 'event', levels: 1, start: {},
+  brief: [T('brief')],
   rewardsFor: (level, m) => ({ cash: m && m.data.helped ? 150 : 250 }),
   where,
   stages: [
@@ -88,21 +90,21 @@ defActivity('event_police_chase', {
         spot(m);
         m.data.helped = false;
         if (m.data.deep && !m.vehicle) { const P = m.player, c = m.curb([P.x, P.y]); m.ensure.vehicle('ride', 'brute', [c.x, c.y], { heading: c.heading, color: '#c84a2a' }); }
-        m.failIf(mm => { const g = mm.one('getaway'); return !!g && mm.dist(g) > ESCAPE; }, 'they got away');
+        m.failIf(mm => { const g = mm.one('getaway'); return !!g && mm.dist(g) > ESCAPE; }, T('fail.away'));
       },
       *run(m) {
-        if (m.data.deep && m.one('ride') && m.vehicle !== m.one('ride')) yield m.enter('ride', { text: 'Get in the Brute at the curb', lost: 'the Brute\'s gone' });
+        if (m.data.deep && m.one('ride') && m.vehicle !== m.one('ride')) yield m.enter('ride', { text: T('obj.brute'), lost: T('fail.brute') });
         yield launch(m);
         const r = yield m.first([quiet(m), m.parallel([
-          m.say(['All units: a dark Cortez, two suspects, heading away from the scene. Unit 12 in pursuit.'], DISPATCH),
+          m.say([T('say.dispatch')], DISPATCH),
           stopIt(m),
         ]), m.waitUntil(copsDown)]);
         if (r.index === 2) {
           m.data.helped = true; m.wanted.set(Math.max(2, m.data.stars0 || 0));
-          yield m.say(['Ha! Owe you one, pal. Here, your cut.'], CROOK);
+          yield m.say([T('say.crook')], CROOK);
           return;
         }
-        yield m.say(['Suspects stopped. Much obliged, citizen: the MPD\'s reward is on its way.'], DISPATCH);
+        yield m.say([T('say.thanks')], DISPATCH);
       },
     },
   ],

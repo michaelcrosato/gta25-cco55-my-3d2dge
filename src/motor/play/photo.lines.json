@@ -1,0 +1,27 @@
+{
+  "lines": {
+    "photo.legend": "{photo:snap} SNAP   {photo:zoomOut}{photo:zoomIn} ZOOM   {photo:view} VIEW   {photo:look} LOOK   {photo:back} BACK",
+    "photo.look.crt": "ARCADE",
+    "photo.look.noir": "NOIR",
+    "photo.look.none": "AS IT IS",
+    "photo.look.postcard": "POSTCARD",
+    "photo.look.sepia": "SEPIA",
+    "photo.look.vapor": "VAPOR",
+    "photo.title": "PHOTO MODE  •  {look}",
+    "photo.title_taken": {
+      "one": "PHOTO MODE  •  {look}  •  {count} TAKEN",
+      "other": "PHOTO MODE  •  {look}  •  {count} TAKEN"
+    }
+  },
+  "notes": {
+    "photo.legend": "Photo mode's button legend at the foot of the screen: SNAP takes the photo, ZOOM zooms the camera in and out, VIEW changes the camera's view, LOOK changes the photo's filter, BACK leaves photo mode. Each {tag} is a button.",
+    "photo.look.crt": "A photo filter's name: the look of an old arcade screen, with scanlines.",
+    "photo.look.noir": "A photo filter's name: black and white, as in an old crime film.",
+    "photo.look.none": "A photo filter's name: no filter, the picture as it is.",
+    "photo.look.postcard": "A photo filter's name: warm colours, as on a holiday postcard.",
+    "photo.look.sepia": "A photo filter's name: brown tones, as in an old photograph.",
+    "photo.look.vapor": "A photo filter's name: pink and blue neon colours.",
+    "photo.title": "Photo mode's title at the top of the screen. {look} is the filter's name.",
+    "photo.title_taken": "Photo mode's title at the top of the screen. {look} is the filter's name; {count} is how many photos the player has taken."
+  }
+}

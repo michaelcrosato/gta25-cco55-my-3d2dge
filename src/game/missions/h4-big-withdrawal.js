@@ -14,13 +14,15 @@
 // Every stage's setup puts the world as it needs it (the crew where they are, the cars, the roadblock), so a retry and
 // #mission/heist_big_withdrawal/<stage> start it; a branch's stage started directly takes its plan (m.data.plan), and a
 // stage of the other branch is passed over. The bot plays LOUD (the choice's bot); each QUIET stage has its link.
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './h4-big-withdrawal.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.h4');   // (its words: h4-big-withdrawal.lines.json, U6)
 
 const ID = 'heist_big_withdrawal';
 const DECK = 64;   // (the Loop's deck: its lanes, its cars, its points)
-const VIV = { name: 'Viv', color: '#3ad0c8' }, DEX = { name: 'Dex', color: '#ff5a4a' }, GUS = { name: 'Gus', color: '#ff9a2a' };
-const RADIO = { name: 'MPD Dispatch', color: '#5a9aff' };
-const GANG_NAME = { saints: 'the Saints', rats: 'the Rats', gnomes: 'the Gnomes' };
+const VIV = { name: T('name1'), color: '#3ad0c8' }, DEX = { name: T('name2'), color: '#ff5a4a' }, GUS = { name: T('name3'), color: '#ff9a2a' };
+const RADIO = { name: T('name4'), color: '#5a9aff' };
+const GANG_NAME = { saints: T('saints'), rats: T('rats'), gnomes: T('gnomes') };
 // the set piece on the Loop's north leg, westbound (lane y 1240; the eastbound lane at 1272): where Dex stops behind
 // the roadblock, the roadblock's cruiser, where Gus waits west of it with his hook toward its nose, and where Gus drags
 // the cruiser off to (up Gnome Row, down the west ramp)
@@ -179,17 +181,17 @@ const plan = {
     stand(m, 'dex', [q[0] - 22, q[1] + 6]); stand(m, 'gus', [q[0] + 22, q[1] + 6]);
   },
   *run(m) {
-    yield m.reach('safehouse', { text: 'To the planning board', foot: true, radius: 20 });
-    yield m.say(['The board, boys. First Lowtown Bank: sixty grand in the vault on a Thursday.', 'Two ways in. Pick one.'], VIV);
+    yield m.reach('safehouse', { text: T('text1'), foot: true, radius: 20 });
+    yield m.say([T('say1'), T('say2')], VIV);
     const ok = quietOk(m);
     const pick = yield m.choice([
-      { id: 'loud', text: 'LOUD', sub: 'RAM THE STRONGBOX  4 STARS' },
-      { id: 'quiet', text: 'QUIET', sub: ok ? 'THE SEWER  2 STARS' : 'NEEDS +40 RATS OR SAINTS', disabled: !ok },
-    ], { title: 'The plan', bot: 'loud' });
+      { id: 'loud', text: T('text2'), sub: T('sub1') },
+      { id: 'quiet', text: T('text3'), sub: ok ? T('sub2') : T('sub3'), disabled: !ok },
+    ], { title: T('title1'), bot: 'loud' });
     m.data.plan = pick; m.data.helper = helperFor(m, pick);
-    if (pick === 'quiet') yield m.say([`${m.data.helper === 'rats' ? 'Mama Bilge\'s nephew loops the cameras' : 'The Saints lend us a driver and a jammer'}. Gus drills, I go in under.`, 'Nobody hears a thing. Two stars, tops.'], VIV);
-    else yield m.say(['Gus hits the Strongbox on its run. I take the lobby. Dex has the car.', 'It gets loud. Four stars loud.'], VIV);
-    yield m.say(['And the Loop home. I know a way off it.'], DEX);
+    if (pick === 'quiet') yield m.say([m.data.helper === 'rats' ? T('say3') : T('say4'), T('say5')], VIV);
+    else yield m.say([T('say6'), T('say7')], VIV);
+    yield m.say([T('say8')], DEX);
   },
 };
 
@@ -212,22 +214,22 @@ const loudRam = {
     m.loadout({ health: 100 });
   },
   *run(m) {
-    yield m.say(['There she goes: the Strongbox, on its Thursday run. Hit it, Gus. Hit it till it stops.'], VIV);
+    yield m.say([T('say9')], VIV);
     const box = () => m.one('strongbox');
     m.marker(box(), { color: '#ff5a4a', ring: false });
-    m.objective('Ram the Strongbox: 0/3', { hint: { kind: 'kill', targets: 'strongbox', vehicle: 'ram' } });
-    m.failIf(mm => !mm.vehicle || mm.vehicle !== mm.one('ram'), 'Gus left the Hookline');
+    m.objective(T('ram', { hits: 0 }), { hint: { kind: 'kill', targets: 'strongbox', vehicle: 'ram' } });
+    m.failIf(mm => !mm.vehicle || mm.vehicle !== mm.one('ram'), T('fail1'));
     yield m.waitUntil(mm => {
       const b = box(), t = mm.one('ram'); if (!b || !t) return true;
       const near = Math.hypot(b.x - t.x, b.y - t.y) < b.hl + t.hl + 6;
-      if (near && !mm.data.contact && t.speed + b.speed > 25) { mm.data.contact = true; mm.data.hits++; mm.objective(`Ram the Strongbox: ${mm.data.hits}/3`, { hint: { kind: 'kill', targets: 'strongbox', vehicle: 'ram' } }); }
+      if (near && !mm.data.contact && t.speed + b.speed > 25) { mm.data.contact = true; mm.data.hits++; mm.objective(T('ram', { hits: mm.data.hits }), { hint: { kind: 'kill', targets: 'strongbox', vehicle: 'ram' } }); }
       else if (!near && Math.hypot(b.x - t.x, b.y - t.y) > b.hl + t.hl + 24) mm.data.contact = false;
       return mm.data.hits >= 3;
     });
     // stopped: its guards out and running
     const b = box();
     m.tagged('boxguard').forEach((p, i) => { if (b && p.seat) m.place(p, b.toWorld(-12 + i * 24, -b.hw - 14)); });
-    yield m.say(['That\'s stopped it. The guards are legging it inside.', 'Viv, you\'re up.'], GUS);
+    yield m.say([T('say10'), T('say11')], GUS);
   },
 };
 // LOUD: Viv storms the lobby (the alarm, the guards come for her) and holds it while the vault's emptied, then out
@@ -244,7 +246,7 @@ const loudLobby = {
     yield m.switchTo('viv');
     m.loadout({ weapons: ['buzzsaw'], ammo: { buzzsaw: 600 }, select: 'buzzsaw', health: 100, armor: 100, only: true });
     const door = m.at('bank-door');
-    m.objective('Storm the bank', { hint: { kind: 'goto', at: door, radius: 16, foot: true, interact: true } });
+    m.objective(T('obj3'), { hint: { kind: 'goto', at: door, radius: 16, foot: true, interact: true } });
     m.marker(door, { color: '#ffe066', r: 12 });
     let tow = 0;   // (and one left there while she walks up: looked for once a second)
     yield m.waitUntil(mm => { if (!mm.inside && mm.stageTime >= tow) { tow = mm.stageTime + 1; mm.clearSpot(door, 10); } return !!mm.inside; });
@@ -254,22 +256,22 @@ const loudLobby = {
     // (out of the doors with guards still up, the lobby isn't clear: back in for them)
     const P0 = [m.player.x, m.player.y], hint = { kind: 'goto', at: P0, radius: 600, spray: [P0[0], P0[1] - 60], reach: 640 };
     const back = { kind: 'goto', at: door, radius: 16, foot: true, interact: true }; let out = false;
-    m.objective('Take out the guards', { hint });
-    yield m.parallel([m.say(['Everybody down! This is a withdrawal!'], VIV), m.waitUntil(mm => {
+    m.objective(T('obj4'), { hint });
+    yield m.parallel([m.say([T('say12')], VIV), m.waitUntil(mm => {
       const up = guardsUp(mm);
-      if (!up) { if (!out) { out = true; mm.objective('Back in: take out the guards', { hint: back }); } return false; }
-      if (out) { out = false; mm.objective('Take out the guards', { hint }); }
+      if (!up) { if (!out) { out = true; mm.objective(T('obj5'), { hint: back }); } return false; }
+      if (out) { out = false; mm.objective(T('obj4'), { hint }); }
       if (!up.length) return true;
       const P = mm.player; let g = up[0], gd = 1e9; for (const q of up) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (d < gd) { gd = d; g = q; } }
       hint.spray[0] = g.x; hint.spray[1] = g.y; hint.at[0] = P.x; hint.at[1] = P.y;
       return false;
     })]);
-    m.objective('Hold the lobby', {});
-    yield m.say(['Lobby\'s clear. The vault\'s open for the Strongbox run.', 'Bags, Dex! Thirty seconds!'], VIV);
+    m.objective(T('obj6'), {});
+    yield m.say([T('say13'), T('say14')], VIV);
     yield m.wait(2);
-    m.objective('Out to the car', { hint: { kind: 'goto', at: FRONT_OUT, radius: 16, foot: true, interact: true } });
+    m.objective(T('obj7'), { hint: { kind: 'goto', at: FRONT_OUT, radius: 16, foot: true, interact: true } });
     yield m.waitUntil(mm => !mm.inside);
-    m.objective('Out to the car', {});
+    m.objective(T('obj7'), {});
   },
 };
 
@@ -288,17 +290,17 @@ const quietDrill = {
     seat(m, 'dex', car, 0);
   },
   *run(m) {
-    yield m.say(['Rig\'s warm. Park her over the grate round the side and let her chew.'], GUS);
+    yield m.say([T('say15')], GUS);
     const spot = [m.data.grate.x, m.data.grate.y], hint = { kind: 'goto', at: spot, radius: 40, vehicle: 'rig' };
     const there = (mm, r) => !!mm.vehicle && mm.vehicle === mm.one('rig') && mm.dist(spot) < r && mm.vehicle.speed < 10;
     m.marker(spot, { color: '#ffe066', r: 24 });
-    m.objective('Park the Drill Rig by the sewer grate', { hint });
-    m.failIf(mm => !mm.one('rig'), 'the Drill Rig is wrecked');
+    m.objective(T('obj8'), { hint });
+    m.failIf(mm => !mm.one('rig'), T('fail2'));
     yield m.waitUntil(mm => there(mm, 40));
-    const T = m.timer(14, { fail: false, label: 'DRILLING' });
-    m.objective('Hold the rig steady while it drills', { hint });
-    yield m.waitUntil(mm => { T.paused = !there(mm, 56); return T.left <= 0; });   // (the bit only bites while the rig stands there)
-    yield m.say(['We\'re through. Right under the vault\'s hatch.', 'Viv, mind the drop.'], GUS);
+    const clock = m.timer(14, { fail: false, label: T('label') });
+    m.objective(T('obj9'), { hint });
+    yield m.waitUntil(mm => { clock.paused = !there(mm, 56); return clock.left <= 0; });   // (the bit only bites while the rig stands there)
+    yield m.say([T('say16'), T('say17')], GUS);
   },
 };
 // QUIET: Viv down the grate, the cameras looped, along the sewer and up the hatch into the vault; the take; out again
@@ -314,23 +316,23 @@ const quietVault = {
     yield m.switchTo('viv');
     m.loadout({ health: 100, armor: 50 });
     const grate = m.at('bank-sewer');
-    m.objective('Down the sewer grate', { hint: { kind: 'goto', at: grate, radius: 16, foot: true, interact: true } });
+    m.objective(T('obj10'), { hint: { kind: 'goto', at: grate, radius: 16, foot: true, interact: true } });
     m.marker(grate, { color: '#ffe066', r: 12 });
     yield m.waitUntil(mm => !!mm.inside);
     // the hacker (or the jammer) loops the CCTV: the cameras see nothing while the job lasts
     m.inside.run.loopCameras(true); m.music('tension');
-    m.objective('Along the sewer to the hatch', { hint: { kind: 'stealth', path: SEWER_IN } });
-    yield m.parallel([m.say([m.data.helper === 'saints' ? 'Saints\' jammer is on. Cameras are blind.' : 'Bilge\'s boy is in. Cameras are looping.', 'Go.'], VIV),
+    m.objective(T('obj11'), { hint: { kind: 'stealth', path: SEWER_IN } });
+    yield m.parallel([m.say([m.data.helper === 'saints' ? T('say18') : T('say19'), T('say20')], VIV),
       m.waitUntil(mm => Math.hypot(mm.player.x - VAULT[0], mm.player.y - VAULT[1]) < 14)]);
-    yield m.say(['Deposit boxes. All of them.'], VIV);
+    yield m.say([T('say21')], VIV);
     yield m.wait(3);
     m.data.take = true;
-    m.objective('Back out the way you came', { hint: { kind: 'stealth', path: SEWER_OUT } });
+    m.objective(T('obj12'), { hint: { kind: 'stealth', path: SEWER_OUT } });
     yield m.waitUntil(mm => Math.hypot(mm.player.x - SEWER_DOOR[0], mm.player.y - SEWER_DOOR[1]) < 30);
-    m.objective('Up the grate', { hint: { kind: 'goto', at: SEWER_OUT_AT, radius: 16, foot: true, interact: true } });
+    m.objective(T('obj13'), { hint: { kind: 'goto', at: SEWER_OUT_AT, radius: 16, foot: true, interact: true } });
     yield m.waitUntil(mm => !mm.inside);
-    m.objective('To the car', {});
-    yield m.say(['The night man\'s found the hole. Go, go!'], VIV);
+    m.objective(T('obj14'), {});
+    yield m.say([T('say22')], VIV);
   },
 };
 
@@ -356,21 +358,21 @@ const getawayStage = {
   },
   *run(m) {
     const car = m.vehicle;
-    m.failIf(() => !carOk(car), 'the getaway car is wrecked');
+    m.failIf(() => !carOk(car), T('fail3'));
     let left = null;   // (out of the car 12 s: the getaway's off)
-    m.failIf(mm => { left = mm.vehicle === car ? null : (left ?? mm.stageTime); return left !== null && mm.stageTime - left > 12; }, 'Dex left the getaway car');
-    yield m.parallel([m.say([m.data.plan === 'quiet' ? 'Two cruisers and counting. Easy does it.' : 'Every cop in Lowtown. Hold on to something.', 'Seawall, then the east ramp.'], DEX),
-      m.reach(RAMP_EAST, { text: 'To the Loop\'s east ramp', radius: 70, inVehicle: true })]);
+    m.failIf(mm => { left = mm.vehicle === car ? null : (left ?? mm.stageTime); return left !== null && mm.stageTime - left > 12; }, T('fail4'));
+    yield m.parallel([m.say([m.data.plan === 'quiet' ? T('say23') : T('say24'), T('say25')], DEX),
+      m.reach(RAMP_EAST, { text: T('text4'), radius: 70, inVehicle: true })]);
     // (the MPD pulls back to its roadblock on the Loop: the units on the ground stand down, the scanner says where)
     m.wanted.cap(0);
-    yield m.parallel([m.say(['All units hold back: the Loop is closed at the west ramp. We\'ll take them there.'], RADIO),
-      m.reach(ON_DECK, { text: 'Up the ramp onto the Loop', radius: 40, inVehicle: true })]);
+    yield m.parallel([m.say([T('say26')], RADIO),
+      m.reach(ON_DECK, { text: T('text5'), radius: 40, inVehicle: true })]);
     m.view('side7');
     // west along the deck to the roadblock (put across the lane once the stretch round it is clear of traffic, or as
     // Dex comes near): stopped behind it, or behind whoever is held up at it; the SWAT van on his tail as he stops (the
     // rail turned to look back east along the deck: the van pulling up behind them in view)
     const hint = { kind: 'goto', at: STOP, radius: 30, vehicle: null };
-    m.objective('West along the Loop', { hint }); m.marker(STOP, { color: '#ffe066' });
+    m.objective(T('obj15'), { hint }); m.marker(STOP, { color: '#ffe066' });
     let still = null, back = false;
     yield m.waitUntil(mm => {
       const v = mm.vehicle;
@@ -396,20 +398,20 @@ const windowStage = {
   },
   *run(m) {
     const car = m.data.kept ? m.garaged('getaway') : m.one('getaway');
-    m.failIf(() => !carOk(car), 'the getaway car is wrecked');
-    yield m.say(['Roadblock. And company behind us.'], DEX);
+    m.failIf(() => !carOk(car), T('fail3'));
+    yield m.say([T('say27')], DEX);
     yield m.switchTo('viv');
     m.view('side7', { heading: 'east' });
     m.loadout({ weapons: ['snub38'], ammo: { snub38: 120 }, select: 'snub38', only: true });   // (the snub: every round where it's aimed, none in the traffic)
-    yield m.say(['SWAT. Keep your head down, Dex.'], VIV);
+    yield m.say([T('say28')], VIV);
     const hint = { kind: 'kill', targets: 'swat' };
-    m.objective('Shoot out the SWAT van\'s engine', { hint });
+    m.objective(T('obj16'), { hint });
     m.marker(m.one('swat'), { color: '#ff5a4a', ring: false });
     // (a car in the line of fire: the bot's trigger off till it's by, as a player's would be)
     yield m.waitUntil(mm => { const c = mm.one('swat'); if (!c || c.damage.share < DISABLED) return true; hint.targets = inTheWay(mm, c) ? 'swat-hold' : 'swat'; return false; });
     m.loadout({ select: 'fists' });   // (the gun away at once: more would set it burning on their tail)
-    m.objective('The SWAT van is going nowhere', {});
-    yield m.say(['That van\'s going nowhere.'], VIV);
+    m.objective(T('obj17'), {});
+    yield m.say([T('say29')], VIV);
   },
 };
 // Gus, from the far side: the hook on the cruiser in the westbound lane, and off the Loop with it
@@ -422,16 +424,16 @@ const towStage = {
   *run(m) {
     yield m.switchTo('gus');
     m.view('side7', { heading: 'east' });   // (Gus's truck facing the camera, its hook toward the roadblock; let go once it's hooked, the rail turns with the drag)
-    yield m.say(['Morning, officer. You\'re parked in a tow-away zone.'], GUS);
+    yield m.say([T('say30')], GUS);
     const to = m.at(TOW_TO), block = () => m.one('block');
     m.marker(to, { color: '#7aff8a', r: 28 }); m.marker(block(), { color: '#ff5a4a' });
-    m.objective('Hook the cruiser and drag it off the Loop', { hint: { kind: 'deliver', what: 'block', to, tow: 'hookline' } });
-    m.failIf(mm => !mm.one('block'), 'the cruiser is a wreck: no way through');
-    m.failIf(mm => !mm.one('hookline'), 'the Hookline is wrecked');
+    m.objective(T('obj18'), { hint: { kind: 'deliver', what: 'block', to, tow: 'hookline' } });
+    m.failIf(mm => !mm.one('block'), T('fail5'));
+    m.failIf(mm => !mm.one('hookline'), T('fail6'));
     let hooked = false;
     yield m.waitUntil(mm => { const b = block(); if (b && b.towedBy && !hooked) { hooked = true; mm.view('side7'); } return !!b && b.z < 20 && Math.hypot(b.x - to[0], b.y - to[1]) < 160; });
     m.data.towed = true;
-    yield m.say(['Lane\'s open. Go, Dex.'], GUS);
+    yield m.say([T('say31')], GUS);
   },
 };
 // Dex through the gap, down the west ramp, and home to the chapel
@@ -443,16 +445,16 @@ const offRamp = {
   },
   *run(m) {
     const car = m.data.kept ? m.garaged('getaway') : m.one('getaway');
-    m.failIf(() => !carOk(car), 'the getaway car is wrecked');
+    m.failIf(() => !carOk(car), T('fail3'));
     yield m.switchTo('dex');
     m.view('side7');
     parkTruck(m);   // (Gus's end of it, out of sight now)
     let left = null;   // (out of the car 12 s: the getaway's off)
-    m.failIf(mm => { left = mm.vehicle === car ? null : (left ?? mm.stageTime); return left !== null && mm.stageTime - left > 12; }, 'Dex left the getaway car');
-    yield m.reach(RAMP_FOOT, { text: 'Through the gap and down off the Loop', radius: 60, inVehicle: true });
+    m.failIf(mm => { left = mm.vehicle === car ? null : (left ?? mm.stageTime); return left !== null && mm.stageTime - left > 12; }, T('fail4'));
+    yield m.reach(RAMP_FOOT, { text: T('text6'), radius: 60, inVehicle: true });
     m.view('iso'); m.wanted.clear();   // (lost on the Loop: the stars gone)
-    yield m.say(['Off the Loop and nobody on us. Chapel.'], DEX);
-    yield m.reach(HOME, { text: 'Back to the chapel', radius: 50, inVehicle: true, stopped: true });
+    yield m.say([T('say32')], DEX);
+    yield m.reach(HOME, { text: T('text7'), radius: 50, inVehicle: true, stopped: true });
     m.data.carHealth = Math.min(m.data.carHealth ?? 1, car ? car.damage.share : 0);
     if (car) m.stash(car, 'getaway');   // (kept in the garage: the getaway car, back where it was left)
   },
@@ -471,28 +473,29 @@ const split = {
     stand(m, 'dex', [q[0] - 24, q[1] + 8], 60); stand(m, 'gus', [q[0] + 24, q[1] + 8], 60);
   },
   *run(m) {
-    yield m.reach('safehouse', { text: 'The take, on the planning board', foot: true, radius: 20 });
+    yield m.reach('safehouse', { text: T('text8'), foot: true, radius: 20 });
     HELPED.gang = m.data.helper;
-    yield m.say(['Sixty thousand, give or take a deposit box.', `Ten for ${GANG_NAME[m.data.helper] || 'our friends'}. The rest in the pot.`], VIV);
-    yield m.say(['A Thursday well spent.'], GUS);
-    yield m.say(['Same time next week?'], DEX);
+    const gang = GANG_NAME[m.data.helper] || T('friends');   // (the gang that helped: its share)
+    yield m.say([T('say33'), T('say34', { gang })], VIV);
+    yield m.say([T('say35')], GUS);
+    yield m.say([T('say36')], DEX);
     const q = m.at('safehouse');
     yield m.parallel([
       m.cutscene([{ at: 'bank-door', zoom: .8, secs: 3 }, { at: [1300, 1256], zoom: .6, secs: 3 }, { at: 'lighthouse', zoom: .7, secs: 3 }, { at: q, zoom: 1, secs: 2 }]),
-      m.say(['GRAND THEFT MOTO', 'Lowtown: done.', 'The Gnomes call off their strike: the west bridge to Ironside is open.'], { name: 'The End', color: '#ffe066', per: 3 }),
+      m.say([T('say37'), T('say38'), T('say39')], { name: T('name5'), color: '#ffe066', per: 3 }),
     ]);
   },
 };
 
 defMission(ID, {
-  title: 'The Big Withdrawal', giver: { at: 'safehouse' }, tier: 4, plays: 'any', allowSwitch: true,
+  title: T('title2'), giver: { at: 'safehouse' }, tier: 4, plays: 'any', allowSwitch: true,
   requires: ['heist_getaway', 'heist_blueprints', 'heist_big_drill'],
-  brief: ['The First Lowtown Bank. All three of you.', 'LOUD or QUIET: the Loop home either way.'],
+  brief: [T('brief1'), T('brief2')],
   // the take to the crew fund; +10 respect to the gang that helped (known once the plan is made: read at the pass)
   rewards: { cash: 60000, get respect() { return HELPED.gang ? { [HELPED.gang]: 10 } : {}; } },
   bonus: [
-    { id: 'time', text: 'Under 12:00', check: m => m.elapsed < 720 },
-    { id: 'car', text: 'The getaway car above half', check: m => (m.data.carHealth ?? 0) > .5 },
+    { id: 'time', text: T('text9'), check: m => m.elapsed < 720 },
+    { id: 'car', text: T('text10'), check: m => (m.data.carHealth ?? 0) > .5 },
   ],
   stages: [plan, branch('loud', loudRam), branch('loud', loudLobby), branch('quiet', quietDrill), branch('quiet', quietVault), getawayStage, windowStage, towStage, offRamp, split],
 });

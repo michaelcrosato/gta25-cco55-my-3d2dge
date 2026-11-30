@@ -2,6 +2,7 @@
 export { E } from './engine.js';
 export { declare, def, get, all, kinds } from './core/registry.js';
 export { shape } from './core/schema.js';
+export { HubSession, hubClient, guardStart } from './hub/session.js';   // (52in1's sessions: PLAN-52IN1.md U4; the start's guard, SES-6)
 export { BUS } from './core/bus.js';
 export { EVENTS } from './core/events.js';
 export { TUNE, knob, tuneSet, knobs, sections, tuneReset, tuneLoad, tuneSave, tuningMarkdown } from './core/tune.js';
@@ -39,6 +40,7 @@ export { MissionRuntime, MissionContext, op, isOp } from './mission/runtime.js';
 export { MissionActors, pointOf, curbNear, laneNear } from './mission/actors.js';
 export { grade } from './mission/grading.js';
 export { AmbientEvents } from './mission/ambient.js';
+export { defMoment, momentRound, momentRngFrom, momentActivity, checkMoment, stretchOp, VERBS as MOMENT_VERBS } from './hub/moments.js';   // (52in1's moments: PLAN-52IN1.md U5; after the mission runtime it plays on)
 export { Economy, CONFIRM_ABOVE, ITEM_KINDS, amountOf } from './play/economy.js';
 export { completion, countOf, COMPLETION_KINDS } from './play/completion.js';
 export { Collectibles } from './play/collectibles.js';
@@ -121,10 +123,10 @@ export { drawPedHud, drawAimMarks, drawVehicleHud, drawSubtitle, hudLayout, foot
 export { Radar, drawWanted, cityImage, drawBlip, markerColor, MARKERS } from './ui/radar.js';
 export { UILayer, SAFE } from './ui/layer.js';
 export { UIRecord, auditRecord } from './ui/record.js';
-export { Pen, List, Tabs, Cards, UI, ROW, PAGE } from './ui/tenfoot.js';
-export { Screens, drawScreen, wrapLines } from './ui/screens.js';
+export { Pen, List, Tabs, Cards, UI, ROW, PAGE, rowH, cardMore, flipX, promptH } from './ui/tenfoot.js';
+export { Screens, drawScreen, wrapLines, chromeH } from './ui/screens.js';
 export { defineSettings, setting, toggled, settingRows, resetSettings, flashScale, SETTING_TABS, DIFFICULTY, HOLDS } from './ui/settings.js';
-export { confirmScreen, settingsScreen, rebindScreen, layoutScreen, slotsScreen, guideScreen, docScreen, tabbedScreen, ACTION_LABELS, actionLabel, REBIND } from './ui/menus.js';
+export { confirmScreen, settingsScreen, languageScreen, languageRows, rebindScreen, layoutScreen, slotsScreen, guideScreen, docScreen, tabbedScreen, ACTION_LABELS, actionLabel, REBIND } from './ui/menus.js';
 export { mapPage } from './ui/map.js';
 export { Onboarding } from './ui/onboarding.js';
 import './actors/characters.js';
@@ -132,3 +134,5 @@ export { WEAPON_MODELS, weaponModel, drawWeaponIcon, drawFistIcon } from './rend
 export { skyAt, indoorSky, BACKDROPS } from './render/sky.js';
 export { WeatherFX } from './render/weather-fx.js';
 export { createApp, wrapScenes, uiFrame } from './app.js';
+export { line, lines, isLine, lineKey, english, lineIds, linesBlock, loadLinesHeadless, str, up, fit, compareShown, fillEnglish, resolving, num, isNum, amount, ID as LINE_ID } from './text/lines.js';   // (every word a line: PLAN-52IN1.md U6, D59)
+export { lineStep, lineTall, lineMore, lineDrop, cutTo, rtl } from './text/measure.js';   // (text laid out by the font, and its direction: U6 P7)

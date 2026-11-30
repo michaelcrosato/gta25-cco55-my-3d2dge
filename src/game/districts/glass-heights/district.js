@@ -5,15 +5,20 @@
 // north to south from the hill to the marina. The streets are one-way, as Lowtown's: Summit Road, Bluewater Drive,
 // Marina Drive and Bayshore Drive make a clockwise ring, and the streets inside it alternate.
 // Landmarks are in landmarks.js, the neighbourhoods' looks in styles.js, what is parked where in fleet.js.
-import { def } from '../../../motor/index.js';
+import { def, lines, english } from '../../../motor/index.js';
 import { STYLES, HOODS } from './styles.js';
+import LINES from './district.lines.json' with { type: 'json' };
+const T = lines(LINES, 'district.glass_heights.district');   // (its words: district.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 const NS = (at, from, to, kind = 'street', name = '', oneway) => ({ axis: 'y', at, from, to, kind, name, oneway });
 const EW = (at, from, to, kind = 'street', name = '', oneway) => ({ axis: 'x', at, from, to, kind, name, oneway });
 const EMBANKMENT = { h: 32, top: '#5a7a5a', side: '#b8b4aa', face: 'stone', roof: 'grass' };
 
-def('districts', 'glass-heights', {
-  name: 'Glass Heights', size: [128, 112], seed: 2031, storey: 24, career: true,
+defNamed('districts', 'glass-heights', {
+  name: T('name'), size: [128, 112], seed: 2031, storey: 24, career: true,
   beyond: '#163a62',   // (the open sea past its edges: TOP's ground beyond the map, X7)
   hoods: HOODS, styles: STYLES,
   hoodMap: [[0, 0, 127, 31, 'hill'], [0, 32, 127, 78, 'strip'], [0, 79, 127, 111, 'marina']],
@@ -27,11 +32,11 @@ def('districts', 'glass-heights', {
   walls: [{ rect: [8, 0, 121, 1], type: EMBANKMENT }],
   props: { lampEvery: 6, clutter: .2 },
   // the signs the Heights put up on lots with no landmark of their own
-  shopNames: ['MAISON LUXE', 'THE GILDED LILY', 'CARAT & CO.', 'BELLEVUE SPA', 'CHEZ VELOUR', 'SUNSET BOUTIQUE', 'THE OYSTER BAR', 'GOLD LEAF GALLERY', 'PLATINUM MOTORS', 'CAFE RIVIERA', 'THE MARBLE ROOM', 'YACHT & SAIL', 'HIGH ROLLER CIGARS', 'PEARL PAWN', 'SILK ROAD TAILORS', 'CHAMPAGNE BAR'],
-  billboards: ['LIVE RICH', 'THE VELVET CASINO: FEEL LUCKY', 'GLASS TOWER: LEASING NOW', 'YACHT CLUB REGATTA', 'ZAPPO COLA: NOW IN GOLD', 'HEIGHTS REALTY', 'YOU DESERVE THIS', 'ST. CHROME\'S: ALL WELCOME'],
+  shopNames: [T('shop.maison_luxe'), T('shop.gilded_lily'), T('shop.carat_and_co'), T('shop.bellevue_spa'), T('shop.chez_velour'), T('shop.sunset_boutique'), T('shop.oyster_bar'), T('shop.gold_leaf_gallery'), T('shop.platinum_motors'), T('shop.cafe_riviera'), T('shop.marble_room'), T('shop.yacht_and_sail'), T('shop.high_roller_cigars'), T('shop.pearl_pawn'), T('shop.silk_road_tailors'), T('shop.champagne_bar')],
+  billboards: [T('board.live_rich'), T('board.velvet_casino_feel_lucky'), T('board.glass_tower_leasing_now'), T('board.yacht_club_regatta'), T('board.zappo_cola_now_in_gold'), T('board.heights_realty'), T('board.you_deserve_this'), T('board.st_chromes_all_welcome')],
   // the Loop Causeway (EXPANSION.md 2.1): Loop Avenue in over the bay from Lowtown, its gate the first two columns at
   // the map's edge; one comes in from Lowtown eastbound, on the Causeway
-  crossings: [{ id: 'causeway-west', label: 'The Loop Causeway: to Lowtown', to: 'lowtown', via: 'causeway', gate: [0, 50, 1, 62], dir: 'W', arrive: [4, 58] }],
+  crossings: [{ id: 'causeway-west', label: T('crossing.causeway_west'), to: 'lowtown', via: 'causeway', gate: [0, 50, 1, 62], dir: 'W', arrive: [4, 58] }],
   pickups: [
     { kind: 'health', amount: 50, at: [80, 84], respawn: 60 }, { kind: 'health', amount: 50, at: [30, 26], respawn: 60 },
     { kind: 'armor', amount: 50, at: [104, 50], respawn: 90 }, { kind: 'armor', amount: 50, at: [24, 96], respawn: 90 },

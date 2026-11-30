@@ -6,9 +6,11 @@
 // Spoke, where the cook owes her a favour and the walk-in fridge has room. Once she is in, her girls phone the precinct
 // about a fire at the bank and the Eye goes to look: lose the cars still on you. Proves: three stars with the chopper,
 // roadblocks, night, a heavy car.
-import { defMission, boardingFor } from '../../motor/index.js';
+import { defMission, boardingFor, lines } from '../../motor/index.js';
+import LINES from './g2-bingo-night.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.g2');   // (its words: g2-bingo-night.lines.json, U6)
 
-const NANA = { name: 'Nana Petunia Gnorr', color: '#ff8ac8' };
+const NANA = { name: T('name'), color: '#ff8ac8' };
 const PHONE = 'phone-gnomes', WEST = Math.PI, EAST = 0;
 const DOOR = [712, 1150];   // (the lanes' door, where Nana waits with the takings)
 const DINER = [648, 862];   // (Lantern Lane, eastbound, at the Greasy Spoke's door: round the corner from Chapel Street)
@@ -32,16 +34,16 @@ function wagonAt(m, at, far = 150) {
 }
 
 defMission('gnomes_bingo_night', {
-  title: 'Bingo Night', giver: { phone: 'gnomes' }, gang: 'gnomes', tier: 2, requires: ['gnomes_lawn_order'], plays: 'any',
-  brief: ['The MPD is raiding bingo night at Gutterball Lanes.', 'Get Nana out in her wagon, and lose the heat.'],
+  title: T('title'), giver: { phone: 'gnomes' }, gang: 'gnomes', tier: 2, requires: ['gnomes_lawn_order'], plays: 'any',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 3500, respect: { gnomes: 15 } },
   bonus: [
-    { id: 'time', text: 'Under 5:00', check: m => m.elapsed < 300 },
-    { id: 'wagon', text: 'The wagon above half at the diner', check: m => (m.data.wagon ?? 0) > .5 },
+    { id: 'time', text: T('text1'), check: m => m.elapsed < 300 },
+    { id: 'wagon', text: T('text2'), check: m => (m.data.wagon ?? 0) > .5 },
   ],
   stages: [
     { id: 'call', setup(m) { night(m); }, *run(m) {
-      yield m.say(['B-7! Oh, it\'s you, dear. Nana here.', 'The MPD is at the front door of my bingo night.', 'My wagon\'s up the avenue with the engine running. Come and get me.'], NANA);
+      yield m.say([T('say1'), T('say2'), T('say3')], NANA);
     } },
     {
       id: 'wagon',
@@ -52,7 +54,7 @@ defMission('gnomes_bingo_night', {
         if (v.damage.share < .6) v.damage.repair();
         if (m.dist(v) > 600) m.place('player', PHONE);
       },
-      *run(m) { yield m.enter('wagon', { text: 'Take Nana\'s wagon, up Loop Avenue', lost: 'the wagon\'s gone' }); },
+      *run(m) { yield m.enter('wagon', { text: T('text3'), lost: T('lost') }); },
     },
     {
       id: 'pickup',
@@ -64,12 +66,12 @@ defMission('gnomes_bingo_night', {
         m.ensure.ped('nana', 'nana', DOOR, { facing: Math.PI / 2, health: TOUGH });
       },
       *run(m) {
-        m.failIf(m => !m.one('nana'), 'Nana didn\'t make it');
-        yield m.reach(front(m), { vehicle: 'wagon', stopped: true, radius: 40, text: 'Pull up at the door of Gutterball Lanes, on Loop Avenue' });
+        m.failIf(m => !m.one('nana'), T('fail1'));
+        yield m.reach(front(m), { vehicle: 'wagon', stopped: true, radius: 40, text: T('text4') });
         // she comes out with the takings and gets in (held up a moment, she is helped in)
         const n = m.one('nana'), v = m.one('wagon');
         if (n && v && !n.seat) { const plan = boardingFor(n, v, 1); if (plan) n.board(plan); }
-        yield m.parallel([m.say(['Coming, dear! Mind the takings.'], NANA), m.waitUntil(nanaIn, { timeout: 5 })]);
+        yield m.parallel([m.say([T('say4')], NANA), m.waitUntil(nanaIn, { timeout: 5 })]);
         if (!nanaIn(m) && m.one('nana') && m.one('wagon')) m.place(m.one('nana'), { in: m.one('wagon'), seat: 1 });
       },
     },
@@ -88,18 +90,18 @@ defMission('gnomes_bingo_night', {
       },
       *run(m) {
         let safe = false;   // (Nana in the diner: what happens to the wagon now is the police's business)
-        m.failIf(m => !safe && !m.one('nana'), 'Nana didn\'t make it');
-        m.failIf(m => !safe && burning(m), 'Nana\'s wagon went up');
+        m.failIf(m => !safe && !m.one('nana'), T('fail1'));
+        m.failIf(m => !safe && burning(m), T('fail2'));
         yield m.parallel([
-          m.say(['That\'s the Eye! And they\'ll put up roadblocks.', 'The Greasy Spoke, dear: up Chapel Street, right on Lantern Lane.', 'The cook owes me. The walk-in fridge has room.'], NANA),
-          m.reach(DINER, { vehicle: 'wagon', radius: 72, text: 'Get Nana up Chapel Street and onto Lantern Lane, to the Greasy Spoke' }),
+          m.say([T('say5'), T('say6'), T('say7')], NANA),
+          m.reach(DINER, { vehicle: 'wagon', radius: 72, text: T('text5') }),
         ]);
         const v = m.one('wagon'); m.data.wagon = v ? v.damage.share : 0; safe = true;
         m.remove(m.one('nana'));   // (in at the kitchen door, with the takings)
         // her girls phone the precinct about a fire at the bank: the Eye goes to look, the roadblocks with it
         if (m.stars >= 3) m.wanted.set(2);
         m.data.hot = m.stars;
-        yield m.say(['Bless you, dear. My girls just phoned in a fire at the bank.', 'That\'s the Eye gone. Lose the rest before they come knocking.'], NANA);
+        yield m.say([T('say8'), T('say9')], NANA);
       },
     },
     {
@@ -113,8 +115,8 @@ defMission('gnomes_bingo_night', {
         if (m.stars < 2 && (m.data.hot ?? 2) > 0) m.wanted.set(2);
       },
       *run(m) {
-        if (m.stars > 0) { m.music('chase'); yield m.evade({ text: 'Lose the police' }); m.music(null); }
-        yield m.say(['B-I-N-G-O, dear! The takings are safe and so are you.'], NANA);
+        if (m.stars > 0) { m.music('chase'); yield m.evade({ text: T('text6') }); m.music(null); }
+        yield m.say([T('say10')], NANA);
       },
     },
   ],

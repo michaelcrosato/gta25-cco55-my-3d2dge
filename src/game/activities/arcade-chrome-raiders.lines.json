@@ -1,0 +1,28 @@
+{
+  "lines": {
+    "act.arcade_chrome_raiders.bonus.double": "A play of {score}",
+    "act.arcade_chrome_raiders.brief.1": "The Saints keep a cabinet in the VIP lounge.",
+    "act.arcade_chrome_raiders.brief.2": "CHROME RAIDERS: a play of {score} or more.",
+    "act.arcade_chrome_raiders.desk": "Father Fender",
+    "act.arcade_chrome_raiders.obj.cabinet": "CHROME RAIDERS in the VIP lounge: {score} in a play",
+    "act.arcade_chrome_raiders.obj.in": "Into Club Chrome",
+    "act.arcade_chrome_raiders.say.done": "Not bad, kid. The Saints' high score board has a new name.",
+    "act.arcade_chrome_raiders.title": "Chrome Raiders"
+  },
+  "notes": {
+    "act.arcade_chrome_raiders.bonus.double": "An extra goal on the activity's results: one play that scores {score} or more.",
+    "act.arcade_chrome_raiders.brief.1": "The activity's card. The Saints are the Chrome Saints, a gang.",
+    "act.arcade_chrome_raiders.brief.2": "The activity's card. {score} is the score to reach in one play (a number).",
+    "act.arcade_chrome_raiders.desk": "A speaker's name in the subtitles: Father Fender, the Chrome Saints' leader.",
+    "act.arcade_chrome_raiders.obj.cabinet": "An objective: play CHROME RAIDERS on the cabinet in the club's VIP lounge and score {score} in one play.",
+    "act.arcade_chrome_raiders.obj.in": "An objective: go into the night club Club Chrome.",
+    "act.arcade_chrome_raiders.say.done": "Father Fender to the player, who has just set the cabinet's high score.",
+    "act.arcade_chrome_raiders.title": "The name of an activity: a high score to beat on the CHROME RAIDERS arcade cabinet in a night club. Chrome Raiders is the arcade game's name."
+  },
+  "names": [
+    "CHROME RAIDERS",
+    "Chrome Raiders",
+    "Club Chrome",
+    "Father Fender"
+  ]
+}

@@ -5,10 +5,12 @@
 // with a height ([x, y, 64]: the deck's, never the streets under it). A podium (third or better) passes; the purse
 // pays by the place, a win the most. Proves: the race system on the decks, racers on the GPS up there, the grid, a
 // countdown.
-import { defActivity } from '../../motor/index.js';
+import { defActivity, lines } from '../../motor/index.js';
+import LINES from './race-loop-sprint.lines.json' with { type: 'json' };
+const T = lines(LINES, 'act.loop_sprint');   // (its words: race-loop-sprint.lines.json, U6)
 
 const DECK = 64, W = Math.PI, N = -Math.PI / 2, E = 0, S = Math.PI / 2;
-const MC = { name: 'Flagger', color: '#ff5ad8' };
+const MC = { name: T('flagger'), color: '#ff5ad8' };
 // a lap, clockwise from the grid: [x, y, heading] on the deck (each snapped to the deck's lane running that way); the
 // last is the line, just ahead of the grid
 const LAP = [[1000, 1624, W], [536, 1560, N], [536, 1340, N], [1000, 1272, E], [1700, 1272, E], [2040, 1450, S], [1900, 1624, W], [1420, 1624, W]];
@@ -70,10 +72,10 @@ const spot = (m, x) => deck(m, [x, LEAD[1]], W);
 function gridCar(m, i, x) { const g = m.one('grid' + i); if (g) return g; const q = spot(m, x), r = RACERS[i]; return m.ensure.vehicle('grid' + i, r.def, q, { heading: q.heading, color: r.color, driver: r.driver }); }
 
 defActivity('race_loop_sprint', {
-  title: 'Loop Sprint', kind: 'race', start: { at: 'kwik-lux-neon', vehicle: ['car', 'truck', 'bike'], radius: 80 },
-  brief: ['Twice round the Loop, up on the deck, against three racers.', 'A podium passes. The purse pays by the place: a win pays the most.'],
+  title: T('title'), kind: 'race', start: { at: 'kwik-lux-neon', vehicle: ['car', 'truck', 'bike'], radius: 80 },
+  brief: [T('brief.1'), T('brief.2')],
   rewardsFor: (level, m) => ({ cash: PURSE[(m && m.data.place) || 1] || PURSE[3] }),
-  bonus: [{ id: 'win', text: 'First across the line', check: m => m.data.place === 1 }, { id: 'clean', text: 'The car above half at the line', check: m => (m.data.clean ?? 0) > .5 }],
+  bonus: [{ id: 'win', text: T('bonus.win'), check: m => m.data.place === 1 }, { id: 'clean', text: T('bonus.clean'), check: m => (m.data.clean ?? 0) > .5 }],
   stages: [
     {
       id: 'grid',
@@ -81,7 +83,7 @@ defActivity('race_loop_sprint', {
       // it, and nobody could drive up into the slot), the leader waits at the front, and the race's setup puts the
       // player's car in the slot behind it
       setup(m) { m.clearTraffic([LEAD[0] + GAP * 4, LEAD[1]], GAP * 5); const G = spots(m); car(m); gridCar(m, 0, G.lead); },
-      *run(m) { yield m.say(['Into your slot behind the leader. On the deck, engines on.'], MC); },
+      *run(m) { yield m.say([T('say.grid')], MC); },
     },
     {
       id: 'race',
@@ -97,8 +99,8 @@ defActivity('race_loop_sprint', {
         // the countdown (the player held at the line: a jump start is a false start), then the racers away
         const P0 = [m.mover.x, m.mover.y];
         m.data.go = false;
-        m.failIf(mm => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, 'a false start');
-        yield m.say(['Twice round, clockwise. Mind the traffic up there.', '3...', '2...', '1...'], { ...MC, per: 1.2 });
+        m.failIf(mm => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, T('fail.false_start'));
+        yield m.say([T('say.start'), T('say.count', { n: 3 }), T('say.count', { n: 2 }), T('say.count', { n: 1 })], { ...MC, per: 1.2 });
         m.data.go = true;
         const line = course(m);
         RACERS.forEach((r, i) => {   // (each grid car swapped for one with its orders: the race's line, in the racing style)
@@ -107,11 +109,11 @@ defActivity('race_loop_sprint', {
           m.spawn.vehicle(r.def, at, { tag: 'racer', heading: at.heading, color: r.color, driver: r.driver, drive: { race: racerLine(line), laps: 1 } });
         });
         const S = standings(m, line);
-        yield m.first([blindEye(m), S, m.parallel([m.say(['GO!'], MC), m.race({ line, laps: LAPS }, { text: 'Loop Sprint: twice round the Loop. Podium or bust' })])]);
+        yield m.first([blindEye(m), S, m.parallel([m.say([T('say.go')], MC), m.race({ line, laps: LAPS }, { text: T('obj.race') })])]);
         m.data.place = 1 + S.ahead(); m.data.clean = m.vehicle && m.vehicle.damage ? m.vehicle.damage.share : 0;
-        m.failIf(mm => mm.data.place > 3, 'off the podium');
+        m.failIf(mm => mm.data.place > 3, T('fail.podium'));
         yield m.wait(.2);
-        yield m.say([['', 'First! King of the Loop.', 'Second. Close one.', 'Third. On the podium, just.'][m.data.place]], MC);
+        yield m.say([['', T('say.first'), T('say.second'), T('say.third')][m.data.place]], MC);
       },
     },
   ],

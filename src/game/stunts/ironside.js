@@ -10,7 +10,12 @@
 //     (between it and the yard's east mound), down in the yard's south end.
 // The kickers and the landing are this file's landmark's decks, of kind 'ramp' (terrain: no lanes, nothing piled on or
 // against them), a third of a slope as Lowtown's.
-import { def } from '../../motor/index.js';
+import { def, lines, english } from '../../motor/index.js';
+import LINES from './ironside.lines.json' with { type: 'json' };
+const T = lines(LINES, 'stunt.ironside');   // (its words: ironside.lines.json, U6)
+// (its name a Line, shown where it is drawn: MOTOR's shape asks a string of a name, so the spec registers with the
+// line's English and carries the Line once registered)
+const defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
 
 def('landmarks', 'stunt-ramps-ironside', {
   district: 'ironside', name: 'Stunt ramps',
@@ -24,6 +29,6 @@ def('landmarks', 'stunt-ramps-ironside', {
   ],
 });
 
-def('stunts', 'flyover-end', { name: 'The Flyover\'s End', district: 'ironside', takeoff: [752, 1200], r: 44, minDist: 55, minAir: .38, reward: 750, approach: [984, 1200, 64] });
-def('stunts', 'slag-heap', { name: 'The Slag Heap', district: 'ironside', takeoff: [1272, 336], r: 40, minDist: 45, minAir: .3, reward: 500, approach: [1272, 488] });
-def('stunts', 'crusher-yard', { name: 'The Crusher Yard', district: 'ironside', takeoff: [376, 1440], r: 40, minDist: 45, minAir: .3, reward: 500, approach: [376, 1336] });   // (the run-up from Crusher Lane's south walk, the kicker's own climb the rest: from the lane's middle, its traffic had stopped the car short each try)
+defNamed('stunts', 'flyover-end', { name: T('flyover_end'), district: 'ironside', takeoff: [752, 1200], r: 44, minDist: 55, minAir: .38, reward: 750, approach: [984, 1200, 64] });
+defNamed('stunts', 'slag-heap', { name: T('slag_heap'), district: 'ironside', takeoff: [1272, 336], r: 40, minDist: 45, minAir: .3, reward: 500, approach: [1272, 488] });
+defNamed('stunts', 'crusher-yard', { name: T('crusher_yard'), district: 'ironside', takeoff: [376, 1440], r: 40, minDist: 45, minAir: .3, reward: 500, approach: [376, 1336] });   // (the run-up from Crusher Lane's south walk, the kicker's own climb the rest: from the lane's middle, its traffic had stopped the car short each try)

@@ -3,15 +3,29 @@
 // same radio and tuning in finds a station where it has got to: its position is the radio clock's (the world's own
 // time), never the moment it was tuned. The DJs' and the ads' words show as subtitles (no voices); the music plays
 // through MOTOR's sequencer into the engine's music bus, under the radio's own volume and a mission score's ducking.
+// A line of the content's (a DJ's, an ad's, a talk show's) is text, a Line, or { who, say } (each a Line or text): who
+// says it, shown in the subtitle's name slot, and what; text may name its speaker itself ("CALLER: ..."), and a line
+// that names none is said by the DJ (the station, for a talk show's or a jingle's) or, in an ad, its sponsor.
 //   const R = new Radio({ stations: all('stations'), ads: { id: { name, lines } }, seed });  R.at(id, t) -> { seg, offset }
 //   R.line(id, t) -> the words showing  ·  playing it: audio/director.js
+//   def('stations', 'talk', { ..., talk: [[{ who: T('who.host'), say: T('call.1.1') }, 'CALLER: Go ahead.']] })
 import { all } from '../core/registry.js';
 import { compose } from './composer.js';
 import { parseSong } from './notes.js';
+import { isLine } from '../text/lines.js';
 
 const DJ_TIME = 7, AD_TIME = 13, TALK_TIME = 16, JINGLE_BARS = 2;
+const NAMED = /^([A-Z][A-Z .']{1,20}):\s*(.*)$/;   // (text that names its speaker: "CALLER: ...")
+/** a content line's speaker and words: { who (a Line or text; null: the station's own), say (a Line or text) }. Text
+ *  names its speaker only where named is true (an ad's text is its sponsor's, as it is) */
+function spoken(x, named = true) {
+  if (isLine(x)) return { who: null, say: x };
+  if (x && typeof x === 'object' && 'say' in x) return { who: x.who === undefined || x.who === null || x.who === '' ? null : x.who, say: x.say };
+  const s = String(x), m = named ? NAMED.exec(s) : null;
+  return m ? { who: m[1], say: m[2] } : { who: null, say: s };
+}
 /** a station's timeline: [{ kind: 'song' | 'dj' | 'ad' | 'jingle' | 'talk', dur (s), t0 (s into the cycle), song (parsed),
- *  title, artist, lines }] and its cycle length */
+ *  title, artist, lines (each text, a Line or { who, say }) }] and its cycle length */
 export function stationTimeline(st, seed = 1) {
   const base = (st.seed || 1) * 7919 + seed * 104729, segs = [], add = s => { s.t0 = segs.reduce((a, q) => a + q.dur, 0); segs.push(s); };
   const jingle = parseSong(compose(st.genre === 'talk' ? 'talk' : st.genre, base + 99, 'jingle')), jdur = Math.min(jingle.length, jingle.stepDur * 16 * JINGLE_BARS);
@@ -42,14 +56,14 @@ export class Radio {
     for (const s of T.segs) if (s.t0 <= p) seg = s; else break;
     return { seg, offset: p - seg.t0, cycle: Math.floor(t / T.length) };
   }
-  /** the words showing at time t on a station: { name (who says it: the DJ, the ad's sponsor, a caller), text, kind,
-   *  key }, or null (a song plays) */
+  /** the words showing at time t on a station: { name (who says it: the line's own speaker, else the DJ, the ad's
+   *  sponsor or the station), text, kind, key }, or null (a song plays). Each a Line or text, shown where the subtitle
+   *  draws it */
   line(id, t) {
     const a = this.at(id, t); if (!a) return null; const s = a.seg, T = this.timelines.get(id);
     const ad = s.kind === 'ad' ? this.ads[s.ad] : null, lines = ad ? ad.lines : s.lines || null;
     if (!lines || !lines.length) return null;
-    const per = s.dur / lines.length, i = Math.min(lines.length - 1, Math.floor(a.offset / per)), raw = String(lines[i]);
-    const m = /^([A-Z][A-Z .']{1,20}):\s*(.*)$/.exec(raw);   // (a talk show's "CALLER: ..." names its speaker)
-    return { name: ad ? ad.name : m ? m[1] : s.kind === 'dj' ? T.dj : T.name, text: m && !ad ? m[2] : raw, kind: s.kind, key: s.t0 + ':' + i };
+    const per = s.dur / lines.length, i = Math.min(lines.length - 1, Math.floor(a.offset / per)), { who, say } = spoken(lines[i], !ad);
+    return { name: who !== null ? who : ad ? ad.name : s.kind === 'dj' ? T.dj : T.name, text: say, kind: s.kind, key: s.t0 + ':' + i };
   }
 }

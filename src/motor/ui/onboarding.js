@@ -6,6 +6,7 @@
 //   const tips = new Onboarding(game, [{ id, text, when(ctx) }]);  each step tips.update(dt, ctx)  ·  each frame tips.draw(pen, x, y)
 import { knob, TUNE } from '../core/tune.js';
 import { UI } from './tenfoot.js';
+import { lineMore } from '../text/measure.js';
 
 knob('UI', 'tipTime', 'Onboarding hint time', 6, 2, 20, .5, 'Seconds a first-time hint stays up');
 
@@ -30,6 +31,6 @@ export class Onboarding {
   draw(P, x, y) {
     const v = this.now; if (!v) return;
     const a = Math.min(1, this.t * 4, (TUNE.tipTime - this.t) * 2), w = P.promptWidth(v.text) + 16;
-    P.g.globalAlpha = Math.max(0, a); P.panel(x, y, w, 19, { kind: 'tip', bg: ['#1c1a34', '#0e0c1c'], border: UI.cyan }); P.prompt(v.text, x + 8, y + 6, { color: UI.ink }); P.g.globalAlpha = 1;
+    P.g.globalAlpha = Math.max(0, a); P.panel(x, y, w, 19 + lineMore(1), { kind: 'tip', bg: ['#1c1a34', '#0e0c1c'], border: UI.cyan }); P.prompt(v.text, x + 8, y + 6, { color: UI.ink }); P.g.globalAlpha = 1;
   }
 }

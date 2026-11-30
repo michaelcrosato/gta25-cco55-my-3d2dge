@@ -2343,3 +2343,461 @@ and where it landed.
   CHASE at -8°, 14°, 35°, 50° and 60° from behind the safehouse (backed against its wall: the slide, the faded tree
   and sign), and at headings 20°, 60°, 100°, 200°, 240° and 320° by day, at dusk and at night in the rain.
 - **Answered:** the owner asked. **Landed in:** after D50, on the same branch.
+
+## D52 · 2026-11-28 · The engine upgrade and the go-live on 52in1: the plan, `PLAN-52IN1.md`, and its scope
+- **Asked:** the owner: upgrade the game to the latest my-3D2dge; bring it up to date with 52in1's protocols (the hub's
+  `lib/hub/README.md`, `languages.md` and `catalogue.md`); plan the upgrade and the go-live in a plan file; and give a
+  /goal, under 4,000 characters, that runs it, fixing the problems found on the way and taking small improvements that
+  are easily done.
+- **Found** (the survey, 2026-11-28; `PLAN-52IN1.md` section 1 has it in full):
+  - a fresh cloud container passes `npm test` (19 steps, 12.6 min) on Chromium 158 with the pinned Playwright 1.56.1,
+    and, its network now open, runs the desktop wrapper's Electron smoke, which D46 left to CI;
+  - the game is already on 52in1's wall, as `games/gta25-index.html`, `main`'s build byte for byte, taken in by hand
+    and shown through an override, with no `hub:` tags, session client or line list in its page;
+  - the hub's checker on today's build: 10 ✗ and 3 !; in a browser, the world stops short of the sides at 21:9;
+  - the engine has moved 123 releases (v0.46.1 to v0.108.11), taking up AI Hub Languages v1, the hub's settings and
+    controller chords, a DualSense module with the hub's channel, `audio.bus` (GTM-PATCH 5's purpose) and
+    `E.Humanoid.weapon` (GTM-PATCH 8's); patches 1-4 and 7 have no upstream equivalent, and the session recorder still
+    clears every key in a page's storage on a replay.
+- **Decided:**
+  - **The plan is `PLAN-52IN1.md`,** at the repository's root and in PLAN.md's form, as EXPANSION.md was for L5. It is
+    not PLAN.md itself, which stays the contract (and whose section 20 GOAL.md must match), nor `plan.md`, which a
+    case-insensitive file system would take for PLAN.md.
+  - **Its milestones are U0-U8,** listed in HANDOFF; its /goal is its section 9 and HANDOFF's copy, which goal-sync now
+    holds identical (and plain ASCII, under 4,000 characters).
+  - **The hub's pages are the spec, read where they live,** and vendored with their versions at U0; a page that has
+    moved on since the plan wins, logged here.
+  - **The modes:** parallel (a MAYHEM rampage dealt by the round's seed, to be settled by playing it) and at least eight
+    moments, a new content kind; ghost is optional; shared world and split-screen are out of the phase (the plan's
+    section 8).
+  - **`hub:model` and D3:** the committed page carries every catalogue tag but `hub:model` and `hub:effort`, which
+    `tools/package.mjs` stamps into the package only, from what the session confirms of itself. The owner may amend D3
+    instead.
+  - **The hand-in is a new build of the game on the wall,** `gta25-index-v2.html`, which keeps its slug, page, votes,
+    plays and ratings; the owner may choose a fresh slug instead.
+  - **No translating in this phase:** the game is made ready (Languages v1's *Building*), and the hub translates it as
+    it comes in, unless the owner asks otherwise.
+  - **Nothing reaches 52in1 without the owner's go-ahead** (U8), and then only by 52in1's own rules.
+  - **The stale lines found on the way** are fixed with the plan: HANDOFF's "in flight" D49-D51 (merged by PR 5), its
+    "Merged" line, its container note (Chromium 158), and PROGRESS's opening paragraph. D32 stays as written.
+- **Answered:** the owner asked for the plan and the goal; the calls above are this entry's. **Landed in:** docs only,
+  before U0 (`claude/bold-lamport-9qcz4q`).
+
+## D53 · 2026-11-28 · U0: the hub's files vendored, and the versions this phase builds to
+- **Asked:** `PLAN-52IN1.md` U0: the hub's files vendored and checked; the hub's versions and the engine release to
+  take, recorded here.
+- **Decided:**
+  - **The hub, as of michaelcrosato/52in1 `37e2d82`** (2026-11-28): AI Hub Session Protocol v1 with client **1.4.0**,
+    AI Hub Catalogue v1, AI Hub Languages v1. `tools/hub-sync.mjs` copies `lib/hub/`'s `session.js`, `harness.html`,
+    `bridge.js`, `round.js`, `catalogue-check.mjs`, the three pages and the LICENSE (MIT) into `vendor/52in1-hub/`, with
+    each file's sha256 in its `VERSION.json`; `tools/vendor-check.mjs` holds each to its hash (none is ever patched:
+    the hub replaces only an unmodified client in a page). The pages are re-read at each milestone; a newer one is
+    synced in with `tools/hub-sync.mjs --expect <sha>` and logged here.
+  - **The engine release: my-3D2dge v0.108.11 at `d033d37c4378b04a646356f2cbfd095ebd7c0994`** (2026-11-20), the newest
+    on its `main` when U0 closed (checked again then; no newer release). U1 vendors it; a newer one is taken mid-phase
+    only for a fix this phase needs (`PLAN-52IN1.md` 3.1).
+- **Proved** by `tools/vendor-check.mjs` (a byte added to a vendored hub file fails it; the file restored passes) and
+  the vendored checker run from its new place on today's build: the same 10 ✗ and 3 ! as `PLAN-52IN1.md` 1.3.
+- **Answered:** the plan's call. **Landed in:** U0.
+- **Amended** 2026-11-29 (D60): the hub re-vendored as of michaelcrosato/52in1 `40dc02b` (2026-11-29), where only
+  `languages.md` had moved; the versions are the same: AI Hub Session Protocol v1 with client **1.4.0**, AI Hub
+  Catalogue v1, AI Hub Languages v1.
+
+## D54 · 2026-11-28 · U1: the engine at v0.108.11; five patches carried, two retired for upstream's own, one new
+- **Asked:** `PLAN-52IN1.md` U1: vendor the newest my-3D2dge (v0.108.11 at `d033d37`, D53), re-apply or retire the
+  patches, move MOTOR over, and prove every merged mission and activity again.
+- **Decided:**
+  - **How the patches came across:** a three-way merge (`git merge-file --diff3`: the pristine v0.46.1, the patched
+    v0.46.1, v0.108.11): 12 of the 19 hunks applied clean; the 15 conflicts were settled by hand, each keeping
+    upstream's code and adding the patch's lines to it (upstream's shared keyboard, claimed pads and its Create +
+    Options rule all kept beside patch 4's raw state). The walls' region was rewritten on upstream's own code, since
+    upstream had grown its own visible-window scan (`_seen`) there.
+  - **Retired:** patch 5 (`audio.bus`: upstream's own since v0.86.0, with a voice bus and 52in1's volumes) and patch 8
+    (the weapon hook: upstream's `E.Humanoid.weapon(id, { draw })` since v0.89.0; MOTOR registers `gtm-gun` and
+    `gtm-sword` with the built-in kinds' poses in `src/motor/actors/ped-rig.js`). Patch 1's `map.cutAt` hook too:
+    upstream's `map.isFront` is a map's to replace (v0.52.0), and MOTOR's `cutFirst(map)` asks `cutAt` first.
+  - **New:** patch 9: the session recorder keeps the page's own storage only (the prefixes the page names in
+    `MY3D2DGE_SESSION_KEYS`, which the build writes into the page's first script: the game's
+    `my3d2dge:GrandTheftMoto-5S:` keys, the record flag, this page's language choice), never `ai-hub:`, and a replay
+    removes just those keys where it called `localStorage.clear()` (CAT-6).
+  - **The engine's modules:** genre systems moved out of the core; the arcade cabinet's shooter kit names
+    `@modules arcade`, so `engine/modules/arcade.js` is vendored and loaded after the engine in the page and in every
+    headless loader (`MODULES` in `tools/build.mjs`). `engine/modules/dualsense.js` is vendored for U3.
+  - **The look kept first:** the city's maps keep the wall light the game was drawn with
+    (`light: E.V3.norm([-.6, -.8, 0])`; v0.57.0 made the default view-relative); a Humanoid rig gets a seed from its
+    PedRig's phase, so its blinks never draw from `Math.random` (v0.89.0's own stream). Amended 2026-11-29 (U1's
+    perf gate): the player's x-ray in ISO keeps its tint without a ring round it (`XRAY = { xray: { outline: null } }`
+    in `src/motor/render/stage.js`): v0.108's default `r.xrayOutline` drew one unasked, the body tinted and copied five
+    more times a frame (about 3% of the ISO gate, 10.42 ms against its 10.4); the hidden part's 45% see-through tint
+    (v0.108's, for the checker) stays: it costs the same.
+  - **Pad timing:** MOTOR reads the pads through patch 4's raw state, so v0.107.0's quarter-second hold on Create and
+    v0.87.0's Options-under-Create rule don't reach its controls; U2 puts the hub's chord rule into MOTOR's bindings.
+- **Proved** by `tests/unit/engine-patches.test.mjs` (16 tests, moved to the public names: `isFront`,
+  `lights.refresh()`, the light in the wall cache's key), `tests/unit/engine-upstream.test.mjs` (the retired patches'
+  replacements, through MOTOR's own code) and `tests/review/determinism/storage-session.test.mjs` (patch 9 in the built
+  page); on the first run of the unit and sim suites three of 475 tests failed, all for moved names (the arcade's module,
+  `isFront`, the cache's key), none for the simulation.
+- **Answered:** the plan's calls. **Landed in:** U1.
+
+## D55 · 2026-11-28 · U2: the page's card on the wall, the whole window at every shape, the hub's controller chord
+- **Asked:** `PLAN-52IN1.md` U2: the catalogue's head (CAT-1, CAT-2), the whole window (CAT-4), the frame's rules
+  (CAT-5, CAT-6, CAT-8, CAT-10), with the hub's checker in the gate.
+- **Decided:**
+  - **The head** opens as AI Hub Catalogue v1 gives it: `<meta charset>` at byte 63 (the Source Information comment,
+    which GOAL.md wants in the HTML header, moved inside `<head>` after the tags), the card (`<title>` as
+    `NAME — TAGLINE`, the description, `theme-color` `#ff7a2a` from MOTO's gradient, the inline icon) and the hub tags,
+    from `src/about.js`'s `HUB`, one source as the Source Information is. Placeholders wait for the session client
+    (U4) and the line list (U6). The values are the plan's (3.2): the description says isometric, where the wall's
+    override says top-down.
+  - **The hub's checker in `npm test`:** `tools/catalogue-gate.mjs` runs the vendored `catalogue-check.mjs --offline` on a
+    package made from `dist/`; each problem left is owed by a named later milestone (hub:model and hub:effort, U7's
+    stamp; the covers, U7; hub:session, U4; game-lines, U6; navigator.hid, U3), and one no longer reported fails the
+    step too, so the list only shrinks. From 10 ✗ and 3 ! (1.3) it is 4 ✗ and 2 !, all owed.
+  - **The whole window:** `expand`'s caps rise from 560 x 320 to 1800 x 1400. At 16:9 nothing changes (480 x 270 at
+    1080p, the perf gate's shape); wider and taller windows show more city instead of bands, and a desktop window at a
+    device scale of 1 keeps whole-number pixels (the engine's own rule), so odd shapes draw more pixels rather than
+    blur. `tests/e2e/window.mjs` (an `npm test` step) asks the engine's screen at eleven shapes; `test:full` adds the UI
+    audit at 21:9 and upright.
+  - **The hub's chord in MOTOR's bindings** (CAT-8): MOTOR reads the pads raw (GTM-PATCH 4), where the engine's own
+    Create hold doesn't reach, so `bindings._hubChord()` does the same: Create held back a quarter second, Create +
+    Options the hub's and no one's, Options under a held Create no press. A tap of Create still opens photo mode, on
+    release. PS stays locked out of rebinding. Amended 2026-11-29 (the raw readers): GTM-PATCH 4's activity clock and
+    the attract mode's wake (`wokeBy`) read the pads by the same rule (`raw.pads[i].used`), so holding PS, or Create and
+    Options, neither wakes the demo nor moves an idle clock (the title's, the kiosk's), here and on 52in1 alike; any
+    other button still does, Create a quarter second late or as a tap is let go. A held-back Create still makes its pad
+    the one in use, so its tap and the chord are read where they are held.
+  - **The rest of the frame's rules hold already:** the arcade kit's "dialog" left with the upgrade (the new kit calls
+    no `prompt`); `localStorage.clear()` left with GTM-PATCH 9; patch 9 itself no longer names the hub's prefix, which
+    the checker reads as touching it; the smoke and the window test fail on a console error; nothing opens a window
+    or navigates.
+- **Proved** by `tests/unit/hub-head.test.mjs`, the catalogue step, `tests/e2e/window.mjs` (it fails at 2100 x 900 and
+  every wider shape on the old caps: bands of 210 to 800 px), and three new input tests (failing without the chord).
+- **Answered:** the plan's calls. **Landed in:** U2.
+- **Amended** at U7, from the check of section 6: the gate hears a game frame's console in a session (CAT-10):
+  `tests/e2e/hub-harness.mjs` fails a run on a console error, or an uncaught error or rejection, in a game frame, from
+  before the frame has loaded (the vendored harness counts only uncaught errors after it); the hub's `aihub` and
+  `aihub-seed` are held to reach nothing, in a session or out of one (CAT-9, `tests/sim/hub-params.test.mjs`).
+
+## D56 · 2026-11-28 · U3: the player's volumes and the DualSense through 52in1's channel
+- **Asked:** `PLAN-52IN1.md` U3: SET-1 to SET-4 (AI Hub Catalogue v1, *Settings and the DualSense*).
+- **Decided:**
+  - **Volumes (SET-1)** come with the engine: MOTOR's sounds all play through the engine's buses (its voices and
+    sequencer on `sfx`, the radio and the score on `music`; nothing connects to the context's destination itself), and
+    upstream's volume chain multiplies them by 52in1's Music and Sound effects (v0.108.0), again on `change`, never
+    applying a master volume. The game's own volume settings still multiply.
+  - **Rumble (SET-2)** stays the game's, scaled by the hub: inside 52in1 it goes by the Gamepad API (the hub's channel
+    has no motors), on a page of its own by WebHID's report as L7 built it.
+  - **The DualSense (SET-3):** `src/motor/input/hub-dualsense.js`'s `HubDualSense` wears `DualSenseHID`'s face, so
+    `Haptics` drives either: inside 52in1 the light bar and the adaptive triggers go through
+    `AIHubSettings.dualsense` (MOTOR's Sony-zone effects as the hub's `resist`, `weapon`, `vibrate`), each only while the
+    player allows it there, only what changed; the player lights are the hub's (the seat); turned off, the triggers let
+    go and the light bar goes back to the hub. `dualSenseFor(game)` never reads `navigator.hid` inside the hub. Upstream's
+    `engine/modules/dualsense.js` does the same, but its `attach()` puts rows in the engine's `game.settings`, which the
+    game doesn't use (D23): adapting MOTOR's own path cost less than moving the settings.
+  - **The tag (SET-4):** `hub:dualsense` names `light bar, adaptive triggers, haptics`; the game's `gamepad` tag holds.
+    The checker's warning that the page opens a controller itself stays, answered in `tools/catalogue-gate.mjs` (WebHID
+    on the game's own page only).
+  - `docs/QA-DUALSENSE.md` gets section 7b, for a person with the pad on 52in1.
+- **Proved** by `tests/unit/hub-dualsense.test.mjs` (the effects' mapping; only changes sent, each flag honoured, the light
+  bar given back; WebHID never read inside the hub; the rumble's path in and out of it) and
+  `tests/unit/engine-upstream.test.mjs` (52in1's volumes on MOTOR's buses, and again on `change`).
+- **Answered:** the plan's calls. **Landed in:** U3.
+- **Amended** at U7, from the check of section 6 (SET-4, the whole game on any controller): npm test's English ledger
+  walks every screen by pad at 720p, and now fails when the UI audit's own rules fail on that walk (the 10-foot rules,
+  the safe area, texts over each other, the direction, page errors, the attract mode's cards), where it read the audit's
+  result only for a message. A timeout in that walk (the attract mode's cards wait on the demo) is the audit's failure.
+
+## D57 · 2026-11-29 · U4: 52in1's sessions, and Rampage, the parallel round
+- **Asked:** `PLAN-52IN1.md` U4: SES-1 to SES-7 and SES-9 (AI Hub Session Protocol v1), section 3.3's parallel round.
+- **Decided:**
+  - **The client (SES-1):** `vendor/52in1-hub/session.js` (1.4.0) pasted unmodified by the build as the page's first
+    script, right after `<meta charset>`; the session tags (SES-2) from `src/about.js` `HUB.session` and
+    `HUB.multiplayer` (`parallel 1-4`; moments join at U5).
+  - **MOTOR's layer** (`src/motor/hub/session.js`, generic): `HubSession` over `window.AIHub` (connect with every online
+    mode the game's rounds offer, the round's seed and `rng(label)`, `ready()` once, `playing` from the hub's clock,
+    `progress()` only a number and only while the round runs, `result()` once, time-up, end and leave heard, nothing
+    after the end) and the `rounds` registry kind (`{ mode, pick(rng), score(R), stats(R) }`).
+  - **Straight into the round (SES-3, SES-7):** with `AIHub.active` (the page's first line says), `main.js` opens the
+    `session` scene whatever the link: no title, attract mode, kiosk, menu or prompt. It connects, sets `app.seed` to the
+    round's (the world, its streams and the radio: SES-4), deals the round's job with `rng('round')` and goes into it.
+    `connect()` answering null: the title, as on the game's own page. The play scene in a round holds the world still
+    (the camera on the player's start, the place named) until `AIHub.time()` reaches 0, and again once it's over; no
+    onboarding hints, photo mode, dev menu, nor the pause's QUIT THE JOB and QUIT TO TITLE (the hub's PS button
+    leaves); the save store locked (and the client gives the round an empty storage of its own anyway). The pause, its
+    settings and its help stay; the hub's clock runs on under it.
+  - **Reports (SES-5):** the round's `score(R)` every step (the client sends the latest about once a second), the result
+    once when its job ends (passed or failed, once begun), at once at the hub's time-up; on the hub's end the sound and
+    the DualSense's extras stop and the world is held. **SES-6:** `leave` recorded (a parallel round needs nothing
+    more); `fail()` when the round can't start.
+  - **Rampage** (`src/game/rounds/rampage.js`) as section 3.3 proposed: one of the five MAYHEMs, dealt by the round's
+    seed, from its skull with its weapon, against its own clock; the score its count (the MAYHEM's `count`, `need` and
+    `label` now kept in its runtime data), stats its count and the seconds left. The card's howto now reads `WASD or
+    left stick to move; mouse or right stick to aim; click or R2 to fire` (76): a rampage starts on foot with its
+    weapon, so aiming says more than getting in, which the plan's draft named. Three minutes covers the longest
+    (150 s, and its opening lines).
+- **Proved** by `tests/unit/hub-session.test.mjs` (the layer on a stand-in client), `tests/sim/hub-round.test.mjs` (the
+  game headless in a session: straight into a dealt MAYHEM, ready once, held in the countdown with the camera on its
+  start, progress, one result at time-up and at the job's end with the bot, nothing after; two copies on one seed the
+  same job and the same world, apart only through a player who plays otherwise; without a hub the title) and
+  `tests/e2e/hub-harness.mjs` in `npm test` (52in1's harness, unmodified, as `hub-check` plays it: 1 and 2 players on
+  `latency=150&jitter=50&loss=5`, and the host leaving: every check passes). The catalogue gate's owed `hub:session`
+  is gone.
+- **Answered:** the plan's calls; the howto as above. **Landed in:** U4.
+- **Amended** after U4's review: the howto (and `hub:controls`) now say `mouse or L2+right stick to aim` (79): a session
+  starts on the default scheme, MODERN, where the right stick turns the camera and aims only while L2 is held.
+- **Amended** at U6's close, from a check of section 6 (each with its test, failing before its fix):
+  - **The pause in a round:** it holds the player's own world while the hub's clock runs on (PLAN-52IN1.md 3.3), and
+    nothing opens it before the hub's start or once the round is over, the engine's auto-pause on a blur included
+    (`13a947d`). 52in1's own examples never pause in a round; HANDOFF leaves that to the owner.
+  - **The page's address:** a round reads none of it (SES-4, `bdcaa13`): no deep link's switch (`?dev=1&district=`,
+    `?load=`, `?time=`, `?weather=`, `?god=1`, `?view=`, ...) reaches its world or its player; `?lang=` and `?controls=`
+    are the player's own and stay. A test plays a round with the mission bot through `__GTM_ROUND__ = { bot }`, set
+    before the page's scripts, never by the address.
+  - **fail() once:** MOTOR's `HubSession.fail()` sends once and nothing after it, nor after the hub's end (`ee0bbbb`).
+- **Amended** at U7, from the check of section 6 (every rule of section 2 with its proof):
+  - **fail() where the game can't start (SES-6, `0112428`):** inside a session, from the page's start until the round
+    says ready(), an error that stops the game starting sends `AIHub.fail` once, naming what failed ("could not start:
+    error in <where>: <message>"): one the engine reports through `game.fail` (its boot, its update and draw, its hooks;
+    heard on `game.onError`, after any handler it had, which still runs first) and, in a browser, the window's uncaught
+    error and unhandled rejection. MOTOR's `guardStart(game)` (`src/motor/hub/session.js`) does it, installed by
+    `main.js` before `game.start` only when `hubClient()` is active; outside a session nothing is installed. After
+    ready() an error is the engine's to report and the round goes on, as on the game's own page. The one fail is the
+    client's, shared with `HubSession.fail`; nothing is sent after it (a session's `connect()` sends no hello and
+    rejects, so the session scene shows its note) nor after the hub's end, which the client's record keeps whoever
+    heard it. An opaque "Script error." (another origin's script: an extension's, since the game loads nothing from
+    other sites) is not the game failing. Not covered: an error before `main.js` runs (the engine's own script, a page
+    that can't be parsed), which would need a listener in the page ahead of the bundle; and a job's own set-up throwing,
+    which MOTOR's mission runtime catches and fails as a job (the round then reports its result, as for any failed job).
+  - **Evidence the check found missing, each a test:** the howto's form (SES-2, `tests/unit/hub-howto.test.mjs`: keys
+    first, rows split by `;`, by the checker's own keycap rule, copied and held to its text); two copies of a moment on
+    one seed playing the same world, and nothing drawn once a moment ends (SES-8, `tests/sim/moment-copies.test.mjs`).
+
+## D58 · 2026-11-29 · U5: moments, ten stretches of the game, each played as it is
+- **Asked:** `PLAN-52IN1.md` U5: SES-8 and SES-9 for moments (AI Hub Session Protocol v1, *Moments*): at least eight
+  moments from different districts and with different verbs, the `moment` recipe and its test, each cleared by the bot
+  on seeds 1-3 and failed by a player who does nothing, the harness in moments.
+- **Decided:**
+  - **The kind** (`src/motor/hub/moments.js`, generic): a moment names a stretch the game has, `from: [an activity or
+    mission, its stage, a level]`, and plays that stage as it is (its setup places the player and the kit; its run
+    gives the objectives, so the mission bot plays a moment from the stage's own hints), with on top: its set-up from
+    `AIHub.rng(info.moment)` in a session (the world's seed off it), the stage's countdown held to the moment's
+    seconds (or one of its own), `cleared(m)` clearing it by itself alone (by default, the stage's run ending),
+    `failed(m)`, the stage's objective in the moment's words, `during(m)` for what the HUD reads, and every spoken line
+    of the stretch passed by, nested ones too (it opens straight in). The plan's shape
+    (`{ setup(m, rng), cleared, failed, hint }` with a hint of its own) gave way to this: playing the stretch's own run
+    keeps the bot's hints and the HUD's readouts without writing either again. Each registers an activity of the new
+    kind `moment` (never offered, never counted); the build reads the registry from the bundle run headless and writes
+    one `hub:moment` tag each.
+  - **Ten moments** (src/game/moments/), from three districts and eight verbs, the counts and seconds set from the
+    mission bot's runs so it clears each with a third of the clock or more to spare on seeds 1-3:
+    `zap-rats` defeat 20 s (six Rats; the bot 5-7 s), `saints-cars` hit 40 (two cars burning; 24), `boom-gangs`
+    destroy 25 (six gang cars; 8-10), `nail-scrappers` shoot 30 (five trucks; 16-21), `flare-limos` destroy 35 (four
+    limos; 13-18), `duster-rings` fly 30 (twelve rings; 18), `regatta-buoys` steer 40 (ten buoys; 27),
+    `air-gates` race 45 (twelve gates; 22), `purse-snatcher` catch 15 (on foot, fists; 2-3), `loop-lap` race 45 (a
+    lap of the Loop's two; 30-32). The candidates were checked against their stretches by a read-only design pass
+    and then by the bot: `harbor-hustle` is out (the bot's lap takes 77-93 s, and one seed failed); `paramedic-run`
+    and `vigilante` need a set-up that reaches into their stages' internals; a stunt jump (`loop-gap`) has no stage a
+    moment can name (the stunts are free-roam data; the one jump stage is a reel's), so it would need a small stage of
+    its own; `lose-the-heat` and `limo-bay` were not taken up. They wait, in HANDOFF. A published id is kept for good.
+  - **Sessions:** `moments` is offered once five are registered (`hub:multiplayer` `parallel 1-4, moments 1-4`, and
+    the moments card's own goal, howto and minutes); the session scene opens the welcome's moment, its set-up
+    drawing from the hub; a moments round sends no progress and one `{ won, time }`, at its end or at the hub's
+    time-up (cleared then only when won by lasting). The `rounds` interface became `progress(R)` and
+    `result(R, { timeUp, time })` for both.
+- **Proved** by `tests/unit/moments.test.mjs` (the checks, the verbs read from the vendored README, the stream, the
+  report), `tests/recipes/moment.test.mjs` (one new file, end to end), `tests/sim/moments.test.mjs` (each moment opened
+  straight in, no lines, its countdown, failed by an idle player, cleared by the bot on seed 1), the moments-mode test
+  in `tests/sim/hub-round.test.mjs`, and 52in1's harness in moments at 1 and 2 players and with the host leaving in
+  `npm test`; `test:full` plays every moment once through the harness and on seeds 1-3 through the mission bot.
+- **Answered:** the plan's calls, with the moment shape and the list above. **Landed in:** U5.
+
+## D59 · 2026-11-29 · U6: every word a line, resolved where it is drawn
+- **Asked:** `PLAN-52IN1.md` U6, section 3.4, LNG-1 to LNG-7 (AI Hub Languages v1, *Building*).
+- **Decided** (from a read-only design pass: five maps of the engine's language API, MOTOR's drawing, the content's
+  and MOTOR's words and the saves; three designs judged and merged, kept in the session's notes):
+  - **The rule:** the simulation holds ids, values and Lines (`{ line, vars }`, frozen plain data from MOTOR's
+    `src/motor/text/lines.js`), never translated text; a Line becomes text only where it is drawn (MOTOR's pen and
+    screens call `str()`) or sent to the hub, through `E.t` with its English as the fallback. The mission bot and the
+    attract director key on `lineKey()` (a string's key is the string, a Line's its id and values), so a language can
+    never steer the simulation; `tests/sim/lang-hash.test.mjs` plays the bot's scenarios in the three test languages
+    against the English hash ledger.
+  - **Where the words live:** a `*.lines.json` beside each module that shows them (`{ lines, notes, max, names, brief }`),
+    imported and registered by it (`lines(json, prefix)` returns `T(local, vars)`); the build writes the page's
+    `game-lines` block from the same files, the kits' files and the page's engine's own 260 lines. Headless, MOTOR loads
+    the registry into the engine itself, in the language `?lang=` asks.
+  - **The Critical rule** lives in `str()`: an empty, broken or missing translation, a dropped tag or a blank left open
+    shows the English (MOTOR's own filler, which a test holds equal to `E.t`'s English); an id no file gives shows the id.
+  - **Tags:** MOTOR's prompt tokens (`{onFoot:interact}`) pass through `E.t` and the test languages untouched (the engine
+    leaves anything in braces), and MOTOR draws them as glyphs; lines move to the spec's `{key:<context>_<action>}` by the
+    end of U6, which MOTOR's prompt parser learns.
+  - **Developer text** (the Proving Ground, the dev menu and overlays, the tuning knobs, the Source Information and
+    engine analysis) goes under `dev.` ids, which the translation step skips; the knobs register theirs from their
+    own declarations.
+  - **Kept out of the lines:** fields never drawn (a vehicle's `about`, the crew's `bio`, `role` and `outfitNames`, the
+    street names), validators, logs and thrown errors, and the hub's own tags (it translates its card itself). The L
+    stations keep their English names as identities (the transit compares them) and show a line.
+  - **Open calls taken as recommended:** the engine's boot and failure words that are not lines are reported in
+    FEEDBACK-FOR-ENGINE rather than patched; the engine's 260 lines are all merged (pruning them waits on LNG-7's
+    measure); shop signs and billboards become lines, their brands in `names`; right to left mirrors text boxes,
+    menus, prompts, subtitles, the phone and the map legend, never the world or the HUD's places.
+  - **English stays as it was:** the English ledger (`tests/e2e/en-ledger.mjs`: every word the UI audit's pad walk draws,
+    with its width and scale) and the hash ledger (`tests/sim/hash-ledger.test.mjs`) are held through every step.
+- **Amended at U6's close (2026-11-29):**
+  - **The tags stay MOTOR's.** The page's control tag `{key:jump}` is its example; what it asks is that the game fill a
+    control tag with what does the action on the device in use, and that a translation copy every tag exactly (*Tags*,
+    *Controls*). MOTOR's `{onFoot:interact}` does both, and names the binding's context too, which the same action
+    needs (on foot and at the wheel). The move to `{key:<context>_<action>}` planned above is dropped: it would rewrite
+    every prompt line and MOTOR's prompt parser for nothing a player or a translator sees.
+  - **The radio's speakers:** a talk line is `{ who, say }`, each a Line (MOTOR's radio still reads a `NAME: ` prefix
+    from text), so a call-in's caller and a DJ's station show in the player's language.
+  - **The names lists as each move made them.** Each file's `names` came from the move that made it; making them agree
+    from file to file is left (the owner, 2026-11-29: a translation runs once and its quality is not reviewed), noted
+    in HANDOFF.
+  - **LOWTOWN'S MOST WANTED** names each save's district: it showed LOWTOWN for every slot, a fault the move found; a
+    save made in Ironside now reads IRONSIDE.
+  - **Laid out by the font (P7):** MOTOR's 10-foot UI measures with `E.font` (`src/motor/text/measure.js`), never
+    under the 5 x 7 font's own steps, so English stays where it was; it wraps between words in every script
+    (`src/motor/text/wrap.js`) and mirrors its boxes right to left. The UI audit fails two texts drawn over each other
+    and a text laid against its direction (`src/motor/ui/record.js`).
+  - **The three walks** (LNG-5, `a68088c`): the UI audit's rules for each test language: in en-XA every text drawn is a
+    whole line in its brackets (a cut or plain text is a line missing); in zh-XC no `?` the English lacks and no U+FFFD;
+    in ar-XB, run with `--latin`, no Latin letter drawn (each letter of a line is drawn in Arabic, so a Latin one is text
+    that never went through `E.t`). All three walk in `test:full`.
+  - **The size (LNG-7):** `tools/lines-size.mjs` measures it: the page 4.4 MiB, 2,672 lines to translate (71,671 characters of English, the `dev.` lines left out), about 143 KB a language: 5.7 MiB with the hub's first set (9 languages), 8.1 MiB with its second (26 in all), 15.5 MiB with all 79, inside the catalogue's 25 MiB. Every one of the hub's language sets fits.
+- **Answered:** the plan's calls, and the design's open questions as above. **Landed in:** U6.
+- **Amended** at U7, from the check of section 6 (each with its test, failing before its fix):
+  - **Amounts in the player's language (LNG-2):** D62.
+  - **Capitals in the text's language (LNG-2, `ed52372`):** `up()` capitalised in the player's language whatever the
+    text; a line shown in its English (none in the player's language, or the Critical rule's) now takes English capitals
+    and one in the player's language theirs (Turkish i is İ), each Line inside it by its own. A translation word for
+    word its English reads as English: the engine can't say whether a line is translated (FEEDBACK F8).
+  - **Saves keep ids and numbers (LNG-6, `9940d00`):** the game wrote none but ids and numbers already; a save read now
+    keeps them alone, whatever words an older or hand-edited one carried (a word where an id belongs falls back to the
+    field's default). Every id the game has is held to the save's form (`SAVE_ID`), so none is dropped as a save loads.
+
+## D60 · 2026-11-29 · The hub's pages re-read: 52in1 at `40dc02b`, where one page moved (Languages v1's *Checks*)
+- **Asked:** the goal (a page that has moved past the plan wins, logged here; D52, D53): 52in1's `lib/hub/` read again
+  against U0's copy (`37e2d82`) and vendored again; for each change, what it asks of a game and whether the game does
+  it; what is small and safe done here, the rest listed.
+- **Found** (michaelcrosato/52in1 `40dc02bf48f89004b900b96532e83e0b37d87521`, its `main` on 2026-11-29; four commits
+  touch `lib/hub/` since `37e2d82`: `2822a33`, `b398cf1`, `d7f2e12`, `8ceb5a9`):
+  - **Unchanged, byte for byte:** the client `session.js` (1.4.0), `harness.html`, `bridge.js`, `round.js`,
+    `catalogue-check.mjs`, `README.md` (AI Hub Session Protocol v1), `catalogue.md` (AI Hub Catalogue v1) and the
+    LICENSE keep their sha256. No protocol's version moved.
+  - **`languages.md` (AI Hub Languages v1), *Checks* and *Choosing a model*** (`8ceb5a9`: the hub's call of 2026-11-29,
+    a translation is made once and never reviewed): the back-translation is gone (a few of a language's longer lines
+    put back into English, and the language kept out of the block when their meaning did not come back), and so is the
+    advice to check a weaker language's work more closely; the notes on missing lines, names, writing system and
+    length are now "noted, not rejected, and nobody reviews them". What a translation must be to be kept (valid JSON,
+    the original's ids, its tags exactly, the plural forms its language needs) is unchanged, and so is *Building*, the
+    part a game follows.
+  - **A new page, `retrofit-catalogue.md`** (`2822a33`, its check step changed by `d7f2e12`): what 52in1's
+    `scripts/retrofit.mjs run --catalogue` asks of the model that brings an older game on the wall up to Catalogue v1
+    and Languages v1's *Building*. It asks nothing the three pages don't (the head; nothing from other sites, the
+    game's own connections among them; every word a line in `game-lines`, shown through `t()`; the test languages,
+    the translations read, `<html lang>`, a Language menu), and names two checks of 52in1's own, outside `lib/hub/`:
+    `retrofit.mjs check --catalogue` (`checkCatalogue` in `scripts/lib/retrofit.mjs`: the checker's ✗, every
+    non-`dev.` line's id in the code, and the code around `t()` found by its words) and `hub-check --lines` (the game
+    at `?lang=en-XA`, 1280 × 800: every string drawn by a canvas's `fillText` or `strokeText` and the page's text, on
+    the first screen, after Enter and Space and after Escape, failed where it is plain English).
+- **Decided:**
+  - **Vendored again at `40dc02b`** by `tools/hub-sync.mjs --expect`, its default `SHA` moved with it: `VERSION.json`'s
+    commit and date and `languages.md`'s hash are the only changes. D53's versions line is amended, not rewritten.
+  - **`retrofit-catalogue.md` is not vendored,** as U0 left `retrofit.md`, `retrofit-moments.md`,
+    `retrofit-settings.md`, `companion.js` and `examples/` (all in `lib/hub/` at `37e2d82` already): it is 52in1's tool
+    for its own older games, not a page the game follows, and the game comes in at U8 as a new build by `pnpm ingest`,
+    not by a retrofit.
+  - **What each change asks, and where the game stands:**
+    - *No back-translation:* nothing of a game; it is the hub's translating step. **Done already:** nothing here relied
+      on it. What keeps a broken line off the screen is LNG-4's Critical rule (`str()`, D59;
+      `tests/unit/lines.test.mjs`), unchanged. With length noted and read by nobody, a long translation is the
+      layout's to hold, and it does: boxes grow with their text, lines wrap between words and long infos go in pages
+      (U6 P7), and the walks in the test languages (`tools/ui-audit.mjs --lang`) fail a stop where text runs past its
+      box or over another. **Done in this commit:** `tests/unit/hub-vendor.test.mjs` pins the vendored hub to
+      `40dc02b`, hub-sync's default to it, this entry and D53's amendment to it, and *Checks* as it now reads.
+    - *Choosing a model for the weaker languages:* nothing of a game. **Left** to U8 step 3, the owner's (HANDOFF): with
+      no back-translation, a language a model garbles goes in as it comes back, so the languages and the model chosen
+      there are the only guard.
+    - *`retrofit.mjs check --catalogue`* (run here on today's `dist/index.html`, from a scratch clone of 52in1 at
+      `40dc02b`): every line shown by the code, the three test languages, `game-translations` read and `<html lang>`
+      set all pass; 2 problems: `no hub:model` (owed: U7's stamp) and "no Language menu ... (Intl.DisplayNames)", a
+      false report: the game's Language menu (`src/motor/ui/menus.js` `languageRows`, D59) names each language by the
+      engine's `E.lang.name`, which reaches `Intl.DisplayNames` as `Intl[k]` with `k` `'DisplayNames'` (`LANG_INTL`),
+      a spelling the check's pattern misses. **Left**, 52in1's (HANDOFF): the check runs only in a retrofit, which the
+      game never goes through; nothing changes here to please a pattern.
+    - *`hub-check --lines`* (replayed here once on `dist/index.html`: its walk and 52in1's own `plainText`): no errors
+      and no plain English, because it sees no word of the game's at all: MOTOR draws its pixel font from a bitmap and
+      calls `fillText` only for a letter the font lacks, and the page has no text of its own. **Done already,** and
+      more strictly, by the game's own walks: `tools/ui-audit.mjs --lang ar-XB --latin` fails a stop on any Latin
+      letter left on the screen outside a key's pill (D59).
+    - *The retrofit's pick:* `retrofit.mjs pick --catalogue` lists every game on the wall whose page the checker fails,
+      and the wall's `gta25-index.html` (`main`'s build from before this phase, with no `hub:` tags) is one. The pass
+      paused on 2026-11-29 picks by model, and neither its file's name nor its override names one, so that pass
+      leaves it out.
+      **Left** for the owner (HANDOFF): until U8's build replaces it, a retrofit of that page would be overtaken.
+- **Proved** by `tests/unit/hub-vendor.test.mjs` (2 of its 4 tests fail on the copy at `37e2d82`: the pin and *Checks*;
+  all 4 pass after), `tools/vendor-check.mjs` (52in1's hub @ `40dc02b`, client 1.4.0, 9 files), and the catalogue step
+  and the vendored checker on `dist/index.html`, the same before and after (4 problems, each owed or answered; 114
+  checks, 1 failed: `hub:model`, U7's).
+- **Answered:** the goal's rule; the calls above are this entry's. **Landed in:** after U6's layout, before U7.
+
+## D61 · 2026-11-29 · U1-U6 close together, on one `test:full` on the head; a gate the harness's timers fail is run again
+- **Asked:** PLAN-52IN1.md 0 and 4 close each milestone with `npm run test:full` passing alone on its last commit.
+- **Decided:** U1 to U6 close together, on one `test:full` run alone on the head after U6's last commit, its evidence in
+  each milestone's PROGRESS row. Why: the machine is shared and one full run takes hours; each milestone's last commit
+  was followed by fixes in its own area (U2's resize, U4's round, U5's harness), so a run on the old commit would prove
+  a build since replaced; and every step of `test:full` covers all six. A `npm test` that fails only in 52in1's harness
+  with a moment's results past its grace on the poor network (HANDOFF: the harness's timers, not the game) is run
+  again on the same tree before anything is committed, and the failed run is recorded in the commit's PROGRESS line.
+- **Answered:** the plan's process, by this entry. **Landed in:** U6's close.
+- **Amended** at U7: `test:full` ran alone on `8d7f8ff` (U6's close and U7's docs): 47 of its 48 steps passed (the
+  first run stopped at two hours, the most a background command may run here, in the mission bot, 43 steps passed;
+  the rest were run one by one as the runner runs them, on the same tree); the bot campaign was left for the next run.
+  The check of section 6 that followed found two rules not held, SES-6 (U4) and LNG-2 (U6), and two more held with a
+  gap (LNG-2's capitals, LNG-6's reading of older saves), and five held without a whole proof; their fixes and tests
+  changed code U4 and U6 built. So U1 to U7 close together, on one `test:full` alone on the PR's head after them, run in
+  parts by the runner itself (`tools/test-run.mjs --from` and `--to`, `2fb6c1c`), each part alone on the machine.
+
+## D62 · 2026-11-30 · Amounts go to their lines as numbers; what isn't an amount stays text
+- **Asked:** the check of `PLAN-52IN1.md` section 6, LNG-2 (AI Hub Languages v1, *Numbers, dates and controls*:
+  "format them in the player's language with `Intl.NumberFormat`"; "Numbers that aren't amounts: pass a year, a code
+  or a room number as text"). U6 (`f9d8577`) had kept the English by handing about sixty amounts to their lines as text
+  (`String(n)`), so no language wrote them its own way, and the English didn't group them either ($12500 on the HUD
+  beside a shop's $12,500).
+- **Decided:** an amount (money, a price, a count, a score, seconds counted, a share in per cent) goes to its line as a
+  number, and `E.t` writes it in the language of the line shown. MOTOR's `src/motor/text/lines.js` adds `num(n, {
+  places })` and `num(d, { sign: true })`, plain data a Line's blanks may hold, which `str()` writes (0.0%, 61.5 s,
+  +5), and `amount(n)` for a number drawn in no line (the HUD's and the weapon wheel's rounds, a slider's value); both
+  write in the player's language, a test language in its source's.
+- **What isn't an amount stays text:** a slot's, a turbine's, a level's or a save's day number, a version, a code, the
+  clock and the play time, a radio frequency, the arcade cabinet's zero-padded counter, and a position: "k of n"
+  (Parcel 2 of 5, a wave, the checkpoint ahead, a page, a place on the board) is a position; "done of need" (RINGS 3/8,
+  MOTO TOKEN 3/100, a checklist's 4/12) is a count, and goes as numbers. `dev.` text keeps its raw values.
+- **The English that changed, on purpose:** an amount of 1,000 or more is grouped, as the page writes it: the HUD's
+  cash ("DEX $12,500"), a shop's price pop ("-$1,500"), a reward ("+$2,600"), a property's card ("PAYS $1,200 EVERY
+  MIDNIGHT"), a stunt's points ("1,500 PTS"), rounds over 999 ("30 / 1,050"). Under 1,000 every string reads as before;
+  no stop of the English ledger draws one, so it stands as recorded. The widest checked ($999,999,999 and 100 / 99,899
+  rounds) fits at every HUD size. CONTENT-GUIDE gives the rule.
+- **Known, for later:** the 5 x 7 font has no U+202F or U+00A0 (French's and Russian's group separators), so such an
+  amount of 1,000 or more is drawn in the device's font, as any letter the pixel font lacks (FEEDBACK F8); a line not
+  yet translated shows English words around the player's number format (no line mixes the two, and the hub translates
+  every line at once); in a language whose digits aren't Latin by default, amounts take its digits and positions keep
+  Latin ones.
+- **Proved** by `tests/unit/numbers.test.mjs` (German loaded: the HUD's cash, a price and a count read 12.500; in
+  English 12,500; failing before) and `tests/unit/lines.test.mjs` (num and amount in English, German and ar-XB, the
+  Critical fallback). **Landed in:** `d533ac7`.
+
+## D63 · 2026-11-30 · U8 begun on the owner's go-ahead: merged and on 52in1 as it stands, English only
+- **Asked:** the owner, 2026-11-30, while the campaign's stall was being found: commit, push, merge and deploy to
+  52in1 what there is. Asked which languages go in with it (52in1's own rule translates a game in the commit that
+  brings it), the owner chose English only for now.
+- **Decided:** the PR is merged to `main` and the package of `6a10e82` goes onto 52in1 by its own rules, with no
+  translations: the game shows its English in every language until the owner asks for them (`translate.mjs --games`
+  and `--catalogue gta25-index`, as 52in1's CLAUDE.md gives it, noted in 52in1's HANDOFF). The bot campaign's stall
+  (97.4%, PROGRESS) is fixed after it, in its own commit, with the campaign run again.
+- **A new build on 52in1 replaces the old** (52in1's `docs/nightly-import.md`, *A new build of a game on the wall*;
+  the page wins over PLAN-52IN1.md 3.2's "the older a click away"): its import never adds a build to a game it finds on
+  the wall, so the old build and its strip come out first (git history keeps them), the new one lands as
+  `games/gta25-index-v2.html` under the game's slug, keeps the old build's date, its override keeps only what the new
+  page doesn't change, and its strip is the package's covers.
+- **Answered:** the owner, in this session. **Landed in:** U8.

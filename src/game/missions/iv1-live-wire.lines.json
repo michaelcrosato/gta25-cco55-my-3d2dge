@@ -1,0 +1,39 @@
+{
+  "lines": {
+    "mission.iv1.bonus.time": "Under 3:30",
+    "mission.iv1.brief1": "The Rust Monks stole three of the Substation's transformers.",
+    "mission.iv1.brief2": "Photograph them in the Scrap Cathedral's yard. Nobody sees you.",
+    "mission.iv1.fail.seen": "the Monks saw you",
+    "mission.iv1.obj1": "Get to the Scrap Cathedral's yard, at its north-east corner on Loop Avenue",
+    "mission.iv1.obj2": "Sneak down the yard's east side and along its south edge to the transformers. Stay behind the guards",
+    "mission.iv1.obj3": "Photograph the stolen transformers (the Snap)",
+    "mission.iv1.obj4": "Get out the way you came",
+    "mission.iv1.say1": "Sparky, Volt Boys. Somebody nicked three of our transformers.",
+    "mission.iv1.say2": "They're in the Monks' yard at the Scrap Cathedral. I need a photo for the insurance.",
+    "mission.iv1.say3": "The Monks watch the streets, not their own yard. Go in quiet.",
+    "mission.iv1.say4": "Got them. Serial numbers and all.",
+    "mission.iv1.say5": "That's our serial numbers! The Monks are going to pay for those.",
+    "mission.iv1.say6": "Nice work. The Volt Boys owe you one.",
+    "mission.iv1.title": "Live Wire",
+    "mission.iv1.who.sparky": "Sparky",
+    "mission.iv1.who.viv": "Viv"
+  },
+  "notes": {
+    "mission.iv1.bonus.time": "A bonus objective on the job's card and its results: finish the job in under 3 minutes 30 seconds (3:30 is minutes and seconds).",
+    "mission.iv1.fail.seen": "Why the job failed (JOB BLOWN shows it in capitals): one of the Monks' guards saw the player.",
+    "mission.iv1.obj3": "The job's objective. The Snap: the phone's camera, which the player carries as a weapon (its name in the game).",
+    "mission.iv1.obj4": "The job's objective: leave the yard the same way the player came in, unseen.",
+    "mission.iv1.say1": "Sparky on the phone to Viv, the player here, giving the job. Nicked: stole.",
+    "mission.iv1.say4": "Viv, as she takes the photo of the transformers.",
+    "mission.iv1.say5": "Sparky to Viv, when he sees the photo.",
+    "mission.iv1.title": "The job's title, on its card, the phone and the map (the Volt Boys' first job): a live wire is an electric wire with current in it.",
+    "mission.iv1.who.sparky": "A speaker's name over the subtitles: Sparky, of the Volt Boys (a gang of electricians). A nickname.",
+    "mission.iv1.who.viv": "A speaker's name over the subtitles: Viv, one of the game's three protagonists (a woman). She is the player in this job."
+  },
+  "names": [
+    "Loop Avenue",
+    "Scrap Cathedral",
+    "Sparky",
+    "Viv"
+  ]
+}

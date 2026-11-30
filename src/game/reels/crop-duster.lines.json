@@ -1,0 +1,29 @@
+{
+  "lines": {
+    "reel.crop_duster.caption.rows": "LOW OVER THE BEANS",
+    "reel.crop_duster.caption.stacks": "IRONSIDE POWER",
+    "reel.crop_duster.caption.takeoff": "TAKE TO THE SKIES",
+    "reel.crop_duster.obj.dust": "Dust them",
+    "reel.crop_duster.obj.home": "Home",
+    "reel.crop_duster.obj.north": "North",
+    "reel.crop_duster.obj.stacks": "Past the stacks",
+    "reel.crop_duster.obj.up": "Up",
+    "reel.crop_duster.shows": "Low over the works",
+    "reel.crop_duster.title": "Crop Duster"
+  },
+  "notes": {
+    "reel.crop_duster.caption.rows": "A caption over the demo (the game playing itself), in capitals: the plane flies low over rows of beans in the allotments.",
+    "reel.crop_duster.caption.stacks": "A caption over the demo (the game playing itself), in capitals: Ironside's power station and its chimneys (Ironside is a district of the city).",
+    "reel.crop_duster.caption.takeoff": "A caption over the demo (the game playing itself), in capitals: the plane takes off.",
+    "reel.crop_duster.obj.dust": "An objective on the HUD while the demo plays itself (an order to the player): spray the crops from the plane (crop-dusting).",
+    "reel.crop_duster.obj.home": "An objective on the HUD while the demo plays itself (an order to the player): fly back home, to the airstrip.",
+    "reel.crop_duster.obj.north": "An objective on the HUD while the demo plays itself (an order to the player): fly north.",
+    "reel.crop_duster.obj.stacks": "An objective on the HUD while the demo plays itself (an order to the player): fly past the power station's chimneys.",
+    "reel.crop_duster.obj.up": "An objective on the HUD while the demo plays itself (an order to the player): fly up, off the runway.",
+    "reel.crop_duster.shows": "Under the demo reel's title: what it shows. The works are Ironside's factories and its power station.",
+    "reel.crop_duster.title": "The title of a demo reel (the game playing itself): a crop-dusting plane flown low over Ironside, a district of the city."
+  },
+  "names": [
+    "Ironside"
+  ]
+}

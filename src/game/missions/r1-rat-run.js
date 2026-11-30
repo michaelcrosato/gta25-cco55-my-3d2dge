@@ -5,9 +5,11 @@
 // you arrive. Lose the police on the way (out of their sight long enough, or through Spray & Pray's respray), then park
 // the van in the lot. Proves: wanted, evade, the respray. Unlocks the Persuader at Lead Farm (its unlock is this
 // mission's id).
-import { defMission } from '../../motor/index.js';
+import { defMission, lines } from '../../motor/index.js';
+import LINES from './r1-rat-run.lines.json' with { type: 'json' };
+const T = lines(LINES, 'mission.r1');   // (its words: r1-rat-run.lines.json, U6)
 
-const BILGE = { name: 'Mama Bilge', color: '#ffd23a' }, LEFTY = { name: 'Lefty', color: '#ff5a3a' };
+const BILGE = { name: T('name1'), color: '#ffd23a' }, LEFTY = { name: T('name2'), color: '#ff5a3a' };
 const VAN = { def: 'hauler', color: '#e8c040' };   // (the Rats' yellow, a little dirtier)
 const HOME = 'phone-rats';   // (the van parks at the curb nearest the payphone: the end of Wharf Street)
 // the drop: the construction site's frontage on Chapel Street, between a lamp post and the Loop's pillars (the lot has
@@ -22,17 +24,17 @@ const atDrop = m => Math.hypot(m.mover.x - DROP[0], m.mover.y - DROP[1]) < DROP_
 const stakeout = m => { if (m.stars < 2) m.wanted.set(2); m.music('chase'); };
 
 defMission('rats_rat_run', {
-  title: 'Rat Run', giver: { phone: 'rats' }, gang: 'rats', tier: 1, requires: ['prologue'], plays: 'any',
-  brief: ['Mama Bilge needs a van of "seafood" taken to Lefty, off Chapel Street.', 'The MPD is watching it. Lose them before the drop.'],
+  title: T('title'), giver: { phone: 'rats' }, gang: 'rats', tier: 1, requires: ['prologue'], plays: 'any',
+  brief: [T('brief1'), T('brief2')],
   rewards: { cash: 2500, respect: { rats: 15, gnomes: -5 } },
   bonus: [
-    { id: 'time', text: 'Under 5:00', check: m => m.elapsed < 300 },
-    { id: 'clean', text: 'The van above 75%', check: m => (m.data.health ?? 0) > .75 },
-    { id: 'paint', text: 'Lost them at Spray & Pray', check: m => !!m.data.resprayed },
+    { id: 'time', text: T('text1'), check: m => m.elapsed < 300 },
+    { id: 'clean', text: T('text2'), check: m => (m.data.health ?? 0) > .75 },
+    { id: 'paint', text: T('text3'), check: m => !!m.data.resprayed },
   ],
   stages: [
     { id: 'call', setup() {}, *run(m) {
-      yield m.say(['Ahoy, sweetheart. Bilge here.', 'My van by the boathouse is full of seafood. Mostly.', 'Lefty\'s buying, at the building site off Chapel Street.'], BILGE);
+      yield m.say([T('say1'), T('say2'), T('say3')], BILGE);
     } },
     {
       id: 'van',
@@ -42,7 +44,7 @@ defMission('rats_rat_run', {
         if (m.dist(v) > 700) m.place('player', [at.x - 40, at.y - 30]);   // (a deep link: on the sidewalk beside it)
       },
       *run(m) {
-        yield m.enter('van', { text: 'Take Mama Bilge\'s van at the end of Wharf Street', lost: 'the van\'s gone' });
+        yield m.enter('van', { text: T('text4'), lost: T('lost1') });
         stakeout(m);
       },
     },
@@ -60,17 +62,17 @@ defMission('rats_rat_run', {
         m.ensure.ped('lefty', 'lefty', BUYER, { facing: 0 });   // (watching the street)
       },
       *run(m) {
-        m.failIf(m => m.stars > 0 && atDrop(m), 'they saw you arrive');
+        m.failIf(m => m.stars > 0 && atDrop(m), T('fail'));
         m.on('respray', e => { const v = m.one('van'); if (v && e.vehicle === v.id) m.data.resprayed = true; });
-        m.marker('spray-pray', { color: '#ff8af0', ring: false, label: 'Spray & Pray' });   // (a blip: one way to lose them)
+        m.marker('spray-pray', { color: '#ff8af0', ring: false, label: T('label') });   // (a blip: one way to lose them)
         yield m.parallel([
-          m.say(['That\'s the stakeout! Lose them.', 'Spray & Pray paints a van for a hundred bucks. No questions.', 'And nobody follows you to Lefty.'], BILGE),
-          m.deliver({ what: 'van', to: DROP, radius: DROP_R, stopped: true, lost: 'the van\'s gone', text: 'Lose the police, then pull up at the building site on Chapel Street' }),
+          m.say([T('say4'), T('say5'), T('say6')], BILGE),
+          m.deliver({ what: 'van', to: DROP, radius: DROP_R, stopped: true, lost: T('lost1'), text: T('text5') }),
         ]);
         const v = m.one('van'); m.data.health = v ? v.damage.share : 0;
         m.remove(v);   // (Lefty takes it)
-        yield m.say(['Smells like low tide. Bilge\'s usual, then.'], LEFTY);
-        yield m.say(['Not a whisker on you. That\'s my rat.', 'Lead Farm will sell you a Persuader now. Tell them Bilge sent you.'], BILGE);
+        yield m.say([T('say7')], LEFTY);
+        yield m.say([T('say8'), T('say9')], BILGE);
       },
     },
   ],
