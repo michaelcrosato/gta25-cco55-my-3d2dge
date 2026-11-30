@@ -20975,7 +20975,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     0.016285820115365782
   ];
   function atan(x) {
-    let id;
+    let id2;
     const hx = hiWord(x), ix = hx & 2147483647;
     if (ix >= 1141899264) {
       if (ix > 2146435072 || ix === 2146435072 && loWord(x) !== 0) return x + x;
@@ -20983,30 +20983,30 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     if (ix < 1071382528) {
       if (ix < 1044381696 && 1e300 + x > 1) return x;
-      id = -1;
+      id2 = -1;
     } else {
       x = Math.abs(x);
       if (ix < 1072889856) {
         if (ix < 1072037888) {
-          id = 0;
+          id2 = 0;
           x = (2 * x - 1) / (2 + x);
         } else {
-          id = 1;
+          id2 = 1;
           x = (x - 1) / (x + 1);
         }
       } else if (ix < 1073971200) {
-        id = 2;
+        id2 = 2;
         x = (x - 1.5) / (1 + 1.5 * x);
       } else {
-        id = 3;
+        id2 = 3;
         x = -1 / x;
       }
     }
     const z = x * x, w12 = z * z;
     const s1 = z * (AT[0] + w12 * (AT[2] + w12 * (AT[4] + w12 * (AT[6] + w12 * (AT[8] + w12 * AT[10])))));
     const s2 = w12 * (AT[1] + w12 * (AT[3] + w12 * (AT[5] + w12 * (AT[7] + w12 * AT[9]))));
-    if (id < 0) return x - x * (s1 + s2);
-    const r7 = ATANHI[id] - (x * (s1 + s2) - ATANLO[id] - x);
+    if (id2 < 0) return x - x * (s1 + s2);
+    const r7 = ATANHI[id2] - (x * (s1 + s2) - ATANLO[id2] - x);
     return hx < 0 ? -r7 : r7;
   }
   var pi_o_4 = 0.7853981633974483;
@@ -21770,16 +21770,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     if (check) SCHEMA.set(kind, check);
     return REG.get(kind);
   }
-  function def(kind, id, spec) {
+  function def(kind, id2, spec) {
     const m = declare(kind);
-    if (m.has(id)) E.warn("motor:def:" + kind + ":" + id, `MOTOR: ${kind} "${id}" registered twice (the last one wins)`);
-    spec.id = id;
-    const check = SCHEMA.get(kind), problems = check ? check(spec, id) : [];
-    for (const p of problems) E.warn("motor:schema:" + kind + ":" + id + ":" + p, `MOTOR: ${kind} "${id}": ${p}`);
-    m.set(id, spec);
+    if (m.has(id2)) E.warn("motor:def:" + kind + ":" + id2, `MOTOR: ${kind} "${id2}" registered twice (the last one wins)`);
+    spec.id = id2;
+    const check = SCHEMA.get(kind), problems = check ? check(spec, id2) : [];
+    for (const p of problems) E.warn("motor:schema:" + kind + ":" + id2 + ":" + p, `MOTOR: ${kind} "${id2}": ${p}`);
+    m.set(id2, spec);
     return spec;
   }
-  var get = (kind, id) => REG.get(kind)?.get(id);
+  var get = (kind, id2) => REG.get(kind)?.get(id2);
   var all = (kind) => [...REG.get(kind)?.values() || []];
   var kinds = () => [...REG.keys()];
 
@@ -21789,24 +21789,24 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var MAX = /* @__PURE__ */ new Map();
   var FROM = /* @__PURE__ */ new Map();
   var isPlural = (v) => !!v && typeof v === "object" && !Array.isArray(v) && typeof v.other === "string" && Object.values(v).every((s) => typeof s === "string");
-  function line(id, vars) {
-    if (typeof id !== "string" || !ID.test(id)) throw new Error(`MOTOR: "${id}" is not a line id`);
-    return Object.freeze(vars ? { line: id, vars: Object.freeze({ ...vars }) } : { line: id });
+  function line(id2, vars) {
+    if (typeof id2 !== "string" || !ID.test(id2)) throw new Error(`MOTOR: "${id2}" is not a line id`);
+    return Object.freeze(vars ? { line: id2, vars: Object.freeze({ ...vars }) } : { line: id2 });
   }
   var isLine = (x) => !!x && typeof x === "object" && typeof x.line === "string" && ID.test(x.line);
   function lines(json, prefix, from = prefix) {
     if (!ID.test(prefix)) throw new Error(`MOTOR: "${prefix}" is not a lines prefix`);
-    for (const [id, v] of Object.entries(json && json.lines || {})) {
-      if (!ID.test(id) || !id.startsWith(prefix + ".")) throw new Error(`MOTOR: ${from}: line "${id}" is not under "${prefix}."`);
-      if (!(typeof v === "string" && v !== "") && !isPlural(v)) throw new Error(`MOTOR: ${from}: line "${id}" is neither text nor plural forms with an other`);
-      if (REG2.has(id) && JSON.stringify(REG2.get(id)) !== JSON.stringify(v)) throw new Error(`MOTOR: line "${id}" is given by ${FROM.get(id)} and ${from}, differently`);
-      REG2.set(id, v);
-      FROM.set(id, from);
+    for (const [id2, v] of Object.entries(json && json.lines || {})) {
+      if (!ID.test(id2) || !id2.startsWith(prefix + ".")) throw new Error(`MOTOR: ${from}: line "${id2}" is not under "${prefix}."`);
+      if (!(typeof v === "string" && v !== "") && !isPlural(v)) throw new Error(`MOTOR: ${from}: line "${id2}" is neither text nor plural forms with an other`);
+      if (REG2.has(id2) && JSON.stringify(REG2.get(id2)) !== JSON.stringify(v)) throw new Error(`MOTOR: line "${id2}" is given by ${FROM.get(id2)} and ${from}, differently`);
+      REG2.set(id2, v);
+      FROM.set(id2, from);
     }
-    for (const [id, n] of Object.entries(json && json.max || {})) if (REG2.has(id)) MAX.set(id, n);
+    for (const [id2, n] of Object.entries(json && json.max || {})) if (REG2.has(id2)) MAX.set(id2, n);
     return (local, vars) => line(prefix + "." + local, vars);
   }
-  var english = (id) => REG2.get(id);
+  var english = (id2) => REG2.get(id2);
   var lineIds = () => [...REG2.keys()].sort();
   function lineKey(x) {
     if (!isLine(x)) return typeof x === "string" ? x : String(x);
@@ -21816,9 +21816,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
   function linesBlock() {
     const lines2 = {}, max = {};
-    for (const id of lineIds()) {
-      lines2[id] = REG2.get(id);
-      if (MAX.has(id)) max[id] = MAX.get(id);
+    for (const id2 of lineIds()) {
+      lines2[id2] = REG2.get(id2);
+      if (MAX.has(id2)) max[id2] = MAX.get(id2);
     }
     return { version: 1, language: "en", lines: lines2, max };
   }
@@ -21849,9 +21849,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var depth = 0;
   var resolving = () => depth > 0;
   var TAGS = (s) => (String(s).match(/\{[^{}]*\}/g) || []).filter((t) => t.includes(":")).sort().join("");
-  function fillEnglish(id, vars = {}) {
-    let en2 = REG2.has(id) ? REG2.get(id) : void 0;
-    if (en2 === void 0) return String(id);
+  function fillEnglish(id2, vars = {}) {
+    let en2 = REG2.has(id2) ? REG2.get(id2) : void 0;
+    if (en2 === void 0) return String(id2);
     if (typeof en2 === "object") {
       const n = typeof vars.count === "number" ? vars.count : 0;
       en2 = n === 0 && en2.zero || en2[new Intl.PluralRules("en").select(n)] || en2.other;
@@ -22871,34 +22871,34 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     return SECTIONS.get(section);
   }
-  function knobLines(section, id, label2, about) {
-    const at = "dev.knob." + seg(section) + "." + seg(id), L28 = {};
+  function knobLines(section, id2, label2, about) {
+    const at = "dev.knob." + seg(section) + "." + seg(id2), L28 = {};
     if (typeof label2 === "string" && label2) L28[at + ".label"] = label2;
     if (typeof about === "string" && about) L28[at + ".about"] = about;
-    const T158 = lines({ lines: L28 }, at, "the knob " + id);
+    const T158 = lines({ lines: L28 }, at, "the knob " + id2);
     return { label: isLine(label2) ? label2 : L28[at + ".label"] ? T158("label") : String(label2), about: isLine(about) ? about : L28[at + ".about"] ? T158("about") : null };
   }
-  function knob(section, id, label2, def2, min, max, step2 = 0, about = "") {
-    const was = KNOBS.get(id);
-    if (was) E.warn("motor:tune:" + id, `MOTOR: knob "${id}" declared twice`);
+  function knob(section, id2, label2, def2, min, max, step2 = 0, about = "") {
+    const was = KNOBS.get(id2);
+    if (was) E.warn("motor:tune:" + id2, `MOTOR: knob "${id2}" declared twice`);
     sectionLines(section);
     const same2 = was && was.section === section && was.label === label2 && was.about === about;
-    const line3 = same2 ? was.line : was ? { label: label2, about: about || null } : knobLines(section, id, label2, about);
-    KNOBS.set(id, { section, id, label: label2, def: def2, min, max, step: step2, about, line: line3 });
-    if (!(id in TUNE)) TUNE[id] = def2;
-    return TUNE[id];
+    const line3 = same2 ? was.line : was ? { label: label2, about: about || null } : knobLines(section, id2, label2, about);
+    KNOBS.set(id2, { section, id: id2, label: label2, def: def2, min, max, step: step2, about, line: line3 });
+    if (!(id2 in TUNE)) TUNE[id2] = def2;
+    return TUNE[id2];
   }
-  function tuneSet(id, v) {
-    const k = KNOBS.get(id);
+  function tuneSet(id2, v) {
+    const k = KNOBS.get(id2);
     if (!k) {
-      E.warn("motor:tune:unknown:" + id, `MOTOR: no knob "${id}"`);
+      E.warn("motor:tune:unknown:" + id2, `MOTOR: no knob "${id2}"`);
       return void 0;
     }
     if (typeof k.def === "number") {
       v = E.clamp(+v, k.min, k.max);
       if (k.step) v = Math.round(v / k.step) * k.step;
     }
-    return TUNE[id] = v;
+    return TUNE[id2] = v;
   }
   var knobs = (section) => [...KNOBS.values()].filter((k) => !section || k.section === section);
   var sections = () => [...new Set([...KNOBS.values()].map((k) => k.section))];
@@ -22908,7 +22908,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
   function tuneLoad() {
     const o = E.store.get(KEY, {}) || {};
-    for (const [id, v] of Object.entries(o)) if (KNOBS.has(id)) tuneSet(id, v);
+    for (const [id2, v] of Object.entries(o)) if (KNOBS.has(id2)) tuneSet(id2, v);
   }
   function tuneSave() {
     const o = {};
@@ -23166,8 +23166,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const engineSetView = game2.setView.bind(game2);
       this.views.set(base4, { id: base4, label: "ISO", name: T3("iso"), engine: true });
       game2.views = [base4];
-      game2.setView = (id) => {
-        const key = typeof id === "string" ? id : id && id.id;
+      game2.setView = (id2) => {
+        const key = typeof id2 === "string" ? id2 : id2 && id2.id;
         const v = this.views.get(key), prev = this.active;
         if (v && !v.engine) {
           this.active = key;
@@ -23175,7 +23175,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           return game2;
         }
         this.active = key || this.active;
-        engineSetView(id);
+        engineSetView(id2);
         this._notify(prev);
         return game2;
       };
@@ -23223,8 +23223,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** the player's switch (R3 / V): the next view in game.views, remembered for where they are (on foot, in a vehicle) */
     next() {
-      const ids = this.game.views, i = ids.indexOf(this.active);
-      this.game.setView(ids[(i + 1) % ids.length]);
+      const ids2 = this.game.views, i = ids2.indexOf(this.active);
+      this.game.setView(ids2[(i + 1) % ids2.length]);
       this.mem[this.ctx || "foot"] = this.active;
       this.held = true;
       return this.active;
@@ -23506,14 +23506,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (let cy = r0; cy <= r1; cy++) {
         const runs = /* @__PURE__ */ new Map();
         if (cy < r1) for (let cx6 = c0; cx6 < c1; ) {
-          const id = M2.cell(cx6, cy);
-          if (id <= 0) {
+          const id2 = M2.cell(cx6, cy);
+          if (id2 <= 0) {
             cx6++;
             continue;
           }
           let e = cx6 + 1;
-          while (e < c1 && M2.cell(e, cy) === id) e++;
-          runs.set(cx6 + "," + e + "," + id, [cx6, e, id]);
+          while (e < c1 && M2.cell(e, cy) === id2) e++;
+          runs.set(cx6 + "," + e + "," + id2, [cx6, e, id2]);
           cx6 = e;
         }
         for (const [key, s] of open) if (runs.has(key)) {
@@ -23523,7 +23523,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           open.delete(key);
           list.push(s);
         }
-        for (const [key, [a, b, id]] of runs) open.set(key, { x0: a * T158, y0: cy * T158, x1: b * T158, y1: (cy + 1) * T158, id, t: M2.types[id], h: M2.types[id].h });
+        for (const [key, [a, b, id2]] of runs) open.set(key, { x0: a * T158, y0: cy * T158, x1: b * T158, y1: (cy + 1) * T158, id: id2, t: M2.types[id2], h: M2.types[id2].h });
       }
       this.cache.set(k, list);
       return list;
@@ -23551,9 +23551,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   function faceColor(t, shade2) {
     return shade2 > 0 ? t.sideLt || E.shade(t.side, 0.12) : shade2 < 0 ? t.sideDk || E.shade(t.side, -0.25) : t.side;
   }
-  function faceTexture(id, t, h, shade2, variant = 0, night6 = true) {
+  function faceTexture(id2, t, h, shade2, variant = 0, night6 = true) {
     h = Math.max(1, Math.round(h));
-    const key = id + ":" + h + ":" + shade2 + ":" + variant + ":" + (night6 ? 1 : 0);
+    const key = id2 + ":" + h + ":" + shade2 + ":" + variant + ":" + (night6 ? 1 : 0);
     let cv = cache.get(key);
     if (cv) return cv;
     cv = E.mkCanvas(PERIOD, h);
@@ -23576,7 +23576,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     if (win) {
       const w12 = win.w || 6, wh = win.h || 9, from = win.from === void 0 ? 9 : win.from, step2 = win.step || 17, glass2 = win.glass || "#241e34", frame2 = win.frame || tn.lt;
       for (let z = from, row = 0; z + wh <= h - 3; z += step2, row++) for (let u = TILE / 2; u < PERIOD; u += TILE) {
-        const lit = night6 && E.hash2(variant * 977 + row * 31, u * 7 + id * 13) < (win.lit === void 0 ? 0.25 : win.lit);
+        const lit = night6 && E.hash2(variant * 977 + row * 31, u * 7 + id2 * 13) < (win.lit === void 0 ? 0.25 : win.lit);
         g.fillStyle = frame2;
         g.fillRect(u - w12 / 2 - 1, Y3(z + wh + 1), w12 + 2, wh + 2);
         g.fillStyle = lit ? "#ffd27a" : glass2;
@@ -24346,9 +24346,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (!M2) return max;
       const T158 = M2.T;
       for (let d = 8; d <= max; d += 6) {
-        const id = M2.cell(Math.floor((fx7 + dx * d) / T158), Math.floor((fy + dy * d) / T158));
-        if (id <= 0) continue;
-        const wh = M2.types[id].h || 0;
+        const id2 = M2.cell(Math.floor((fx7 + dx * d) / T158), Math.floor((fy + dy * d) / T158));
+        if (id2 <= 0) continue;
+        const wh = M2.types[id2].h || 0;
         if (wh > (this.free ? CHEST + (this.h - CHEST) * d / max : this.h - 8)) {
           this.under = d - 12 < (this.free ? 50 : 60) ? wh : 0;
           return Math.max(this.free ? 50 : 60, d - 12);
@@ -24665,8 +24665,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const bx0 = px - 10 * s, bx1 = px + 10 * s, by0 = py - 40 * s, by1 = py + 2 * s;
       const cx0 = Math.floor(x / T158), cy0 = Math.floor(y / T158), R9 = this.radius;
       for (let cy = cy0 - R9; cy <= cy0 + R9; cy++) for (let cx6 = cx0 - R9; cx6 <= cx0 + R9; cx6++) {
-        const id = map.cell(cx6, cy);
-        if (id <= 0) continue;
+        const id2 = map.cell(cx6, cy);
+        if (id2 <= 0) continue;
         const lot = C27.lot[cy * C27.w + cx6];
         if (lot < 0 || set.has(lot)) continue;
         const mx = (cx6 + 0.5) * T158, my = (cy + 0.5) * T158;
@@ -24675,7 +24675,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (Math.hypot(cx6 - cx0, cy - cy0) <= R9) set.add(lot);
           continue;
         }
-        const h = C27.types[id].h, a = view.p(cx6 * T158, cy * T158, 0), b = view.p(cx6 * T158 + T158, cy * T158 + T158, 0), c = view.p(cx6 * T158 + T158, cy * T158, 0), d = view.p(cx6 * T158, cy * T158 + T158, 0);
+        const h = C27.types[id2].h, a = view.p(cx6 * T158, cy * T158, 0), b = view.p(cx6 * T158 + T158, cy * T158 + T158, 0), c = view.p(cx6 * T158 + T158, cy * T158, 0), d = view.p(cx6 * T158, cy * T158 + T158, 0);
         const sx0 = Math.min(a[0], b[0], c[0], d[0]), sx1 = Math.max(a[0], b[0], c[0], d[0]), sy1 = Math.max(a[1], b[1], c[1], d[1]), sy0 = Math.min(a[1], b[1], c[1], d[1]) + view.bz * h;
         if (sx1 > bx0 && sx0 < bx1 && sy1 > by0 && sy0 < by1) set.add(lot);
       }
@@ -25735,9 +25735,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const c0 = Math.max(0, Math.floor(x0 / T158) - pad), c1 = Math.min(map.w - 1, Math.ceil(x1 / T158) + pad), r0 = Math.max(0, Math.floor(y0 / T158) - pad), r1 = Math.min(map.h - 1, Math.ceil(y1 / T158) + pad);
       const seen2 = /* @__PURE__ */ new Set(), cut = this.cutaway ? this.cutaway.cut : null;
       for (let cy = r0; cy <= r1; cy++) for (let cx6 = c0; cx6 <= c1; cx6++) {
-        const id = map.cell(cx6, cy);
-        if (id <= 0) continue;
-        const t = types[id], lot = C27 ? C27.lot[cy * C27.w + cx6] : -1, L28 = lot >= 0 && C27.lots ? C27.lots[lot] : null;
+        const id2 = map.cell(cx6, cy);
+        if (id2 <= 0) continue;
+        const t = types[id2], lot = C27 ? C27.lot[cy * C27.w + cx6] : -1, L28 = lot >= 0 && C27.lots ? C27.lots[lot] : null;
         if (L28) {
           if (seen2.has(lot)) continue;
           seen2.add(lot);
@@ -25927,9 +25927,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (let k = k0; k <= k1; k++) {
         const p = v.toGround(X2, Y3 + 2 * k);
         if (!p) break;
-        const cx6 = Math.floor(p[0] / T158), cy = Math.floor(p[1] / T158), id = map.cell(cx6, cy);
-        if (id <= 0) continue;
-        const t = map.types[id], h = map.cutAt && map.cutAt(cx6, cy, v) ? t.cutH || 6 : t.h, c = 2 * k - up2 * h;
+        const cx6 = Math.floor(p[0] / T158), cy = Math.floor(p[1] / T158), id2 = map.cell(cx6, cy);
+        if (id2 <= 0) continue;
+        const t = map.types[id2], h = map.cutAt && map.cutAt(cx6, cy, v) ? t.cutH || 6 : t.h, c = 2 * k - up2 * h;
         if (c <= 0 && !dx) return c;
         if (c < best) best = c;
       }
@@ -25952,9 +25952,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (let k = k0; k <= k1; k++) {
         const p = v.toGround(X2, Y3 + 2 * k);
         if (!p) return false;
-        const cx6 = Math.floor(p[0] / T158), cy = Math.floor(p[1] / T158), id = map.cell(cx6, cy);
-        if (id <= 0) continue;
-        const t = map.types[id], h = map.cutAt && map.cutAt(cx6, cy, v) ? t.cutH || 6 : t.h;
+        const cx6 = Math.floor(p[0] / T158), cy = Math.floor(p[1] / T158), id2 = map.cell(cx6, cy);
+        if (id2 <= 0) continue;
+        const t = map.types[id2], h = map.cutAt && map.cutAt(cx6, cy, v) ? t.cutH || 6 : t.h;
         if (2 * k <= up2 * h) return true;
       }
       return false;
@@ -26962,8 +26962,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** is a cell a wall to this body (a land vehicle: a wall taller than a curb above its wheels)? Boats override it */
     _blocked(map, cx6, cy) {
-      const id = map.cell(cx6, cy);
-      return id < 0 || id > 0 && map.types[id].h > this.z + CURB;
+      const id2 = map.cell(cx6, cy);
+      return id2 < 0 || id2 > 0 && map.types[id2].h > this.z + CURB;
     }
     /** push out by the hit's depth along its normal, then an impulse at its contact point (restitution .2, friction .3) */
     _resolve(hit, other) {
@@ -27083,18 +27083,18 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     kits: { type: "object", def: {} },
     about: { type: "string", def: "" }
   }));
-  function vehicleModel(id) {
-    const m = get("vehicleModels", id);
-    if (!m) throw new Error('MOTOR: unknown vehicle model "' + id + '"');
+  function vehicleModel(id2) {
+    const m = get("vehicleModels", id2);
+    if (!m) throw new Error('MOTOR: unknown vehicle model "' + id2 + '"');
     return m;
   }
   var resolved = /* @__PURE__ */ new Map();
-  function modelWithKit(id, kit = "") {
-    const key = id + "|" + kit;
+  function modelWithKit(id2, kit = "") {
+    const key = id2 + "|" + kit;
     let r7 = resolved.get(key);
     if (r7) return r7;
-    const m = vehicleModel(id), k = kit ? m.kits[kit] : null;
-    if (kit && !k) throw new Error('MOTOR: vehicle model "' + id + '" has no kit "' + kit + '": ' + Object.keys(m.kits).join(", "));
+    const m = vehicleModel(id2), k = kit ? m.kits[kit] : null;
+    if (kit && !k) throw new Error('MOTOR: vehicle model "' + id2 + '" has no kit "' + kit + '": ' + Object.keys(m.kits).join(", "));
     const L28 = m.lights || {}, KL = k && k.lights || {};
     r7 = {
       ...m,
@@ -27379,8 +27379,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** a cell is a wall to a boat unless it is water (world.water), and any wall cell is */
     _blocked(map, cx6, cy) {
-      const id = map.cell(cx6, cy);
-      if (id !== 0) return true;
+      const id2 = map.cell(cx6, cy);
+      if (id2 !== 0) return true;
       return this._water ? !this._water(cx6, cy) : false;
     }
     /** a boat is never airborne, flipped or towed */
@@ -27796,9 +27796,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     tags: { type: "array", def: [] },
     about: { type: "string", def: "" }
   }));
-  function vehicleDef(id) {
-    const d = get("vehicles", id);
-    if (!d) throw new Error('MOTOR: unknown vehicle "' + id + '": ' + all("vehicles").map((v) => v.id).join(", "));
+  function vehicleDef(id2) {
+    const d = get("vehicles", id2);
+    if (!d) throw new Error('MOTOR: unknown vehicle "' + id2 + '": ' + all("vehicles").map((v) => v.id).join(", "));
     return d;
   }
   function classOf(d) {
@@ -27807,8 +27807,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   function modelOf(d) {
     return modelWithKit(d.model, d.kit);
   }
-  function makeBody(id, x, y, heading = 0) {
-    const d = vehicleDef(id), m = vehicleModel(d.model), cls = classOf(d);
+  function makeBody(id2, x, y, heading = 0) {
+    const d = vehicleDef(id2), m = vehicleModel(d.model), cls = classOf(d);
     const spec = Object.assign({ length: m.length, width: m.width, height: m.height }, d.handling);
     const B2 = cls === "boat" ? BoatBody : cls === "heli" ? HeliBody : cls === "plane" ? PlaneBody : VehicleBody;
     const b = new B2(spec, x, y, heading);
@@ -28155,16 +28155,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     m.fill(40, 0, 1, 30, 1);
     return m;
   }
-  function measureHandling(id) {
-    const d = vehicleDef(id), cls = classOf(d), s = d.spec || {};
-    if (cls === "boat") return boat(id, s);
-    if (cls === "heli") return heli(id, s);
-    if (cls === "plane") return plane(id, s);
+  function measureHandling(id2) {
+    const d = vehicleDef(id2), cls = classOf(d), s = d.spec || {};
+    if (cls === "boat") return boat(id2, s);
+    if (cls === "heli") return heli(id2, s);
+    if (cls === "plane") return plane(id2, s);
     if (cls === "rail") return rail(d, s);
     const to = s.t100 ? 100 : 200, from = s.brake100 ? 100 : 200;
     const m = { cls, to, from };
     {
-      const b = makeBody(id, 0, 0, 0);
+      const b = makeBody(id2, 0, 0, 0);
       let t1 = null, last = 0, still = 0;
       run(b, 60, { throttle: 1 }, {}, (c, t) => {
         if (t1 === null && c.u >= to) t1 = t;
@@ -28177,7 +28177,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       m.top = b.u;
     }
     const stop = (wet) => {
-      const b = makeBody(id, 0, 0, 0);
+      const b = makeBody(id2, 0, 0, 0);
       b.u = from;
       let at = null;
       run(b, 6, { brake: 1 }, { wet }, (c) => {
@@ -28192,7 +28192,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     m.brakeDry = stop(false);
     m.brakeWet = stop(true);
     {
-      const b = makeBody(id, 0, 0, 0);
+      const b = makeBody(id2, 0, 0, 0);
       b.h.steerFade = 0;
       b.u = Math.min(180, m.top * 0.7);
       let L28 = 0;
@@ -28203,7 +28203,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       m.grip = b.h.grip;
     }
     {
-      const b = makeBody(id, 0, 0, 0);
+      const b = makeBody(id2, 0, 0, 0);
       b.u = Math.min(180, m.top * 0.7);
       let yaw = 0, slip = 0;
       run(b, 1, { throttle: 0.6, steer: 0.8, handbrake: true }, {}, (c) => {
@@ -28214,7 +28214,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       m.slip = slip * 180 / Math.PI;
     }
     {
-      const map = wallMap(), b = makeBody(id, 200, 240, 0);
+      const map = wallMap(), b = makeBody(id2, 200, 240, 0);
       b.u = 400;
       let front3 = 0;
       run(b, 1.5, {}, { map }, (c) => {
@@ -28224,10 +28224,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     return m;
   }
-  function boat(id, s) {
+  function boat(id2, s) {
     const m = { cls: "boat" }, water2 = { water: () => true };
     {
-      const b = makeBody(id, 0, 0, 0);
+      const b = makeBody(id2, 0, 0, 0);
       let t1 = null, last = 0, still = 0;
       run(b, 60, { throttle: 1 }, water2, (c, t) => {
         if (t1 === null && c.u >= 100) t1 = t;
@@ -28240,7 +28240,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       m.top = b.u;
     }
     {
-      const b = makeBody(id, 0, 0, 0);
+      const b = makeBody(id2, 0, 0, 0);
       b.u = 120;
       let yaw = 0;
       run(b, 1.5, { throttle: 0.6, steer: 1 }, water2, (c) => {
@@ -28249,7 +28249,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       m.yaw = yaw;
     }
     {
-      const map = new E.TileMap({ w: 80, h: 30 }), b = makeBody(id, 300, 240, 0);
+      const map = new E.TileMap({ w: 80, h: 30 }), b = makeBody(id2, 300, 240, 0);
       b.u = 200;
       let front3 = 0;
       run(b, 2, { throttle: 1 }, { map, water: (cx6) => cx6 < 40 }, (c) => {
@@ -28259,8 +28259,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     return m;
   }
-  function heli(id, s) {
-    const m = { cls: "heli" }, b = makeBody(id, 0, 0, 0);
+  function heli(id2, s) {
+    const m = { cls: "heli" }, b = makeBody(id2, 0, 0, 0);
     let reach = null, vmax = 0;
     run(b, 12, { to: [600, 0], alt: b.z }, {}, (c2, t) => {
       vmax = Math.max(vmax, c2.speed);
@@ -28270,7 +28270,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     m.vmax = vmax;
     m.hold = Math.hypot(b.x - 600, b.y);
     m.top = b.h.top;
-    const c = makeBody(id, 0, 0, 0);
+    const c = makeBody(id2, 0, 0, 0);
     c.z = 40;
     let rate = 0;
     run(c, 3, { to: [0, 0], alt: 400 }, {}, (q) => {
@@ -28279,10 +28279,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     m.climb = rate;
     return m;
   }
-  function plane(id, s) {
-    const m = { cls: "plane" }, sea = !!vehicleDef(id).handling.water, world2 = sea ? { water: () => true } : {};
+  function plane(id2, s) {
+    const m = { cls: "plane" }, sea = !!vehicleDef(id2).handling.water, world2 = sea ? { water: () => true } : {};
     const aloft2 = (z, u) => {
-      const b = makeBody(id, 0, 0, 0);
+      const b = makeBody(id2, 0, 0, 0);
       b.landed = false;
       b.airborne = true;
       b.z = z;
@@ -28290,7 +28290,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return b;
     };
     {
-      const b = makeBody(id, 0, 0, 0);
+      const b = makeBody(id2, 0, 0, 0);
       let off2 = null;
       run(b, 30, { pilot: true, throttle: 1, climb: 1 }, world2, (c, t) => {
         if (off2 === null && !c.landed) off2 = { t, x: c.x };
@@ -28324,7 +28324,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       m.drop = drop2;
     }
     {
-      const b = aloft2(30, Math.min(100, b0(id).h.landSpeed * 0.8));
+      const b = aloft2(30, Math.min(100, b0(id2).h.landSpeed * 0.8));
       let hit = 0;
       run(b, 10, { pilot: true, throttle: 0.25, climb: -0.5 }, world2, (c) => {
         hit = Math.max(hit, c.felt.hit);
@@ -28335,7 +28335,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     return m;
   }
-  var b0 = (id) => makeBody(id, 0, 0, 0);
+  var b0 = (id2) => makeBody(id2, 0, 0, 0);
   function rail(d, s) {
     const line3 = new RailLine({ points: [[0, 0], [3e3, 0], [3e3, 60], [0, 60]], z: 0, stations: [{ name: "A", at: [900, 0] }, { name: "B", at: [2100, 0] }] });
     const tr = new Train(line3, { ...d.handling, top: s.top, dwell: s.dwell, s: 400 }), m = { cls: "rail", stops: [], vmax: 0 };
@@ -28356,8 +28356,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     return m;
   }
-  function handlingChecks(id, m = measureHandling(id)) {
-    const d = vehicleDef(id), s = d.spec || {}, out = [], ck = (check, ok, value, want) => out.push({ check, ok: !!ok, value: typeof value === "number" ? +value.toFixed(3) : value, want });
+  function handlingChecks(id2, m = measureHandling(id2)) {
+    const d = vehicleDef(id2), s = d.spec || {}, out = [], ck = (check, ok, value, want) => out.push({ check, ok: !!ok, value: typeof value === "number" ? +value.toFixed(3) : value, want });
     if (m.cls === "boat") {
       ck("0-100 on water", m.tTo !== null && s.t100 && Math.abs(m.tTo - s.t100) <= s.t100 * 0.1, m.tTo, s.t100 + " ±10%");
       ck("top speed", s.top && Math.abs(m.top - s.top) <= s.top * 0.05, m.top, s.top + " ±5%");
@@ -29000,11 +29000,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** switch to a control scheme (SETTINGS, CONTROLS): its defaults, with the rebinds saved for it. Held buttons carry
      *  over, as they do between contexts */
-    setScheme(id) {
-      if (!SCHEMES[id] || id === this.scheme) return false;
-      this.scheme = id;
-      this.map = JSON.parse(JSON.stringify(SCHEMES[id].map));
-      this._overlay(E.store.get(storeKey(id), null));
+    setScheme(id2) {
+      if (!SCHEMES[id2] || id2 === this.scheme) return false;
+      this.scheme = id2;
+      this.map = JSON.parse(JSON.stringify(SCHEMES[id2].map));
+      this._overlay(E.store.get(storeKey(id2), null));
       return true;
     }
     /** the player's changes, saved apart from the engine's bindings (each scheme's apart) */
@@ -29108,8 +29108,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (last && list.length > 1 && list[0] === last.id) [list[0], list[1]] = [list[1], list[0]];
       const out = [];
       let n = 0, k = 0;
-      for (const id of list) {
-        out.push({ kind: "reel", id });
+      for (const id2 of list) {
+        out.push({ kind: "reel", id: id2 });
         n++;
         if (this.cards.length && n >= this.every[k % this.every.length]) {
           out.push({ kind: "card", id: this.cards[this.cardN++ % this.cards.length] });
@@ -29508,15 +29508,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
   var isGen = (f) => typeof f === "function" && f.constructor && f.constructor.name === "GeneratorFunction";
   function checkStages(stages) {
-    const out = [], ids = /* @__PURE__ */ new Set();
+    const out = [], ids2 = /* @__PURE__ */ new Set();
     if (!Array.isArray(stages) || !stages.length) return ["needs stages: [{ id, setup(m), *run(m) }, ...]"];
     stages.forEach((s, i) => {
       if (!s || typeof s.id !== "string") {
         out.push(`stage ${i} needs an id`);
         return;
       }
-      if (ids.has(s.id)) out.push(`stage "${s.id}" twice`);
-      ids.add(s.id);
+      if (ids2.has(s.id)) out.push(`stage "${s.id}" twice`);
+      ids2.add(s.id);
       if (typeof s.setup !== "function") out.push(`stage "${s.id}" needs setup(m)`);
       if (!isGen(s.run)) out.push(`stage "${s.id}" needs a generator *run(m)`);
       for (const h of s.hints || []) for (const p of checkHint(h)) out.push(`stage "${s.id}": ${p}`);
@@ -29545,7 +29545,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     // (EXPANSION.md 2.1) the district it is given and played in: offered only there
     district: { type: "string", def: "lowtown" }
   });
-  declare("missions", (spec, id) => [...missionShape(spec, id), ...checkStages(spec.stages)]);
+  declare("missions", (spec, id2) => [...missionShape(spec, id2), ...checkStages(spec.stages)]);
   var activityShape = shape({
     title: { type: "string", req: true },
     start: { type: "object", def: {} },
@@ -29559,7 +29559,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     // (EXPANSION.md 2.1) the district it starts in: offered and marked only there (a random event happens in any)
     district: { type: "string", def: "lowtown" }
   });
-  declare("activities", (spec, id) => [...activityShape(spec, id), ...checkStages(spec.stages)]);
+  declare("activities", (spec, id2) => [...activityShape(spec, id2), ...checkStages(spec.stages)]);
   var reelShape = shape({
     title: { type: "string", req: true },
     shows: { type: "string", def: "" },
@@ -29568,15 +29568,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     stages: { type: "array", req: true },
     district: { type: "string", def: "lowtown" }
   });
-  declare("reels", (spec, id) => [...reelShape(spec, id), ...checkStages(spec.stages), ...spec.stages.filter((s) => s && s.view && !["iso", "top", "side7", "chase"].includes(s.view)).map((s) => `stage "${s.id}": view "${s.view}" (iso, top or side7)`)]);
-  var defReel = (id, spec) => def("reels", id, spec);
+  declare("reels", (spec, id2) => [...reelShape(spec, id2), ...checkStages(spec.stages), ...spec.stages.filter((s) => s && s.view && !["iso", "top", "side7", "chase"].includes(s.view)).map((s) => `stage "${s.id}": view "${s.view}" (iso, top or side7)`)]);
+  var defReel = (id2, spec) => def("reels", id2, spec);
   var benchShape = shape({ title: { type: "string", req: true }, op: { type: "string", req: true }, time: { type: "number", def: 120, min: 10 }, stages: { type: "array", req: true } });
-  declare("bench", (spec, id) => [...benchShape(spec, id), ...checkStages(spec.stages)]);
-  var defBench = (id, spec) => def("bench", id, spec);
-  var defMission = (id, spec) => def("missions", id, spec);
-  var defActivity = (id, spec) => def("activities", id, spec);
-  var missionStage = (id, stage2) => {
-    const m = get("missions", id);
+  declare("bench", (spec, id2) => [...benchShape(spec, id2), ...checkStages(spec.stages)]);
+  var defBench = (id2, spec) => def("bench", id2, spec);
+  var defMission = (id2, spec) => def("missions", id2, spec);
+  var defActivity = (id2, spec) => def("activities", id2, spec);
+  var missionStage = (id2, stage2) => {
+    const m = get("missions", id2);
     return m && m.stages.find((s) => s.id === stage2) || null;
   };
 
@@ -29697,11 +29697,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (const w12 of weapons) this.give(w12, ammo2[w12] ?? 0, true);
     }
     /** a weapon's spec */
-    spec(id = this.current) {
-      return get("weapons", id);
+    spec(id2 = this.current) {
+      return get("weapons", id2);
     }
-    has(id) {
-      return id === "fists" || this.owned.includes(id);
+    has(id2) {
+      return id2 === "fists" || this.owned.includes(id2);
     }
     /** the weapons owned in a slot, in the registry's order */
     inSlot(slot3) {
@@ -29709,37 +29709,37 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** give a weapon (it joins its slot; the slot shows it if it showed nothing) and/or ammo for it. Returns null (kept
      *  for callers that dropped what a slot held, before slots held more than one) */
-    give(id, rounds = null, quiet6 = false) {
-      const s = get("weapons", id);
-      if (!s || id === "fists") return null;
-      const fresh2 = !this.owned.includes(id), old = null;
+    give(id2, rounds = null, quiet6 = false) {
+      const s = get("weapons", id2);
+      if (!s || id2 === "fists") return null;
+      const fresh2 = !this.owned.includes(id2), old = null;
       if (fresh2) {
-        this.owned.push(id);
+        this.owned.push(id2);
         const order = new Map(SLOTS.map((k, i) => [k, i]));
         this.owned.sort((a, b) => order.get(get("weapons", a).slot) - order.get(get("weapons", b).slot));
       }
-      if (!this.slots[s.slot]) this.slots[s.slot] = id;
+      if (!this.slots[s.slot]) this.slots[s.slot] = id2;
       if (s.mag || s.ammo) {
-        this.ammo[id] = (this.ammo[id] || 0) + (rounds ?? s.ammo);
-        if (this.mag[id] === void 0) this.mag[id] = s.mag ? Math.min(s.mag, this.ammo[id]) : this.ammo[id];
+        this.ammo[id2] = (this.ammo[id2] || 0) + (rounds ?? s.ammo);
+        if (this.mag[id2] === void 0) this.mag[id2] = s.mag ? Math.min(s.mag, this.ammo[id2]) : this.ammo[id2];
       }
-      if (!quiet6 && fresh2 && this.current === "fists" && s.slot !== "melee" && s.slot !== "special") this.select(id);
+      if (!quiet6 && fresh2 && this.current === "fists" && s.slot !== "melee" && s.slot !== "special") this.select(id2);
       return old;
     }
     /** lose every weapon keep(id, spec) doesn't keep (NABBED: the police take the guns, not a mission's things); the
      *  fists stay. Returns the ids taken */
     strip(keep = () => false) {
-      const gone = this.owned.filter((id) => !keep(id, get("weapons", id)));
-      for (const id of gone) {
-        delete this.ammo[id];
-        delete this.mag[id];
-        const s = get("weapons", id);
-        if (this.slots[s.slot] === id) delete this.slots[s.slot];
+      const gone = this.owned.filter((id2) => !keep(id2, get("weapons", id2)));
+      for (const id2 of gone) {
+        delete this.ammo[id2];
+        delete this.mag[id2];
+        const s = get("weapons", id2);
+        if (this.slots[s.slot] === id2) delete this.slots[s.slot];
       }
-      this.owned = this.owned.filter((id) => !gone.includes(id));
-      for (const id of this.owned) {
-        const s = get("weapons", id);
-        if (!this.slots[s.slot]) this.slots[s.slot] = id;
+      this.owned = this.owned.filter((id2) => !gone.includes(id2));
+      for (const id2 of this.owned) {
+        const s = get("weapons", id2);
+        if (!this.slots[s.slot]) this.slots[s.slot] = id2;
       }
       if (!this.has(this.current)) {
         this.current = "fists";
@@ -29751,11 +29751,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     list() {
       return ["fists", ...this.owned];
     }
-    select(id) {
-      if (!this.has(id)) return false;
-      if (id !== "fists") this.slots[get("weapons", id).slot] = id;
-      if (this.current !== id) {
-        this.current = id;
+    select(id2) {
+      if (!this.has(id2)) return false;
+      if (id2 !== "fists") this.slots[get("weapons", id2).slot] = id2;
+      if (this.current !== id2) {
+        this.current = id2;
         this.reloading = 0;
         this.cool = Math.max(this.cool, 0.25);
       }
@@ -29776,22 +29776,22 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return this.current;
     }
     /** rounds in the magazine and held in all, for the HUD (null for melee) */
-    rounds(id = this.current) {
-      const s = this.spec(id);
-      return s && (s.mag || s.ammo) ? { mag: this.mag[id] ?? 0, total: this.ammo[id] ?? 0 } : null;
+    rounds(id2 = this.current) {
+      const s = this.spec(id2);
+      return s && (s.mag || s.ammo) ? { mag: this.mag[id2] ?? 0, total: this.ammo[id2] ?? 0 } : null;
     }
     /** can it shoot now (not empty)? */
-    loaded(id = this.current) {
-      const s = this.spec(id);
+    loaded(id2 = this.current) {
+      const s = this.spec(id2);
       if (!s) return false;
       if (!s.mag && !s.ammo) return true;
-      return (this.mag[id] ?? 0) > 0;
+      return (this.mag[id2] ?? 0) > 0;
     }
     /** start a reload (refused when full, or nothing is left to load) */
     reload() {
-      const id = this.current, s = this.spec();
+      const id2 = this.current, s = this.spec();
       if (!s || !s.mag || this.reloading > 0) return false;
-      const inMag = this.mag[id] ?? 0, left3 = (this.ammo[id] ?? 0) - inMag;
+      const inMag = this.mag[id2] ?? 0, left3 = (this.ammo[id2] ?? 0) - inMag;
       if (inMag >= s.mag || left3 <= 0) return false;
       this.reloading = s.reload;
       return true;
@@ -29800,7 +29800,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
      *  takes the rounds. A dry magazine reloads by itself, once the last shot has cycled */
     trigger(dt, held, tapped) {
       this.stepped = true;
-      const id = this.current, s = this.spec();
+      const id2 = this.current, s = this.spec();
       if (!s) return 0;
       this.cool -= dt;
       if (this.reloading > 0) {
@@ -29809,11 +29809,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         this.reloading -= dt;
         if (this.reloading <= 0) {
           this.reloading = 0;
-          this.mag[id] = Math.min(s.mag, this.ammo[id] ?? 0);
+          this.mag[id2] = Math.min(s.mag, this.ammo[id2] ?? 0);
         }
         return 0;
       }
-      if (s.mag && !this.loaded(id) && (this.ammo[id] ?? 0) > 0 && this.cool <= 0) {
+      if (s.mag && !this.loaded(id2) && (this.ammo[id2] ?? 0) > 0 && this.cool <= 0) {
         this.cool = 0;
         this.reload();
         return 0;
@@ -29826,14 +29826,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         return 0;
       }
       let n = 0;
-      while (this.cool <= 0 && this.loaded(id)) {
+      while (this.cool <= 0 && this.loaded(id2)) {
         n++;
         this.cool += 1 / s.rate;
         this.fired++;
         this._tap = 0;
         if (s.mag || s.ammo) {
-          this.mag[id]--;
-          this.ammo[id]--;
+          this.mag[id2]--;
+          this.ammo[id2]--;
         }
         if (!auto) break;
       }
@@ -30088,10 +30088,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   };
   var Ability = class {
     /** id: an ABILITIES key; meter 0..1 (from the save) */
-    constructor(id, meter = 0) {
-      if (!ABILITIES[id]) throw new Error("MOTOR: no ability " + id);
-      this.id = id;
-      this.spec = ABILITIES[id];
+    constructor(id2, meter = 0) {
+      if (!ABILITIES[id2]) throw new Error("MOTOR: no ability " + id2);
+      this.id = id2;
+      this.spec = ABILITIES[id2];
       this.meter = Math.max(0, Math.min(1, meter));
       this.active = false;
       this._aiming = false;
@@ -30187,7 +30187,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   };
   var GLOW = /* @__PURE__ */ new Set(["spark", "screen"]);
   var WEAPON_MODELS = Object.keys(M);
-  var weaponModel = (id) => M[id] || null;
+  var weaponModel = (id2) => M[id2] || null;
   function frame(bd) {
     const l10 = Math.hypot(bd[0], bd[1], bd[2]) || 1, a = [bd[0] / l10, bd[1] / l10, bd[2] / l10];
     let up2 = [-a[0] * a[2], -a[1] * a[2], 1 - a[2] * a[2]], ul = Math.hypot(up2[0], up2[1], up2[2]);
@@ -30199,14 +30199,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return { a, up: up2, side: [a[1] * up2[2] - a[2] * up2[1], a[2] * up2[0] - a[0] * up2[2], a[0] * up2[1] - a[1] * up2[0]] };
   }
   var off = (F2, along2, up2, side = 0) => [F2.a[0] * along2 + F2.up[0] * up2 + F2.side[0] * side, F2.a[1] * along2 + F2.up[1] * up2 + F2.side[1] * side, F2.a[2] * along2 + F2.up[2] * up2 + F2.side[2] * side];
-  function muzzleLocal(id, hand, bd) {
-    const m = M[id];
+  function muzzleLocal(id2, hand, bd) {
+    const m = M[id2];
     if (!m) return hand;
     const F2 = frame(bd), o = off(F2, m.muzzle, m.parts[0][2]);
     return [hand[0] + o[0], hand[1] + o[1], hand[2] + o[2]];
   }
-  function gripLocal(id, hand, bd) {
-    const m = M[id];
+  function gripLocal(id2, hand, bd) {
+    const m = M[id2];
     if (!m || m.grip === void 0) return null;
     const F2 = frame(bd), o = off(F2, m.grip, -0.9);
     return [hand[0] + o[0], hand[1] + o[1], hand[2] + o[2]];
@@ -30235,8 +30235,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       P25.disc(g, B2[0], B2[1], Math.max(0.6, rb), COLORS[c]);
     }
   }
-  function drawWeaponInRig(api, id, o = {}) {
-    const m = M[id];
+  function drawWeaponInRig(api, id2, o = {}) {
+    const m = M[id2];
     if (!m) return;
     const J = api.J, hand = J.handR, F2 = frame(J.bladeDir), u = api.u, H24 = api.P(hand);
     for (const [a, b, up2, r0, r1, c, side = 0] of m.parts) {
@@ -30260,8 +30260,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       });
     }
   }
-  function drawWeaponIcon(g, id, x, y, s, o = {}) {
-    const m = M[id];
+  function drawWeaponIcon(g, id2, x, y, s, o = {}) {
+    const m = M[id2];
     if (!m) return;
     let a0 = Infinity, a1 = -Infinity;
     for (const p of m.parts) {
@@ -30663,7 +30663,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.lights.reverse = !wreck && b.u < -1;
       if (this.siren && !wreck) this.sirenT += dt;
       if (wreck) this.siren = false;
-      for (const id in this.doors) this.doors[id] = E.approach(this.doors[id], this.doorWant[id], dt * 4);
+      for (const id2 in this.doors) this.doors[id2] = E.approach(this.doors[id2], this.doorWant[id2], dt * 4);
       const a = this.actor;
       a.x = b.x;
       a.y = b.y;
@@ -30688,10 +30688,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return { def: this.def.id, color: this.color, mods: { ...this.mods }, damage: this.damage.toJSON() };
     }
   };
-  function nextStation(id, dir) {
+  function nextStation(id2, dir) {
     const list = ["off", ...all("stations").map((s) => s.id)];
-    if (list.length < 2) return id;
-    const i = Math.max(0, list.indexOf(id));
+    if (list.length < 2) return id2;
+    const i = Math.max(0, list.indexOf(id2));
     return list[(i + dir + list.length) % list.length];
   }
 
@@ -30816,8 +30816,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (const t of this.tows.filter((t2) => t2.a === v.body || t2.b === v.body)) this._untow(t);
       for (const p of v.seats) if (p) v.unseat(p);
     }
-    byId(id) {
-      return this.vehicles.find((v) => v.id === id) || null;
+    byId(id2) {
+      return this.vehicles.find((v) => v.id === id2) || null;
     }
     /** wake a sleeping vehicle (anything that touches it does) */
     wake(v) {
@@ -30952,8 +30952,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return true;
     }
     /** the armed bombs set by any of these ped ids (the phone lists them) */
-    bombsBy(ids) {
-      return this.vehicles.filter((v) => v.bombArmed && !v.wrecked && ids.includes(v.bombBy));
+    bombsBy(ids2) {
+      return this.vehicles.filter((v) => v.bombArmed && !v.wrecked && ids2.includes(v.bombBy));
     }
     /** one step. o: { intent(v) -> the Intent of v's driver (null: none), peds: [Ped] (bodies cars meet), night, wet } */
     update(dt, o = {}) {
@@ -31403,9 +31403,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   };
   var OPEN = /* @__PURE__ */ new Set(["bike", "boat"]);
   var SEATED = { crouch: true };
-  var phaseOf = (id) => {
+  var phaseOf = (id2) => {
     let h = 7;
-    for (const c of String(id)) h = h * 31 + c.charCodeAt(0) >>> 0;
+    for (const c of String(id2)) h = h * 31 + c.charCodeAt(0) >>> 0;
     return h % 1e3 / 100;
   };
   var Ped = class {
@@ -31649,7 +31649,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }
       if (v.speed < 120 || !w12.fleet) return;
       const seen2 = this._misses || (this._misses = /* @__PURE__ */ new Map());
-      for (const [id, t] of seen2) if (this._driveT - t > 2) seen2.delete(id);
+      for (const [id2, t] of seen2) if (this._driveT - t > 2) seen2.delete(id2);
       for (const o of w12.fleet.near(v.x, v.y, v.hl + 40)) {
         if (o === v || o.wrecked || !o.body || seen2.has(o.id)) continue;
         const gap = Math.min(...[[o.hl, o.hw], [o.hl, -o.hw], [-o.hl, o.hw], [-o.hl, -o.hw]].map(([lx, ly]) => {
@@ -31878,11 +31878,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     // the trigger, by the weapon in hand: melee combos, thrown things, guns (the Combat world makes the shots)
     _fight(dt, I, spec, w12) {
-      const C27 = w12.combat, id = this.inv.current;
+      const C27 = w12.combat, id2 = this.inv.current;
       if (spec.projectile === "melee") {
-        if (this._comboFor !== id) {
-          this.combo = new E.Combo((COMBOS[id] || COMBOS.fists)(), { window: 0.35 });
-          this._comboFor = id;
+        if (this._comboFor !== id2) {
+          this.combo = new E.Combo((COMBOS[id2] || COMBOS.fists)(), { window: 0.35 });
+          this._comboFor = id2;
           this._swingCool = 0;
         }
         this._swingCool = Math.max(0, (this._swingCool || 0) - dt);
@@ -32092,22 +32092,22 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.last = [ped.x, ped.y];
       this.stuck = 0;
       this.t = 0;
-      const spec = (id) => ped.inv.spec(id);
-      const guns = ped.inv.list().filter((id) => {
-        const s = spec(id);
+      const spec = (id2) => ped.inv.spec(id2);
+      const guns = ped.inv.list().filter((id2) => {
+        const s = spec(id2);
         return s && s.projectile !== "melee" && s.projectile !== "molotov" && s.projectile !== "grenade" && s.damage > 0;
       });
-      const dps = (id) => {
-        const s = spec(id), r7 = ped.inv.rounds(id);
+      const dps = (id2) => {
+        const s = spec(id2), r7 = ped.inv.rounds(id2);
         return r7 && r7.total + r7.mag <= 0 ? -1 : s.damage * (s.pellets || 1) * (s.rate || 1);
       };
-      this.gun = (o.best ? guns.sort((a, b) => dps(b) - dps(a)).find((id) => dps(id) >= 0) : guns[0]) || null;
-      this.melee = ped.inv.list().find((id) => {
-        const s = spec(id);
-        return s && s.projectile === "melee" && id !== "fists";
+      this.gun = (o.best ? guns.sort((a, b) => dps(b) - dps(a)).find((id2) => dps(id2) >= 0) : guns[0]) || null;
+      this.melee = ped.inv.list().find((id2) => {
+        const s = spec(id2);
+        return s && s.projectile === "melee" && id2 !== "fists";
       }) || "fists";
-      this.thrown = ped.inv.list().find((id) => {
-        const s = spec(id);
+      this.thrown = ped.inv.list().find((id2) => {
+        const s = spec(id2);
         return s && (s.projectile === "molotov" || s.projectile === "grenade");
       }) || null;
       if (this.gun && o.refill !== false) ped.inv.give(this.gun, 999, true);
@@ -32651,7 +32651,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     _prune() {
       const n = this.lanes.length, idx = new Array(n).fill(-1), low2 = new Array(n).fill(0), on = new Array(n).fill(false), comp = new Array(n).fill(-1), st = [];
       let k = 0, c = 0;
-      const succ = (l10) => this.lanes[l10].out.map((id) => this.conns[id].to);
+      const succ = (l10) => this.lanes[l10].out.map((id2) => this.conns[id2].to);
       for (let s = 0; s < n; s++) {
         if (idx[s] >= 0) continue;
         const stack = [[s, 0]];
@@ -32692,7 +32692,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       let grew = true;
       while (grew) {
         grew = false;
-        for (const l10 of this.lanes) if (!keep.has(l10.id) && l10.deadEnd && l10.in.some((id) => keep.has(this.conns[id].from))) {
+        for (const l10 of this.lanes) if (!keep.has(l10.id) && l10.deadEnd && l10.in.some((id2) => keep.has(this.conns[id2].from))) {
           keep.add(l10.id);
           grew = true;
         }
@@ -32742,7 +32742,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const last = l10.cross[l10.cross.length - 1];
         if (l10.atEnd && last && l10.len - last[1] < 6) l10.stopS = Math.max(0, last[0] - 3);
       }
-      for (const l10 of this.lanes) l10.clearS = Math.min(l10.len, Math.max(0, ...l10.in.filter((id) => this.conns[id].kind !== "change").map((id) => this.conns[id].toS), ...l10.cross.filter((c) => c[0] < 4).map((c) => c[1])));
+      for (const l10 of this.lanes) l10.clearS = Math.min(l10.len, Math.max(0, ...l10.in.filter((id2) => this.conns[id2].kind !== "change").map((id2) => this.conns[id2].toS), ...l10.cross.filter((c) => c[0] < 4).map((c) => c[1])));
     }
     // ---- a grid of lane pieces for nearest-lane queries
     _index() {
@@ -33036,7 +33036,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     // the connector out of a lane: the route's, else a weighted pick (no dead ends unless forced; avoid: connector ids)
     _choose(lane2, avoid = null) {
-      const G2 = this.g, outs = lane2.out.map((id) => G2.conns[id]).filter((c) => c.kind !== "change" && !(avoid && avoid.has(c.id)));
+      const G2 = this.g, outs = lane2.out.map((id2) => G2.conns[id2]).filter((c) => c.kind !== "change" && !(avoid && avoid.has(c.id)));
       if (!outs.length) return null;
       if (this.route) {
         let k = this.route.indexOf(lane2.id, this.rk || 0);
@@ -33424,8 +33424,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     // a jammed exit: choose another way out of the lane before connector at path index j
     _reroute(j, c, w12) {
       const lane2 = this.g.lanes[c.from], avoid = /* @__PURE__ */ new Set([c.id]);
-      for (const id of lane2.out) {
-        const o = this.g.conns[id];
+      for (const id2 of lane2.out) {
+        const o = this.g.conns[id2];
         if (o.id !== c.id && this._exitFull(w12, o)) avoid.add(o.id);
       }
       const alt = this._choose(lane2, avoid);
@@ -35229,7 +35229,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.kept = null;
       const inv = K2.p.inv;
       inv.strip();
-      for (const id of K2.kit.weapons) if (id !== "fists") inv.give(id, 0, true);
+      for (const id2 of K2.kit.weapons) if (id2 !== "fists") inv.give(id2, 0, true);
       inv.ammo = { ...K2.kit.ammo };
       inv.mag = { ...K2.kit.mag };
       inv.select(inv.has(K2.kit.current) ? K2.kit.current : "fists");
@@ -35350,8 +35350,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     // target within its profile's range, in its bursts and pauses, wide of the mark by its aimOff (radians); nothing in
     // reach, it rides
     _driveBy(dt, e, P25) {
-      const p = e.a, o = e.o, pr = o.profile || {}, gun2 = (id) => {
-        const s = p.inv.spec(id);
+      const p = e.a, o = e.o, pr = o.profile || {}, gun2 = (id2) => {
+        const s = p.inv.spec(id2);
         return !!s && (s.slot === "pistol" || s.slot === "smg" || s.projectile === "flare");
       };
       if (!gun2(p.inv.current)) {
@@ -35672,7 +35672,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   };
 
   // src/motor/mission/runtime.js
-  var under = (p) => ({ lines: Object.fromEntries(Object.entries(runtime_lines_default.lines).filter(([id]) => id.startsWith(p + "."))) });
+  var under = (p) => ({ lines: Object.fromEntries(Object.entries(runtime_lines_default.lines).filter(([id2]) => id2.startsWith(p + "."))) });
   var OBJ = lines(under("obj"), "obj", "runtime.lines.json");
   var FAIL = lines(under("fail"), "fail", "runtime.lines.json");
   var FAILED = FAIL("failed");
@@ -35726,18 +35726,18 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** start mission (or activity, o.activity; or the attract mode's reel, o.reel) id at o.stage (an id or an index: a
      *  deep link), o.level (an activity's), o.data (m.data's start: a random event's spot) */
-    start(id, o = {}) {
+    start(id2, o = {}) {
       if (this.active) this.quit("replaced");
       const kind = o.reel ? "reel" : o.bench ? "bench" : o.activity ? "activity" : "mission";
-      const spec = get(kind === "reel" ? "reels" : kind === "bench" ? "bench" : kind === "activity" ? "activities" : "missions", id);
-      if (!spec) throw new Error("MOTOR: no " + kind + ' "' + id + '"');
+      const spec = get(kind === "reel" ? "reels" : kind === "bench" ? "bench" : kind === "activity" ? "activities" : "missions", id2);
+      if (!spec) throw new Error("MOTOR: no " + kind + ' "' + id2 + '"');
       const k = typeof o.stage === "number" ? o.stage : o.stage ? spec.stages.findIndex((s) => s.id === o.stage) : 0;
-      if (k < 0 || k >= spec.stages.length) throw new Error("MOTOR: " + id + ' has no stage "' + o.stage + '"');
-      this.id = id;
+      if (k < 0 || k >= spec.stages.length) throw new Error("MOTOR: " + id2 + ' has no stage "' + o.stage + '"');
+      this.id = id2;
       this.spec = spec;
       this.kind = kind;
       this.level = Math.max(1, Math.min(spec.levels || 1, o.level || 1));
-      this.rng = RNG.stream("mission:" + id);
+      this.rng = RNG.stream("mission:" + id2);
       this.t = 0;
       this.retries = 0;
       this.result = null;
@@ -35752,7 +35752,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           this.allyHeld = true;
         }
       }
-      if (kind !== "reel" && kind !== "bench") BUS.emit(kind === "activity" ? "activityStart" : "missionStart", kind === "activity" ? { id, level: this.level } : { id });
+      if (kind !== "reel" && kind !== "bench") BUS.emit(kind === "activity" ? "activityStart" : "missionStart", kind === "activity" ? { id: id2, level: this.level } : { id: id2 });
       this.state = "running";
       this._stage(k);
       return this;
@@ -35930,12 +35930,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** out to free roam: the mission's things released */
     quit(why = "quit") {
       if (!this.active) return;
-      const id = this.id, reason = this.failure || why;
+      const id2 = this.id, reason = this.failure || why;
       this.state = "idle";
       this._end();
-      if (this.kind === "reel") BUS.emit("attractBeat", { reel: id, beat: "cut" });
-      else BUS.emit(this.kind === "activity" ? "activityEnd" : "missionFail", this.kind === "activity" ? { id, level: this.level, result: "quit" } : { id, reason });
-      this.result = { id, kind: this.kind, level: this.level, passed: false, reason };
+      if (this.kind === "reel") BUS.emit("attractBeat", { reel: id2, beat: "cut" });
+      else BUS.emit(this.kind === "activity" ? "activityEnd" : "missionFail", this.kind === "activity" ? { id: id2, level: this.level, result: "quit" } : { id: id2, reason });
+      this.result = { id: id2, kind: this.kind, level: this.level, passed: false, reason };
       if (this.onEnd) this.onEnd(this.result);
     }
     /** JOB DONE: the medal, the rewards, the record */
@@ -36296,9 +36296,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return r7 ? r7.cost : null;
     }
     /** a body or a vehicle by its id (a BUS event's target or by: who it was, its gang, whose it is), or null */
-    byId(id) {
+    byId(id2) {
       const C27 = this.W.combat, F2 = this.W.fleet;
-      return C27 && C27.bodies.find((b) => b.id === id) || F2 && F2.vehicles.find((v) => v.id === id) || null;
+      return C27 && C27.bodies.find((b) => b.id === id2) || F2 && F2.vehicles.find((v) => v.id === id2) || null;
     }
     /** a blast at a point, nobody's (a drum the fire set off): o { damage (80), splash (56), z (6), fire (false: no
      *  blaze), source ('blast') } */
@@ -36311,9 +36311,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** a passer-by sent running from the player (and its troupe with it): a crowd ped, by itself or its id (true: sent) */
     shoo(ped) {
-      const C27 = this.W.life && this.W.life.crowd, P25 = this.player, id = ped && typeof ped === "object" ? ped.id : ped;
+      const C27 = this.W.life && this.W.life.crowd, P25 = this.player, id2 = ped && typeof ped === "object" ? ped.id : ped;
       if (!C27 || !P25) return false;
-      const q = C27.members.find((c) => c.ped.id === id);
+      const q = C27.members.find((c) => c.ped.id === id2);
       if (!q || q.ped.gang || q.ped.patrol || q.ped.dead) return false;
       for (const c of C27.members) if (c === q || q.ped.troupe && c.ped.troupe === q.ped.troupe) c.brain.react("flee", { x: P25.x, y: P25.y, t: 8, force: true });
       return true;
@@ -36371,32 +36371,32 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return h;
     }
     /** a protagonist's Ped (one not played: placed, seated, given a job's orders) */
-    crewPed(id) {
-      const q = this.crew.member(id);
+    crewPed(id2) {
+      const q = this.crew.member(id2);
       return q ? q.ped : null;
     }
     /** a vehicle kept in the save's garage under an id (it stays in the world, the mission over), and the one kept so */
-    stash(v, id, at = null) {
+    stash(v, id2, at = null) {
       if (!v || !this.W.stash) return;
       this.R.actors.adopt(v);
-      this.W.stash(v, id, at);
+      this.W.stash(v, id2, at);
     }
-    garaged(id) {
-      return this.W.garaged ? this.W.garaged(id) : null;
+    garaged(id2) {
+      return this.W.garaged ? this.W.garaged(id2) : null;
     }
     /** a view for a set piece (ISO, TOP or MODE 7: presentation only, the simulation the same); o.heading: MODE 7's rail
      *  held looking that way (0 or 'north', 90 'east', 180 'south', 270 'west') till the next view call or the job's end */
-    view(id, o = {}) {
+    view(id2, o = {}) {
       const G2 = this.W.game, S11 = this.W.stage, h = typeof o.heading === "string" ? RAIL_HEADINGS[o.heading] : o.heading;
-      if (G2 && G2.views && G2.views.includes(id)) {
-        if (this.W.setView) this.W.setView(id);
-        else G2.setView(id);
+      if (G2 && G2.views && G2.views.includes(id2)) {
+        if (this.W.setView) this.W.setView(id2);
+        else G2.setView(id2);
       }
-      if (S11 && S11.pointRail) S11.pointRail(id === "side7" && h !== void 0 ? h : null);
+      if (S11 && S11.pointRail) S11.pointRail(id2 === "side7" && h !== void 0 ? h : null);
     }
     /** play as a protagonist from now (a setup's: no switch camera) */
-    as(id) {
-      if (this.crew.active !== id && this.W.possess) this.W.possess(id);
+    as(id2) {
+      if (this.crew.active !== id2 && this.W.possess) this.W.possess(id2);
     }
     /** the player's kit for the stage: { weapons, ammo, select, health, armor, only } (only: these weapons alone for
      *  the mission; the player's own come back when it ends) */
@@ -36432,8 +36432,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     // (held till the job ends)
     /** into an interior by one of its doors (a setup's), and back out */
-    interior(id, door2) {
-      if (this.W.enter) this.W.enter(id, door2);
+    interior(id2, door2) {
+      if (this.W.enter) this.W.enter(id2, door2);
     }
     outside() {
       if (this.W.leave) this.W.leave();
@@ -36808,9 +36808,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** switch to a protagonist (the crew's switch camera, forced: the mission's); o.vignette: as a player's switch, the
      *  vignette played where the camera finds them (a reel's) */
-    switchTo(id, o = {}) {
-      return op((m) => m.crew.active === id && !m.crew.switching ? { value: true } : void 0, { start: (m) => {
-        if (m.crew.active !== id && m.W.switchTo) m.W.switchTo(id, o);
+    switchTo(id2, o = {}) {
+      return op((m) => m.crew.active === id2 && !m.crew.switching ? { value: true } : void 0, { start: (m) => {
+        if (m.crew.active !== id2 && m.W.switchTo) m.W.switchTo(id2, o);
       } });
     }
     /** the mission passed now (the last stage's end does it too) */
@@ -37013,7 +37013,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     "survive",
     "throw"
   ];
-  var momentActivity = (id) => "moment_" + id.replace(/-/g, "_");
+  var momentActivity = (id2) => "moment_" + id2.replace(/-/g, "_");
   var momentShape = shape({
     verb: { type: "string", req: true, oneOf: VERBS },
     seconds: { type: "number", req: true, min: 3, max: 60 },
@@ -37029,9 +37029,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     lines: { type: "boolean", def: false },
     objective: { type: "any", def: null }
   });
-  var checkMoment = (spec, id) => {
-    const out = momentShape(spec, id);
-    if (!/^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?$/.test(id)) out.push("an id of lowercase letters, digits and hyphens, at most 24");
+  var checkMoment = (spec, id2) => {
+    const out = momentShape(spec, id2);
+    if (!/^[a-z0-9]([a-z0-9-]{0,22}[a-z0-9])?$/.test(id2)) out.push("an id of lowercase letters, digits and hyphens, at most 24");
     if (typeof spec.goal === "string" && spec.goal.length > 60) out.push(`a goal of at most 60 characters (${spec.goal.length})`);
     if (!Number.isInteger(spec.seconds)) out.push("seconds a whole number");
     if (spec.lasts && !spec.failed && spec.verb !== "survive") out.push("a moment won by lasting says what fails it (failed), or is a survive");
@@ -37043,7 +37043,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   function momentRngFrom(f) {
     hubRng = typeof f === "function" ? f : null;
   }
-  var momentRng = (id) => hubRng ? hubRng(id) : E.rng(hash32(RNG.worldSeed, "moment", id));
+  var momentRng = (id2) => hubRng ? hubRng(id2) : E.rng(hash32(RNG.worldSeed, "moment", id2));
   function stretchOp(gen, o = {}) {
     let cur = null, done2 = false, value;
     const endCur = (m) => {
@@ -37101,11 +37101,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       nav: (m) => cur && cur.nav ? cur.nav(m) : null
     };
   }
-  function defMoment(id, spec) {
-    def("moments", id, spec);
+  function defMoment(id2, spec) {
+    def("moments", id2, spec);
     const [of, stage2, level2 = 1] = spec.from || [], src = get("activities", of) || get("missions", of), st = src && src.stages.find((s) => s.id === stage2);
-    if (!st) throw new Error(`moment ${id}: no stage "${stage2}" in ${of} (define the moment after its stretch)`);
-    def("activities", momentActivity(id), {
+    if (!st) throw new Error(`moment ${id2}: no stage "${stage2}" in ${of} (define the moment after its stretch)`);
+    def("activities", momentActivity(id2), {
       title: spec.goal,
       kind: "moment",
       district: src.district || "lowtown",
@@ -37115,9 +37115,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         setup(m) {
           if (!spec.lines) m.say = () => op(() => ({ value: true }), { lines: true });
           m.level = level2;
-          m.data.moment = id;
+          m.data.moment = id2;
           st.setup(m);
-          spec.setup(m, momentRng(id));
+          spec.setup(m, momentRng(id2));
           if (spec.failed) m.failIf((mm) => spec.failed(mm), FAILED);
         },
         *run(m) {
@@ -37144,12 +37144,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }]
     });
   }
-  function momentRound(id) {
-    const mo = get("moments", id);
+  function momentRound(id2) {
+    const mo = get("moments", id2);
     return mo ? {
       mode: "moments",
-      moment: id,
-      route: ["mission", momentActivity(id), "moment"],
+      moment: id2,
+      route: ["mission", momentActivity(id2), "moment"],
       level: 1,
       // (passed: its result says so, the state may have moved on to idle as the career takes the job back)
       result: (R9, o = {}) => ({ won: R9.state === "passed" || !!(R9.result && R9.result.passed) || !!o.timeUp && mo.lasts && R9.state === "running", time: Math.max(1, Math.round(o.time || 0)) })
@@ -37159,9 +37159,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   // src/motor/play/economy.js
   var CONFIRM_ABOVE = 5e3;
   var ITEM_KINDS = ["weapon", "ammo", "armor", "health", "snack", "mod", "paint", "repair", "outfit"];
-  var itemsOk = (items, id) => Array.isArray(items) ? items.flatMap((it, i) => !it || typeof it.id !== "string" ? [`item ${i} needs an id`] : !ITEM_KINDS.includes(it.kind) ? [`item "${it.id}": kind "${it.kind}" (${ITEM_KINDS.join(", ")})`] : typeof it.price !== "number" && typeof it.price !== "string" ? [`item "${it.id}" needs a price`] : []) : [`shop ${id}: items should be an array`];
+  var itemsOk = (items, id2) => Array.isArray(items) ? items.flatMap((it, i) => !it || typeof it.id !== "string" ? [`item ${i} needs an id`] : !ITEM_KINDS.includes(it.kind) ? [`item "${it.id}": kind "${it.kind}" (${ITEM_KINDS.join(", ")})`] : typeof it.price !== "number" && typeof it.price !== "string" ? [`item "${it.id}" needs a price`] : []) : [`shop ${id2}: items should be an array`];
   var shopShape = shape({ name: { type: "string", req: true }, poi: { type: "string", req: true }, items: { type: "array", def: [] }, drive: { type: "boolean", def: false }, holdup: { type: "boolean", def: false }, color: { type: "string", def: "#ffe066" } });
-  declare("shops", (spec, id) => [...shopShape(spec, id), ...itemsOk(spec.items, id)]);
+  declare("shops", (spec, id2) => [...shopShape(spec, id2), ...itemsOk(spec.items, id2)]);
   declare("properties", shape({ name: { type: "string", req: true }, poi: { type: "string", req: true }, price: { type: "any", req: true }, income: { type: "any", req: true }, cap: { type: "any", def: 0 }, district: { type: "string", def: "lowtown" } }));
   var amountOf = (v) => typeof v === "string" ? TUNE[v] ?? 0 : v || 0;
   var Economy = class {
@@ -37213,17 +37213,17 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return { ok: true, price: c.price };
     }
     // ---- properties
-    owned(id) {
-      return this.save.properties.find((q) => q.id === id) || null;
+    owned(id2) {
+      return this.save.properties.find((q) => q.id === id2) || null;
     }
     /** buy a property: { ok, reason ('cash' | 'have'), price } */
-    buyProperty(id, spec) {
+    buyProperty(id2, spec) {
       const price = Math.round(amountOf(spec.price));
-      if (this.owned(id)) return { ok: false, reason: "have", price };
+      if (this.owned(id2)) return { ok: false, reason: "have", price };
       if (this.cash < price) return { ok: false, reason: "cash", price };
-      this.fund.add(-price, "property:" + id);
-      this.save.properties.push({ id, till: 0 });
-      BUS.emit("property", { id, price });
+      this.fund.add(-price, "property:" + id2);
+      this.save.properties.push({ id: id2, till: 0 });
+      BUS.emit("property", { id: id2, price });
       return { ok: true, price };
     }
     /** midnight: every property's income into its till, up to its cap */
@@ -37236,12 +37236,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }
     }
     /** the till emptied into the crew fund: how much */
-    collect(id) {
-      const q = this.owned(id);
+    collect(id2) {
+      const q = this.owned(id2);
       if (!q || !q.till) return 0;
       const n = q.till;
       q.till = 0;
-      this.fund.add(n, "property:" + id);
+      this.fund.add(n, "property:" + id2);
       return n;
     }
   };
@@ -37299,8 +37299,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const acts = (k) => all("activities").filter((a) => a.kind === k), A = save.activities || {};
     switch (kind) {
       case "missions": {
-        const ids = all("missions").map((m) => m.id);
-        return [ids.filter((id) => save.missions.done.includes(id)).length, ids.length];
+        const ids2 = all("missions").map((m) => m.id);
+        return [ids2.filter((id2) => save.missions.done.includes(id2)).length, ids2.length];
       }
       case "jobs": {
         const l10 = acts("job");
@@ -37313,16 +37313,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         return [l10.filter((a) => (A[a.id] || 0) >= 1).length, l10.length];
       }
       case "stunts": {
-        const ids = all("stunts").map((s) => s.id);
-        return [ids.filter((id) => save.stunts.includes(id)).length, ids.length];
+        const ids2 = all("stunts").map((s) => s.id);
+        return [ids2.filter((id2) => save.stunts.includes(id2)).length, ids2.length];
       }
       case "tokens": {
-        const ids = all("collectibles").flatMap((c) => c.spots.map((s) => s.id));
-        return [ids.filter((id) => save.collectibles.includes(id)).length, ids.length];
+        const ids2 = all("collectibles").flatMap((c) => c.spots.map((s) => s.id));
+        return [ids2.filter((id2) => save.collectibles.includes(id2)).length, ids2.length];
       }
       case "properties": {
-        const ids = all("properties").map((p) => p.id);
-        return [ids.filter((id) => save.properties.some((q) => q.id === id)).length, ids.length];
+        const ids2 = all("properties").map((p) => p.id);
+        return [ids2.filter((id2) => save.properties.some((q) => q.id === id2)).length, ids2.length];
       }
       default:
         return [0, 0];
@@ -37341,12 +37341,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
 
   // src/motor/play/collectibles.js
-  declare("collectibles", (spec, id) => {
-    const out = shape({ name: { type: "string", req: true }, spots: { type: "array", req: true }, reward: { type: "number", def: 100 }, bonus: { type: "number", def: 0 }, district: { type: "string", def: "lowtown" } })(spec, id), ids = /* @__PURE__ */ new Set();
+  declare("collectibles", (spec, id2) => {
+    const out = shape({ name: { type: "string", req: true }, spots: { type: "array", req: true }, reward: { type: "number", def: 100 }, bonus: { type: "number", def: 0 }, district: { type: "string", def: "lowtown" } })(spec, id2), ids2 = /* @__PURE__ */ new Set();
     for (const [i, s] of (spec.spots || []).entries()) {
       if (!s || typeof s.id !== "string" || !Array.isArray(s.at)) out.push(`spot ${i} needs { id, at: [x, y, z] }`);
-      else if (ids.has(s.id)) out.push(`spot "${s.id}" twice`);
-      else ids.add(s.id);
+      else if (ids2.has(s.id)) out.push(`spot "${s.id}" twice`);
+      else ids2.add(s.id);
     }
     return out;
   });
@@ -37605,8 +37605,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return this.hoodAt(Math.floor(x / this.T), Math.floor(y / this.T));
     }
     /** a point of interest by id */
-    poi(id) {
-      return this.pois.find((p) => p.id === id) || null;
+    poi(id2) {
+      return this.pois.find((p) => p.id === id2) || null;
     }
     /** the zones holding a world point */
     zonesAt(x, y) {
@@ -37963,9 +37963,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   function bake(C27, turf) {
     const w12 = C27.w, h = C27.h, cv = E.mkCanvas(w12, h), g = cv.getContext("2d"), maxH = Math.max(1, ...Object.values(C27.types || {}).map((t) => t.h || 0));
     for (let cy = 0; cy < h; cy++) for (let cx6 = 0; cx6 < w12; cx6++) {
-      const id = C27.map.cell(cx6, cy);
-      if (id > 0 && C27.types && C27.types[id]) {
-        const t = C27.types[id];
+      const id2 = C27.map.cell(cx6, cy);
+      if (id2 > 0 && C27.types && C27.types[id2]) {
+        const t = C27.types[id2];
         g.fillStyle = E.shade(t.top || "#6a6a74", -0.35 + 0.4 * (t.h || 0) / maxH);
       } else g.fillStyle = SURF2[C27.surfaceAt(cx6, cy)] || PALETTE.lot && PALETTE.lot.base || "#4a4640";
       g.fillRect(cx6, cy, 1, 1);
@@ -38438,7 +38438,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       label: T12("control_scheme"),
       type: "select",
       value: startingScheme(),
-      options: Object.entries(SCHEMES).map(([id, s]) => [id, s.label]),
+      options: Object.entries(SCHEMES).map(([id2, s]) => [id2, s.label]),
       help: T12("control_scheme.help"),
       apply: (g, v) => {
         if (g.bindings) g.bindings.setScheme(v);
@@ -40173,7 +40173,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return scr;
   }
   function layoutScreen(app2) {
-    const tabs = new Tabs({ tabs: REBIND.map(([id, label2]) => ({ id, label: label2 })) }), B2 = app2.bindings;
+    const tabs = new Tabs({ tabs: REBIND.map(([id2, label2]) => ({ id: id2, label: label2 })) }), B2 = app2.bindings;
     let page = 0, pages = 1, ctx0 = null;
     const near4 = () => 11 + lineMore(1), far = () => 14 + lineMore(1);
     const scr = {
@@ -40425,8 +40425,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       get tab() {
         return tabs.current.id;
       },
-      show(id) {
-        const i = o.tabs.findIndex((t) => t.id === id);
+      show(id2) {
+        const i = o.tabs.findIndex((t) => t.id === id2);
         if (i >= 0) tabs.i = i;
         return scr;
       },
@@ -40739,9 +40739,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (let y = Math.max(0, r7[1]); y <= Math.min(H24 - 1, r7[3]); y++) for (let x = Math.max(0, r7[0]); x <= Math.min(W31 - 1, r7[2]); x++) fn(x, y, I(x, y));
     };
     const hoodIds = Object.keys(spec.hoods || {});
-    C27.hoods = hoodIds.map((id, i) => ({ id, index: i, ...spec.hoods[id] }));
-    for (const [x0, y0, x1, y1, id] of spec.hoodMap || []) rect([x0, y0, x1, y1], (x, y, i) => {
-      C27.hood[i] = hoodIds.indexOf(id);
+    C27.hoods = hoodIds.map((id2, i) => ({ id: id2, index: i, ...spec.hoods[id2] }));
+    for (const [x0, y0, x1, y1, id2] of spec.hoodMap || []) rect([x0, y0, x1, y1], (x, y, i) => {
+      C27.hood[i] = hoodIds.indexOf(id2);
     });
     for (const w12 of spec.water || []) rect(w12.rect, (x, y, i) => {
       C27.surface[i] = SURF[w12.deep === false ? "water" : "deep"];
@@ -40884,14 +40884,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const look3 = lot.look || (st.lots[lot.style] && st.lots[lot.style].looks ? rs.pick(st.lots[lot.style].looks) : st.looks ? rs.pick(st.looks) : DEFAULT_LOOK);
       const h = lot.height || Math.max(8, (lot.storeys || 2) * STOREY2);
       const key = JSON.stringify([look3, h, inner]);
-      let id = typeKey.get(key);
-      if (!id) {
-        id = nextType++;
-        typeKey.set(key, id);
-        types[id] = { ...look3, h, cut: h > 30, cutH: inner ? 2 : 8, cutTop: look3.floor || st.floor || "#7e7266", cutRoof: "slab" };
+      let id2 = typeKey.get(key);
+      if (!id2) {
+        id2 = nextType++;
+        typeKey.set(key, id2);
+        types[id2] = { ...look3, h, cut: h > 30, cutH: inner ? 2 : 8, cutTop: look3.floor || st.floor || "#7e7266", cutRoof: "slab" };
       }
       lot.look = look3;
-      return id;
+      return id2;
     };
     for (const lot of C27.lots) if (lot.kind === "building") {
       lot.typeId = wallType(lot, false);
@@ -40904,10 +40904,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     types[railType] = { h: 7, top: "#8a8a92", side: "#6a6a72", face: "stone", roof: "plain", texture: false };
     for (let i = 0; i < W31 * H24; i++) if (cells[i] === -2) cells[i] = railType;
     for (const wall5 of spec.walls || []) {
-      const id = nextType++;
-      types[id] = wall5.type;
+      const id2 = nextType++;
+      types[id2] = wall5.type;
       rect(wall5.rect, (x, y, i) => {
-        cells[i] = id;
+        cells[i] = id2;
       });
     }
     for (const o2 of spec.openings || []) {
@@ -41075,15 +41075,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     C27.crosswalks = [];
     C27.intersections = [];
     C27.busy = new Uint8Array(W31 * H24);
-    const cells = new Int32Array(W31 * H24), types = {}, ids = {}, marks = {}, legend = spec.legend || {};
+    const cells = new Int32Array(W31 * H24), types = {}, ids2 = {}, marks = {}, legend = spec.legend || {};
     let next = 1;
     const typeOf = (name) => {
-      if (ids[name] === void 0) {
+      if (ids2[name] === void 0) {
         if (!spec.types[name]) throw new Error("MOTOR: interior " + spec.id + ' has no wall type "' + name + '"');
         types[next] = { cut: true, cutH: 6, ...spec.types[name] };
-        ids[name] = next++;
+        ids2[name] = next++;
       }
-      return ids[name];
+      return ids2[name];
     };
     for (let y = 0; y < H24; y++) for (let x = 0; x < W31; x++) {
       const ch = rows[y][x] || " ", L28 = legend[ch], i = y * W31 + x;
@@ -41126,8 +41126,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     "karaoke_king",
     "bait_tackle",
     "spare_parts"
-  ].map((id) => SIGN("shop." + id));
-  var BILLBOARDS = ["fizz_o", "vote_nobody", "zappo_cola", "call_moe", "motopolis", "skyline_smokes", "buy_a_boat", "eat_at_joes"].map((id) => SIGN("board." + id));
+  ].map((id2) => SIGN("shop." + id2));
+  var BILLBOARDS = ["fizz_o", "vote_nobody", "zappo_cola", "call_moe", "motopolis", "skyline_smokes", "buy_a_boat", "eat_at_joes"].map((id2) => SIGN("board." + id2));
   function pickWeighted(rs, pairs) {
     let t = 0;
     for (const k in pairs) t += pairs[k];
@@ -41423,8 +41423,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (!a) byRegion.set(c.region, a = []);
         a.push(c);
       }
-      for (const [id, list] of byRegion) {
-        this.regions.set(id, { id, conns: list.map((c) => c.id), holders: /* @__PURE__ */ new Map(), waiters: /* @__PURE__ */ new Map(), rush: /* @__PURE__ */ new Map() });
+      for (const [id2, list] of byRegion) {
+        this.regions.set(id2, { id: id2, conns: list.map((c) => c.id), holders: /* @__PURE__ */ new Map(), waiters: /* @__PURE__ */ new Map(), rush: /* @__PURE__ */ new Map() });
         const pts2 = list.map((c) => {
           const n = Math.max(2, Math.ceil(c.len / STEP)), out = [];
           for (let k = 0; k <= n; k++) out.push(graph.pointOnConn(c, k / n));
@@ -42031,9 +42031,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         v.bornT = this.t;
         v.owner = "service";
         v.siren = v.hasSiren;
-        const crew = (o.crew || ["civilian"]).slice(0, v.seats.length).map((id, i) => {
-          const arch = get("peds", id), ped = new Ped({ x: p.x, y: p.y, faction: arch ? arch.faction : "civilian", look: arch ? pedLook(arch, this.rng) : {}, lazyRig: true, health: arch && arch.health || 100, maxHealth: arch && arch.health || 100, armor: arch && arch.armor || 0, weapons: arch && arch.weapons || ["fists"] });
-          ped.archetype = id;
+        const crew = (o.crew || ["civilian"]).slice(0, v.seats.length).map((id2, i) => {
+          const arch = get("peds", id2), ped = new Ped({ x: p.x, y: p.y, faction: arch ? arch.faction : "civilian", look: arch ? pedLook(arch, this.rng) : {}, lazyRig: true, health: arch && arch.health || 100, maxHealth: arch && arch.health || 100, armor: arch && arch.armor || 0, weapons: arch && arch.weapons || ["fists"] });
+          ped.archetype = id2;
           v.sit(ped, i);
           return ped;
         });
@@ -42564,7 +42564,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.curbAt = null;
       if (!N7) return false;
       if (this._stillBlock) this.skipCross = { id: e.id, n: 6 };
-      let opts = N7.edges.map((id) => S11.edges[id]).filter((q) => q !== e);
+      let opts = N7.edges.map((id2) => S11.edges[id2]).filter((q) => q !== e);
       if (opts.some((q) => q.kind !== "cross")) opts = opts.filter((q) => q.kind !== "cross");
       if (!opts.length) return false;
       if (this.state === "goto") {
@@ -42696,8 +42696,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     // fleeing: are this node's crossings clear of cars? (not into the traffic)
     _crossingsClear(w12, node) {
-      for (const id of this.S.nodes[node].edges) {
-        const e = this.S.edges[id];
+      for (const id2 of this.S.nodes[node].edges) {
+        const e = this.S.edges[id2];
         if (e.kind === "cross" && !this._carsClear(w12, e)) return false;
       }
       return true;
@@ -42707,7 +42707,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     _choose(away, noCross) {
       const S11 = this.S, here = this.node, n = S11.nodes[here];
       if (!n || !n.edges.length) return null;
-      let opts = n.edges.map((id) => S11.edges[id]).filter((e) => S11.other(e, here) !== this.from || n.edges.length === 1);
+      let opts = n.edges.map((id2) => S11.edges[id2]).filter((e) => S11.other(e, here) !== this.from || n.edges.length === 1);
       if (this._closedAt) {
         const ok = opts.filter((e) => {
           const B2 = S11.nodes[S11.other(e, here)];
@@ -42720,10 +42720,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (K2) {
         if (--K2.n <= 0) this.skipCross = null;
         let ok = opts.filter((e) => e.id !== K2.id);
-        if (!ok.length) ok = n.edges.map((id) => S11.edges[id]).filter((e) => e.id !== K2.id);
+        if (!ok.length) ok = n.edges.map((id2) => S11.edges[id2]).filter((e) => e.id !== K2.id);
         if (ok.length) opts = ok;
       }
-      if (!opts.length) opts = n.edges.map((id) => S11.edges[id]);
+      if (!opts.length) opts = n.edges.map((id2) => S11.edges[id2]);
       if (away) {
         let best = null, bd = -1;
         for (const e of opts) {
@@ -42753,7 +42753,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const i = g.path.indexOf(here);
         if (i >= 0 && i < g.path.length - 1) {
           const nx = g.path[i + 1];
-          const e = S11.nodes[here].edges.map((id) => S11.edges[id]).find((q) => S11.other(q, here) === nx);
+          const e = S11.nodes[here].edges.map((id2) => S11.edges[id2]).find((q) => S11.other(q, here) === nx);
           if (e) return e;
         }
       }
@@ -44163,14 +44163,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     // a car given up on (no way to its door, boxed in): kept off for this goal (tried) and, whatever the goals that
     // follow, for SHUN s (gaveUp): a fresh goal had cleared tried and the same car out of reach was taken again, for ever
-    _giveUp(id) {
-      if (id == null) return;
-      this.tried.add(id);
-      this.gaveUp.set(id, this.t);
+    _giveUp(id2) {
+      if (id2 == null) return;
+      this.tried.add(id2);
+      this.gaveUp.set(id2, this.t);
     }
     /** is the vehicle with this id one not to take (given up on for this goal, or a moment ago)? */
-    shuns(id) {
-      return this.tried.has(id) || this.gaveUp.has(id) && this.t - this.gaveUp.get(id) < SHUN;
+    shuns(id2) {
+      return this.tried.has(id2) || this.gaveUp.has(id2) && this.t - this.gaveUp.get(id2) < SHUN;
     }
     /** go to (x, y): o.foot keeps it on foot (out of a vehicle first); o.car: drive there in this vehicle; o.stay: stop
      *  there seated; o.style: 'calm' | 'smooth' | 'careful' | 'player' | 'race'; o.radius: near enough; o.z: the goal's height (a
@@ -44622,7 +44622,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         this.round = { t: 0, side: this.boxed % 2 ? 1 : -1 };
         return this._round(dt, v);
       }
-      const Bs = this.fleet && this.fleet.bridges, closed = Bs && Bs.length ? (id) => Bs.some((q) => q.id === id && q.closed) : null;
+      const Bs = this.fleet && this.fleet.bridges, closed = Bs && Bs.length ? (id2) => Bs.some((q) => q.id === id2 && q.closed) : null;
       const pedsNear = w12.pedsNear ? (x, y, r7) => w12.pedsNear(x, y, r7).filter((q) => !q.hostile) : null;
       const I = b.update(dt, { fleet: this.fleet, t: w12.t || this.t, pedsNear, wet: w12.wet || 0, sirens: null, closed });
       return I;
@@ -46185,7 +46185,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (this.blocks.some((b) => Math.hypot(b.x - p[0], b.y - p[1]) < 90) || this.spikes.some((q) => Math.hypot(q.x - p[0], q.y - p[1]) < 90)) continue;
           return { lane: lane2, s, p };
         }
-        const outs = lane2.out.map((id) => G2.conns[id]).filter((c2) => c2 && c2.kind !== "change" && c2.kind !== "uturn");
+        const outs = lane2.out.map((id2) => G2.conns[id2]).filter((c2) => c2 && c2.kind !== "change" && c2.kind !== "uturn");
         if (!outs.length) return null;
         const c = outs.find((q) => q.kind === "straight") || outs[0];
         lane2 = G2.lanes[c.to];
@@ -46989,9 +46989,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     // a drive-by from a passenger seat: a pistol or the SMG in hand, aimed at the target, the trigger held
     _driveBy(p, t, list = [t]) {
-      const I = clearIntent(this.I), gun2 = p.inv.list().find((id) => {
-        const s = p.inv.spec(id);
-        return s && (s.slot === "pistol" || s.slot === "smg") && p.inv.rounds(id) && p.inv.rounds(id).total + p.inv.rounds(id).mag > 0;
+      const I = clearIntent(this.I), gun2 = p.inv.list().find((id2) => {
+        const s = p.inv.spec(id2);
+        return s && (s.slot === "pistol" || s.slot === "smg") && p.inv.rounds(id2) && p.inv.rounds(id2).total + p.inv.rounds(id2).mag > 0;
       });
       if (!gun2) return I;
       if (p.inv.current !== gun2) return this._step(I, p, gun2);
@@ -47548,27 +47548,27 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     // ---- respect
     /** a gang's respect for the player */
-    get(id) {
-      return this.respect[id] ?? 0;
+    get(id2) {
+      return this.respect[id2] ?? 0;
     }
     /** respect up or down (a mission's, a killing's): clamped to -100..100; returns the new value */
-    add(id, delta, why = "") {
-      if (!get("gangs", id) || !delta) return this.get(id);
-      const was = this.get(id), now = Math.max(-100, Math.min(100, was + delta));
-      this.respect[id] = now;
-      if (now !== was) BUS.emit("respect", { gang: id, delta: now - was, value: now, why });
+    add(id2, delta, why = "") {
+      if (!get("gangs", id2) || !delta) return this.get(id2);
+      const was = this.get(id2), now = Math.max(-100, Math.min(100, was + delta));
+      this.respect[id2] = now;
+      if (now !== was) BUS.emit("respect", { gang: id2, delta: now - was, value: now, why });
       return now;
     }
     /** 'hostile' | 'neutral' | 'friendly' by its thresholds */
-    stance(id) {
-      const g = get("gangs", id);
+    stance(id2) {
+      const g = get("gangs", id2);
       if (!g) return "neutral";
-      const r7 = this.get(id), T158 = g.thresholds || {};
+      const r7 = this.get(id2), T158 = g.thresholds || {};
       return r7 <= (T158.hostile ?? -20) ? "hostile" : r7 >= (T158.friendly ?? 40) ? "friendly" : "neutral";
     }
     /** a gang's rival here (its district's own, else the one it has everywhere) */
-    rival(id) {
-      const g = get("gangs", id);
+    rival(id2) {
+      const g = get("gangs", id2);
       return g ? g.rivals && g.rivals[this.city.id] || g.rival : "";
     }
     /** the gang whose turf holds a point (null: no one's) */
@@ -47850,8 +47850,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     _pickCar(p, hood2, rng) {
       for (const g of all("gangs")) {
         if (!g.turf.includes(hood2) || rng.next() >= TUNE.gangCars) continue;
-        const defs = g.vehicles.filter((id) => {
-          const d = get("vehicles", id);
+        const defs = g.vehicles.filter((id2) => {
+          const d = get("vehicles", id2);
           return d && classOf(d) !== "boat" && classOf(d) !== "heli" && classOf(d) !== "plane" && classOf(d) !== "rail";
         });
         if (!defs.length) return null;
@@ -47873,8 +47873,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const keep = (l10) => {
         let k = memo.get(l10.id);
         if (k !== void 0) return k;
-        k = !inside(l10) ? 0 : !G2 || l10.out.some((id) => {
-          const c = G2.conns[id];
+        k = !inside(l10) ? 0 : !G2 || l10.out.some((id2) => {
+          const c = G2.conns[id2];
           return c && c.kind !== "change" && inside(G2.lanes[c.to]);
         }) ? 1 : 0.25;
         memo.set(l10.id, k);
@@ -47966,7 +47966,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.t += dt;
       this.player = ctx.ped || null;
       const pedsNear = this.crowd ? (x, y, r7) => this.crowd.pedsNear(x, y, r7) : null, B2 = ctx.bridges || [];
-      const closed = B2.length ? (id) => B2.some((b) => b.id === id && b.closed) : null, closedAt = B2.length ? (x, y) => B2.some((b) => b.closed && b.contains(x, y)) : null;
+      const closed = B2.length ? (id2) => B2.some((b) => b.id === id2 && b.closed) : null, closedAt = B2.length ? (x, y) => B2.some((b) => b.closed && b.contains(x, y)) : null;
       if (this.crowd) this.crowd.update(dt, { t: this.t, night: !!ctx.night, wet: ctx.wet || 0, closedAt, player: ctx.ped || null, truce: this.gangs ? this.gangs.allies : null, others: [...ctx.others || [], ...this.services ? this.services.bodies : [], ...this.police ? this.police.bodies : [], ...this.gangs ? this.gangs.bodies : []] });
       const sirens = this.fleet.vehicles.filter((v) => v.siren && !(v.duty && v.duty.out)), W31 = { fleet: this.fleet, t: this.t, pedsNear, wet: ctx.wet || 0, sirens, closed };
       if (this.traffic) this.traffic.update(dt, { t: this.t, night: !!ctx.night, wet: ctx.wet || 0, player: ctx.player || null, pedsNear, sirens, closed, bridgeUp: closed });
@@ -48068,10 +48068,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     spots: { type: "array", def: [] }
   }));
   declare("landmarks", shape({ district: { type: "string", req: true }, name: { type: "string", req: true }, lots: { type: "array", def: [] }, pois: { type: "array", def: [] }, props: { type: "array", def: [] }, decks: { type: "array", def: [] } }));
-  function buildCity(id, seed, o = {}) {
-    const spec = get("districts", id);
-    if (!spec) throw new Error('MOTOR: unknown district "' + id + '"');
-    const marks = all("landmarks").filter((l10) => l10.district === id), open = new Set(o.open || []), shut = (q) => !q.gate || !open.has(q.gate);
+  function buildCity(id2, seed, o = {}) {
+    const spec = get("districts", id2);
+    if (!spec) throw new Error('MOTOR: unknown district "' + id2 + '"');
+    const marks = all("landmarks").filter((l10) => l10.district === id2), open = new Set(o.open || []), shut = (q) => !q.gate || !open.has(q.gate);
     const full = {
       ...spec,
       lots: [...spec.lots, ...marks.flatMap((m) => m.lots.map((l10) => ({ landmark: m.id, ...l10 })))],
@@ -48090,9 +48090,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     });
     return city;
   }
-  function buildInterior2(id, seed) {
-    const spec = get("interiors", id);
-    if (!spec) throw new Error('MOTOR: unknown interior "' + id + '"');
+  function buildInterior2(id2, seed) {
+    const spec = get("interiors", id2);
+    if (!spec) throw new Error('MOTOR: unknown interior "' + id2 + '"');
     const C27 = buildInterior(spec, { seed: seed ?? spec.seed });
     C27.painter = new SurfacePainter(C27);
     return C27;
@@ -49296,8 +49296,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return null;
     }
     /** a spot's cell's middle (world units), or null */
-    spotCell(id) {
-      const s = (this.spec.spots || []).find((q) => q.id === id), m = s && this.city.marks[s.mark];
+    spotCell(id2) {
+      const s = (this.spec.spots || []).find((q) => q.id === id2), m = s && this.city.marks[s.mark];
       return m && m.length ? [(m[0][0] + 0.5) * T20, (m[0][1] + 0.5) * T20] : null;
     }
     /** what a guard or a camera minds about the player: past the counter (anywhere but the lobby and its doors), a gun
@@ -49971,8 +49971,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.T = city.T;
       this.list = (city.spec && city.spec.crossings || []).map((c) => ({ ...c, open: !!isOpen(c) }));
     }
-    get(id) {
-      return this.list.find((c) => c.id === id) || null;
+    get(id2) {
+      return this.list.find((c) => c.id === id2) || null;
     }
     /** the ids of the open ones */
     get open() {
@@ -49988,8 +49988,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return null;
     }
     /** where one coming in by crossing id is set down: { x, y, heading } (the arrival cell's centre, facing in), or null */
-    arrival(id) {
-      const c = this.get(id);
+    arrival(id2) {
+      const c = this.get(id2);
       if (!c) return null;
       const T158 = this.T, a = c.arrive || [(c.gate[0] + c.gate[2]) / 2, (c.gate[1] + c.gate[3]) / 2];
       return { x: (a[0] + 0.5) * T158, y: (a[1] + 0.5) * T158, heading: (DIR[c.dir] ?? 0) + Math.PI, crossing: c };
@@ -50254,45 +50254,45 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.fund = 250;
     }
     /** add a protagonist: its character id and Ped */
-    add(id, ped) {
-      this.members.set(id, { id, ped, leftAt: -1e9, played: false });
-      this.order.push(id);
+    add(id2, ped) {
+      this.members.set(id2, { id: id2, ped, leftAt: -1e9, played: false });
+      this.order.push(id2);
       if (!this.active) {
-        this.active = id;
-        this.members.get(id).played = true;
+        this.active = id2;
+        this.members.get(id2).played = true;
       }
       return ped;
     }
     get ped() {
       return this.active ? this.members.get(this.active).ped : null;
     }
-    member(id) {
-      return this.members.get(id) || null;
+    member(id2) {
+      return this.members.get(id2) || null;
     }
     get switching() {
       return !!this.seq;
     }
     /** may the player switch to id now? ctx: { wanted (stars), mission (the running mission's spec, or null) } */
-    canSwitch(id, ctx = {}) {
-      if (!this.members.has(id)) return { ok: false, reason: "unknown" };
-      if (id === this.active) return { ok: false, reason: "same" };
+    canSwitch(id2, ctx = {}) {
+      if (!this.members.has(id2)) return { ok: false, reason: "unknown" };
+      if (id2 === this.active) return { ok: false, reason: "same" };
       if (this.seq) return { ok: false, reason: "busy" };
-      if (ctx.forced) return this.members.get(id).ped.dead ? { ok: false, reason: "down" } : { ok: true };
+      if (ctx.forced) return this.members.get(id2).ped.dead ? { ok: false, reason: "down" } : { ok: true };
       if ((ctx.wanted || 0) > 0) return { ok: false, reason: "wanted" };
       if (ctx.mission && !ctx.mission.allowSwitch) return { ok: false, reason: "mission" };
-      const p = this.members.get(id).ped;
+      const p = this.members.get(id2).ped;
       if (p.dead) return { ok: false, reason: "down" };
       return { ok: true };
     }
     /** start a switch to id (if allowed). place(member, fresh) is called as control passes: fresh when the protagonist
      *  was left long enough to be found at their vignette instead */
-    request(id, ctx = {}, place = null) {
-      const ok = this.canSwitch(id, ctx);
+    request(id2, ctx = {}, place = null) {
+      const ok = this.canSwitch(id2, ctx);
       if (!ok.ok) return ok;
-      const from = this.members.get(this.active), to = this.members.get(id), a = from.ped, b = to.ped;
+      const from = this.members.get(this.active), to = this.members.get(id2), a = from.ped, b = to.ped;
       const fresh2 = !ctx.forced && (!to.played || this.t - to.leftAt >= TUNE.awayFresh);
-      const target = fresh2 && ctx.vignetteAt ? ctx.vignetteAt(id) : [b.x, b.y];
-      this.seq = { from: from.id, to: id, phase: "up", t: 0, x0: a.x, y0: a.y, x1: target[0], y1: target[1], H0: ctx.H0 || 320, fresh: fresh2, place };
+      const target = fresh2 && ctx.vignetteAt ? ctx.vignetteAt(id2) : [b.x, b.y];
+      this.seq = { from: from.id, to: id2, phase: "up", t: 0, x0: a.x, y0: a.y, x1: target[0], y1: target[1], H0: ctx.H0 || 320, fresh: fresh2, place };
       this.seq.panTime = Math.max(0.35, Math.hypot(this.seq.x1 - this.seq.x0, this.seq.y1 - this.seq.y0) / TUNE.switchPan);
       from.leftAt = this.t;
       return { ok: true, fresh: fresh2 };
@@ -50352,16 +50352,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return true;
     }
     /** control passes to id at once (a mission's setup, a load): no switch camera, no vignette */
-    possess(id) {
-      const to = this.members.get(id);
-      if (!to || id === this.active) return false;
+    possess(id2) {
+      const to = this.members.get(id2);
+      if (!to || id2 === this.active) return false;
       const from = this.members.get(this.active);
       if (from) from.leftAt = this.t;
       this.seq = null;
       this.vignette = null;
-      this.active = id;
+      this.active = id2;
       to.played = true;
-      BUS.emit("switch", { from: from ? from.id : null, to: id });
+      BUS.emit("switch", { from: from ? from.id : null, to: id2 });
       return true;
     }
     /** the player moved: the vignette ends */
@@ -50427,10 +50427,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     steps: { type: "number", def: 4, min: 1 },
     tracks: { type: "array", req: true }
   }));
-  function stationLabel(id) {
-    if (!id || id === "off") return T22("off");
-    const s = get("stations", id);
-    return s ? s.freq ? T22("station", { name: s.name, freq: s.freq }) : s.name : id.toUpperCase();
+  function stationLabel(id2) {
+    if (!id2 || id2 === "off") return T22("off");
+    const s = get("stations", id2);
+    return s ? s.freq ? T22("station", { name: s.name, freq: s.freq }) : s.name : id2.toUpperCase();
   }
 
   // src/motor/audio/notes.js
@@ -50831,8 +50831,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.timelines = new Map((o.stations || []).map((s) => [s.id, stationTimeline(s, this.seed)]));
     }
     /** where a station is at radio time t: its segment and how far into it */
-    at(id, t) {
-      const T158 = this.timelines.get(id);
+    at(id2, t) {
+      const T158 = this.timelines.get(id2);
       if (!T158 || !T158.length) return null;
       const p = (t % T158.length + T158.length) % T158.length;
       let seg2 = T158.segs[0];
@@ -50843,10 +50843,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** the words showing at time t on a station: { name (who says it: the line's own speaker, else the DJ, the ad's
      *  sponsor or the station), text, kind, key }, or null (a song plays). Each a Line or text, shown where the subtitle
      *  draws it */
-    line(id, t) {
-      const a = this.at(id, t);
+    line(id2, t) {
+      const a = this.at(id2, t);
       if (!a) return null;
-      const s = a.seg, T158 = this.timelines.get(id);
+      const s = a.seg, T158 = this.timelines.get(id2);
       const ad = s.kind === "ad" ? this.ads[s.ad] : null, lines2 = ad ? ad.lines : s.lines || null;
       if (!lines2 || !lines2.length) return null;
       const per = s.dur / lines2.length, i = Math.min(lines2.length - 1, Math.floor(a.offset / per)), { who, say } = spoken(lines2[i], !ad);
@@ -50995,9 +50995,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const fall = (d) => Math.pow(Math.max(0, 1 - d / FAR), 2), hush = o.paused ? 0 : 1;
       const cars2 = (o.vehicles || []).map((v) => ({ v, ...pan(v.x, v.y) })).filter((q) => q.d < FAR || q.v.mine).sort((a, b) => (b.v.mine ? 1 : 0) - (a.v.mine ? 1 : 0) || a.d - b.d).slice(0, this.maxEngines);
       const keep = new Set(cars2.map((q) => q.v.id));
-      for (const [id, vo] of this.engines) if (!keep.has(id)) {
+      for (const [id2, vo] of this.engines) if (!keep.has(id2)) {
         vo.stop();
-        this.engines.delete(id);
+        this.engines.delete(id2);
       }
       for (const q of cars2) {
         let vo = this.engines.get(q.v.id);
@@ -51012,9 +51012,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         vo.set(hush * (q.v.mine ? 0.32 : 0.2 * fall(q.d)) * (0.35 + 0.65 * rpm) + hush * (q.v.slip || 0) * 0.1, q.v.mine ? 0 : q.pan);
       }
       const sir = (o.sirens || []).map((s) => ({ s, ...pan(s.x, s.y) })).filter((q) => q.d < FAR * 1.4).sort((a, b) => a.d - b.d).slice(0, this.maxSirens), sk = new Set(sir.map((q) => q.s.id));
-      for (const [id, vo] of this.sirens) if (!sk.has(id)) {
+      for (const [id2, vo] of this.sirens) if (!sk.has(id2)) {
         vo.stop();
-        this.sirens.delete(id);
+        this.sirens.delete(id2);
       }
       for (const q of sir) {
         let vo = this.sirens.get(q.s.id);
@@ -51099,8 +51099,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.seq.tick();
       if (o.x) this.x.update(o.dt || 0, o.x);
     }
-    _cue(id) {
-      return this.cues[id] || (this.cues[id] = parseSong(compose(id === "chase" ? "chase" : "tension", 7)));
+    _cue(id2) {
+      return this.cues[id2] || (this.cues[id2] = parseSong(compose(id2 === "chase" ? "chase" : "tension", 7)));
     }
     /** what is live (the soak counts it) */
     stats() {
@@ -51274,11 +51274,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** listen to the game's events (the scene's scope: gone with the scene) */
     attach() {
       const on = (ev, fn) => this.unsub.push(BUS.on(ev, fn, "scene")), me = () => this.player();
-      const mine = (id) => {
+      const mine = (id2) => {
         const p = me();
         if (!p) return false;
         const v = p.seat && p.seat.vehicle;
-        return id === p.id || !!v && id === v.id;
+        return id2 === p.id || !!v && id2 === v.id;
       };
       on("vehicleDamage", (e) => {
         const n = e.amount || 0;
@@ -51445,8 +51445,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return { id: BT, data: r7.subarray(1) };
   }
   var outputs = (d) => (d.collections || []).flatMap((c) => c.outputReports || []);
-  var sizeOf = (d, id) => {
-    const r7 = outputs(d).find((o) => o.reportId === id);
+  var sizeOf = (d, id2) => {
+    const r7 = outputs(d).find((o) => o.reportId === id2);
     return r7 ? (r7.items || []).reduce((n, i) => n + (i.reportSize || 0) * (i.reportCount || 0), 0) / 8 : 0;
   };
   var same = (a, b) => a === b || !!a && !!b && a.mode === b.mode && a.from === b.from && a.to === b.to && a.k === b.k && a.hz === b.hz;
@@ -51620,7 +51620,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     const inv = p.inv, s = inv && inv.spec && inv.spec();
     if (!s || s.slot === "melee" || s.slot === "thrown" || s.projectile === "photo") return { right: OFF, left: OFF };
-    const id = inv.current, inMag = s.mag ? inv.mag && inv.mag[id] || 0 : inv.ammo && inv.ammo[id] || 0;
+    const id2 = inv.current, inMag = s.mag ? inv.mag && inv.mag[id2] || 0 : inv.ammo && inv.ammo[id2] || 0;
     const left3 = { mode: "feedback", from: 2, k: 2 };
     if (inMag <= 0 || inv.reloading > 0) return { right: OFF, left: left3 };
     const kick = Math.max(s.recoil || 0, s.rumble || 0);
@@ -52355,15 +52355,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** the slots for a ped's inventory, and the one in hand */
     items(p) {
       const inv = p.inv, items = WHEEL_SLOTS.map((slot3) => {
-        const id = slot3 === "fists" ? "fists" : inv.slots[slot3], spec = id && get("weapons", id), rd = id && inv.rounds(id);
-        const n = slot3 === "fists" ? 1 : inv.inSlot(slot3).length, more = n > 1 ? `  ${inv.inSlot(slot3).indexOf(id) + 1}/${n}` : "";
+        const id2 = slot3 === "fists" ? "fists" : inv.slots[slot3], spec = id2 && get("weapons", id2), rd = id2 && inv.rounds(id2);
+        const n = slot3 === "fists" ? 1 : inv.inSlot(slot3).length, more = n > 1 ? `  ${inv.inSlot(slot3).indexOf(id2) + 1}/${n}` : "";
         return {
-          id: id || slot3,
+          id: id2 || slot3,
           slot: slot3,
           label: spec ? spec.name : T24("slot." + slot3),
           short: T24("slot." + slot3),
           abbr: T24("short." + slot3),
-          disabled: !id,
+          disabled: !id2,
           color: "#ffe066",
           sub: (rd ? spec.mag ? `${amount(rd.mag)} / ${amount(Math.max(0, rd.total - rd.mag))}` : amount(rd.total) : "") + more,
           // (the rounds: amounts, in the player's language)
@@ -52629,8 +52629,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** a list on screen: the items on its page, the page and the pages; rows: each shown item's box and label (the mouse
      *  pass points at them); live: the screen in front's (one under it is drawn without its focus) */
-    list(id, shown, page, pages, rows = [], live = true) {
-      this.lists.push({ id, shown, page, pages, rows, live });
+    list(id2, shown, page, pages, rows = [], live = true) {
+      this.lists.push({ id: id2, shown, page, pages, rows, live });
     }
     /** a row of tabs: each one's label and box, in the tabs' order (row: which row of tabs this frame) */
     tab(boxes) {
@@ -53075,8 +53075,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       }
       return this._seen;
     }
-    _mark(id) {
-      this.seen.add(id);
+    _mark(id2) {
+      this.seen.add(id2);
       const S11 = this.game.settings;
       if (S11 && S11.set && S11.spec("tipsSeen")) S11.set("tipsSeen", [...this.seen]);
     }
@@ -53660,7 +53660,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["spray-pray", T29("place.spray_pray")],
     ["car-wash", T29("place.car_wash")],
     ["kwik-lux-harbor", T29("place.kwik_lux_harbor")]
-  ].map(([id, name]) => ({ id, name }));
+  ].map(([id2, name]) => ({ id: id2, name }));
   var CARS = ["cortez", "retiree", "brute", "saint", "zephyr", "hauler"];
   var MAX3 = 4;
   var count = (m) => Math.min(MAX3, 1 + m.level);
@@ -54100,7 +54100,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["marina", T31("place.marina")],
     ["precinct", T31("place.precinct")],
     ["villa-marisol", T31("place.villa_marisol")]
-  ].map(([id, name]) => ({ id, name }));
+  ].map(([id2, name]) => ({ id: id2, name }));
   var FARES = [0, 2, 3, 4];
   var KNOCK = [0, 260, 320, 360];
   var SLACK3 = [0, 4.8, 4.5, 4.2];
@@ -54109,8 +54109,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var R2 = 40;
   var CURB2 = [104, 76];
   var inLimo = (m) => !!m.vehicle && ["limo", "velvetlimo"].includes(m.vehicle.def.id) && m.vehicle.driver === m.player;
-  var spot = (m, id) => {
-    const q = m.lane(id);
+  var spot = (m, id2) => {
+    const q = m.lane(id2);
     return [Math.round(q.x), Math.round(q.y)];
   };
   var fit2 = (v) => !!v && !v.wrecked && !(v.damage && v.damage.burning) && (!v.damage || v.damage.share > 0.5);
@@ -54336,7 +54336,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["spray-pray", T32("place.spray_pray")],
     ["car-wash", T32("place.car_wash")],
     ["kwik-lux-harbor", T32("place.kwik_lux_harbor")]
-  ].map(([id, name]) => ({ id, name }));
+  ].map(([id2, name]) => ({ id: id2, name }));
   var MAX5 = 5;
   var count3 = (m) => Math.min(MAX5, 2 + m.level);
   var SLACK4 = [0, 2.6, 2.3, 2];
@@ -54347,8 +54347,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   }
   var R3 = 36;
   var onBike = (m) => !!m.vehicle && m.vehicle.cls === "bike" && m.vehicle.driver === m.player;
-  var spot2 = (m, id) => {
-    const q = m.lane(id);
+  var spot2 = (m, id2) => {
+    const q = m.lane(id2);
     return [Math.round(q.x), Math.round(q.y)];
   };
   var ETA3 = [5, 12];
@@ -54553,7 +54553,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["car-wash", T33("place.car_wash")],
     ["kwik-lux-harbor", T33("place.kwik_lux_harbor")],
     ["lead-farm", T33("place.lead_farm")]
-  ].map(([id, name]) => ({ id, name }));
+  ].map(([id2, name]) => ({ id: id2, name }));
   var MAX6 = 4;
   var count4 = (m) => Math.min(MAX6, 1 + m.level);
   var SLACK5 = [0, 3.2, 2.9, 2.7];
@@ -54562,8 +54562,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var R4 = 40;
   var ETA4 = [6, 14];
   var inMedic = (m) => !!m.vehicle && m.vehicle.def.id === "medic" && m.vehicle.driver === m.player;
-  var spot3 = (m, id) => {
-    const q = m.lane(id);
+  var spot3 = (m, id2) => {
+    const q = m.lane(id2);
     return [Math.round(q.x), Math.round(q.y)];
   };
   var HOSPITAL = "hospital";
@@ -54619,7 +54619,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (k >= count4(m)) return;
       neutral5(m);
       ride5(m);
-      const id = callFor2(m, k), door2 = m.at(id);
+      const id2 = callFor2(m, k), door2 = m.at(id2);
       if (!m.one("patient" + k) && !m.data["in" + k]) {
         const p = m.spawn.ped(["tourist", "jogger", "retiree", "office"][k % 4], door2, { tag: "patient" + k, role: "idle" });
         p.posing = "kneel";
@@ -54777,7 +54777,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["car-wash", T34("place.car_wash")],
     ["kwik-lux-harbor", T34("place.kwik_lux_harbor")],
     ["lead-farm", T34("place.lead_farm")]
-  ].map(([id, name]) => ({ id, name }));
+  ].map(([id2, name]) => ({ id: id2, name }));
   var RUNS = [["greasy-spoke", "crush-hour"], ["lead-farm", "car-wash"], ["palm-park", "kwik-lux-harbor"], ["spray-pray", "hotel-marquee"]];
   var KINDS = [null, ["smash", "smash"], ["smash", "smash", "chase"], ["smash", "chase", "smash", "chase"]];
   var MAX7 = 4;
@@ -54790,8 +54790,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var SLACK6 = [0, 2.2, 2, 1.8];
   var clock6 = (m, at) => Math.round(GRACE6[m.level] + Math.hypot(at[0] - m.mover.x, at[1] - m.mover.y) / 150 * SLACK6[m.level] + FILM[m.level]);
   var inCam = (m) => !!m.vehicle && m.vehicle.def.id === "skycam" && m.vehicle.driver === m.player;
-  var spot4 = (m, id) => {
-    const q = m.lane(id);
+  var spot4 = (m, id2) => {
+    const q = m.lane(id2);
     return [Math.round(q.x), Math.round(q.y)];
   };
   function freeLane4(m, p) {
@@ -54832,7 +54832,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const pool = left3.length ? left3 : SPOTS.filter((s) => !used.has(s.id)).map((s) => ({ s }));
     return D3[k] = { kind, id: pool[Math.floor(m.rng.next() * pool.length) % pool.length].s.id };
   }
-  var nameOf2 = (id) => (SPOTS.find((s) => s.id === id) || { name: id.replace(/-/g, " ") }).name;
+  var nameOf2 = (id2) => (SPOTS.find((s) => s.id === id2) || { name: id2.replace(/-/g, " ") }).name;
   var onShot = (m, a) => inCam(m) && !!a && Math.hypot(m.vehicle.x - a.x, m.vehicle.y - a.y) < R5 && m.vehicle.z < HIGH && m.vehicle.speed < STEADY + (a.speed || 0);
   var storyStage = (k) => ({
     id: "story" + (k + 1),
@@ -54995,7 +54995,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     ["spray-pray", T35("place.spray_pray")],
     ["car-wash", T35("place.car_wash")],
     ["kwik-lux-palm", T35("place.kwik_lux_palm")]
-  ].map(([id, name]) => ({ id, name }));
+  ].map(([id2, name]) => ({ id: id2, name }));
   var CARS2 = ["cortez", "zephyr", "saint"];
   var MAX8 = 4;
   var count6 = (m) => Math.min(MAX8, 1 + m.level);
@@ -55006,8 +55006,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var IN = 130;
   var ETA5 = [6, 14];
   var inTruck = (m) => !!m.vehicle && m.vehicle.def.id === "hookline" && m.vehicle.driver === m.player;
-  var spot5 = (m, id) => {
-    const q = m.lane(id);
+  var spot5 = (m, id2) => {
+    const q = m.lane(id2);
     return [Math.round(q.x), Math.round(q.y)];
   };
   function ticketFor(m, k) {
@@ -55057,10 +55057,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     setup(m) {
       if (k >= count6(m)) return;
       neutral7(m);
-      const id = ticketFor(m, k), c0 = m.one("car" + k), at = c0 && !c0.wrecked ? { x: c0.x, y: c0.y, heading: c0.heading } : m.lane(spot5(m, id));
+      const id2 = ticketFor(m, k), c0 = m.one("car" + k), at = c0 && !c0.wrecked ? { x: c0.x, y: c0.y, heading: c0.heading } : m.lane(spot5(m, id2));
       ride7(m, at);
       if (!m.one("car" + k)) {
-        const q = m.lane(spot5(m, id));
+        const q = m.lane(spot5(m, id2));
         m.clearSpot([q.x, q.y], 110);
         m.ensure.vehicle("car" + k, CARS2[k % CARS2.length], q, { heading: q.heading });
       }
@@ -55460,9 +55460,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return p;
   }
   var RAMPAGES = {};
-  function rampage(id, S11) {
-    RAMPAGES[id] = S11;
-    defActivity(id, {
+  function rampage(id2, S11) {
+    RAMPAGES[id2] = S11;
+    defActivity(id2, {
       title: S11.title,
       kind: "mayhem",
       district: S11.district || "lowtown",
@@ -56744,7 +56744,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   });
 
   // src/game/crimes.js
-  var C11 = (id, spec) => def("crimes", id, spec);
+  var C11 = (id2, spec) => def("crimes", id2, spec);
   C11("speeding", { name: "Speeding", heat: 4, report: false });
   C11("redLight", { name: "Running a red light", heat: 4, report: false });
   C11("trespass", { name: "Trespass", heat: 10 });
@@ -56920,7 +56920,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/districts/glass-heights/district.js
   var T45 = lines(district_lines_default, "district.glass_heights.district");
-  var defNamed = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   var NS = (at, from, to, kind = "street", name = "", oneway) => ({ axis: "y", at, from, to, kind, name, oneway });
   var EW = (at, from, to, kind = "street", name = "", oneway) => ({ axis: "x", at, from, to, kind, name, oneway });
   var EMBANKMENT = { h: 32, top: "#5a7a5a", side: "#b8b4aa", face: "stone", roof: "grass" };
@@ -57109,7 +57109,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/districts/glass-heights/landmarks.js
   var T46 = lines(landmarks_lines_default, "district.glass_heights.landmarks");
-  var L7 = (id, name, lots, pois = [], props = []) => def("landmarks", id, { district: "glass-heights", name, lots, pois, props });
+  var L7 = (id2, name, lots, pois = [], props = []) => def("landmarks", id2, { district: "glass-heights", name, lots, pois, props });
   var glass = (side, top2, o = {}) => ({ side, top: top2, face: `${side} metal`, roof: "slab", windows: { lit: 0.55, w: 6, h: 8 }, ...o });
   var marble = (side, top2, o = {}) => ({ side, top: top2, face: "stone", roof: "slab", windows: { lit: 0.4, w: 5 }, ...o });
   var stucco = (side, top2, o = {}) => ({ side, top: top2, face: "plaster", roof: "tiles", windows: { lit: 0.35 }, ...o });
@@ -57452,7 +57452,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/districts/ironside/district.js
   var T49 = lines(district_lines_default2, "district.ironside.district");
-  var defNamed2 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed2 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   var NS2 = (at, from, to, kind = "street", name = "", oneway) => ({ axis: "y", at, from, to, kind, name, oneway });
   var EW2 = (at, from, to, kind = "street", name = "", oneway) => ({ axis: "x", at, from, to, kind, name, oneway });
   var EMBANKMENT2 = { h: 32, top: "#4a5040", side: "#6a645a", face: "stone", roof: "grass" };
@@ -57638,7 +57638,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/districts/ironside/landmarks.js
   var T50 = lines(landmarks_lines_default2, "district.ironside.landmarks");
-  var L8 = (id, name, lots, pois = [], props = []) => def("landmarks", id, { district: "ironside", name, lots, pois, props });
+  var L8 = (id2, name, lots, pois = [], props = []) => def("landmarks", id2, { district: "ironside", name, lots, pois, props });
   var brick = (side, top2, o = {}) => ({ side, top: top2, face: "brick", roof: "slab", windows: { lit: 0.25 }, ...o });
   var metal = (side, top2, o = {}) => ({ side, top: top2, face: `${side} metal`, roof: "plain", windows: { lit: 0.15 }, ...o });
   var stone = (side, top2, o = {}) => ({ side, top: top2, face: "stone", roof: "slab", windows: { lit: 0.35, w: 5 }, ...o });
@@ -57896,7 +57896,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/districts/lowtown/district.js
   var T52 = lines(district_lines_default3, "district.lowtown.district");
-  var defNamed3 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed3 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   var EMBANKMENT3 = { h: 32, top: "#5a6a4a", side: "#7a7468", face: "stone", roof: "grass" };
   var NS3 = (at, from, to, kind = "street", name = "", oneway) => ({ axis: "y", at, from, to, kind, name, oneway });
   var EW3 = (at, from, to, kind = "street", name = "", oneway) => ({ axis: "x", at, from, to, kind, name, oneway });
@@ -58196,7 +58196,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/districts/lowtown/landmarks.js
   var T53 = lines(landmarks_lines_default3, "district.lowtown.landmarks");
-  var L9 = (id, name, lots, pois = [], props = []) => def("landmarks", id, { district: "lowtown", name, lots, pois, props });
+  var L9 = (id2, name, lots, pois = [], props = []) => def("landmarks", id2, { district: "lowtown", name, lots, pois, props });
   var look = (side, top2, o = {}) => ({ side, top: top2, face: "plaster", roof: "slab", windows: { lit: 0.35 }, ...o });
   L9(
     "gas-n-sip",
@@ -58393,8 +58393,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** the garage's TileMap with map.paintFloor, map.surfaceAt, map.center, map.basin (cells), map.heliPad, map.track */
     build() {
       const cells = new Array(W6 * H4).fill(0), floor = new Array(W6 * H4).fill("road");
-      const rect = (x0, y0, x1, y1, id) => {
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * W6 + x] = id;
+      const rect = (x0, y0, x1, y1, id2) => {
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * W6 + x] = id2;
       };
       rect(0, 0, W6 - 1, 0, 1);
       rect(0, H4 - 1, W6 - 1, H4 - 1, 1);
@@ -58464,8 +58464,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     /** the pad's TileMap, with map.paintFloor, map.start ([x, y, heading]), map.bays, map.lamps and map.skidpad */
     build() {
       const cells = new Array(N3 * N3).fill(0), floor = new Array(N3 * N3).fill("road");
-      const rect = (x0, y0, x1, y1, id) => {
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * N3 + x] = id;
+      const rect = (x0, y0, x1, y1, id2) => {
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * N3 + x] = id2;
       };
       rect(0, 0, N3 - 1, 0, 1);
       rect(0, N3 - 1, N3 - 1, N3 - 1, 1);
@@ -58540,8 +58540,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
      *  map.carBay, map.lamps */
     build() {
       const cells = new Array(W7 * H5).fill(0), floor = new Array(W7 * H5).fill("road");
-      const rect = (x0, y0, x1, y1, id) => {
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * W7 + x] = id;
+      const rect = (x0, y0, x1, y1, id2) => {
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * W7 + x] = id2;
       };
       rect(0, 0, W7 - 1, 0, 1);
       rect(0, H5 - 1, W7 - 1, H5 - 1, 1);
@@ -58615,8 +58615,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       { side: "#a05a48", top: "#5a4a4a", face: "brick", roof: "slab", windows: { lit: 0.25 }, balcony: { z: 28, color: "#2a2a30" } },
       { side: "#8a6a5a", top: "#4a4652", face: "brick", roof: "slab", windows: { lit: 0.45 }, balcony: { z: 40 } }
     ];
-    let id = 1;
-    for (let s = 1; s <= 8; s++) for (const look3 of looks) out[id++] = { ...look3, h: s * STOREY, cut: s >= 3, cutH: 8 };
+    let id2 = 1;
+    for (let s = 1; s <= 8; s++) for (const look3 of looks) out[id2++] = { ...look3, h: s * STOREY, cut: s >= 3, cutH: 8 };
     return out;
   }
   function tile4(size, fn) {
@@ -58710,8 +58710,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         for (let s = 0; s < cuts.length - 1; s++) {
           const rows = rng.chance(0.5) ? [[y0, y1]] : [[y0, y0 + 5], [y0 + 7, y1]];
           for (const [ya, yb] of rows) {
-            const storeys = Math.min(8, 1 + Math.floor(Math.pow(rng.next(), 1.6) * 8)), look3 = rng.int(0, 5), id = (storeys - 1) * 6 + look3 + 1;
-            for (let y = ya; y <= yb; y++) for (let x = cuts[s]; x < cuts[s + 1] - (s < cuts.length - 2 ? 1 : 0); x++) cells[y * N7 + x] = id;
+            const storeys = Math.min(8, 1 + Math.floor(Math.pow(rng.next(), 1.6) * 8)), look3 = rng.int(0, 5), id2 = (storeys - 1) * 6 + look3 + 1;
+            for (let y = ya; y <= yb; y++) for (let x = cuts[s]; x < cuts[s + 1] - (s < cuts.length - 2 ? 1 : 0); x++) cells[y * N7 + x] = id2;
           }
         }
       }
@@ -58752,10 +58752,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     props: { lampEvery: 6, clutter: 0.3 },
     // the grid's four corners: somewhere to run to (the mission bot's evade drives to the point of interest farthest from
     // the police, and the three doors are all in the middle)
-    pois: [["north-west", 10, 10], ["north-east", 52, 10], ["south-west", 10, 52], ["south-east", 52, 52]].map(([id, x, y]) => ({ id: "corner-" + id, kind: "landmark", at: [x, y], label: "The " + id + " corner" }))
+    pois: [["north-west", 10, 10], ["north-east", 52, 10], ["south-west", 10, 52], ["south-east", 52, 52]].map(([id2, x, y]) => ({ id: "corner-" + id2, kind: "landmark", at: [x, y], label: "The " + id2 + " corner" }))
   });
   var look2 = (side, top2, o = {}) => ({ side, top: top2, face: "stone", roof: "plain", windows: { lit: 0.5, w: 4 }, ...o });
-  var L10 = (id, name, lots, pois) => def("landmarks", id, { district: "proving", name, lots, pois });
+  var L10 = (id2, name, lots, pois) => def("landmarks", id2, { district: "proving", name, lots, pois });
   L10(
     "proving-safehouse",
     "The Proving Ground's safehouse",
@@ -58869,7 +58869,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/weapons/arsenal.js
   var T59 = lines(arsenal_lines_default, "weapon.arsenal");
-  var W8 = (id, spec) => def("weapons", id, spec);
+  var W8 = (id2, spec) => def("weapons", id2, spec);
   W8("fists", { name: T59("fists"), slot: "melee", projectile: "melee", damage: 8, rate: 2.6, range: 22, sound: "punch" });
   W8("slugger", { name: T59("slugger"), slot: "melee", projectile: "melee", damage: 24, rate: 1.4, range: 30, model: "bat", sound: "bat", twoHanded: true, price: 60 });
   W8("snub38", { name: T59("snub38"), slot: "pistol", projectile: "bullet", damage: 18, rate: 3, mag: 6, reload: 1.2, spread: 2.5, range: 420, speed: 1100, ammo: 48, model: "pistol", sound: "pistol", recoil: 0.3, rumble: 0.25, price: 250 });
@@ -59014,12 +59014,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var T60 = lines(economy_lines_default, "game.economy");
   var en = (x) => isLine(x) ? fillEnglish(x.line, x.vars) : x;
   var made = /* @__PURE__ */ new Set();
-  var P7 = (id, label2, value, max = 5e4) => {
-    if (!made.has(id)) {
-      made.add(id);
-      knob("Prices", id, label2, value, 0, max, 5, `${label2} ($)`);
+  var P7 = (id2, label2, value, max = 5e4) => {
+    if (!made.has(id2)) {
+      made.add(id2);
+      knob("Prices", id2, label2, value, 0, max, 5, `${label2} ($)`);
     }
-    return id;
+    return id2;
   };
   var gun = (w12, extra = {}) => {
     const s = get("weapons", w12);
@@ -59060,7 +59060,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     // (PLAN.md 8.8: set on exit, set off by the next driver's ignition or from the phone)
     { id: "mod_roofmg", name: T60("item.mod_roofmg"), kind: "mod", item: "roofMG", price: P7("price_mod_roofmg", "Roof gun", 6e3) }
   ] });
-  var paint = (id, name, c) => ({ id: "paint_" + id, name, kind: "paint", item: c, price: P7("price_paint", "A paint job", 120) });
+  var paint = (id2, name, c) => ({ id: "paint_" + id2, name, kind: "paint", item: c, price: P7("price_paint", "A paint job", 120) });
   def("shops", "spray-pray", { name: T60("shop.spray_pray"), poi: "spray-pray", drive: true, color: "#ff8af0", items: [
     { id: "repair", name: T60("item.repair"), kind: "repair", price: P7("price_repair", "A repair", 250) },
     paint("red", T60("item.paint_red"), "#c8423a"),
@@ -59084,15 +59084,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     { id: "jerky", name: T60("item.jerky"), kind: "snack", amount: 30, price: P7("price_jerky", "Mystery jerky", 12) }
   ];
   def("shops", "gas-n-sip", { name: T60("shop.gas_n_sip"), poi: "gas-n-sip", color: "#ffd23a", items: snacks() });
-  for (const [id, name] of [["kwik-lux-palm", T60("shop.kwik_lux_palm")], ["kwik-lux-neon", T60("shop.kwik_lux_neon")], ["kwik-lux-harbor", T60("shop.kwik_lux_harbor")], ["kwik-lux-ironside", T60("shop.kwik_lux_ironside")], ["kwik-lux-strip", T60("shop.kwik_lux_strip")]])
-    def("shops", id, { name, poi: id, chain: "kwik-lux", holdup: true, color: "#5aff8a", items: snacks() });
+  for (const [id2, name] of [["kwik-lux-palm", T60("shop.kwik_lux_palm")], ["kwik-lux-neon", T60("shop.kwik_lux_neon")], ["kwik-lux-harbor", T60("shop.kwik_lux_harbor")], ["kwik-lux-ironside", T60("shop.kwik_lux_ironside")], ["kwik-lux-strip", T60("shop.kwik_lux_strip")]])
+    def("shops", id2, { name, poi: id2, chain: "kwik-lux", holdup: true, color: "#5aff8a", items: snacks() });
   def("properties", "car-wash", { name: T60("property.car_wash"), poi: "car-wash", price: P7("price_carwash", "Palm Car Wash", 15e3, 2e5), income: P7("income_carwash", "Car wash income", 600, 2e4), cap: P7("cap_carwash", "Car wash till", 3e3, 1e5) });
   def("properties", "pixel-palace", { name: T60("property.pixel_palace"), poi: "pixel-palace", price: P7("price_arcade", "Pixel Palace Arcade", 25e3, 2e5), income: P7("income_arcade", "Arcade income", 900, 2e4), cap: P7("cap_arcade", "Arcade till", 4500, 1e5) });
   def("properties", "launderette", { name: T60("property.launderette"), poi: "launderette", district: "ironside", price: P7("price_launderette", "Sudsy's Launderette", 2e4, 2e5), income: P7("income_launderette", "Launderette income", 700, 2e4), cap: P7("cap_launderette", "Launderette till", 3500, 1e5) });
   def("properties", "airstrip", { name: T60("property.airstrip"), poi: "hangar", district: "ironside", price: P7("price_airstrip", "Ironside Airstrip", 4e4, 2e5), income: P7("income_airstrip", "Airstrip income", 1200, 2e4), cap: P7("cap_airstrip", "Airstrip till", 6e3, 1e5) });
   def("properties", "penthouse", { name: T60("property.penthouse"), poi: "penthouse", district: "glass-heights", price: P7("price_penthouse", "The Glass Tower penthouse", 6e4, 2e5), income: P7("income_penthouse", "Penthouse income", 1600, 2e4), cap: P7("cap_penthouse", "Penthouse till", 8e3, 1e5) });
   def("properties", "berth", { name: T60("property.berth"), poi: "berth", district: "glass-heights", price: P7("price_berth", "The Marina berth", 3e4, 2e5), income: P7("income_berth", "Berth income", 900, 2e4), cap: P7("cap_berth", "Berth till", 4500, 1e5) });
-  var K = (id, label2, kind, weight, order) => def("completion", id, { label: label2, kind, weight, order });
+  var K = (id2, label2, kind, weight, order) => def("completion", id2, { label: label2, kind, weight, order });
   K("missions", T60("completion.missions"), "missions", 420, 1);
   K("jobs", T60("completion.jobs"), "jobs", 120, 2);
   K("races", T60("completion.races"), "races", 60, 3);
@@ -59836,7 +59836,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/interiors/bank.js
   var T66 = lines(bank_lines_default, "interior.bank");
-  var defNamed4 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed4 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   var wall = (side, top2, o = {}) => ({ side, top: top2, face: "plaster", roof: "plain", ...o });
   defNamed4("interiors", "bank", {
     name: T66("name"),
@@ -59960,7 +59960,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/interiors/club-chrome.js
   var T67 = lines(club_chrome_lines_default, "interior.club_chrome");
-  var defNamed5 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed5 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   var wall2 = (side, top2, o = {}) => ({ side, top: top2, face: "plaster", roof: "plain", ...o });
   defNamed5("interiors", "club-chrome", {
     name: T67("name"),
@@ -60089,7 +60089,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/interiors/power-station.js
   var T68 = lines(power_station_lines_default, "interior.power_station");
-  var defNamed6 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed6 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   var wall3 = (side, top2, o = {}) => ({ side, top: top2, face: "plaster", roof: "plain", ...o });
   defNamed6("interiors", "power-station", {
     name: T68("name"),
@@ -60212,7 +60212,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/interiors/velvet-casino.js
   var T69 = lines(velvet_casino_lines_default, "interior.velvet_casino");
-  var defNamed7 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed7 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   var wall4 = (side, top2, o = {}) => ({ side, top: top2, face: "plaster", roof: "plain", ...o });
   defNamed7("interiors", "velvet-casino", {
     name: T69("name"),
@@ -61035,7 +61035,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     requires: ["heist_blackout"],
     district: "glass-heights",
     plays: "viv",
-    unlock: (save) => ["saints_communion", "velvet_comp", "yacht_overboard"].filter((id) => save.missions.done.includes(id)).length >= 2,
+    unlock: (save) => ["saints_communion", "velvet_comp", "yacht_overboard"].filter((id2) => save.missions.done.includes(id2)).length >= 2,
     brief: [T73("brief1"), T73("brief2")],
     rewards: { cash: 2500 },
     bonus: [{ id: "time", text: T73("bonus.time"), check: (m) => m.elapsed < 240 }],
@@ -61363,15 +61363,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     if (!(m.hour >= 21 || m.hour < 4)) m.time(23);
     m.peace();
   };
-  var stand = (m, id, at, within2 = 0) => {
-    const p = m.crewPed(id);
-    if (!p || m.crew.active === id) return p;
+  var stand = (m, id2, at, within2 = 0) => {
+    const p = m.crewPed(id2);
+    if (!p || m.crew.active === id2) return p;
     if (within2 && !p.seat && Math.hypot(p.x - at[0], p.y - at[1]) < within2) return p;
     m.place(p, at);
     return p;
   };
-  var seat = (m, id, v, s) => {
-    const p = m.crewPed(id);
+  var seat = (m, id2, v, s) => {
+    const p = m.crewPed(id2);
     if (p && v && !(p.seat && p.seat.vehicle === v)) m.place(p, { in: v, seat: s });
     return p;
   };
@@ -62780,10 +62780,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const q = spot13(m, "curb", GARAGE);
     return m.ensure.ped("lefty", "lefty", by(q, 30, 30), { facing: q.heading - Math.PI / 2 });
   };
-  function park(m, v, q, id) {
+  function park(m, v, q, id2) {
     if (m.vehicle === v) m.place("player", by(q, -6, Math.max(v.hw, 13) + 16));
     m.place(v, [q.x, q.y], { heading: q.heading });
-    m.stash(v, id, [q.x, q.y, q.heading]);
+    m.stash(v, id2, [q.x, q.y, q.heading]);
   }
   function keepGetaway(m) {
     if (m.garaged("getaway")) return;
@@ -62796,7 +62796,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     tier: 1,
     requires: ["prologue"],
     plays: "dex",
-    unlock: (save) => CHAINS.some((chain2) => chain2.every((id) => save.missions.done.includes(id))),
+    unlock: (save) => CHAINS.some((chain2) => chain2.every((id2) => save.missions.done.includes(id2))),
     brief: [T82("brief1"), T82("brief2")],
     rewards: { cash: 2e3 },
     bonus: [{ id: "time", text: T82("text1"), check: (m) => m.elapsed < 420 }, { id: "clean", text: T82("text2"), check: (m) => (m.data.zephyr ?? 0) > 0.8 }],
@@ -63645,13 +63645,13 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     m.fleet.wake(v);
     return v;
   }
-  var seat4 = (m, id, v, s) => {
-    const p = m.crewPed(id);
+  var seat4 = (m, id2, v, s) => {
+    const p = m.crewPed(id2);
     if (p && v) m.place(p, { in: v, seat: s });
     return p;
   };
-  var stand2 = (m, id, at, within2 = 40) => {
-    const p = m.crewPed(id);
+  var stand2 = (m, id2, at, within2 = 40) => {
+    const p = m.crewPed(id2);
     if (p) m.place(p, at, { within: within2 });
     return p;
   };
@@ -64532,7 +64532,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     requires: ["heist_big_withdrawal"],
     district: "ironside",
     plays: "viv",
-    unlock: (save) => ["gnomes_picket_line", "monks_holy_scrap", "volts_live_wire"].filter((id) => save.missions.done.includes(id)).length >= 2,
+    unlock: (save) => ["gnomes_picket_line", "monks_holy_scrap", "volts_live_wire"].filter((id2) => save.missions.done.includes(id2)).length >= 2,
     brief: [T88("brief1"), T88("brief2")],
     rewards: { cash: 2e3 },
     bonus: [{ id: "time", text: T88("bonus.time"), check: (m) => m.elapsed < 360 }, { id: "ghost", text: T88("bonus.ghost"), check: (m) => !m.data.noticed }],
@@ -64834,9 +64834,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var LOW2 = 260;
   var onStrip = (v) => v.x > 70 * 16 && v.x < 112 * 16 && v.y > 85 * 16 && v.y < 96 * 16;
   var spot15 = (m, at) => ((q) => ({ x: Math.round(q.x), y: Math.round(q.y), heading: +q.heading.toFixed(3) }))(m.curb(at));
-  function stand3(m, id, at, within2 = 0) {
-    const p = m.crewPed(id);
-    if (!p || m.crew.active === id) return p;
+  function stand3(m, id2, at, within2 = 0) {
+    const p = m.crewPed(id2);
+    if (!p || m.crew.active === id2) return p;
     if (within2 && Math.hypot(p.x - at[0], p.y - at[1]) < within2 && !p.seat) return p;
     m.place(p, at);
     return p;
@@ -67148,10 +67148,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/moments/mayhem.js
   var T102 = lines(mayhem_lines_default2, "moment.mayhem");
-  function rampageMoment(id, of, { verb, seconds, need, goal, line: line3 }) {
+  function rampageMoment(id2, of, { verb, seconds, need, goal, line: line3 }) {
     const S11 = RAMPAGES[of], count8 = (m) => Math.min(need, S11.count(m));
-    defMoment(id, { verb, seconds, goal, from: [of, "rampage"], objective: line3, cleared: (m) => count8(m) >= need, label: (m) => T102("count", { label: S11.label, n: count8(m), need }) });
-    get("activities", momentActivity(id)).title = line3;
+    defMoment(id2, { verb, seconds, goal, from: [of, "rampage"], objective: line3, cleared: (m) => count8(m) >= need, label: (m) => T102("count", { label: S11.label, n: count8(m), need }) });
+    get("activities", momentActivity(id2)).title = line3;
   }
   rampageMoment("zap-rats", "mayhem_zap_rats", { verb: "defeat", seconds: 20, need: 6, goal: "Zap six Harbor Rats on the Fish Market quay", line: T102("zap_rats.goal") });
   rampageMoment("saints-cars", "mayhem_bat_saints", { verb: "hit", seconds: 40, need: 2, goal: "Bat two Chrome Saints cars until they burn", line: T102("saints_cars.goal") });
@@ -67178,8 +67178,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/moments/races.js
   var T103 = lines(races_lines_default, "moment.races");
-  var titled = (id, line3) => {
-    get("activities", momentActivity(id)).title = line3;
+  var titled = (id2, line3) => {
+    get("activities", momentActivity(id2)).title = line3;
   };
   var finished = (m) => m.data.secs != null;
   var fresh = (m) => {
@@ -67221,8 +67221,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/moments/streets.js
   var T104 = lines(streets_lines_default, "moment.streets");
-  var titled2 = (id, line3) => {
-    get("activities", momentActivity(id)).title = line3;
+  var titled2 = (id2, line3) => {
+    get("activities", momentActivity(id2)).title = line3;
   };
   var caught3 = (m) => {
     const k = m.one("thief");
@@ -67254,7 +67254,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   titled2("loop-lap", T104("loop_lap.goal"));
 
   // src/game/peds/cast.js
-  var C20 = (id, spec) => def("peds", id, { kind: "cast", weight: 0, traits: { tough: 1, brave: 1, phone: 0, pace: 0.9, idles: ["chat"] }, ...spec });
+  var C20 = (id2, spec) => def("peds", id2, { kind: "cast", weight: 0, traits: { tough: 1, brave: 1, phone: 0, pace: 0.9, idles: ["chat"] }, ...spec });
   C20("fender", {
     name: "Father Fender",
     faction: "saints",
@@ -67547,7 +67547,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   });
 
   // src/game/peds/gangs.js
-  var G = (id, spec) => def("peds", id, { kind: "gang", weight: 0, traits: { tough: 1, brave: 0.9, phone: 0, pace: 0.9, idles: ["chat", "smoke"] }, ...spec });
+  var G = (id2, spec) => def("peds", id2, { kind: "gang", weight: 0, traits: { tough: 1, brave: 0.9, phone: 0, pace: 0.9, idles: ["chat", "smoke"] }, ...spec });
   G("saint-grunt", {
     name: "Chrome Saint",
     faction: "saints",
@@ -67798,8 +67798,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     m.wanted.clear();
     m.place("player", HOME6);
   };
-  var job = (id, title, op2, play, setup = () => {
-  }, time = 120) => defBench(id, { title, op: op2, time, stages: [{
+  var job = (id2, title, op2, play, setup = () => {
+  }, time = 120) => defBench(id2, { title, op: op2, time, stages: [{
     id: "go",
     setup(m) {
       start(m);
@@ -67927,9 +67927,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     d -= w12;
     return [x0, y1 - d, 0, -1];
   }
-  function cityZone(id, size, nWalkers) {
-    def("provingZones", id, {
-      title: id === "scale" ? T107("scale") : T107("views"),
+  function cityZone(id2, size, nWalkers) {
+    def("provingZones", id2, {
+      title: id2 === "scale" ? T107("scale") : T107("views"),
       make(app2) {
         const { game: game2, views, human, links: links2, stage: stage2 } = app2;
         let map, floor, hero, rig2, leg, walk3, lamps2, walkers, yard = null;
@@ -67951,7 +67951,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
               weapon: null,
               colors: { skin: "#c8906a", hair: "#1e1a22", cloth: "#d23a3a", coat: "#2a2630", pants: "#2a3048", boot: "#18161c", belt: "#3a2a22" }
             });
-            const rng = RNG.stream("proving").sub(id);
+            const rng = RNG.stream("proving").sub(id2);
             walkers = [];
             for (let i = 0; i < nWalkers; i++) {
               const loop = rng.pick(map.loops), speed = rng.range(36, 58) * (rng.chance(0.5) ? 1 : -1), c = rng.pick(OUTFITS);
@@ -67964,7 +67964,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
                 colors: { skin: rng.pick(["#c8906a", "#8a5a3a", "#e0b090", "#5a3a2a"]), hair: rng.pick(["#1e1a22", "#6a4a2a", "#c8a050"]), cloth: c, coat: E.shade(c, -0.3), pants: rng.pick(["#2a3048", "#3a3a3a", "#5a4a3a"]), boot: "#18161c" }
               }) });
             }
-            yard = id === "views" ? { at: [x + 30, y - 46], car: carModel({ color: "#3a6ac8" }), crew: ["dex", "viv", "gus"].map((c, i) => {
+            yard = id2 === "views" ? { at: [x + 30, y - 46], car: carModel({ color: "#3a6ac8" }), crew: ["dex", "viv", "gus"].map((c, i) => {
               const p = new PedRig(get("characters", c).outfits[0]);
               p.hold(["pistol", "smg", "launcher"][i]);
               return p;
@@ -68052,7 +68052,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             return { map, floor };
           },
           /** ?selftest=1 (the scale yard): 300 frames of the lap: the lap driven, the floor baked round it */
-          selftest: id !== "views" ? (st) => {
+          selftest: id2 !== "views" ? (st) => {
             if (st.frame === 0) {
               st.d = 0;
               st.last = [hero.x, hero.y];
@@ -68064,7 +68064,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             if (st.frame < 300) return null;
             const ms = [...st.ms].sort((a, b) => a - b)[st.ms.length >> 1];
             const checks = [{ check: "the lap driven", value: Math.round(st.d) + " u", ok: st.d > 1e3 }, { check: "floor chunks baked", value: floor.chunks.size, ok: floor.chunks.size > 0 }, { check: "draw ms (median)", value: +ms.toFixed(1), ok: true }];
-            return { zone: id, ok: checks.every((c) => c.ok), checks };
+            return { zone: id2, ok: checks.every((c) => c.ok), checks };
           } : (st) => {
             const order = ["iso", "top", "side7"], i = Math.floor(st.frame / 40);
             if (st.frame === 0) {
@@ -68146,7 +68146,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           fx7 = new VehicleFX(game2);
           night6 = links2.query.get("night") === "1";
           sheet = links2.query.get("sheet") === "1";
-          const only = (links2.query.get("only") || "").split(",").filter((id) => get("vehicles", id)), defs = only.length ? only.map((id) => get("vehicles", id)) : all("vehicles");
+          const only = (links2.query.get("only") || "").split(",").filter((id2) => get("vehicles", id2)), defs = only.length ? only.map((id2) => get("vehicles", id2)) : all("vehicles");
           shown = [];
           trains = [];
           for (const p of park2(defs)) {
@@ -68252,9 +68252,20 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var STATS = ["driving", "shooting", "stamina", "stealth", "strength"];
   var GANGS2 = ["saints", "rats", "gnomes", "monks", "volts", "velvet", "yacht"];
   var num2 = (v, d, lo = -Infinity, hi = Infinity) => typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
-  var str2 = (v, d) => typeof v === "string" ? v : d;
   var arr = (v, f = (x) => x) => Array.isArray(v) ? v.map(f).filter((x) => x !== void 0) : [];
   var obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  var ID3 = /^[a-z0-9][a-zA-Z0-9_.-]*$/;
+  var COLOR = /^#[0-9a-fA-F]{3,8}$/;
+  var id = (v, d) => typeof v === "string" && ID3.test(v) ? v : d;
+  var ids = (v) => arr(v, (x) => id(x, void 0));
+  var byId = (v, f) => Object.fromEntries(Object.entries(obj(v)).filter(([k]) => ID3.test(k)).map(([k, x]) => [k, f(x)]).filter(([, x]) => x !== void 0));
+  function stashed(g) {
+    const q = obj(g), at = Array.isArray(q.at) && q.at.length >= 2 && q.at.every(Number.isFinite) ? q.at.slice(0, 3) : null;
+    if (!id(q.id) || !id(q.def) || !at) return void 0;
+    const out = { id: q.id, def: q.def, mods: byId(q.mods, (v) => typeof v === "boolean" || Number.isFinite(v) ? v : id(v, void 0)), at };
+    if (typeof q.color === "string" && (COLOR.test(q.color) || ID3.test(q.color))) out.color = q.color;
+    return out;
+  }
   function blankProtagonist() {
     return { pos: null, map: "lowtown", outfit: 0, weapons: ["fists"], ammo: {}, health: 100, armor: 0, stats: Object.fromEntries(STATS.map((s) => [s, 10])), ability: 0 };
   }
@@ -68285,14 +68296,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   function normProtagonist(p) {
     const b = blankProtagonist(), q = obj(p), pos = Array.isArray(q.pos) && q.pos.length >= 2 && q.pos.every(Number.isFinite) ? q.pos.slice(0, 3) : null;
     const stats = obj(q.stats);
-    const weapons = ["fists", ...arr(q.weapons, (w12) => typeof w12 === "string" && w12 !== "fists" ? w12 : void 0)];
+    const weapons = ["fists", ...arr(q.weapons, (w12) => id(w12) && w12 !== "fists" ? w12 : void 0)];
     return {
       pos,
-      map: str2(q.map, b.map),
+      map: id(q.map, b.map),
       outfit: num2(q.outfit, 0, 0, 15) | 0,
       weapons,
-      current: str2(q.current, "fists"),
-      ammo: Object.fromEntries(Object.entries(obj(q.ammo)).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [k, Math.max(0, v | 0)])),
+      current: id(q.current, "fists"),
+      ammo: byId(q.ammo, (v) => Number.isFinite(v) ? Math.max(0, v | 0) : void 0),
       // (outfit: a character's own count checks it on load: a recipe adds looks)
       health: num2(q.health, 100, 0, 100),
       armor: num2(q.armor, 0, 0, 100),
@@ -68306,22 +68317,24 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       ...b,
       schema: SCHEMA2,
       game: GAME_ID,
-      slot: str2(d.slot, b.slot),
-      district: str2(d.district, b.district),
+      slot: id(d.slot, b.slot),
+      district: id(d.district, b.district),
       playtime: num2(d.playtime, 0, 0),
       gameDay: num2(d.gameDay, 0, 0) | 0,
       clock: num2(d.clock, b.clock, 0, 24),
-      weather: str2(d.weather, b.weather),
+      weather: id(d.weather, b.weather),
       active: PROTAGONISTS.includes(d.active) ? d.active : b.active,
       protagonists: Object.fromEntries(PROTAGONISTS.map((k) => [k, normProtagonist(p[k])])),
       crewFund: num2(d.crewFund, b.crewFund, 0) | 0,
       respect: Object.fromEntries(GANGS2.map((g) => [g, num2(r7[g], 0, -100, 100)])),
-      missions: { done: arr(m.done, (x) => typeof x === "string" ? x : void 0), medals: obj(m.medals) },
-      activities: obj(d.activities),
-      collectibles: arr(d.collectibles),
-      stunts: arr(d.stunts),
-      properties: arr(d.properties),
-      garage: arr(d.garage, (g) => g && typeof g === "object" ? g : void 0),
+      missions: { done: ids(m.done), medals: byId(m.medals, (v) => id(v, void 0)) },
+      // (a medal: gold, silver or bronze)
+      activities: byId(d.activities, (v) => num2(v, void 0, 0)),
+      collectibles: ids(d.collectibles),
+      stunts: ids(d.stunts),
+      // (an activity: the best level played)
+      properties: arr(d.properties, (q) => q && typeof q === "object" && id(q.id) ? { id: q.id, till: num2(q.till, 0, 0) } : void 0),
+      garage: arr(d.garage, stashed),
       completion: num2(d.completion, 0, 0, 100),
       rngSeed: num2(d.rngSeed, 1) >>> 0,
       savedAt: num2(d.savedAt, 0),
@@ -68547,7 +68560,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var PROP_R = 22;
   var START_STOP = 10;
   var giverAt = (city, spec) => {
-    const g = spec.giver || {}, gang = g.phone && get("gangs", g.phone), id = g.at || (gang ? gang.phone : null), q = id && city.poi(id);
+    const g = spec.giver || {}, gang = g.phone && get("gangs", g.phone), id2 = g.at || (gang ? gang.phone : null), q = id2 && city.poi(id2);
     return q ? [q.x, q.y] : null;
   };
   var Career = class {
@@ -68632,20 +68645,20 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (this.bot) this.bot.dispose();
     }
     /** the attract mode's: a reel (def('reels')) played by the bot, or the one playing stopped */
-    startReel(id) {
+    startReel(id2) {
       this.card = null;
-      this.R.start(id, { reel: true });
+      this.R.start(id2, { reel: true });
     }
     stopReel() {
       if (this.R.active) this.R.quit("cut");
     }
     /** start a mission or an activity (o.activity) by id, at o.stage, at o.level */
-    startMission(id, o = {}) {
+    startMission(id2, o = {}) {
       if (this.events.active) this.events.R.quit("busy");
       this.card = null;
       this.botTries = 0;
-      const lvl = o.activity ? o.level || Math.min(get("activities", id).levels || 1, (this.save.activities[id] || 0) + 1) : 1;
-      this.R.start(id, { stage: o.stage, activity: !!o.activity, level: lvl });
+      const lvl = o.activity ? o.level || Math.min(get("activities", id2).levels || 1, (this.save.activities[id2] || 0) + 1) : 1;
+      this.R.start(id2, { stage: o.stage, activity: !!o.activity, level: lvl });
     }
     /** the missions on offer: requirements met, not done (in the registry's order) */
     available() {
@@ -68677,7 +68690,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       S11.playtime += dt;
       const day2 = W31.clock.day;
       if (this.lastDay !== void 0) for (let k = this.lastDay; k < day2; k++) {
-        this.econ.midnight((id) => get("properties", id));
+        this.econ.midnight((id2) => get("properties", id2));
         S11.gameDay++;
       }
       this.lastDay = day2;
@@ -68734,8 +68747,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (p.onTrain) return;
       const W31 = this.W, C27 = W31.city, R22 = TUNE.giverReach, quiet6 = !this.armed, P25 = v || p;
       this.armed = true;
-      const visit = (id, at, r7) => {
-        this.visited = id;
+      const visit = (id2, at, r7) => {
+        this.visited = id2;
         this.visitAt = [at[0], at[1], r7 * 2];
       };
       if (!v && !p.boarding) for (const m of this.available()) {
@@ -68814,8 +68827,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     // and the gun in hand is full
     _god() {
       const C27 = this.W.crew, rides = /* @__PURE__ */ new Set();
-      for (const id of C27.order) {
-        const p = C27.member(id).ped;
+      for (const id2 of C27.order) {
+        const p = C27.member(id2).ped;
         p.god = true;
         const v = p.seat && p.seat.vehicle;
         if (v && v.damage) {
@@ -68832,16 +68845,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this._godRides = rides;
     }
     /** keep a vehicle in the save's garage (a mission's stash), and the one kept under an id (null: gone or wrecked) */
-    stash(v, id, at = null) {
-      const S11 = this.save, q = { id, def: v.def.id, color: v.color, mods: { ...v.mods }, at: at || [Math.round(v.x), Math.round(v.y), +v.heading.toFixed(3)] };
-      S11.garage = S11.garage.filter((g) => g.id !== id);
+    stash(v, id2, at = null) {
+      const S11 = this.save, q = { id: id2, def: v.def.id, color: v.color, mods: { ...v.mods }, at: at || [Math.round(v.x), Math.round(v.y), +v.heading.toFixed(3)] };
+      S11.garage = S11.garage.filter((g) => g.id !== id2);
       S11.garage.push(q);
-      v.stashed = id;
+      v.stashed = id2;
       v.owner = "world";
-      this.garage[id] = v;
+      this.garage[id2] = v;
     }
-    garaged(id) {
-      const v = this.garage && this.garage[id];
+    garaged(id2) {
+      const v = this.garage && this.garage[id2];
       return v && !v.wrecked && this.W.fleet.vehicles.includes(v) ? v : null;
     }
     /** a pickup walked over: a Moto Token or a mission's item (true: used); null: not the career's */
@@ -69038,7 +69051,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         this.close();
         if (this.W.photo) this.W.photo();
       } });
-      const bombs = W31.fleet.bombsBy(W31.crew.order.map((id) => W31.crew.member(id).ped.id));
+      const bombs = W31.fleet.bombsBy(W31.crew.order.map((id2) => W31.crew.member(id2).ped.id));
       if (bombs.length) items.push({ label: T109("phone.detonate"), sub: bombs.length > 1 ? T109("phone.bombs", { count: bombs.length }) : T109("phone.the_car", { car: up(bombs[0].def.name) }), icon: "bomb", color: "#ff5a4a", act: () => {
         this.close();
         for (const v2 of bombs) W31.fleet.detonate(v2);
@@ -69158,10 +69171,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       out.clock = W31.clock.hour;
       out.weather = W31.weather.state;
       out.district = this.district;
-      for (const id of PROTAGONISTS) {
-        const m = W31.crew.member(id);
+      for (const id2 of PROTAGONISTS) {
+        const m = W31.crew.member(id2);
         if (!m) continue;
-        const j = m.ped.toJSON(), q = out.protagonists[id];
+        const j = m.ped.toJSON(), q = out.protagonists[id2];
         q.pos = j.pos;
         q.health = j.health;
         q.armor = j.armor;
@@ -69193,8 +69206,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     // a loaded save on the live world: where each one stands, what they carry, who is played, the hour
     _apply(S11) {
       const W31 = this.W;
-      for (const id of PROTAGONISTS) {
-        const m = W31.crew.member(id), q = S11.protagonists[id];
+      for (const id2 of PROTAGONISTS) {
+        const m = W31.crew.member(id2), q = S11.protagonists[id2];
         if (!m || !q) continue;
         const p = m.ped;
         if (q.pos && (q.map || "lowtown") === this.district) p.place(q.pos[0], q.pos[1], q.pos[2] || 0);
@@ -69210,7 +69223,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (q.current && p.inv.has(q.current)) p.inv.select(q.current);
         for (const [k, v] of Object.entries(q.stats || {})) if (Number.isFinite(v) && k in p.stats) p.stats[k] = v;
         if (p.ability) p.ability.meter = q.ability || 0;
-        const look3 = q.outfit && (get("characters", id) || { outfits: [] }).outfits[q.outfit];
+        const look3 = q.outfit && (get("characters", id2) || { outfits: [] }).outfits[q.outfit];
         if (look3) {
           m.outfit = q.outfit;
           p.rig.setLook(look3);
@@ -69446,11 +69459,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/scenes/lowtown.js
   var cache2 = /* @__PURE__ */ new Map();
-  function cityFor(id, seed, open = []) {
-    const key = [...open].sort().join(","), c = cache2.get(id);
+  function cityFor(id2, seed, open = []) {
+    const key = [...open].sort().join(","), c = cache2.get(id2);
     if (c && c.seed === seed && c.open === key) return c;
-    const city = buildCity(id, seed, { open }), out = { seed, open: key, city, render: new CityRenderer(city) };
-    cache2.set(id, out);
+    const city = buildCity(id2, seed, { open }), out = { seed, open: key, city, render: new CityRenderer(city) };
+    cache2.set(id2, out);
     return out;
   }
   var lowtown = (seed) => cityFor("lowtown", seed);
@@ -69518,9 +69531,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/ui/guide.js
   var T110 = lines(guide_lines_default, "guide");
-  var topic = (id, n) => ({ get title() {
-    return str(T110(id));
-  }, lines: Array.from({ length: n }, (_, i) => T110(`${id}.${i + 1}`)) });
+  var topic = (id2, n) => ({ get title() {
+    return str(T110(id2));
+  }, lines: Array.from({ length: n }, (_, i) => T110(`${id2}.${i + 1}`)) });
   var GUIDE = [topic("basics", 3), topic("foot", 3), topic("driving", 3), topic("fighting", 3), topic("law", 3), topic("crew", 3), topic("jobs", 3), topic("views", 3), topic("saving", 2)];
 
   // src/game/ui/pause.lines.json
@@ -69942,7 +69955,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const saves = makeSaves();
       const lead = [0, 0];
       const idle = makeIntent(), TOUR_SPEED = 300;
-      const hero = () => crew.ped, chOf = (id) => get("characters", id);
+      const hero = () => crew.ped, chOf = (id2) => get("characters", id2);
       function spawnCrew(startPoi) {
         crew = new Crew();
         combat = new Combat({ game: game2, city });
@@ -69964,7 +69977,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         fleetCount = fl ? spawnFleet(fleet, city, fl, city.seed) : null;
         rails = new Transit(city, fleet);
         if (life) life.dispose();
-        life = page("traffic") === "0" ? null : new CityLife({ city, fleet, combat, footprint, spec: fl || {}, respect: save.respect, isPlayer: (id) => !!crew.ped && crew.ped.id === id });
+        life = page("traffic") === "0" ? null : new CityLife({ city, fleet, combat, footprint, spec: fl || {}, respect: save.respect, isPlayer: (id2) => !!crew.ped && crew.ped.id === id2 });
       }
       function boardTarget(p) {
         let best = null;
@@ -70039,7 +70052,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           p.mover.vx = p.mover.vy = 0;
         }
         if (kind === "nabbed") {
-          const gone = p.inv.strip((id, spec) => spec.keep);
+          const gone = p.inv.strip((id2, spec) => spec.keep);
           if (gone.length) BUS.emit("confiscated", { weapons: gone });
         }
         const paid = Math.min(crew.fund, fee);
@@ -70097,16 +70110,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const aimCtx = () => ({ candidates: combat.bodies.filter((b) => b.aimable && !b.dead), toScreen: (x, y, z) => views.screenVec(x, y, z), los: (s, c) => losClear(map, s, c, city.decks), level: assist2() });
       function switchItems() {
         const ANG = { dex: Math.PI, viv: -Math.PI / 2, gus: 0 };
-        const items = crew.order.map((id) => {
-          const m = crew.member(id), ch = chOf(id), hood2 = city.hoodAtPoint(m.ped.x, m.ped.y), ok = crew.canSwitch(id, { wanted: stars() });
+        const items = crew.order.map((id2) => {
+          const m = crew.member(id2), ch = chOf(id2), hood2 = city.hoodAtPoint(m.ped.x, m.ped.y), ok = crew.canSwitch(id2, { wanted: stars() });
           return {
-            id,
+            id: id2,
             label: ch.name,
             short: ch.short,
-            sub: id === crew.active ? T113("wheel.you") : T113("wheel.where", { place: hood2 ? hood2.name : T113("lowtown"), health: Math.round(m.ped.health) }),
+            sub: id2 === crew.active ? T113("wheel.you") : T113("wheel.where", { place: hood2 ? hood2.name : T113("lowtown"), health: Math.round(m.ped.health) }),
             color: ch.color,
-            angle: ANG[id],
-            disabled: id !== crew.active && !ok.ok,
+            angle: ANG[id2],
+            disabled: id2 !== crew.active && !ok.ok,
             icon: (g, x, y, r7) => {
               const s = Math.round(r7 * 1.6);
               m.ped.rig.portrait(g, Math.round(x - s / 2), Math.round(y - s / 2), s, { frame: false, bg: null });
@@ -70140,8 +70153,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
               }
             },
             pois: city.pois.filter((q) => q.kind !== "door").map((q) => q.id),
-            teleport: (id) => {
-              const q = city.poi(id);
+            teleport: (id2) => {
+              const q = city.poi(id2);
               if (q) {
                 const n = roadsOf(city).walks.nearestNode(q.x, q.y, 400);
                 hero().place(n ? n.x : q.x, n ? n.y : q.y);
@@ -70149,17 +70162,17 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
               }
             },
             vehicles: all("vehicles").map((d) => d.id),
-            spawn: (id) => {
-              const p = hero(), v = fleet.spawn(id, p.x + 40, p.y, 0, { owner: "world" });
+            spawn: (id2) => {
+              const p = hero(), v = fleet.spawn(id2, p.x + 40, p.y, 0, { owner: "world" });
               if (v) fleet.wake(v);
             }
           },
           go: {
             missions: all("missions").map((m) => ({ id: m.id, title: up(m.title || m.id), stages: (m.stages || []).map((s) => s.id) })),
             activities: all("activities").map((a) => ({ id: a.id, title: up(a.title || a.id), levels: a.levels || 1 })),
-            start: (id, q) => career.startMission(id, q),
+            start: (id2, q) => career.startMission(id2, q),
             zones: all("provingZones").map((z) => z.id),
-            zone: (id) => game2.go("proving", { route: ["proving", id] }),
+            zone: (id2) => game2.go("proving", { route: ["proving", id2] }),
             // (a district the career plays, the game carried there as by a crossing, at its safehouse)
             districts: all("districts").filter((d) => d.career).map((d) => ({ id: d.id, name: up(d.name), go: () => game2.go("play", { carry: carryOut(d.id, { stars: 0, vehicle: null }) }) }))
           }
@@ -70170,9 +70183,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (demo || !crew || crew.switching || career && career.busy || weaponWheel.open || switchWheel.open || transit2 || down2) return false;
         return photo.enter(hero());
       }
-      function trySwitch(id, forced = false, free = false) {
+      function trySwitch(id2, forced = false, free = false) {
         const r7 = crew.request(
-          id,
+          id2,
           forced ? { forced: true, H0: stage2.top.H || 320 } : { wanted: stars(), mission: !free && career && career.running ? career.R.spec : null, H0: stage2.top.H || 320, vignetteAt: (who) => {
             const v = chOf(who).vignette, q = v && city.poi(v.poi);
             return q ? [q.x, q.y] : null;
@@ -70205,7 +70218,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const run4 = new InteriorRun({
           id: poi.interior,
           game: game2.headless ? null : game2,
-          isPlayer: (id) => crew.order.some((k) => crew.member(k).ped.id === id),
+          isPlayer: (id2) => crew.order.some((k) => crew.member(k).ped.id === id2),
           crime: (e) => {
             const W31 = wanted();
             if (W31) W31.crime({ ...e, x: poi.x, y: poi.y });
@@ -70431,12 +70444,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (life && life.gangs) life.gangs.add(g, d, why);
           else save.respect[g] = Math.max(-100, Math.min(100, (save.respect[g] || 0) + d));
         },
-        possess: (id) => {
-          if (crew.possess(id)) game2.cam.snap = true;
+        possess: (id2) => {
+          if (crew.possess(id2)) game2.cam.snap = true;
         },
-        switchTo: (id, o = {}) => trySwitch(id, !o.vignette, !!o.vignette),
-        enter: (id, doorId) => {
-          const spec = get("interiors", id), d = spec && (spec.doors.find((q) => q.id === doorId) || spec.doors[0]);
+        switchTo: (id2, o = {}) => trySwitch(id2, !o.vignette, !!o.vignette),
+        enter: (id2, doorId) => {
+          const spec = get("interiors", id2), d = spec && (spec.doors.find((q) => q.id === doorId) || spec.doors[0]);
           if (d && !inside) goInside(city.poi(d.from));
         },
         leave: () => {
@@ -70458,8 +70471,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             crew.member(crew.active).outfit = i;
           }
         },
-        stash: (v, id, at) => career && career.stash(v, id, at),
-        garaged: (id) => career ? career.garaged(id) : null,
+        stash: (v, id2, at) => career && career.stash(v, id2, at),
+        garaged: (id2) => career ? career.garaged(id2) : null,
         slowmo: (k) => {
           slow = Math.max(0.1, Math.min(1, +k || 1));
         },
@@ -70589,7 +70602,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           leaving = null;
           save = normalizeSave(carry ? carry.save : loaded || blankSave());
           const dq = !demo && devOn() ? page("district") : null, job3 = route2[0] === "mission" ? get("missions", route2[1]) || get("activities", route2[1]) : null;
-          district = opts.district || [carry && carry.to, data && data.district, dq, job3 && (job3.district || "lowtown"), loaded && save.district].find((id) => id && get("districts", id)) || "lowtown";
+          district = opts.district || [carry && carry.to, data && data.district, dq, job3 && (job3.district || "lowtown"), loaded && save.district].find((id2) => id2 && get("districts", id2)) || "lowtown";
           const open = (get("districts", district).crossings || []).filter(opens).map((c) => c.id);
           ({ city, render: cityR } = cityFor(district, district === "lowtown" ? citySeed(session ? null : links2) : get("districts", district).seed, open));
           if (!demo && !carry) {
@@ -70667,8 +70680,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           sfx = new SfxMap(game2, () => {
             const q = hero(), v = q.seat && q.seat.vehicle;
             return v ? [v.x, v.y] : [q.x, q.y];
-          }, { isPlayer: (id) => !!crew.ped && crew.ped.id === id, where: (id) => {
-            const v = fleet.vehicles.find((q) => q.id === id);
+          }, { isPlayer: (id2) => !!crew.ped && crew.ped.id === id2, where: (id2) => {
+            const v = fleet.vehicles.find((q) => q.id === id2);
             return v ? [v.x, v.y] : null;
           } }).attach();
           if (rumble) rumble.dispose();
@@ -70761,8 +70774,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           expose("fleetCount", fleetCount);
           expose("perf", () => ({ ...rec, floor: { ...floor.stats, kept: floor.chunks.size }, walls: map.wallCache(), solids: map.solids.length, depth: stage2.depth ? { ...stage2.depth.stats } : null }));
           game2.stateHash = () => [
-            ...crew.order.flatMap((id) => {
-              const p = crew.member(id).ped, at = inside && inside.run.player === p ? inside.back : p;
+            ...crew.order.flatMap((id2) => {
+              const p = crew.member(id2).ped, at = inside && inside.run.player === p ? inside.back : p;
               return [Math.round(at.x * 8), Math.round(at.y * 8), Math.round(at.z * 8), Math.round(p.health * 10)];
             }),
             crew.order.indexOf(crew.active),
@@ -70873,7 +70886,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             clock9.update(dt);
             const hours = (clock9.hour - h0 + 24) % 24;
             weather.update(dt, hours);
-            for (const b of bridges) b.update(dt, hours, (br) => crew.order.some((id) => br.contains(crew.member(id).ped.x, crew.member(id).ped.y)) || fleet.vehicles.some((v2) => v2.cls !== "boat" && !aloft(v2) && br.contains(v2.x, v2.y)) || combat.bodies.some((q2) => br.contains(q2.x, q2.y)));
+            for (const b of bridges) b.update(dt, hours, (br) => crew.order.some((id2) => br.contains(crew.member(id2).ped.x, crew.member(id2).ped.y)) || fleet.vehicles.some((v2) => v2.cls !== "boat" && !aloft(v2) && br.contains(v2.x, v2.y)) || combat.bodies.some((q2) => br.contains(q2.x, q2.y)));
           }
           const wasSwitching = crew.switching, cam = crew.update(dt);
           if (cam) {
@@ -71026,12 +71039,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
               const pv = p.seat && p.seat.vehicle;
               footprint.update(pv ? pv.x : p.x, pv ? pv.y : p.y);
             }
-            if (life) life.update(dt, { night: night6, wet: weather.wet, player: p.seat && p.seat.vehicle && p.seat.vehicle.driver === p ? p.seat.vehicle : null, ped: p, others: crew.order.map((id) => crew.member(id).ped), bridges });
+            if (life) life.update(dt, { night: night6, wet: weather.wet, player: p.seat && p.seat.vehicle && p.seat.vehicle.driver === p ? p.seat.vehicle : null, ped: p, others: crew.order.map((id2) => crew.member(id2).ped), bridges });
             fleet.update(dt, { intent: (v2) => v2.driver === p ? I : life && life.intentFor(v2) || career.intentFor(v2) || clearIntent(idle), peds: combat.bodies, night: night6, wet: weather.wet });
             const W31 = { map, city, combat, fleet, aim: aimCtx() }, W0 = { map, city, combat, fleet, aim: NOAIM7 };
             const hs = hurtScale();
-            for (const id of crew.order) {
-              const q2 = crew.member(id).ped;
+            for (const id2 of crew.order) {
+              const q2 = crew.member(id2).ped;
               if (q2.onTrain) continue;
               q2.lazyRig = q2 !== p;
               q2.hurtScale = hs;
@@ -71133,8 +71146,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
                 stage2.shape(x, y, 0, (g, P25) => drawBoxModel(g, P25, c.model, x, y, 0, c.h, { lit: true }), { kept: { key: c, r: 34, h: 24 }, kind: "car", reach: [34, 0, 32] });
               }
             }
-            for (const id of crew.order) {
-              const q = crew.member(id).ped;
+            for (const id2 of crew.order) {
+              const q = crew.member(id2).ped;
               if (q.onTrain || Math.abs(q.x - fx0) > 900 || Math.abs(q.y - fy0) > 900) continue;
               q.draw(stage2, q === p ? { xray: true } : { crowd: true, key: q.rig });
             }
@@ -71279,14 +71292,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/proving/lab-zones.js
   var T114 = lines(lab_zones_lines_default, "dev.proving.lab");
-  var KNOB = (id) => knobs().find((k) => k.id === id);
+  var KNOB = (id2) => knobs().find((k) => k.id === id2);
   var med = (a) => {
     const s = [...a].sort((x, y) => x - y);
     return s.length ? s[s.length >> 1] : 0;
   };
   var wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  function labZone(id, title, o) {
-    def("provingZones", id, {
+  function labZone(id2, title, o) {
+    def("provingZones", id2, {
       title,
       make(app2) {
         const { game: game2 } = app2, district = o.district || "proving", play = PLAY.make(app2, null, { district, bot: !!o.bot });
@@ -71612,7 +71625,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     // (a quiet town: the getaway of the evade job is not a queue at a light with a cop at the door)
     enter: (app2) => {
       const only = app2.links.query.get("job");
-      return { list: all("bench").map((b) => b.id).filter((id) => !only || id === "bench_" + only), i: -1, wait: 1, results: [], speed: app2.links.query.get("selftest") === "1" ? 6 : 1 };
+      return { list: all("bench").map((b) => b.id).filter((id2) => !only || id2 === "bench_" + only), i: -1, wait: 1, results: [], speed: app2.links.query.get("selftest") === "1" ? 6 : 1 };
     },
     // (?job=collect: that one alone)
     update: (dt, app2, play, Z) => {
@@ -71828,8 +71841,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           combat = new Combat({ game: game2, map, fire: false });
           fleet = new Fleet({ map, combat, game: game2 });
           fx7 = new VehicleFX(game2);
-          const id = get("vehicles", links2.query.get("car") || "") ? links2.query.get("car") : "cortez";
-          car4 = fleet.spawn(id, map.start[0], map.start[1], map.start[2], { mods: { nitro: 3 } });
+          const id2 = get("vehicles", links2.query.get("car") || "") ? links2.query.get("car") : "cortez";
+          car4 = fleet.spawn(id2, map.start[0], map.start[1], map.start[2], { mods: { nitro: 3 } });
           map.bays.forEach(([x, y, h], i) => fleet.spawn("cortez", x, y, h, { color: get("vehicles", "cortez").palette[1 + i % 6] }));
           driver = combat.add(new Ped({ x: car4.x, y: car4.y, faction: "crew", look: get("characters", "dex").outfits[0] }));
           car4.sit(driver, 0);
@@ -71962,7 +71975,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           floor = new FloorChunks({ w: map.w * map.T, h: map.h * map.T, paint: map.paintFloor });
           stage2.setWorld({ map, floor, backdrop: new E.Backdrop("city-night") });
           combat = new Combat({ game: game2, map, city: { w: map.w, h: map.h, T: map.T, surfaceAt: map.surfaceAt, decks: [], map } });
-          const arsenal = all("weapons").map((w12) => w12.id), ammo2 = Object.fromEntries(arsenal.map((id) => [id, 9999]));
+          const arsenal = all("weapons").map((w12) => w12.id), ammo2 = Object.fromEntries(arsenal.map((id2) => [id2, 9999]));
           me = combat.add(new Ped({ x: map.stand[0], y: map.stand[1], faction: "crew", look: get("characters", "dex").outfits[0], weapons: arsenal, ammo: ammo2, current: "snub38", ability: "overdrive", facing: -Math.PI / 2 }));
           dummies = [
             ...map.lane.map(([x, y], i) => spawnDummy(x, y - 40, 0, "lane" + i)),
@@ -72161,10 +72174,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   };
 
   // src/game/ui/credits.js
-  var under2 = (p) => ({ lines: Object.fromEntries(Object.entries(credits_lines_default.lines).filter(([id]) => id.startsWith(p + "."))) });
+  var under2 = (p) => ({ lines: Object.fromEntries(Object.entries(credits_lines_default.lines).filter(([id2]) => id2.startsWith(p + "."))) });
   var T118 = lines(under2("credits"), "credits", "credits.lines.json");
   var D2 = lines(under2("dev.about"), "dev.about", "credits.lines.json");
-  var each2 = (list, id) => Object.fromEntries(list.map((t, i) => [`${id}.${i + 1}`, t]));
+  var each2 = (list, id2) => Object.fromEntries(list.map((t, i) => [`${id2}.${i + 1}`, t]));
   lines({ lines: { "credits.game": GAME.title, ...each2(GAME_CREDIT, "credits.game"), "credits.engine.1": ENGINE_CREDIT[0] } }, "credits", "src/about.js");
   lines({ lines: { ...each2(SOURCE_INFO.map((r7) => r7[1]), "dev.about.info"), ...Object.fromEntries(SOURCE_INFO.map((r7, i) => [`dev.about.info.${i + 1}.label`, r7[0]])), ...each2(ENGINE_SUMMARY, "dev.about.engine"), ...each2(ENGINE_CREDIT.slice(1), "dev.about.licence") } }, "dev.about", "src/about.js");
   function creditsScreen(o = {}) {
@@ -72758,7 +72771,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     marina: { name: T120("ad.marina.name"), lines: [T120("ad.marina.1"), T120("ad.marina.2")] },
     burger: { name: T120("ad.burger.name"), lines: [T120("ad.burger.1"), T120("ad.burger.2")] }
   };
-  for (const [id, ad] of Object.entries(ADS)) def("radioAds", id, ad);
+  for (const [id2, ad] of Object.entries(ADS)) def("radioAds", id2, ad);
   def("stations", "crash", {
     name: T120("crash.name"),
     freq: "101.1",
@@ -73564,8 +73577,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   def("rounds", "rampage", {
     mode: "parallel",
     pick: (rng) => {
-      const ids = mayhems();
-      return { route: ["mission", ids[Math.min(ids.length - 1, Math.floor(rng() * ids.length))], "rampage"], level: 1 };
+      const ids2 = mayhems();
+      return { route: ["mission", ids2[Math.min(ids2.length - 1, Math.floor(rng() * ids2.length))], "rampage"], level: 1 };
     },
     progress: (R9) => {
       const d = counted(R9), n = countOf2(R9);
@@ -73618,7 +73631,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       game2.input.consumeAll();
       game2.go(scene2, data);
     };
-    const items = ZONES2.filter((id) => get("provingZones", id)).map((id) => ({ label: up(get("provingZones", id).title), sub: id === here ? T129("menu.here") : "", act: () => id === here ? U2.back() : leave("proving", { route: ["proving", id] }) }));
+    const items = ZONES2.filter((id2) => get("provingZones", id2)).map((id2) => ({ label: up(get("provingZones", id2).title), sub: id2 === here ? T129("menu.here") : "", act: () => id2 === here ? U2.back() : leave("proving", { route: ["proving", id2] }) }));
     if (here) {
       items.unshift({ label: T129("menu.resume"), act: () => U2.back() });
       items.push({ label: T129("menu.title"), act: () => leave("title") });
@@ -73629,11 +73642,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     make(app2) {
       const { game: game2, views, links: links2, stage: stage2 } = app2, U2 = app2.ui.screens, B2 = app2.bindings;
       const zones = /* @__PURE__ */ new Map();
-      let zone, id, rec, hud, selftest = null;
+      let zone, id2, rec, hud, selftest = null;
       const perfOn = links2.query.get("perf") === "1";
       const openPause = () => {
         if (U2.isOpen) return false;
-        U2.open(provingMenu(app2, { here: id }));
+        U2.open(provingMenu(app2, { here: id2 }));
         return true;
       };
       return {
@@ -73652,19 +73665,19 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         // (a browser back: the menu)
         enter(data) {
           const want = data && data.route && data.route[1];
-          id = get("provingZones", want) ? want : "scale";
-          if (!zones.has(id)) zones.set(id, get("provingZones", id).make(app2));
-          zone = zones.get(id);
+          id2 = get("provingZones", want) ? want : "scale";
+          if (!zones.has(id2)) zones.set(id2, get("provingZones", id2).make(app2));
+          zone = zones.get(id2);
           const world2 = zone.enter();
           rec = perfOn ? { update: [], render: [], frames: 0 } : null;
           hud = { draw: 0, update: 0 };
-          expose("snapshot", () => ({ scene: "proving", zone: id, view: views.active, ...zone.snapshot() }));
+          expose("snapshot", () => ({ scene: "proving", zone: id2, view: views.active, ...zone.snapshot() }));
           expose("perf", () => ({ ...rec, ...zone.perf(), depth: stage2.depth ? { ...stage2.depth.stats } : null }));
           expose("yard", zone.handle ? zone.handle() : world2);
           expose("zones", all("provingZones").map((z) => z.id));
           game2.stateHash = () => zone.stateHash();
-          selftest = links2.query.get("selftest") === "1" && zone.selftest ? { zone: id, frame: 0, result: null } : null;
-          expose("selftest", selftest ? () => selftest.result : () => ({ zone: id, ok: null, note: "no self-test asked (?selftest=1)" }));
+          selftest = links2.query.get("selftest") === "1" && zone.selftest ? { zone: id2, frame: 0, result: null } : null;
+          expose("selftest", selftest ? () => selftest.result : () => ({ zone: id2, ok: null, note: "no self-test asked (?selftest=1)" }));
         },
         exit() {
           if (zone && zone.exit) zone.exit();
@@ -73689,7 +73702,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           }
           zone.draw(r7);
           const d = stage2.depth, said = [
-            T129("hud.head", { zone: up(get("provingZones", id).title), view: String(views.active).toUpperCase() }),
+            T129("hud.head", { zone: up(get("provingZones", id2).title), view: String(views.active).toUpperCase() }),
             zone.uiHud ? T129("hud.perf_box", { draw: hud.draw.toFixed(1), update: hud.update.toFixed(1), items: String(d ? d.stats.items : st.items) }) : d ? T129("hud.perf_quads", { draw: hud.draw.toFixed(1), update: hud.update.toFixed(2), quads: String(d.stats.quads), items: String(d.stats.items) }) : T129("hud.perf", { draw: hud.draw.toFixed(1), update: hud.update.toFixed(2), items: String(st.items) }),
             ...zone.hud()
           ];
@@ -74076,11 +74089,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     P25.text(T131("tagline"), P25.W / 2, Lg.menu + 10, UI.ink, { align: "center" });
     P25.text(T131("id", { id: GAME.id }), P25.W / 2, Lg.menu + 24 + m, UI.mute, { align: "center" });
   }
-  function drawCard(P25, id, o) {
+  function drawCard(P25, id2, o) {
     P25.fill(0, 0, P25.W, P25.H, "#05030c", 0.86);
-    if (id === "title") titleCard(P25, o);
-    else if (id === "howto") howTo(P25, o.app, o);
-    else if (id === "wanted") mostWanted(P25, o.records || [], o);
+    if (id2 === "title") titleCard(P25, o);
+    else if (id2 === "howto") howTo(P25, o.app, o);
+    else if (id2 === "wanted") mostWanted(P25, o.records || [], o);
   }
 
   // src/game/scenes/attract.lines.json
@@ -74151,23 +74164,23 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       let note = null, noteT = -1e9, viewStyle = "auto", records = [];
       const play = PLAY.make(app2, { seed: () => seed, view: (v) => host.view(v) });
       const host = {
-        startReel(id, s) {
+        startReel(id2, s) {
           seed = s;
           if (built) play.exit();
-          play.enter({ district: (get("reels", id) || {}).district });
+          play.enter({ district: (get("reels", id2) || {}).district });
           built = true;
           card = null;
           fade = FADE;
           exposeAll();
           if (viewStyle !== "auto") game2.setView(viewStyle);
-          play.career.startReel(id);
+          play.career.startReel(id2);
         },
         stopReel() {
           if (built && play.career) play.career.stopReel();
         },
-        card(id) {
-          card = id;
-          if (id === "wanted") records = mostWanted2();
+        card(id2) {
+          card = id2;
+          if (id2 === "wanted") records = mostWanted2();
         },
         runtime: () => play.career.R,
         focus: () => play.focus(),
@@ -74449,7 +74462,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/stunts/heights.js
   var T134 = lines(heights_lines_default, "stunt.heights");
-  var defNamed8 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed8 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   def("landmarks", "stunt-ramps-heights", {
     district: "glass-heights",
     name: "Stunt ramps",
@@ -74484,7 +74497,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/stunts/ironside.js
   var T135 = lines(ironside_lines_default, "stunt.ironside");
-  var defNamed9 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed9 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   def("landmarks", "stunt-ramps-ironside", {
     district: "ironside",
     name: "Stunt ramps",
@@ -74524,7 +74537,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
 
   // src/game/stunts/jumps.js
   var T136 = lines(jumps_lines_default, "stunt.jumps");
-  var defNamed10 = (kind, id, spec) => Object.assign(def(kind, id, { ...spec, name: english(spec.name.line) }), { name: spec.name });
+  var defNamed10 = (kind, id2, spec) => Object.assign(def(kind, id2, { ...spec, name: english(spec.name.line) }), { name: spec.name });
   def("landmarks", "stunt-ramps", {
     district: "lowtown",
     name: "Stunt ramps",
