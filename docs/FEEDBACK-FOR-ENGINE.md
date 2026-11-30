@@ -5,13 +5,21 @@ sources are numbered F1, F2, ...; this would be the next, F7 when written). Each
 or a new one. The engine's maintainers decide each point's status; the game's own view of the engine is in
 `docs/ENGINE-ANALYSIS.md`, and the patches it carries are in `vendor/my-3d2dge/PATCHES.md` with their issue text. It was
 written at the slice's end (M13, F7.1-F7.16) and brought up to date with the work after it, HANDOFF's L1-L7 (the
-header, F7.17-F7.22). Nothing here has been sent: offering it upstream is the owner's call (HANDOFF L8).
+header, F7.17-F7.22). F8 is the 52in1 phase's (`PLAN-52IN1.md` U0-U7): the upgrade to v0.108.11 and the game made to
+follow 52in1's three protocols on it. Nothing here has been sent: offering it upstream is the owner's call (HANDOFF L8).
 
-### F8 · 2026-11-28 · Grand Theft Moto, upgraded from v0.46.1 to v0.108.11 for 52in1
+### F8 · 2026-11-28 to 2026-11-29 · Grand Theft Moto, upgraded from v0.46.1 to v0.108.11, and made ready for 52in1
 
-- **Builder:** Claude Code (the session's chat report names the model), in a Claude Code cloud session with Node 22.23.5
-  and headless Chromium 158; the 52in1 phase's U1 (`PLAN-52IN1.md`, DECISIONS D54).
-- **Handed:** the game as it stood (F7), and v0.108.11 to move it onto, 123 releases on.
+- **Builder:** Claude Code (the session's chat report names the model), in one Claude Code cloud session with Node
+  22.23.5 and headless Chromium 158, at xhigh effort; the 52in1 phase, U0-U7 (`PLAN-52IN1.md`, DECISIONS D52-D61).
+- **Handed:** the game as it stood (F7), v0.108.11 to move it onto, 123 releases on, and 52in1's three protocols (AI
+  Hub Catalogue v1, Session Protocol v1 with its client 1.4.0, Languages v1's *Building*) to make it follow.
+- **Built:** the engine upgraded, five patches carried, two retired for upstream's own, one new (F8.1, F8.2); the
+  page's head as the catalogue gives it, the picture to every edge at every window shape; 52in1's volumes and a
+  DualSense's light bar and triggers through the hub's channel; 52in1's sessions (a parallel round and ten moments,
+  each cleared by the mission bot); every word a player reads a line through `E.t`, the 10-foot UI laid out by the
+  font for the three test languages and mirrored right to left. MOTOR grew to about 20,000 lines; no engine patch was
+  added after U1.
 - **F8.1** · Upgrading a patched vendor copy · *new theme: upgrades* · The pristine base (`git show <old>:engine/...`)
   made it a three-way merge: 12 of 19 hunks clean, 15 conflicts, every one small. The public `isFront`, `audio.bus`
   and the weapon registry each retired a patch: the doctrine's "extend first" paying off across releases.
@@ -23,9 +31,10 @@ header, F7.17-F7.22). Nothing here has been sent: offering it upstream is the ow
   `engine/modules/arcade.js`; a game that vendored the core alone met `E.Arcade is not a constructor` only when its
   cabinet ran. A kit's `@modules` line says what it needs; a warning from the core when a kit's named module is
   missing would have said it at once.
-- **F8.4** · Defaults that move the look · *rendering* · `map.light` defaulting to view-relative (v0.57.0) and the
-  floor running past the map's edge change a game's pixels on upgrade with no change of its own; the changelog says
-  so, and setting the old values brings the old look back. A line in the changelog's version card listing "defaults
+- **F8.4** · Defaults that move the look · *rendering* · `map.light` defaulting to view-relative (v0.57.0), and for
+  a game that draws the engine's floor a ground view's floor running past the map's edge (`map.outside`), change a
+  game's pixels on upgrade with no change of its own; the changelog says so, and setting the old values brings the old
+  look back (here the walls' light: the city bakes its own floor). A line in the changelog's version card listing "defaults
   that move pixels" would make an upgrade's look pass shorter.
 - **F8.5** · A default that costs frames · *rendering, performance* · v0.108's `r.xrayOutline = '#e8fdff'` gives every
   `xray: true` actor a 1-px ring round its hidden part: the body tinted once more and copied four times into a ring
@@ -34,11 +43,33 @@ header, F7.17-F7.22). Nothing here has been sent: offering it upstream is the ow
   frame), found by counting each canvas call per frame in both builds stepped frame for frame. MOTOR passes
   `xray: { outline: null }` and the old look and cost are back (D54's amendment). Suggest: a default that adds draws
   each frame says so in the changelog's version card beside the pixel-moving ones (F8.4), or stays opt-in.
-- **F8.6** · The engine's own lines carry no notes · *languages* · The 260 engine.* lines a page's block carries
-  (E.lang.engineLines(): the actions, the settings, the shell, the saves, the arcade's) come with no notes, and 179 of
-  them are one or two words ("Fire", "Map", "Start", "Use"), the lines AI Hub Languages v1 asks a note of: "Fire"
-  alone can be a verb or a noun. A game can't write notes for ids it doesn't own without forking them. Suggest:
-  E.lang.engineNotes() beside engineLines(), so a build writes them into the block as it writes the lines.
+- **F8.6** · The engine's own lines carry no notes · *languages* · The 260 `engine.*` lines this page's block carries
+  (`E.lang.engineLines()` with the core and the arcade module loaded: the actions, the key and pad names, the settings,
+  the shell, the saves, the boot's quips, the arcade's) come with no notes, and 169 of them are one or two words
+  ("Fire", "Map", "Start", "Use"), the lines AI Hub Languages v1 asks a note of: "Fire" alone can be a verb or a noun.
+  A game can't write notes for ids it doesn't own without forking them. Suggest: `E.lang.engineNotes()` beside
+  `engineLines()`, so a build writes them into the block as it writes the lines.
+- **F8.7** · The boot and failure screens' words aren't lines · *languages* · The boot's quips are lines
+  (`engine.boot.*`), but the rest of what the boot screen and the error panel say is English in every language: the
+  splash's "Starting · my-3D2dge v…" and "Still starting. If this stays, the game's script did not run: reload, or open
+  the browser's console." (`E.bootSplash`, markup written before any script runs), the failure screen's "… could not
+  start", "Try again", "Copy report", "Copied", "Select the text to copy" and "Continue" (the boot screen's `fail`), and
+  `E.showError`'s "(click to hide. Full details are in the browser console; …)". The game reports them here rather than
+  patch them (its DECISIONS D59). Suggest: the failure screen's words and buttons as `engine.*` lines (`E.t` is there
+  by then), and the splash's two from the page's `game-lines` block when it has them, English otherwise.
+- **F8.8** · The hub's controller chord, for a game that reads the pads itself · *input* · v0.87.0 and v0.107.0 keep
+  Create + Options for 52in1's bar where the engine turns a pad's buttons into its own presses: Create held back a
+  quarter second, Options under a held Create no press. A game whose controls read the pads raw (this one's bindings,
+  over GTM-PATCH 4's `input.raw`) sees the buttons as they are and has to write the rule again: MOTOR's
+  `bindings._hubChord()` does (its DECISIONS D55). Suggest: if `input.raw` (F7.4) goes upstream, it carries the chord's
+  state too (Create held back, the pair the hub's), so every reader of a pad agrees.
+- **F8.9** · The DualSense module is one piece for both paths · *modules, input* · `engine/modules/dualsense.js` drives
+  a DualSense by WebHID on a page of its own and through 52in1's `hub.dualsense` inside it, and `attach()` defines its
+  extras' rows in `game.settings` for the engine's Settings screen. A game that already drives the pad by WebHID from
+  its own settings (F7.20) takes it whole or not at all: MOTOR put 52in1's channel behind its own driver's face instead
+  (`HubDualSense`, about 60 lines: the light bar and the triggers each while the player allows it, only what changed;
+  its DECISIONS D56). Suggest: the hub's channel as a small piece of its own (its flags, `light()`, `trigger()` with the
+  hub's effect kinds), which the module and a game's own driver can both use.
 
 ### F7 · 2026-10-28 · Grand Theft Moto (Grand Theft Auto 2 with Grand Theft Auto V's systems)
 

@@ -3,16 +3,19 @@
 This is the final analysis, written after the build. It replaces the preliminary one in `PLAN.md` section 18, which
 was written from planning research. `README.md`, the built page's header and the Credits & About screen carry its
 summary (`src/about.js`). It was written at the slice's end (M13) and brought up to date with the work after it
-(HANDOFF's L1-L7): the three districts, planes and boats, the desktop wrapper and the DualSense by WebHID.
+(HANDOFF's L1-L7): the three districts, planes and boats, the desktop wrapper and the DualSense by WebHID; and then
+with the 52in1 phase (`PLAN-52IN1.md` U0-U7): the engine upgraded to v0.108.11, and the game made to follow 52in1's
+three protocols (*The 52in1 phase*, below).
 
 - **The engine:** my-3D2dge v0.108.11, commit `d033d37c4378b04a646356f2cbfd095ebd7c0994` (2026-11-20),
   <https://github.com/michaelcrosato/my-3d2dge>, MIT. It is vendored whole at `vendor/my-3d2dge/` (the 1,029 KB
   `engine/my-3d2dge.js`, the modules the game loads, its tools, docs and mocap), checked against its SHA by
   `tools/vendor-check.mjs` on every `npm test`, and changed only by the six patches in `vendor/my-3d2dge/PATCHES.md`.
-  The game was built on v0.46.1 (`cfa866a`, 2026-10-15) and upgraded across 123 releases for 52in1 (*The upgrade*,
+  The game was built on v0.46.1 (`cfa866a`, 2026-10-15) and upgraded across 123 releases for 52in1 (*The 52in1 phase*,
   below).
-- **What sits on it:** MOTOR (`src/motor/`, about 18,700 lines), an open-city layer, and the game's content
-  (`src/game/`, about 12,500 lines), which imports MOTOR's public API alone (`tools/boundary-check.mjs` enforces it).
+- **What sits on it:** MOTOR (`src/motor/`, about 20,000 lines of JavaScript at U6's close, 19,000 before the 52in1
+  phase), an open-city layer, and the game's content (`src/game/`, about 13,100 lines), which imports MOTOR's public
+  API alone (`tools/boundary-check.mjs` enforces it); their words are in 150 `*.lines.json` files beside them.
   MOTOR reaches the engine through one global, `E`, and its game object.
 - **How this was worked out:** a census of every `E.*` name MOTOR and the content use (counts below are call sites),
   the decisions that chose against a piece (`docs/DECISIONS.md`), and the patches.
@@ -50,7 +53,8 @@ lean became TOP-DOWN: GTA2's perspective, the camera climbing with speed.
 
 **Characters.** `E.Humanoid`, subclassed for the crew, the crowd, the police, the gangs and the guards, in both its
 styles (the classic rig kept as images for far crowds, D13), with `drawPortrait` on the phone and its weapons drawn
-in the rig by GTM-PATCH 8 (D14). The mocap clips (19 call sites: driving, sitting, the phone, the pistol, getting up)
+in the rig, sorted with the limbs: through the engine's weapon registry (`E.Humanoid.weapon`) since the upgrade, by
+GTM-PATCH 8 before it (D14, D54). The mocap clips (19 call sites: driving, sitting, the phone, the pistol, getting up)
 animate them. `E.Mover` walks, climbs and vaults every ped; `E.ACTIONS` and `E.Action` are getting in and out,
 carjacks and takedowns (D15); `E.ik3` reaches for a door.
 
@@ -64,10 +68,20 @@ and the bat's chains.
 **Input, sound and saves.** The Input class under MOTOR's own per-context bindings: DualSense detection, the dead
 zones, `rumble` (one call site: MOTOR's `Rumble` plays its five profiles through it) and `consumeAll`, with the raw
 device state GTM-PATCH 4 adds (analog triggers, the active pad, the activity clock the attract mode's idle timer
-reads). `ChipAudio`'s effects and presets for the SFX map (14 call sites), and its buses (GTM-PATCH 5) for MOTOR's own
-sequencer, radio and engine voices. `E.store` keeps the three save slots; `game.settings` holds the settings the
-10-foot screens edit. The DualSense's adaptive triggers and light bar go past the engine by WebHID (L7, D46), with
-its rumble the fallback.
+reads). `ChipAudio`'s effects and presets for the SFX map (14 call sites), and its buses (`audio.bus`: upstream's own
+since v0.86.0, GTM-PATCH 5 before the upgrade) for MOTOR's own sequencer, radio and engine voices, so the engine's
+volume chain, which inside 52in1 multiplies by the player's Music and Sound effects, reaches every sound (D56).
+`E.store` keeps the three save slots; `game.settings` holds the settings the 10-foot screens edit. The DualSense's
+adaptive triggers and light bar go past the engine by WebHID (L7, D46), with its rumble the fallback, and inside
+52in1 through the hub's own channel (D56).
+
+**Languages.** AI Hub Languages v1 came with the upgrade (v0.90.0), and MOTOR uses it as it is: `E.t` turns every
+line into the player's language (blanks filled, plural forms, numbers in its format) with the English as its fallback;
+`E.lang` reads the page's `game-lines` block, picks the language (`?lang=`, the player's choice, the browser's, the
+game's own), offers a choice (`offer()`, `choose()`) and makes the three test languages (`en-XA`, `zh-XC`, `ar-XB`); the
+pixel font hands the letters it lacks to the device's font; and `E.lang.engineLines()` gives the engine's own 260
+lines, which the build writes into the block with the game's. `tools/lines.mjs --check`, the engine's, runs on the page
+in every `npm test`.
 
 **Determinism and tools.** The engine's session recorder (`?record=1`) and `replay.mjs` prove a recorded drive replays
 checksum for checksum (`tests/e2e/replay.mjs`). `check.mjs` (look lint, no external requests, frame times) runs on the
@@ -94,7 +108,23 @@ These are MOTOR's, each with its tests (`docs/ARCHITECTURE.md` has the map):
 - **the DualSense by WebHID** (its output report by USB and Bluetooth, the triggers' effects, the light bar) and the
   **desktop wrapper** (Electron, `desktop/`) round the unchanged page (D46);
 - **a deterministic Math** installed before the engine loads, so a seed plays the same game in Node and in every
-  browser, the engine's own movement included (D33; the browsers' transcendental functions differ in the last bit).
+  browser, the engine's own movement included (D33; the browsers' transcendental functions differ in the last bit);
+- for 52in1 (the engine carries none of these; `PLAN-52IN1.md` U2-U6):
+  - **the session layer** (`src/motor/hub/session.js`): `HubSession` over the hub's client (`window.AIHub`, pasted
+    into the page unmodified), and the `rounds` content kind (the game's parallel round, Rampage, is one); the game's
+    session scene opens straight into a round on the round's seed, and its play scene holds the world until the hub's
+    clock (D57);
+  - **moments** (`src/motor/hub/moments.js`), a content kind: a stretch's own stage played as it is, set up from the
+    hub's stream for it, on the moment's own clock, reported once; ten of them, each cleared by the mission bot on
+    seeds 1-3 (D58);
+  - **52in1's DualSense channel** behind the face of MOTOR's own WebHID driver (`src/motor/input/hub-dualsense.js`),
+    so the same haptics drive either (D56), and **the hub's controller chord** in MOTOR's bindings, which read the pads
+    raw where the engine's own rule doesn't reach (D55);
+  - **lines** (`src/motor/text/lines.js`): every word a player reads an id with its English in a `*.lines.json`
+    beside what shows it; the simulation holds ids and values (`{ line, vars }`), never text, and `str()` makes them
+    text only where they are drawn or sent, through `E.t`, an empty, broken or missing translation showing the English
+    (D59); the 10-foot UI laid out by the font's own measures, wrapping between words where a script has no spaces,
+    and mirrored right to left (`src/motor/text/measure.js`, `wrap.js`).
 
 ## What we did not use, and why
 
@@ -114,6 +144,8 @@ These are MOTOR's, each with its tests (`docs/ARCHITECTURE.md` has the map):
 | GPU lighting | Optional and needs WebGPU; canvas lighting does ISO's night in every browser and every check (D11). |
 | The glow mask | MOTOR draws its own glows for lamps, neon, head and tail lights (D11). |
 | `E.ramp` | `E.tones` covered every palette. |
+| `engine/modules/dualsense.js` | One piece for both of a DualSense's paths (WebHID on a page of its own, 52in1's channel inside it), its rows defined in `game.settings` for the engine's own Settings screen: the game already drives the pad by WebHID (L7) from its own settings, so MOTOR put 52in1's channel behind its own driver instead (D56). |
+| The engine's Language menu | It comes with `E.Shell`'s titles and Settings (D23); MOTOR draws its own on the title and in SETTINGS, DISPLAY, over the same `E.lang.offer()` and `E.lang.choose()`. |
 
 ## The patches
 
@@ -123,7 +155,7 @@ in `PATCHES.md` and `PATCHES.json` with the issue text to offer upstream:
 
 | # | What | Why |
 |---|---|---|
-| 1 | `queueWalls` reaches down by the tallest wall; walls culled by their own height; a cut block's top (the `cutAt` hook retired: upstream's `map.isFront` is replaceable, and its `_seen` scans the cells under the screen) | 25,600 cells scanned a frame at 160 × 160; towers popped in; a player-relative cut-away |
+| 1 | `queueWalls`' window (upstream's `_seen`, on v0.108.11) reaches down by the tallest wall; walls culled by their own height; a cached block checked by its neighbours' drawn heights, not the map's version; a cut block's top (the `cutAt` hook retired: upstream's `map.isFront` is replaceable) | 25,600 cells scanned a frame at 160 × 160 on v0.46.1; towers popped in at the bottom edge; a player-relative cut-away |
 | 2 | one wall-block cache for every view, bounded by pixels; blocks cropped to what they draw; a time-budgeted prebake | the cache grew without bound; fast cameras baked dozens of blocks in a frame |
 | 3 | `solidsNear`, a bulk `addSolids`, a bucket grid for the solid queries | hundreds of solids checked by every body, query and drawing |
 | 4 | `input.raw`: every key and pad, the active pad, an activity clock (never the host's PS, nor Create with Options: CAT-8) | analog triggers, a DualSense that isn't pad 0, the attract mode's idle timer, our own bindings |
@@ -134,11 +166,11 @@ in `PATCHES.md` and `PATCHES.json` with the issue text to offer upstream:
 
 Patch 6 (a `floor: false` flag) was planned and never needed: the city never calls `drawFloor`.
 
-## The upgrade to v0.108.11 (the 52in1 phase, U1)
+## The 52in1 phase: the upgrade to v0.108.11, and the game on 52in1 (U0-U7)
 
-**How.** `tools/vendor-sync.mjs` took v0.108.11's files; the patches came across by a three-way merge (`git merge-file
---diff3`: the pristine v0.46.1 as the base, the patched v0.46.1 as ours, v0.108.11 as theirs), which carried 12 of
-the 19 hunks clean and left 15 small conflicts, each settled by hand. The walls' region was rewritten on upstream's
+**How (U1).** `tools/vendor-sync.mjs` took v0.108.11's files; the patches came across by a three-way merge
+(`git merge-file --diff3`: the pristine v0.46.1 as the base, the patched v0.46.1 as ours, v0.108.11 as theirs), which
+carried 12 of the 19 hunks clean and left 15 small conflicts, each settled by hand. The walls' region was rewritten on upstream's
 own code rather than merged, since upstream had grown its own visible-window scan (`_seen`) there.
 
 **What upstream now does for us.** Its `audio.bus` and `E.Humanoid.weapon` retired patches 5 and 8 (MOTOR registers
@@ -149,11 +181,34 @@ needs `engine/modules/arcade.js` (`E.Arcade`), which the page and every headless
 brings AI Hub Languages v1 (`E.t`, `E.lang`, the device-font fallback), the hub's settings and controller chords, and
 a DualSense module that speaks through the hub.
 
+**What the game took of it for 52in1 (U2-U6).** Languages v1 whole (*Languages*, above: every word of the game is a
+line through `E.t`, the engine's 260 among them, and the line check in the gate); the volume chain that multiplies by
+52in1's Music and Sound effects, which MOTOR's sounds reach through `audio.bus` (U3); `E.store`'s fallback to memory
+where a frame blocks storage. Not taken: the DualSense module and the engine's Language menu (*What we did not use*);
+and the hub's controller chord only as a rule, written again in MOTOR's bindings, since MOTOR reads the pads through
+GTM-PATCH 4's raw state, which the engine's own held-back Create doesn't reach (D55).
+
+**What MOTOR still adds** (*What we built on top*): the session layer and the `rounds` kind, the `moment` kind,
+52in1's DualSense channel behind MOTOR's own driver, the hub's chord, and the lines' resolver with the layout by the
+font and right to left; and the engine still needs GTM-PATCHes 1-3 and 7 for a city, 4 for MOTOR's own bindings and the attract mode (the raw pads and the activity
+clock), and 9 for 52in1's shared storage.
+
 **What it cost.** Three of 475 unit and sim tests failed on the first run, all for names that moved (the arcade's
 module, `isFront`, a cache key with the light in it); none for the simulation: the cross-runtime hash and every sim
 test held, and the perf gate passed in every district's every view (Lowtown's ISO at 10.29 ms against 10.4). One look
 moved and was set back to the game's (the walls' light direction, `map.light`, which v0.57.0 made view-relative by
-default).
+default); one default cost frames and was set back too (the x-ray's ring, `r.xrayOutline`: D54's amendment). The
+phase's whole proof, `npm run test:full` on the PR's head: <<TEST_FULL_HEAD>>. The page grew from 3,131,886 bytes
+(`main`'s, the build on the wall) to about 4.6 MB at U6's close (<<PACKAGE_PAGE_SIZE>> as packaged): the engine by
+about 300 KB (742 KB to 1,042 KB, patched), its arcade module 19 KB, the hub's client 17 KB, the `game-lines` block
+about 520 KB, and the game's bundle about 630 KB (MOTOR's new layers, and the words it now imports from its lines
+files); with the hub's translations: about 15.5 MiB with all 79 of its languages (2,672 lines, 71,671 characters of English, about 143 KB a language: `tools/lines-size.mjs`), inside the catalogue's 25 MiB (LNG-7).
+
+**What the phase found in the engine** is feedback F8 (`docs/FEEDBACK-FOR-ENGINE.md`): the upgrade itself (F8.1), the
+session recorder's `clear()` in shared storage (F8.2, GTM-PATCH 9), modules a vendored game must load (F8.3), defaults
+that move the look or cost frames (F8.4, F8.5), the engine's own lines without notes (F8.6), the boot and failure
+screens' words that are not lines (F8.7), the hub's chord for a game that reads the pads itself (F8.8), and the
+DualSense module's one piece for both paths (F8.9).
 
 ## If I could change one thing about the engine
 
