@@ -193,7 +193,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     if (!has('no-harness')) {
       const h = spawnSync(process.execPath, [join(ROOT, 'tests/e2e/hub-harness.mjs'), '--page', gamePath], { encoding: 'utf8', env: { ...process.env } });
       const lines = h.stdout.split('\n').filter(l => /^(ok|FAIL) /.test(l));
-      console.log(lines.map(l => '  harness ' + l).join('\n') + (h.status === 0 ? '\n  harness: every run passes (window.__hubCheck.pass)' : `\n  ✗ harness failed\n${h.stdout}${h.stderr}`));
+      console.log(lines.map(l => '  harness ' + l).join('\n') + (h.status === 0 ? '\n  harness: every run passes (window.__hubCheck.pass, and no console error in a game frame)' : `\n  ✗ harness failed\n${h.stdout}${h.stderr}`));
       if (h.status !== 0) failed++;
     }
   }

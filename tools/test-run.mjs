@@ -30,7 +30,7 @@ const STEPS = [
   ['e2e window', 'node', ['tests/e2e/window.mjs']],   // (PLAN-52IN1.md U2, CAT-4: the picture reaches every edge at every shape)
   ['e2e sharp mode 7 resize', 'node', ['tests/e2e/sharp-resize.mjs']],   // (CAT-4: Sharp MODE 7's scale follows a resize, as a fresh page at each shape)
   ['e2e 52in1 harness', 'node', ['tests/e2e/hub-harness.mjs']],   // (PLAN-52IN1.md U4, SES-9: the hub's own conformance run, as its hub-check plays the game)
-  ['e2e en ledger', 'node', ['tests/e2e/en-ledger.mjs']],   // (PLAN-52IN1.md U6: the English drawn at every stop of the UI audit's pad walk, as recorded)
+  ['e2e en ledger', 'node', ['tests/e2e/en-ledger.mjs']],   // (PLAN-52IN1.md U6: the English drawn at every stop of the UI audit's pad walk, as recorded; and that walk's own rules at 720p by pad, the attract mode's cards with them: SET-4)
   ['e2e view names (52in1 languages)', 'node', ['tests/e2e/view-names.mjs']],   // (U6, LNG-1: the HUD names the view in the player's language: ar-XB, four views; LNG-3: its <html lang>)
   ['e2e L stations (52in1 languages)', 'node', ['tests/e2e/l-stations.mjs']],   // (U6, D59: the L's prompts name each station by its line, never its English identity: ar-XB)
   ['engine check', 'node', ['vendor/my-3d2dge/tools/check.mjs', 'dist/index.html', '--seconds', '3', '--out', 'check-output']],

@@ -107,6 +107,8 @@ async function session(size, pass) {
       if (SHOTS) { const d = join(SHOTS, `${pass}-${size[0]}x${size[1]}`); mkdirSync(d, { recursive: true }); await page.screenshot({ path: join(d, name + '.png') }); }
       return R;
     },
+    /** a stop failed outside a frame's record (no WRECKED card, the page's errors), printed as a stop's failure is */
+    failed(name, bad) { stops.push({ name, ok: false, bad }); console.log(`FAIL ${pass} ${size.join('x')} ${name}: ${bad.join('; ')}`); },
     // the mouse: UI pixels to the page's, then hover or click
     async uiPoint(x, y) { return page.evaluate(([x, y]) => { const L = window.__gtm.ui.layer, r = document.getElementById('ui').getBoundingClientRect(); return [r.left + x * r.width / L.W, r.top + y * r.height / L.H]; }, [x, y]); },
     async clickBox(b, button = 'left') { const [x, y] = await S.uiPoint(b.x + b.w / 2, b.y + b.h / 2); await page.mouse.move(x - 3, y); await page.waitForTimeout(60); await page.mouse.move(x, y); await page.waitForTimeout(90); await page.mouse.down({ button }); await page.waitForTimeout(70); await page.mouse.up({ button }); await page.waitForTimeout(160); },
@@ -185,7 +187,7 @@ async function walkPlay(S) {
   // WRECKED
   await S.gtm(() => { const p = window.__gtm.crew.ped; p.vitals.armor = 0; p.vitals.hit({ amount: 500, kind: 'audit' }); });
   await S.page.waitForTimeout(1500); await S.stop('wrecked', null);
-  const down = await S.gtm(() => window.__gtm.game.debug.snapshot().down); if (down !== 'wrecked') S.stops.push({ name: 'wrecked (the card)', ok: false, bad: ['no WRECKED card: ' + down] });
+  const down = await S.gtm(() => window.__gtm.game.debug.snapshot().down); if (down !== 'wrecked') S.failed('wrecked (the card)', ['no WRECKED card: ' + down]);
 }
 /** the attract mode (PLAN.md 8.20), nothing pressed (any input leaves it): the title card, HOW TO PLAY (each of its
  *  pages, where it turns them) and LOWTOWN'S MOST WANTED, each brought up next by the show's own director as it would
@@ -241,7 +243,7 @@ async function main() {
     try {
       if (pass === 'mouse') await walkMouse(S); else { await walkTitle(S); await walkPlay(S); await walkAttract(S); }
     } catch (e) { S.stops.push({ name: 'walk', ok: false, bad: [String(e.message || e)] }); console.log(`FAIL ${pass} ${size.join('x')} the walk stopped: ${e.message}`); }
-    if (S.errors.length) S.stops.push({ name: 'page errors', ok: false, bad: S.errors.slice(0, 5) });
+    if (S.errors.length) S.failed('page errors', S.errors.slice(0, 5));
     results.push({ size: size.join('x'), pass, stops: S.stops });
     const n = S.stops.length, ok = S.stops.filter(s => s.ok).length;
     console.log(`== ${pass} ${size.join('x')}: ${ok}/${n} stops pass`);
