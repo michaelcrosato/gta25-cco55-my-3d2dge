@@ -17,7 +17,7 @@
 // the game, which plays on under them: each card is a model ({ id, title, color, body, items, back, confirm, auto }, the
 // bot's and the tools' handle) shown by cardScreen.
 import { E, all, get, BUS, TUNE, knob, MissionRuntime, AmbientEvents, MissionBot, Economy, CONFIRM_ABOVE, amountOf, completion, Collectibles, StuntJumps, Holdups,
-  RNG, roadsOf, clearIntent, List, UI, settingsScreen, slotsScreen, hudLayout, footWidth, drawSubtitle, wrapLines, setting, lines, str, up, lineKey, isLine, compareShown, lineStep, lineMore, cutTo } from '../../motor/index.js';
+  RNG, roadsOf, clearIntent, List, UI, settingsScreen, slotsScreen, hudLayout, footWidth, drawSubtitle, wrapLines, setting, lines, str, up, num, lineKey, isLine, compareShown, lineStep, lineMore, cutTo } from '../../motor/index.js';
 import { makeSaves, blankSave, normalizeSave, PROTAGONISTS } from '../save.js';
 import LINES from './career.lines.json' with { type: 'json' };
 const T = lines(LINES, 'career');   // (its words: career.lines.json, U6)
@@ -31,7 +31,7 @@ const REASON = { wrecked: T('reason.wrecked'), busted: T('reason.busted'), time:
 const MEDALS = { gold: T('medal.gold'), silver: T('medal.silver'), bronze: T('medal.bronze') };
 const WHY = { cash: T('no_cash'), full: T('shop.full'), have: T('shop.fitted'), vehicle: T('shop.drive_in'), none: '—' };   // (a shop row's reason it can't be bought)
 const PLUS = T('cash_plus').line, MINUS = T('cash_minus').line;   // (a pop's money line: a big number)
-const signed = d => (d > 0 ? '+' : '') + d;   // (a respect change: +5, -3)
+const signed = d => num(d, { sign: true });   // (a respect change: +5, -3, in the player's language)
 const gangName = g => (get('gangs', g) || { name: g }).name;
 const SHOP_R = 20, DRIVE_R = 44, PROP_R = 22, START_STOP = 10;   // (START_STOP: an activity's start asks once the vehicle in it is this slow)
 const giverAt = (city, spec) => { const g = spec.giver || {}, gang = g.phone && get('gangs', g.phone), id = g.at || (gang ? gang.phone : null), q = id && city.poi(id); return q ? [q.x, q.y] : null; };
@@ -115,7 +115,7 @@ export class Career {
     if (this.bot && this.R.state === 'running' && !ctx.busy && !ctx.down) { const B = this.bot.update(dt, p, this.R, { t: W.life ? W.life.t : 0, pedsNear: W.life ? (x, y, r) => W.life.pedsNear(x, y, r) : null, wet: W.weather.wet, wanted: W.wanted(), police: W.life && W.life.police, inside: ctx.inside, heat: W.combat && W.combat.fire ? (x, y) => W.combat.fire.heatAt(x, y) : null, respray: this._respray(), arcade: W.arcade ? W.arcade() : null }); if (this.padMode) this.botI = B; else I = B; }
     if (this.card) I = clearIntent(I);   // (the card's own input is the screens': MOTOR's step wrapper gave it first)
     this.R.update(dt);   // (WRECKED or NABBED fails the job at once; JOB BLOWN waits for the card)
-    if (this.demo) { const v = p.seat && p.seat.vehicle, st = this.stunts.update(dt, v && v.driver === p ? v : null); if (st && st.ok) this.pop(T('stunt', { name: up(st.name) }), T('pts', { score: String(st.score) }), '#5af0ff'); return I; }   // (the attract mode: its director sees a reel's end; a stunt still shows)
+    if (this.demo) { const v = p.seat && p.seat.vehicle, st = this.stunts.update(dt, v && v.driver === p ? v : null); if (st && st.ok) this.pop(T('stunt', { name: up(st.name) }), T('pts', { score: st.score }), '#5af0ff'); return I; }   // (the attract mode: its director sees a reel's end; a stunt still shows)
     // (in a 52in1 round no JOB BLOWN or JOB DONE: nothing to retry or quit, no screen after it; the play scene reports the
     // job's end to the hub and holds the world, SES-7, SES-8)
     if (this.R.state === 'failed' && !ctx.down && !this.card && !this.round) this._blown();
@@ -125,11 +125,11 @@ export class Career {
     // free roam: the givers, the starts, the shops, the properties, the safehouse; the stunts and the tokens always
     const v = p.seat && p.seat.vehicle;
     const st = this.stunts.update(dt, v && v.driver === p ? v : null);
-    if (st && st.ok) { if (st.reward) this.econ.fund.add(st.reward, 'stunt'); this.pop(T(st.first ? 'stunt_unique' : 'stunt', { name: up(st.name) }), st.reward ? T('cash_plus', { cash: String(st.reward) }) : T('pts', { score: String(st.score) }), '#5af0ff'); }
+    if (st && st.ok) { if (st.reward) this.econ.fund.add(st.reward, 'stunt'); this.pop(T(st.first ? 'stunt_unique' : 'stunt', { name: up(st.name) }), st.reward ? T('cash_plus', { cash: st.reward }) : T('pts', { score: st.score }), '#5af0ff'); }
     this.prompt = null;
     if (!ctx.inside && !ctx.down && !ctx.busy && !this.card && !p.dead) {
       const hu = this.holdups && this.holdups.update(dt, p, { hours: this.hours, crime: e => { const w = W.wanted(); if (w) w.crime(e); } });
-      if (hu) this.pop(T('holdup', { shop: up(hu.name) }), T('holdup.cash', { cash: String(hu.cash) }), '#ff8a5a');
+      if (hu) this.pop(T('holdup', { shop: up(hu.name) }), T('holdup.cash', { cash: hu.cash }), '#ff8a5a');
       if (!this.R.active) this._free(p, v, I);
       else { this.visited = null; const h = this.R.objective && this.R.objective.hint; if (h && h.kind === 'goto' && h.interact && !v) this._doors(p, h.at); }   // (a job's own △ at a door: the prologue's save)
     }
@@ -163,7 +163,7 @@ export class Career {
     for (const pr of all('properties')) {
       const q = C.poi(pr.poi); if (!q || !near(q) || Math.hypot(q.x - p.x, q.y - p.y) > PROP_R) continue;
       const own = this.econ.owned(pr.id);
-      if (own) { const n = this.econ.collect(pr.id); if (n) this.pop(up(pr.name), T('cash_plus', { cash: String(n) }), '#5aff8a'); return; }
+      if (own) { const n = this.econ.collect(pr.id); if (n) this.pop(up(pr.name), T('cash_plus', { cash: n }), '#5aff8a'); return; }
       const price = Math.round(amountOf(pr.price)); this.prompt = { text: T('prompt.buy', { property: up(pr.name), price }), color: '#5aff8a', act: () => this._buyProperty(pr) }; return;
     }
     const safe = C.poi('safehouse'); if (safe && !this.lab && !this.demo && near(safe) && Math.hypot(safe.x - p.x, safe.y - p.y) < SHOP_R) this.prompt = { text: T('prompt.save'), color: '#7af0ff', act: () => this.saveScreen() };
@@ -188,7 +188,7 @@ export class Career {
   garaged(id) { const v = this.garage && this.garage[id]; return v && !v.wrecked && this.W.fleet.vehicles.includes(v) ? v : null; }
   /** a pickup walked over: a Moto Token or a mission's item (true: used); null: not the career's */
   take(p, k) {
-    if (k.kind === 'token') { const f = this.tokens && this.tokens.found(k); if (!f) return true; if (f.reward) this.econ.fund.add(f.reward, 'token'); if (f.all) this.econ.fund.add(f.all, 'tokens'); this.pop(T('token', { got: String(f.of - f.left), of: String(f.of) }), T('cash_plus', { cash: String(f.reward + f.all) }), '#ff7ac8'); return true; }
+    if (k.kind === 'token') { const f = this.tokens && this.tokens.found(k); if (!f) return true; if (f.reward) this.econ.fund.add(f.reward, 'token'); if (f.all) this.econ.fund.add(f.all, 'tokens'); this.pop(T('token', { got: f.of - f.left, of: f.of }), T('cash_plus', { cash: f.reward + f.all }), '#ff7ac8'); return true; }
     if (k.kind === 'item') { BUS.emit('pickup', { item: k.item, by: p.id }); return true; }
     return null;
   }
@@ -201,7 +201,7 @@ export class Career {
     if (this.demo) return;
     if (r.passed && (r.kind === 'mission' || (get('activities', r.id) || {}).kind === 'job') && setting(this.app.game, 'autosave', true)) this.write('auto');   // (the autosave: after missions and jobs, PLAN.md 8.19; Settings, Game, can turn it off)
   }
-  _eventEnded(r) { if (r.passed) { const c = r.rewards && r.rewards.cash; this.pop(r.title ? up(r.title) : T('nice'), c ? T('cash_plus', { cash: String(c) }) : '', '#7aff8a'); } }
+  _eventEnded(r) { if (r.passed) { const c = r.rewards && r.rewards.cash; this.pop(r.title ? up(r.title) : T('nice'), c ? T('cash_plus', { cash: c }) : '', '#7aff8a'); } }
   // ---- the cards: { id, title, color, body: [lines], items: [{ label, sub, right, disabled, act }], sel, legend, back,
   // confirm (no items: ✕ continues), auto (the bot's answer), medal, style ('phone') }, each shown as a screen
   _open(card) {
@@ -227,7 +227,7 @@ export class Career {
   _stars() { const w = this.W.wanted(); return w ? w.stars : 0; }
   _activityCard(a) {
     const next = Math.min(a.levels || 1, (this.save.activities[a.id] || 0) + 1), rw = (a.rewardsFor ? a.rewardsFor(next) : a.rewards) || {};
-    this._open({ id: 'activity', title: up(a.title), color: '#5af0ff', body: [...(a.brief || []), '', a.levels > 1 ? T('act.level_pay', { level: String(next), of: String(a.levels), cash: rw.cash || 0 }) : T('cash', { cash: rw.cash || 0 })],
+    this._open({ id: 'activity', title: up(a.title), color: '#5af0ff', body: [...(a.brief || []), '', a.levels > 1 ? T('act.level_pay', { level: String(next), of: String(a.levels), cash: rw.cash || 0 }) : T('cash', { cash: rw.cash || 0 })],   // (the level: which one, as text)
       items: [this._start(T('act.start'), () => this.startMission(a.id, { activity: true, level: next })), { label: T('not_now'), act: () => this.close() }],
       auto: () => { this.close(); this.startMission(a.id, { activity: true, level: next }); } });
   }
@@ -241,7 +241,7 @@ export class Career {
     const R = this.R, r = R.result || {};
     if (this.bot) { R.done(); return; }
     const rw = r.rewards || {}, body = [];
-    if (r.kind === 'activity' && (get('activities', r.id) || {}).levels > 1) body.push(T('done.level', { level: String(r.level) }));
+    if (r.kind === 'activity' && (get('activities', r.id) || {}).levels > 1) body.push(T('done.level', { level: String(r.level) }));   // (the level: which one, as text)
     body.push({ text: T('cash_plus', { cash: rw.cash || 0 }), color: '#7aff8a', scale: 2 });   // (the big number)
     for (const [g, d] of Object.entries(rw.respect || {})) body.push(T('done.respect', { gang: up(gangName(g)), delta: signed(d) }));
     for (const b of r.bonus || []) body.push(T(b.ok ? 'done.bonus_ok' : 'done.bonus_no', { bonus: b.text }));
@@ -262,7 +262,7 @@ export class Career {
   }
   _buy(s, it, ctx) {
     const r = this.econ.buy(s.id, it, { ...ctx, outfit: i => this.W.outfit && this.W.outfit(i) });
-    if (r.ok) this.pop(up(it.name), T('cash_minus', { cash: String(r.price) }), s.color);
+    if (r.ok) this.pop(up(it.name), T('cash_minus', { cash: r.price }), s.color);
     const sel = this.card ? this.card.sel : 0; this._shopCard(s, ctx); this.card.sel = sel;   // (the card again: what can be bought now)
   }
   _confirm(s, it, ctx, price) {
@@ -270,7 +270,7 @@ export class Career {
   }
   _buyProperty(pr) {
     const price = Math.round(amountOf(pr.price)), go = () => { const r = this.econ.buyProperty(pr.id, pr); this.close(); if (r.ok) this.pop(T('prop.yours', { property: up(pr.name) }), T('cash_minus', { cash: price }), '#5aff8a'); else this.pop(T('no_cash'), T('cash', { cash: price }), '#ff5a4a'); };
-    if (price > CONFIRM_ABOVE) this._open({ id: 'confirm', title: T('buy_q', { item: up(pr.name) }), color: '#5aff8a', body: [T('cash', { cash: price }), T('prop.pays', { cash: String(Math.round(amountOf(pr.income))) })], items: [{ label: T('no'), act: () => this.close() }, { label: T('buy_it'), act: go }] });
+    if (price > CONFIRM_ABOVE) this._open({ id: 'confirm', title: T('buy_q', { item: up(pr.name) }), color: '#5aff8a', body: [T('cash', { cash: price }), T('prop.pays', { cash: Math.round(amountOf(pr.income)) })], items: [{ label: T('no'), act: () => this.close() }, { label: T('buy_it'), act: go }] });
     else go();
   }
   // ---- the phone (PLAN.md 8.18): CONTACTS (the jobs' givers, Lowtown Cabs), TEXTS, JOBS, SNAP, SETTINGS; a job the
@@ -280,7 +280,7 @@ export class Career {
     const W = this.W, p = W.crew.ped, v = p.seat && p.seat.vehicle, items = []; this._phoneSel = 0;
     for (const a of all('activities').filter(q => q.kind === 'job' && q.start && q.start.vehicle && v && v.driver === p && fits(q.start.vehicle, v))) {
       const next = Math.min(a.levels || 1, (this.save.activities[a.id] || 0) + 1);
-      items.push({ ...this._start(up(a.title), () => this.startMission(a.id, { activity: true, level: next }), T('phone.start_level', { level: String(next), of: String(a.levels || 1) })), label: up(a.title), icon: 'job', color: '#ffd23a' });
+      items.push({ ...this._start(up(a.title), () => this.startMission(a.id, { activity: true, level: next }), T('phone.start_level', { level: String(next), of: String(a.levels || 1) })), label: up(a.title), icon: 'job', color: '#ffd23a' });   // (the level: which one, as text)
     }
     const offers = this.available().length, texts = this._textList().length;
     items.push({ label: T('phone.contacts'), sub: T('phone.offers', { count: offers }), icon: 'contacts', act: this._app(() => this._contacts()) });
@@ -297,7 +297,7 @@ export class Career {
     const dests = W.city.pois.filter(q => kinds.has(q.kind) && q.label).sort((a, b) => compareShown(a.label, b.label));   // (in the order the player reads them, in their language)
     const why = stars ? T('not_wanted') : v ? T('cabs.on_foot') : '';
     this._open({ id: 'cabs', style: 'phone', title: T('cabs.title', { city: up((W.city.spec && W.city.spec.name) || 'Lowtown') }), color: '#ffd23a', body: [why || T('cash_label', { cash: W.crew.fund })], back: () => this._contacts(),
-      items: dests.map(q => { const fee = this.cabFee(p, q); return { label: up(q.label), right: T('cash', { cash: String(fee) }), icon: 'cab', disabled: !!why || fee > W.crew.fund, act: () => this.cab(q) }; }) });
+      items: dests.map(q => { const fee = this.cabFee(p, q); return { label: up(q.label), right: T('cash', { cash: fee }), icon: 'cab', disabled: !!why || fee > W.crew.fund, act: () => this.cab(q) }; }) });
   }
   phone_() { const sel = this._phoneSel || 0; this.close(); this.phone(); if (this.card) { this.card.sel = Math.min(sel, this.card.items.length - 1); this._phoneSel = sel; } }   // (back on the app it opened)
   _app(open) { return () => { this._phoneSel = this.card ? this.card.sel : 0; open(); }; }
@@ -339,7 +339,7 @@ export class Career {
     const W = this.W, p = W.crew.ped, v = p.seat && p.seat.vehicle;
     const items = all('activities').filter(a => a.kind === 'job' && a.start && a.start.vehicle && a.district === this.district).map(a => {
       const next = Math.min(a.levels || 1, (this.save.activities[a.id] || 0) + 1), ok = !!v && v.driver === p && fits(a.start.vehicle, v), need = [].concat(a.start.vehicle)[0];
-      if (ok) return { ...this._start(up(a.title), () => this.startMission(a.id, { activity: true, level: next }), T('phone.start_level', { level: String(next), of: String(a.levels || 1) })), label: up(a.title), icon: 'job' };
+      if (ok) return { ...this._start(up(a.title), () => this.startMission(a.id, { activity: true, level: next }), T('phone.start_level', { level: String(next), of: String(a.levels || 1) })), label: up(a.title), icon: 'job' };   // (the level: which one, as text)
       return { label: up(a.title), sub: T('phone.in_vehicle', { vehicle: up((get('vehicles', need) || {}).name || String(need)) }), icon: 'job', disabled: true, act: () => {} };
     });
     this._open({ id: 'jobs', style: 'phone', title: T('phone.jobs'), color: '#ffd23a', body: items.length ? [] : [T('phone.no_jobs')], items, back: () => this.phone_() });
@@ -437,7 +437,7 @@ export class Career {
       rows.forEach((r, i) => (tok(r) ? P.prompt(r, cx, y + i * LH, { align: 'center', color: '#f0ecff' }) : P.text(r, cx, y + i * LH, '#f0ecff', { align: 'center' })));
     }
     if (R.timer && R.state === 'running' && !this.demo) { const s = Math.ceil(R.timer.left), txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; P.text(R.timer.label ? T('timer', { label: R.timer.label, time: txt }) : txt, L.timer[0], L.timer[1], s <= 10 && Math.floor(t * 3) % 2 ? '#ff5a4a' : '#ffe066', { align: 'right', scale: 2 }); }
-    if (R.course && R.state === 'running' && !this.demo) P.text(T('checkpoint', { n: String(R.checkpoint + 1 + R.lap * R.course.length), of: String(R.course.length * (R.laps || 1)) }), L.timer[0], L.timer[1] + (R.timer ? 18 + lineMore(2) : 0), '#5af0ff', { align: 'right' });
+    if (R.course && R.state === 'running' && !this.demo) P.text(T('checkpoint', { n: String(R.checkpoint + 1 + R.lap * R.course.length), of: String(R.course.length * (R.laps || 1)) }), L.timer[0], L.timer[1] + (R.timer ? 18 + lineMore(2) : 0), '#5af0ff', { align: 'right' });   // (the checkpoint ahead: which one, a position, as text)
     const Ls = R.lines || this.events.R.lines; if (Ls && Ls.list[Ls.i] && setting(this.app.game, 'subtitles', true)) drawSubtitle(P, str(Ls.name), Ls.color, str(Ls.list[Ls.i]), L.sub);   // (the speaker and the line, in the player's language)
     const popH = 30 + lineMore(1) + lineMore(2);   // (a pop: its title's line and its sum's at scale 2)
     this.pops.forEach((q, i) => { const y = L.sy0 + 54 + 2 * L.m + i * popH, a = Math.min(1, q.t * 2), cash = isLine(q.line) ? q.line.line : '', big = cash === PLUS || cash === MINUS; P.g.globalAlpha = a; P.text(q.title, cx, y, q.color, { align: 'center' }); if (q.line) P.text(q.line, cx, y + lineStep(1), big ? (cash === MINUS ? '#ff8a5a' : '#7aff8a') : '#f0ecff', { align: 'center', scale: big ? 2 : 1 }); P.g.globalAlpha = 1; });   // (a sum of money, by its line: a big number)

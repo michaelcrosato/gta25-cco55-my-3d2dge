@@ -98,7 +98,7 @@ defMission('heist_blueprints', {
         yield m.reach(CURB, { radius: 40, text: T('text3') });
         yield m.say([T('say4')], VIV);
         const broke = m.fund < BRIBE;
-        m.data.way = yield m.choice([{ id: 'stealth', text: T('text4') }, { id: 'bribe', text: T('text5', { cash: String(BRIBE) }), sub: broke ? T('sub1') : T('sub2'), disabled: broke }], { title: T('title2'), bot: BOT_WAY });
+        m.data.way = yield m.choice([{ id: 'stealth', text: T('text4') }, { id: 'bribe', text: T('text5', { cash: BRIBE }), sub: broke ? T('sub1') : T('sub2'), disabled: broke }], { title: T('title2'), bot: BOT_WAY });
       } },
     { id: 'bribe',
       setup(m) {
@@ -110,7 +110,7 @@ defMission('heist_blueprints', {
       *run(m) {
         if (way(m) !== 'bribe') return;
         const j = m.one('janitor');
-        yield m.reach(j || JANITOR_AT, { foot: true, radius: 20, text: T('text6', { cash: String(BRIBE) }) });
+        yield m.reach(j || JANITOR_AT, { foot: true, radius: 20, text: T('text6', { cash: BRIBE }) });
         m.pay(-BRIBE, 'bribe');
         yield m.say([T('say5'), T('say6'), T('say7')], JANITOR);
       } },

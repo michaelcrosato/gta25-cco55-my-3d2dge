@@ -52,7 +52,7 @@ defMission('volts_short_circuit', {
         m.failIf(mm => !mm.one('duster'), T('fail.wreck'));
         for (let i = 0; i < MARKS.length; i++) {
           const k = MARKS[i];
-          m.objective(T(k.obj, { n: String(i + 1), total: String(MARKS.length) }), { hint: { kind: 'goto', at: k.at, radius: DROP_R, vehicle: 'duster' } });
+          m.objective(T(k.obj, { n: String(i + 1), total: String(MARKS.length) }), { hint: { kind: 'goto', at: k.at, radius: DROP_R, vehicle: 'duster' } });   // (k of n: which one, a position, as text)
           m.marker(k.at, { color: '#ffd23a', r: 28 });
           yield Object.assign(m.waitUntil(mm => { const v = mm.vehicle; return !!v && v === mm.one('duster') && !v.body.landed && v.body.z < LOW && Math.hypot(v.x - k.at[0], v.y - k.at[1]) < DROP_R; }), { nav: () => k.at });
           m.data.dropped++;

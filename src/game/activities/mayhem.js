@@ -43,7 +43,7 @@ function rampage(id, S) {
   RAMPAGES[id] = S;
   defActivity(id, {
     title: S.title, kind: 'mayhem', district: S.district || 'lowtown', start: { at: S.at, foot: true, radius: 20 }, brief: S.brief, rewards: S.rewards,
-    bonus: [{ id: 'fast', text: T('bonus.fast', { spare: String(S.spare) }), check: m => (m.data.left ?? 0) >= S.spare }],
+    bonus: [{ id: 'fast', text: T('bonus.fast', { spare: S.spare }), check: m => (m.data.left ?? 0) >= S.spare }],
     stages: [{
       id: 'rampage',
       setup(m) {
@@ -56,9 +56,9 @@ function rampage(id, S) {
       },
       *run(m) {
         yield m.say(S.lines, SKULL);
-        const tm = m.timer(S.secs, { label: T('count', { label: S.label, n: '0', need: String(S.need) }) });
+        const tm = m.timer(S.secs, { label: T('count', { label: S.label, n: 0, need: S.need }) });
         // (the count and the clock's seconds left kept each step: what a 52in1 round reports, however it ends)
-        const count = Object.assign(m.waitUntil(mm => { const n = Math.min(S.need, S.count(mm)); mm.data.count = n; mm.data.left = tm.left; tm.label = T('count', { label: S.label, n: String(n), need: String(S.need) }); return n >= S.need; }), {
+        const count = Object.assign(m.waitUntil(mm => { const n = Math.min(S.need, S.count(mm)); mm.data.count = n; mm.data.left = tm.left; tm.label = T('count', { label: S.label, n, need: S.need }); return n >= S.need; }), {
           nav: mm => { const P = mm.mover; let b = null, bd = 1e9; for (const a of mm.tagged(S.tag)) { if (a.dead || a.wrecked || (a.damage && a.damage.burning)) continue; const d = Math.hypot(a.x - P.x, a.y - P.y); if (d < bd) { bd = d; b = a; } } return b; },
           start: mm => { mm.objective(S.text, { hint: { kind: 'kill', targets: S.tag } }); for (const a of mm.tagged(S.tag)) mm.marker(a, { color: '#ff3a3a', ring: false }); },
         });

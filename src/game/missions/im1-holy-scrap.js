@@ -42,7 +42,7 @@ const wreckStage = (w, k) => ({
   *run(m) {
     if (m.data['in' + k]) return;
     const tag = 'wreck' + k;
-    m.objective(T(w.obj, { n: String(k + 1), total: String(WRECKS.length) }), { hint: { kind: 'deliver', what: tag, to: GATE, tow: 'truck' } });
+    m.objective(T(w.obj, { n: String(k + 1), total: String(WRECKS.length) }), { hint: { kind: 'deliver', what: tag, to: GATE, tow: 'truck' } });   // (k of n: which one, a position, as text)
     m.marker(GATE, { color: '#d8903a', r: 28 });
     yield Object.assign(m.waitUntil(mm => { const c = mm.one(tag); return !!c && !!c.towedBy && Math.hypot(c.x - GATE[0], c.y - GATE[1]) < IN; }), { nav: mm => { const c = mm.one(tag); return c && !c.towedBy ? c : GATE; } });
     m.data['in' + k] = true; m.remove(m.one(tag));   // (the crusher's: off the hook)

@@ -53,6 +53,21 @@ test('Critical: a missing, empty or broken translation, a dropped tag or a blank
   assert.equal(L.str(L.line('test.nowhere')), 'test.nowhere', 'an id no file gives: its id, never a throw');
   lang('en');
 });
+test('numbers (LNG-2): an amount as a number, a num() with its places or its sign and an amount() drawn alone, each as the language writes it', () => {
+  lang('en');
+  assert.equal(L.str(T('cash', { cash: 12500 })), 'Paid 12,500', 'a number: E.t groups it');
+  assert.equal(L.str(T('cash', { cash: L.num(0, { places: 1 }) })), 'Paid 0.0', 'its places after the point kept');
+  assert.deepEqual([5, -3, 0].map(d => L.str(L.num(d, { sign: true }))), ['+5', '-3', '0'], 'a change, signed as it always was');
+  assert.equal(L.amount(1050), '1,050');
+  assert.equal(L.fillEnglish('test.cash', { cash: L.num(2, { places: 1 }) }), 'Paid 2.0', 'the Critical fallback writes one in English');
+  const x = T('cash', { cash: L.num(61.5, { places: 1 }) });
+  assert.ok(Object.isFrozen(x.vars.cash) && L.isNum(x.vars.cash) && !L.isLine(x.vars.cash), 'a num() is plain, frozen data');
+  assert.deepEqual(JSON.parse(JSON.stringify(x)), { line: 'test.cash', vars: { cash: { num: 61.5, places: 1 } } }, 'a save or a copy keeps the number, never its text');
+  lang('de', { de: { lines: { 'test.cash': 'Bezahlt {cash}' } } });
+  assert.equal(L.str(T('cash', { cash: 12500 })), 'Bezahlt 12.500'); assert.equal(L.str(x), 'Bezahlt 61,5'); assert.equal(L.amount(1050), '1.050');
+  lang('ar-XB'); assert.equal(L.amount(1050), '1,050', 'a test language: as E.t fills its blanks, in its source\'s');
+  lang('en');
+});
 test('up keeps {tags} and capitals the words; fit cuts at a whole letter and closes the isolates it leaves open', () => {
   lang('en');
   assert.equal(L.up('{onFoot:interact} steal it'), '{onFoot:interact} STEAL IT');

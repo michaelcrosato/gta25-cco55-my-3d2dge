@@ -10,7 +10,7 @@ import { E } from '../engine.js';
 import { drawWeaponIcon, drawFistIcon } from '../render/weapon-models.js';
 import { CHEST } from '../combat/aim.js';
 import { ABILITIES } from '../combat/abilities.js';
-import { str, up, lineKey, lines } from '../text/lines.js';
+import { str, up, lineKey, lines, amount } from '../text/lines.js';
 import { wrapBy } from '../text/wrap.js';
 import { lineMore, lineStep } from '../text/measure.js';
 import LINES from './hud.lines.json' with { type: 'json' };
@@ -60,7 +60,7 @@ export function drawPedHud(P, p, o = {}) {
     bar(y + 7, v.armor / 100, '#5ab0ff', '#1a2a3e');
     if (a) { const on = a.active; bar(y + 14, a.meter, on ? '#ffffff' : (o.color || '#ffe066'), '#2a2438'); if (named) put(on ? T('ability_on', { ability: up(ab) }) : up(ab), x + w + 8, y + 11 - L.m, on ? '#ffffff' : (o.color || '#ffe066')); }
   });
-  const label = !rd ? '' : p.inv.reloading > 0 ? T('reload') : spec.mag ? `${rd.mag} / ${Math.max(0, rd.total - rd.mag)}` : `${rd.total}`;
+  const label = !rd ? '' : p.inv.reloading > 0 ? T('reload') : spec.mag ? `${amount(rd.mag)} / ${amount(Math.max(0, rd.total - rd.mag))}` : amount(rd.total);   // (the rounds: amounts, in the player's language)
   if (o.weapon !== false) corner(P, 'weapon', [spec && spec.id, lineKey(label)].join('|'), 100, 56 + 2 * L.m, L.weapon[0] - 100, L.weapon[1], (g, put) => {
     const rx = 100, by = 10 + L.m;   // (thrown and special weapons show how many; magazines, what is loaded and what is left)
     if (spec) { const s = up(spec.name); plate(g, rx - E.font.width(s) - 4, 0, E.font.width(s) + 4, 9 + L.m); put(s, rx - 1, 1, '#c8c0e8', { align: 'right' }); }

@@ -7,7 +7,7 @@ import { TUNE } from '../core/tune.js';
 import { get } from '../core/registry.js';
 import { Wheel } from './wheel.js';
 import { drawWeaponIcon, drawFistIcon } from '../render/weapon-models.js';
-import { lines } from '../text/lines.js';
+import { lines, amount } from '../text/lines.js';
 import LINES from './weapon-wheel.lines.json' with { type: 'json' };
 
 const T = lines(LINES, 'wheel');   // (its words: weapon-wheel.lines.json, U6)
@@ -30,9 +30,9 @@ export class WeaponWheel {
   items(p) {
     const inv = p.inv, items = WHEEL_SLOTS.map(slot => {
       const id = slot === 'fists' ? 'fists' : inv.slots[slot], spec = id && get('weapons', id), rd = id && inv.rounds(id);
-      const n = slot === 'fists' ? 1 : inv.inSlot(slot).length, more = n > 1 ? `  ${inv.inSlot(slot).indexOf(id) + 1}/${n}` : '';
+      const n = slot === 'fists' ? 1 : inv.inSlot(slot).length, more = n > 1 ? `  ${inv.inSlot(slot).indexOf(id) + 1}/${n}` : '';   // (which of the slot's weapons: a position, as text)
       return { id: id || slot, slot, label: spec ? spec.name : T('slot.' + slot), short: T('slot.' + slot), abbr: T('short.' + slot), disabled: !id, color: '#ffe066',
-        sub: (rd ? (spec.mag ? `${rd.mag} / ${Math.max(0, rd.total - rd.mag)}` : `${rd.total}`) : '') + more,
+        sub: (rd ? (spec.mag ? `${amount(rd.mag)} / ${amount(Math.max(0, rd.total - rd.mag))}` : amount(rd.total)) : '') + more,   // (the rounds: amounts, in the player's language)
         icon: (g, x, y, r, on) => { if (!spec) return; if (spec.model) drawWeaponIcon(g, spec.model, x, y, r / 7, on ? {} : { color: '#9a90b8' }); else drawFistIcon(g, x, y, r / 9); } };
     });
     return { items, sel: Math.max(0, items.findIndex(i => i.id === inv.current)) };

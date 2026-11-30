@@ -134,5 +134,5 @@ export { WEAPON_MODELS, weaponModel, drawWeaponIcon, drawFistIcon } from './rend
 export { skyAt, indoorSky, BACKDROPS } from './render/sky.js';
 export { WeatherFX } from './render/weather-fx.js';
 export { createApp, wrapScenes, uiFrame } from './app.js';
-export { line, lines, isLine, lineKey, english, lineIds, linesBlock, loadLinesHeadless, str, up, fit, compareShown, fillEnglish, resolving, ID as LINE_ID } from './text/lines.js';   // (every word a line: PLAN-52IN1.md U6, D59)
+export { line, lines, isLine, lineKey, english, lineIds, linesBlock, loadLinesHeadless, str, up, fit, compareShown, fillEnglish, resolving, num, isNum, amount, ID as LINE_ID } from './text/lines.js';   // (every word a line: PLAN-52IN1.md U6, D59)
 export { lineStep, lineTall, lineMore, lineDrop, cutTo, rtl } from './text/measure.js';   // (text laid out by the font, and its direction: U6 P7)

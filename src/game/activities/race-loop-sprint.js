@@ -100,7 +100,7 @@ defActivity('race_loop_sprint', {
         const P0 = [m.mover.x, m.mover.y];
         m.data.go = false;
         m.failIf(mm => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, T('fail.false_start'));
-        yield m.say([T('say.start'), T('say.count', { n: '3' }), T('say.count', { n: '2' }), T('say.count', { n: '1' })], { ...MC, per: 1.2 });
+        yield m.say([T('say.start'), T('say.count', { n: 3 }), T('say.count', { n: 2 }), T('say.count', { n: 1 })], { ...MC, per: 1.2 });
         m.data.go = true;
         const line = course(m);
         RACERS.forEach((r, i) => {   // (each grid car swapped for one with its orders: the race's line, in the racing style)

@@ -77,7 +77,7 @@ const ticketStage = k => ({
     if (k >= count(m) || m.data['in' + k]) return;
     const t = TICKETS.find(q => q.id === m.data.tickets[k]), n = count(m), I = spot(m, IMPOUND), tag = 'car' + k;   // (the impound's gate: the lane outside the precinct)
     const c = m.one(tag), at = c ? [c.x, c.y] : spot(m, t.id), tm = m.timer(clock(m, at) + clock(m, I, c || { x: at[0], y: at[1], heading: 0 }), { label: T('clock'), reason: T('fail.late') });   // (to the car, then the car to the impound)
-    m.objective(T('obj.ticket', { k: String(k + 1), n: String(n), place: t.name }), { hint: { kind: 'deliver', what: tag, to: I, tow: 'ride' } });
+    m.objective(T('obj.ticket', { k: String(k + 1), n: String(n), place: t.name }), { hint: { kind: 'deliver', what: tag, to: I, tow: 'ride' } });   // (k of n: which one, a position, as text)
     m.marker(I, { color: '#ffa03a', r: 28 });
     yield Object.assign(m.waitUntil(mm => { const c = mm.one(tag); return !!c && !!c.towedBy && Math.hypot(c.x - I[0], c.y - I[1]) < IN; }), { nav: mm => { const c = mm.one(tag); return c && !c.towedBy ? c : I; } });
     m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();

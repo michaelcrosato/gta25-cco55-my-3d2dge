@@ -12,7 +12,7 @@ import { tuneSet } from '../core/tune.js';
 import { PROMPTS } from '../input/prompts.js';
 import { SCHEMES, startingScheme } from '../input/bindings.js';
 import { MARKERS } from './radar.js';
-import { lines, str, up } from '../text/lines.js';
+import { lines, str, up, amount } from '../text/lines.js';
 import LINES from './settings.lines.json' with { type: 'json' };
 const T = lines(LINES, 'settings');   // (its words: settings.lines.json, U6)
 
@@ -85,7 +85,7 @@ export function settingRows(game, keys) {
     const sp = S && S.spec && S.spec(key); if (!sp) continue;
     const label = up(LABELS[key] || sp.label || key), help = str(TIPS[key] || sp.help || ''), get = () => S[key], set = v => S.set(key, v);
     if (sp.type === 'toggle') out.push({ kind: 'toggle', key, label, help, get, set });
-    else if (sp.type === 'slider') { const min = sp.min ?? 0, max = sp.max ?? 1; out.push({ kind: 'slider', key, label, help, get, set, min, max, step: sp.step || (max - min) / 20, format: max <= 1 ? v => T('percent', { n: Math.round(v * 100) }) : v => String(+v.toFixed(2)) + str(sp.unit || '') }); }
+    else if (sp.type === 'slider') { const min = sp.min ?? 0, max = sp.max ?? 1; out.push({ kind: 'slider', key, label, help, get, set, min, max, step: sp.step || (max - min) / 20, format: max <= 1 ? v => T('percent', { n: Math.round(v * 100) }) : v => amount(+v.toFixed(2)) + str(sp.unit || '') }); }   // (the value an amount, in the player's language; its unit as written)
     else if (sp.type === 'select') out.push({ kind: 'choice', key, label, help, get, set, options: (sp.options || []).map(o => (Array.isArray(o) ? [o[0], up(o[1])] : [o, up(String(o))])) });
   }
   return out;

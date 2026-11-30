@@ -129,7 +129,7 @@ export const PLAY = {
       if (k.kind === 'armor') { if (p.vitals.armor >= 100) return false; p.vitals.addArmor(k.amount); return true; }
       if (k.kind === 'weapon') { const had = p.inv.has(k.item); p.inv.give(k.item, k.amount); if (!had) toast = { text: get('weapons', k.item)?.name || k.item, caps: true, t: 2 }; BUS.emit('pickup', { item: k.item, by: p.id }); return true; }
       if (k.kind === 'ammo') { if (!p.inv.has(k.item)) return false; p.inv.give(k.item, k.amount); return true; }
-      if (k.kind === 'cash') { crew.fund += k.amount; BUS.emit('cash', { amount: k.amount, reason: 'pickup' }); toast = { text: T('toast.cash', { amount: String(k.amount) }), t: 1.5 }; return true; }
+      if (k.kind === 'cash') { crew.fund += k.amount; BUS.emit('cash', { amount: k.amount, reason: 'pickup' }); toast = { text: T('toast.cash', { amount: k.amount }), t: 1.5 }; return true; }
       if (k.kind === 'bribe') { const W = wanted(); if (!W || !W.stars) return false; W.lose(1); BUS.emit('pickup', { item: 'bribe', by: p.id }); toast = { text: T('toast.bribed'), t: 2 }; return true; }   // (a star off; left lying with none)
       BUS.emit('pickup', { item: k.kind, by: p.id }); return true;
     }
@@ -151,7 +151,7 @@ export const PLAY = {
       const paid = Math.min(crew.fund, fee); crew.fund -= paid; BUS.emit('cash', { amount: -paid, reason: kind === 'nabbed' ? 'bail' : 'hospital' });
       if (life && life.police) life.police.reset(kind);
       game.cam.snap = true;   // (a cut to the hospital or the precinct, not a slide across town)
-      toast = { text: T(kind === 'nabbed' ? 'toast.bail' : 'toast.hospital', { amount: String(paid) }), t: 2.5 };
+      toast = { text: T(kind === 'nabbed' ? 'toast.bail' : 'toast.hospital', { amount: paid }), t: 2.5 };
       BUS.emit('respawn', { kind, x: Math.round(at.x), y: Math.round(at.y) });
     }
     // Spray & Pray's bay: its frontage out at the curb, in front of the door (the door stands back across the sidewalk,
@@ -167,12 +167,12 @@ export const PLAY = {
       const W = wanted(), at = sprayBay(); if (!W || !W.stars || !at || v.driver !== p || v.speed > 40 || Math.hypot(v.x - at[0], v.y - at[1]) > 44) { inShop = false; return; }
       if (W.seen) { if (!inShop) toast = { text: T('toast.watched'), t: 2 }; inShop = true; return; }   // (said once a visit; out of sight, it goes ahead)
       if (inShop === 'broke') return; inShop = true;
-      if (crew.fund < TUNE.resprayFee) { toast = { text: T('toast.broke', { fee: String(TUNE.resprayFee) }), t: 2 }; inShop = 'broke'; return; }
-      if (crew.fund < TUNE.resprayFee) { toast = { text: T('toast.broke', { fee: String(TUNE.resprayFee) }), t: 2 }; return; }
+      if (crew.fund < TUNE.resprayFee) { toast = { text: T('toast.broke', { fee: TUNE.resprayFee }), t: 2 }; inShop = 'broke'; return; }
+      if (crew.fund < TUNE.resprayFee) { toast = { text: T('toast.broke', { fee: TUNE.resprayFee }), t: 2 }; return; }
       crew.fund -= TUNE.resprayFee; BUS.emit('cash', { amount: -TUNE.resprayFee, reason: 'respray' });
       const pal = v.def.palette || [v.color], next = pal[(Math.max(0, pal.indexOf(v.color)) + 1) % pal.length]; v.color = next !== v.color ? next : '#' + ((parseInt(v.color.slice(1), 16) ^ 0x5a5a5a) >>> 0).toString(16).padStart(6, '0');
       v.flats = 0; if (v.body) v.body.flat = 0;
-      W.clear('respray'); BUS.emit('respray', { vehicle: v.id, color: v.color }); toast = { text: T('toast.resprayed', { fee: String(TUNE.resprayFee) }), t: 2.5 };
+      W.clear('respray'); BUS.emit('respray', { vehicle: v.id, color: v.color }); toast = { text: T('toast.resprayed', { fee: TUNE.resprayFee }), t: 2.5 };
     }
     // the player's aim assist and the damage they take (Settings, GAME): theirs to choose; the bot's always the defaults,
     // and a 52in1 round's (one set of rules on every copy, whatever a player sets from the pause: PLAN-52IN1.md 3.3)
@@ -687,7 +687,7 @@ export const PLAY = {
         if (!demo && !cab) P.text(where, L.sx0, L.sy0, '#ffe066', { plate: true });   // (the attract mode's bug stands there; the plate: over the Glass Tower's sign it had not read)
         if (!crew.switching && !down) tips.draw(P, L.sx0, L.sy0 + 12 + L.m);   // (under the line, as far as the font makes it tall: U6 P7)
         if (!crew.switching && !cab) {   // (at the cabinet: its screen and the way back, the street's HUD off as a menu has it)
-          drawPedHud(P, p, { color: ch.color, name: str(T('hud.cash', { name: ch.short, cash: String(crew.fund) })), weapon: !(demo && app.kiosk) });   // (a kiosk's demo: its menu button stands at the top right)
+          drawPedHud(P, p, { color: ch.color, name: str(T('hud.cash', { name: ch.short, cash: crew.fund })), weapon: !(demo && app.kiosk) });   // (a kiosk's demo: its menu button stands at the top right)
           radar ||= new Radar(city, { turf: turfOf() }); radar.r = L.R;
           if (!inside) radar.draw(P, L.radar[0], L.radar[1], { focus: [fx0, fy0], heading: pv && !pv.def.tool ? pv.heading : null, player: p, police: life && life.police, blips: career.blips(), route: gpsRoute(pv), t });   // (indoors: no street map)
           drawWanted(P.g, L.stars[0], L.stars[1], wanted(), t);
@@ -714,7 +714,7 @@ export const PLAY = {
           const m3 = lineMore(3);   // (the word at scale 3 as tall as the font makes it, the bill under it)
           P.fill(0, P.H / 2 - 24, P.W, 50 + m3 + lineMore(1), '#05030c', .66);   // (a band behind the word and the bill: the street's own signs read through nothing)
           P.text(D.text, cx, P.H / 2 - 16, D.color, { align: 'center', scale: 3 });
-          P.text(down.kind === 'nabbed' ? T('down.bail', { fee: String(TUNE.bailFee) }) : T('down.hospital', { fee: String(TUNE.hospitalFee) }), cx, P.H / 2 + 12 + m3, '#f0ecff', { align: 'center' });
+          P.text(down.kind === 'nabbed' ? T('down.bail', { fee: TUNE.bailFee }) : T('down.hospital', { fee: TUNE.hospitalFee }), cx, P.H / 2 + 12 + m3, '#f0ecff', { align: 'center' });
         }
         if (transit) { const k = transit.t / DOOR_FADE, a = k < 1 ? k : 2 - k; P.fill(0, 0, P.W, P.H, '#05030c', E.clamp(a, 0, 1)); }   // (a door's fade)
       },

@@ -47,13 +47,13 @@ defActivity('job_crop_duster', {
       id: 'dust',
       setup(m) { ride(m); m.failIf(mm => !inDuster(mm) && !mm.one('ride'), T('fail.down')); },
       *run(m) {
-        const n = COUNT[m.level], clock = m.timer(SECS[m.level], { label: T('rings', { done: '0', n: String(n) }), reason: T('fail.rain') });
+        const n = COUNT[m.level], clock = m.timer(SECS[m.level], { label: T('rings', { done: 0, n }), reason: T('fail.rain') });
         for (let k = 0; k < n; k++) {
           const q = ringAt(k), p = k ? ringAt(k - 1) : PAD, h = Math.atan2(q[1] - p[1], q[0] - p[0]);
           m.objective(T('obj.ring', { k: String(k + 1), n: String(n) }), { hint: { kind: 'goto', at: q, radius: 30, vehicle: 'ride', speed: DUST } });
           const mk = m.marker(q, { color: '#7aff8a', r: 34, hoop: { h }, ring: false });
           yield m.waitUntil(mm => through(mm, q));
-          mk.remove(); clock.label = T('rings', { done: String(k + 1), n: String(n) });
+          mk.remove(); clock.label = T('rings', { done: k + 1, n });   // (the rings passed: a count; the objective's ring k of n, a position, as text)
         }
         m.data.left = clock.left; clock.stop();
         yield m.say([['', T('say.done.1'), T('say.done.2'), T('say.done.3')][m.level]], SOC);

@@ -217,12 +217,12 @@ const loudRam = {
     yield m.say([T('say9')], VIV);
     const box = () => m.one('strongbox');
     m.marker(box(), { color: '#ff5a4a', ring: false });
-    m.objective(T('ram', { hits: '0' }), { hint: { kind: 'kill', targets: 'strongbox', vehicle: 'ram' } });
+    m.objective(T('ram', { hits: 0 }), { hint: { kind: 'kill', targets: 'strongbox', vehicle: 'ram' } });
     m.failIf(mm => !mm.vehicle || mm.vehicle !== mm.one('ram'), T('fail1'));
     yield m.waitUntil(mm => {
       const b = box(), t = mm.one('ram'); if (!b || !t) return true;
       const near = Math.hypot(b.x - t.x, b.y - t.y) < b.hl + t.hl + 6;
-      if (near && !mm.data.contact && t.speed + b.speed > 25) { mm.data.contact = true; mm.data.hits++; mm.objective(T('ram', { hits: String(mm.data.hits) }), { hint: { kind: 'kill', targets: 'strongbox', vehicle: 'ram' } }); }
+      if (near && !mm.data.contact && t.speed + b.speed > 25) { mm.data.contact = true; mm.data.hits++; mm.objective(T('ram', { hits: mm.data.hits }), { hint: { kind: 'kill', targets: 'strongbox', vehicle: 'ram' } }); }
       else if (!near && Math.hypot(b.x - t.x, b.y - t.y) > b.hl + t.hl + 24) mm.data.contact = false;
       return mm.data.hits >= 3;
     });

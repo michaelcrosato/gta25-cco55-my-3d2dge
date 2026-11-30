@@ -4,7 +4,7 @@
 // the Strip. The Yacht Club keeps the board: its three best times. Beat the third for a podium; the purse pays by the
 // place, a win the most. A buoy is passed within its reach. Proves: boats in a race (a standing start, a course over
 // the water round the piers and the point), the board's times as the racers.
-import { defActivity, lines } from '../../motor/index.js';
+import { defActivity, lines, num } from '../../motor/index.js';
 import LINES from './race-heights-regatta.lines.json' with { type: 'json' };
 const T = lines(LINES, 'act.heights_regatta');   // (its words: race-heights-regatta.lines.json, U6)
 
@@ -52,10 +52,10 @@ defActivity('race_heights_regatta', {
       const P0 = [m.mover.x, m.mover.y];
       m.data.go = false;
       m.failIf(mm => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 48, T('fail.false_start'));
-      yield m.say([T('say.start'), T('say.count', { n: '3' }), T('say.count', { n: '2' }), T('say.count', { n: '1' })], { ...MC, per: 1.2 });
+      yield m.say([T('say.start'), T('say.count', { n: 3 }), T('say.count', { n: 2 }), T('say.count', { n: 1 })], { ...MC, per: 1.2 });
       m.data.go = true;
-      const t0 = m.elapsed, clock = m.timer(150, { label: T('clock', { done: '0', n: String(BUOYS.length) }), reason: T('fail.closed') });
-      const course = m.sequence(BUOYS.map((q, k) => Object.assign(m.waitUntil(mm => { if (!past(mm, q)) return false; clock.label = T('clock', { done: String(k + 1), n: String(BUOYS.length) }); return true; }), {
+      const t0 = m.elapsed, clock = m.timer(150, { label: T('clock', { done: 0, n: BUOYS.length }), reason: T('fail.closed') });
+      const course = m.sequence(BUOYS.map((q, k) => Object.assign(m.waitUntil(mm => { if (!past(mm, q)) return false; clock.label = T('clock', { done: k + 1, n: BUOYS.length }); return true; }), {   // (the buoys passed: a count; the objective's buoy k of n, a position, as text)
         start: mm => { mm.objective(k === BUOYS.length - 1 ? T('obj.line', { k: String(k + 1), n: String(BUOYS.length) }) : T('obj.buoy', { k: String(k + 1), n: String(BUOYS.length) }), { hint: { kind: 'goto', at: q, radius: 30, vehicle: 'ride', style: 'race' } }); mm.marker(q, { color: '#ffa23a', r: 36 }); },
         nav: () => q,
       })));
@@ -65,7 +65,7 @@ defActivity('race_heights_regatta', {
       m.data.place = 1 + BOARD.filter(b => b.secs < secs).length;
       m.failIf(mm => mm.data.place > 3, T('fail.podium'));
       yield m.wait(.2);
-      const time = { time: m.data.secs.toFixed(1) };   // (the seconds as written: one place after the point)
+      const time = { time: num(m.data.secs, { places: 1 }) };   // (the seconds with one place after the point)
       yield m.say([['', T('say.first', time), T('say.second', time), T('say.third', time), T('say.off_board', time)][Math.min(4, m.data.place)]], MC);
     },
   }],

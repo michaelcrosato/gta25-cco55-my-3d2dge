@@ -21,9 +21,12 @@ the rest with MOTOR's deterministic Math (D33), the same in Node and in every br
 (`lines` from `src/motor/index.js`), and it gives `T('obj1')` wherever a string went (a title, a brief, an objective,
 a subtitle, a name). A sentence is one whole line with its `{blanks}` (`T('steal', { car: v.name })`, never
 `'Steal the ' + name`); a count takes plural forms (`{ "one": "{count} to go", "other": "{count} to go" }` with
-`{ count: n }`); a number the English shows ungrouped (a score, `$` and a price, `3/24`) goes in as text
-(`String(n)`). Another module's name may be a Line: never call a string method on it; show it with `up()` or `str()`,
-compare it by id or `lineKey()`. A short line gets a note; people, places and brands go in `names`. Ids, keys, codes,
+`{ count: n }`); an amount (money, a price, a count, a score, seconds, a share in per cent) goes in as a number, which
+the player's language writes (12,500 in English, 12.500 in German: LNG-2), with its places after the point or its sign
+as `num(n, { places: 1 })` or `num(d, { sign: true })`, and drawn by itself, in no line, through `amount(n)`; a number
+that is not an amount (a slot, a code, a version, the clock, which one of several: `Parcel {k} of {n}`) goes in as text
+(`String(n)`), never grouped. Another module's name may be a Line: never call a string method on it; show it with
+`up()` or `str()`, compare it by id or `lineKey()`. A short line gets a note; people, places and brands go in `names`. Ids, keys, codes,
 debug text and a moment's `goal` (the hub's tag, read by the build) stay plain. `node tools/lines-move.mjs <file>`
 moves an existing file's literals for you and lists the sentences it leaves to you; `node tools/build.mjs &&
 node vendor/my-3d2dge/tools/lines.mjs dist/index.html --check` checks the page's block, and `node tests/e2e/en-ledger.mjs`

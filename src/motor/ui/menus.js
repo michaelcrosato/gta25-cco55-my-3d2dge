@@ -17,7 +17,7 @@ import { drawScreen, measureScreen, chromeH } from './screens.js';
 import { SETTING_TABS, settingRows, resetSettings } from './settings.js';
 import { deviceOf } from '../input/prompts.js';
 import { DAMAGED } from '../core/save.js';
-import { lines, str, up } from '../text/lines.js';
+import { lines, str, up, num } from '../text/lines.js';
 import { wrapBy } from '../text/wrap.js';
 import { lineStep, lineMore } from '../text/measure.js';
 import LINES from './menus.lines.json' with { type: 'json' };
@@ -178,8 +178,8 @@ export function slotsScreen(app, o) {
     // (a slot whose save won't read: the store's damaged flag, shown as its line)
     return slots.map(sl => {
       const q = have.get(sl), title = sl === 'auto' ? T('slot.auto') : T('slot', { n: sl });
-      const value = !q ? T('slot.empty') : q.damaged ? DAMAGED : Number.isFinite(q.completion) ? T('slot.done', { pct: q.completion.toFixed(1) }) : T('slot.saved');
-      const sub = !q ? (o.mode === 'save' ? T('slot.free') : '') : q.damaged ? '' : Number.isFinite(q.day) ? T('slot.time', { time: clock(q.playtime), day: String(q.day + 1) }) : clock(q.playtime);
+      const value = !q ? T('slot.empty') : q.damaged ? DAMAGED : Number.isFinite(q.completion) ? T('slot.done', { pct: num(q.completion, { places: 1 }) }) : T('slot.saved');
+      const sub = !q ? (o.mode === 'save' ? T('slot.free') : '') : q.damaged ? '' : Number.isFinite(q.day) ? T('slot.time', { time: clock(q.playtime), day: String(q.day + 1) }) : clock(q.playtime);   // (the play time a clock, the day's number a date: text)
       return { slot: sl, title, value, sub, color: q ? UI.ink : UI.mute, disabled: o.mode === 'load' && !q, act: () => pick(sl, q, title) };
     });
   };

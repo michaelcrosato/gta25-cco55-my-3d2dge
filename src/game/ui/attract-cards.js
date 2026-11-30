@@ -106,8 +106,8 @@ function mostWanted(P, records, o = {}) {
   if (pages > 1) P.pages(page, pages, P.safe[2], top + 4, [P.safe[0], P.safe[2]]);
   rows.slice(page * per, page * per + per).forEach(([name, pct, cash, mine], k) => {
     const i = page * per + k, y = r0 + k * step, c = mine ? UI.accent : UI.ink;
-    P.text(String(i + 1), x0, y, i === 0 ? '#ffe066' : UI.dim, { box });
-    P.text(fit(up(name), 18), x0 + 22, y, c, { box }); P.text(T('pct', { pct: String(Math.round(pct)) }), x0 + w - 86, y, c, { align: 'right', box }); P.text(T('cash', { cash: Math.round(cash) }), x0 + w, y, c, { align: 'right', box });   // (a name in capitals, 18 letters at most)
+    P.text(String(i + 1), x0, y, i === 0 ? '#ffe066' : UI.dim, { box });   // (the place: a position, as text)
+    P.text(fit(up(name), 18), x0 + 22, y, c, { box }); P.text(T('pct', { pct: Math.round(pct) }), x0 + w - 86, y, c, { align: 'right', box }); P.text(T('cash', { cash: Math.round(cash) }), x0 + w, y, c, { align: 'right', box });   // (a name in capitals, 18 letters at most)
   });
 }
 // the title card: the logo a fifth of the way down, its lines under it; higher where they would reach PRESS ANY

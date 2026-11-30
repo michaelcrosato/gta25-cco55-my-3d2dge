@@ -60,6 +60,30 @@ export function loadLinesHeadless(lang = null) {
   return true;
 }
 
+// ---- numbers (LNG-2; AI Hub Languages v1, Numbers): an amount (money, a count, a score, seconds counted, a share in
+// per cent) goes to its line as a number, and E.t writes it in the language the line is shown in: 12,500 in English,
+// 12.500 in German. What a plain number can't say, MOTOR writes in the player's language the same way: an amount drawn
+// by itself, in no line (amount: the HUD's rounds), and one a line wants with its places after the point or its sign
+// (num: a completion's 0.0%, a respect change's +5). A number that is not an amount (a slot, a code, a version, a
+// turbine's or a level's number, the clock, a position: parcel 2 of 5, page 3/8) goes to its line as text, never grouped.
+const NF = new Map();
+/** the language numbers are written in: the player's (a test language's, as E.t fills its blanks: its source's) */
+const numLang = () => (E.lang && !E.lang.test && E.lang.code) || (E.lang && E.lang.source) || 'en';
+function format(n, o, lang = numLang()) {
+  const key = lang + '|' + JSON.stringify(o); let f = NF.get(key);
+  if (!f) { try { f = new Intl.NumberFormat(lang, o); } catch (e) { f = new Intl.NumberFormat('en', o); } NF.set(key, f); }
+  return f.format(n);
+}
+/** a number for a line's blank with its places after the point (o.places: num(45, { places: 1 }) is 45.0) or its sign
+ *  (o.sign: +5, -3, 0): plain, frozen data the simulation may hold, as a Line's vars do; str() writes it */
+export const num = (n, o = {}) => Object.freeze({ num: +n, ...(Number.isInteger(o.places) && { places: o.places }), ...(o.sign && { sign: true }) });
+/** a num() */
+export const isNum = x => !!x && typeof x === 'object' && typeof x.num === 'number' && !('line' in x);
+const intl = x => ({ ...(x.places !== undefined && { minimumFractionDigits: x.places, maximumFractionDigits: x.places }), ...(x.sign && { signDisplay: 'exceptZero' }) });
+/** an amount drawn by itself, in no line, in the player's language: amount(1050) is 1,050 in English, 1.050 in German
+ *  (o: num's) */
+export const amount = (n, o = {}) => format(+n, intl(num(n, o)));
+
 // ---- the resolver (P3): a Line becomes text only here, where it is drawn or sent
 let depth = 0;
 /** inside str(): the engine's {key:action} tags are left for MOTOR's prompt drawing (E.lang.control answers null) */
@@ -70,18 +94,20 @@ export function fillEnglish(id, vars = {}) {
   let en = REG.has(id) ? REG.get(id) : undefined;
   if (en === undefined) return String(id);
   if (typeof en === 'object') { const n = typeof vars.count === 'number' ? vars.count : 0; en = (n === 0 && en.zero) || en[new Intl.PluralRules('en').select(n)] || en.other; }
-  const nf = new Intl.NumberFormat('en');
-  return String(en).replace(/\{(\w+)\}/g, (tag, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? (typeof vars[k] === 'number' ? nf.format(vars[k]) : String(vars[k])) : tag));
+  const nf = new Intl.NumberFormat('en'), fill = v => (typeof v === 'number' ? nf.format(v) : isNum(v) ? format(v.num, intl(v), 'en') : String(v));
+  return String(en).replace(/\{(\w+)\}/g, (tag, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? fill(vars[k]) : tag));
 }
-/** what x shows, in the player's language: a string as it is, a number as written, a Line through E.t with its English
- *  as the fallback (its nested Lines first). Critical (AI Hub Languages v1): an empty result, a tag the English keeps
- *  but the result lost, or a blank the English fills left open, shows the English */
+/** what x shows, in the player's language: a string as it is, a number as written, a num() as the language writes it, a
+ *  Line through E.t with its English as the fallback (its nested Lines and num()s first). Critical (AI Hub Languages
+ *  v1): an empty result, a tag the English keeps but the result lost, or a blank the English fills left open, shows the
+ *  English */
 export function str(x) {
   if (x === null || x === undefined) return '';
   if (typeof x === 'string') return x;
+  if (isNum(x)) return format(x.num, intl(x));
   if (!isLine(x)) return String(x);
   const vars = {};
-  if (x.vars) for (const [k, v] of Object.entries(x.vars)) vars[k] = isLine(v) ? str(v) : v;
+  if (x.vars) for (const [k, v] of Object.entries(x.vars)) vars[k] = isLine(v) || isNum(v) ? str(v) : v;
   const en = REG.get(x.line);
   let out;
   depth++;

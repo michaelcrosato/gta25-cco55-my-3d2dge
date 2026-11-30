@@ -83,7 +83,7 @@ const callStage = k => ({
     const c = CALLS.find(q => q.id === m.data.calls[k]), at = spot(m, c.id), n = count(m), H = spot(m, HOSPITAL);
     if (!m.data['in' + k]) {
       const tm = m.timer(clock(m, at), { label: T('clock.call'), reason: T('fail.late') });
-      yield stopAt(m, at, T('obj.patient', { k: String(k + 1), n: String(n), place: c.name }), '#ff4a4a');
+      yield stopAt(m, at, T('obj.patient', { k: String(k + 1), n: String(n), place: c.name }), '#ff4a4a');   // (k of n: which one, a position, as text)
       m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();
       const p = m.one('patient' + k); if (p) { p.posing = null; m.place(p, { in: m.one('ride'), seat: 1 }); }
       m.data['in' + k] = true;

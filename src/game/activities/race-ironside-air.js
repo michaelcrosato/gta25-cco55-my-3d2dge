@@ -6,7 +6,7 @@
 // club's three best times. Beat the third for a podium; the purse pays by the place, a win the most. A gate is flown
 // through within its reach across and its height. Proves: the plane in a race (a takeoff from a standing start, gates
 // in the air), the board's times as the racers.
-import { defActivity, lines } from '../../motor/index.js';
+import { defActivity, lines, num } from '../../motor/index.js';
 import LINES from './race-ironside-air.lines.json' with { type: 'json' };
 const T = lines(LINES, 'act.ironside_air');   // (its words: race-ironside-air.lines.json, U6)
 
@@ -55,12 +55,12 @@ defActivity('race_ironside_air', {
       const P0 = [m.mover.x, m.mover.y];
       m.data.go = false;
       m.failIf(mm => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, T('fail.false_start'));
-      yield m.say([T('say.start'), T('say.count', { n: '3' }), T('say.count', { n: '2' }), T('say.count', { n: '1' })], { ...MC, per: 1.2 });
+      yield m.say([T('say.start'), T('say.count', { n: 3 }), T('say.count', { n: 2 }), T('say.count', { n: 1 })], { ...MC, per: 1.2 });
       m.data.go = true;
-      const t0 = m.elapsed, clock = m.timer(120, { label: T('clock', { done: '0', n: String(GATES.length) }), reason: T('fail.closed') });
+      const t0 = m.elapsed, clock = m.timer(120, { label: T('clock', { done: 0, n: GATES.length }), reason: T('fail.closed') });
       const course = m.sequence(GATES.map((q, k) => {
         const p = k ? GATES[k - 1] : [LINE[0], LINE[1]], h = Math.atan2(q[1] - p[1], q[0] - p[0]);
-        return Object.assign(m.waitUntil(mm => { if (!through(mm, q)) return false; clock.label = T('clock', { done: String(k + 1), n: String(GATES.length) }); return true; }), {
+        return Object.assign(m.waitUntil(mm => { if (!through(mm, q)) return false; clock.label = T('clock', { done: k + 1, n: GATES.length }); return true; }), {   // (the gates passed: a count; the objective's gate k of n, a position, as text)
           start: mm => { mm.objective(T('obj.gate', { k: String(k + 1), n: String(GATES.length) }), { hint: { kind: 'goto', at: q, radius: 30, vehicle: 'ride', speed: 230 } }); mm.marker(q, { color: '#7af0ff', r: 44, hoop: { h }, ring: false }); },
           nav: () => q,
         });
@@ -71,7 +71,7 @@ defActivity('race_ironside_air', {
       m.data.place = 1 + BOARD.filter(b => b.secs < secs).length;
       m.failIf(mm => mm.data.place > 3, T('fail.podium'));
       yield m.wait(.2);
-      const time = { time: m.data.secs.toFixed(1) };   // (the seconds as written: one place after the point)
+      const time = { time: num(m.data.secs, { places: 1 }) };   // (the seconds with one place after the point)
       yield m.say([['', T('say.first', time), T('say.second', time), T('say.third', time), T('say.off_board', time)][Math.min(4, m.data.place)]], MC);
     },
   }],

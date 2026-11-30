@@ -123,7 +123,7 @@ const turbines = {
     })]);
     for (let i = 0; i < 3; i++) {
       if (m.data.valves[i]) continue;
-      m.objective(T('obj6', { turbine: String(i + 1) }), { hint: { kind: 'goto', at: VALVES[i], radius: 16, foot: true, interact: true, path: i === 0 ? TO_HALL : undefined } });
+      m.objective(T('obj6', { turbine: String(i + 1) }), { hint: { kind: 'goto', at: VALVES[i], radius: 16, foot: true, interact: true, path: i === 0 ? TO_HALL : undefined } });   // (the turbine's number: a name, as text)
       m.marker(VALVES[i], { color: '#ff5a4a', r: 10 });
       yield Object.assign(m.waitUntil(mm => mm.data.valves[i]), { nav: () => VALVES[i] });
     }

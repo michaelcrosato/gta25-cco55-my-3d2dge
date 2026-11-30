@@ -157,12 +157,12 @@ const ram = {
     yield m.say([T('say11')], VIV);
     m.marker(van(), { color: '#ff5a4a', ring: false });
     const goal = () => ({ kind: 'kill', targets: 'cagevan', vehicle: 'brute' });
-    m.objective(T('ram', { hits: '0' }), { hint: goal() });
+    m.objective(T('ram', { hits: 0 }), { hint: goal() });
     m.failIf(mm => !mm.vehicle || mm.vehicle !== mm.one('brute'), T('fail3'));
     yield m.waitUntil(mm => {
       const b = van(), t = mm.one('brute'); if (!b || !t || b.wrecked) return true;
       const near = Math.hypot(b.x - t.x, b.y - t.y) < b.hl + t.hl + 6;
-      if (near && !mm.data.contact && t.speed + b.speed > 25) { mm.data.contact = true; mm.data.hits++; mm.objective(T('ram', { hits: String(mm.data.hits) }), { hint: goal() }); }
+      if (near && !mm.data.contact && t.speed + b.speed > 25) { mm.data.contact = true; mm.data.hits++; mm.objective(T('ram', { hits: mm.data.hits }), { hint: goal() }); }
       else if (!near && Math.hypot(b.x - t.x, b.y - t.y) > b.hl + t.hl + 24) mm.data.contact = false;
       return mm.data.hits >= 3;
     });

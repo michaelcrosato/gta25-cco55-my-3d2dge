@@ -13,7 +13,7 @@ const T = lines(LINES, 'moment.mayhem');   // (its words: mayhem.lines.json, U6)
  *  title the pause's brief shows) */
 function rampageMoment(id, of, { verb, seconds, need, goal, line }) {
   const S = RAMPAGES[of], count = m => Math.min(need, S.count(m));
-  defMoment(id, { verb, seconds, goal, from: [of, 'rampage'], objective: line, cleared: m => count(m) >= need, label: m => T('count', { label: S.label, n: String(count(m)), need: String(need) }) });
+  defMoment(id, { verb, seconds, goal, from: [of, 'rampage'], objective: line, cleared: m => count(m) >= need, label: m => T('count', { label: S.label, n: count(m), need }) });
   get('activities', momentActivity(id)).title = line;
 }
 rampageMoment('zap-rats', 'mayhem_zap_rats', { verb: 'defeat', seconds: 20, need: 6, goal: 'Zap six Harbor Rats on the Fish Market quay', line: T('zap_rats.goal') });         // (the bot: 10.5, 12.2, 10.0 s)

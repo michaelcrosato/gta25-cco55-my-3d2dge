@@ -61,7 +61,7 @@ defMission('monks_sermon_mound', {
           raid(m, i);
           yield m.parallel([
             m.say([[T('wave1'), T('wave2'), T('wave3')][i]], FERROUS),
-            m.kill('wave' + i, { text: T('obj1', { wave: String(i + 1), waves: String(WAVES.length) }) }),
+            m.kill('wave' + i, { text: T('obj1', { wave: String(i + 1), waves: String(WAVES.length) }) }),   // (wave k of n: which one, a position, as text)
           ]);
         }
       },

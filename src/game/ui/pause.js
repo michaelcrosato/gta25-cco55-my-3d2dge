@@ -1,7 +1,7 @@
 // The pause (PLAN.md 8.18): MAP, BRIEF, STATS, SETTINGS and HELP in tabs over the game, which stands still under it
 // (MOTOR's own pause: the screens hold the scene in the step). ○ resumes, Options closes everything, and QUIT asks
 // first. The MAP is the first tab, and the map button (the touchpad, M, Tab) opens the pause on it.
-import { all, List, Cards, UI, tabbedScreen, mapPage, settingsScreen, guideScreen, confirmScreen, SETTING_TABS, completion, lines, str, up } from '../../motor/index.js';
+import { all, List, Cards, UI, tabbedScreen, mapPage, settingsScreen, guideScreen, confirmScreen, SETTING_TABS, completion, lines, str, up, num } from '../../motor/index.js';
 import { GUIDE } from './guide.js';
 import LINES from './pause.lines.json' with { type: 'json' };
 const T = lines(LINES, 'pause');   // (its words: pause.lines.json, U6)
@@ -11,7 +11,7 @@ const D = lines(DEV, 'dev.pause');   // (the dev menu's row, with ?dev=1: develo
 /** where the map's blips come from, by kind (the □ filter's order) */
 export const MAP_FILTERS = ['all', 'jobs', 'activities', 'shops', 'property', 'services'].map(c => [c, T('filter.' + c)]);
 const SERVICES = { safehouse: ['square', '#7af0ff'], hospital: ['circle', '#ff5a5a'], police: ['triangle', '#5a9aff'] };
-const clock = s => { s = Math.floor(s || 0); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`; };
+const clock = s => { s = Math.floor(s || 0); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`; };   // (the play time as a clock reads it, 12:05: text)
 
 /** every blip on the big map: the career's (jobs, activities, a running job's markers), the shops, the properties, the
  *  safehouse, the hospital, the precinct and the bridges to the other districts; each with its kind for the filter */
@@ -55,13 +55,13 @@ export function pauseScreen(app, w, o = {}) {
       const R = C.R;
       if (R.active && R.spec) return [{ text: up(R.spec.title || ''), color: UI.accent }, ...(R.spec.brief || []).slice(0, 4), { text: T('brief.now', { objective: R.objective ? R.objective.text : '...' }), color: UI.cyan }];
       const n = C.available().length;
-      return [{ text: T('brief.free'), color: UI.accent }, T('brief.jobs', { count: n }), T('brief.completion', { pct: completion(w.save).pct.toFixed(1) })];
+      return [{ text: T('brief.free'), color: UI.accent }, T('brief.jobs', { count: n }), T('brief.completion', { pct: num(completion(w.save).pct, { places: 1 }) })];
     },
   };
   const statCards = () => {
     const c = completion(w.save);
-    return [{ title: T('completion'), value: T('pct', { pct: c.pct.toFixed(1) }), color: UI.accent }, { title: T('cash'), value: T('cash_value', { cash: w.crew.fund }), color: UI.green }, { title: T('play_time'), value: clock(w.save.playtime) },
-      ...c.items.map(q => ({ title: up(q.label), value: T('of', { done: String(q.done), of: String(q.of) }), color: q.of && q.done >= q.of ? UI.green : UI.ink, sub: q.of && q.done >= q.of ? T('all_done') : '' }))];
+    return [{ title: T('completion'), value: T('pct', { pct: num(c.pct, { places: 1 }) }), color: UI.accent }, { title: T('cash'), value: T('cash_value', { cash: w.crew.fund }), color: UI.green }, { title: T('play_time'), value: clock(w.save.playtime) },
+      ...c.items.map(q => ({ title: up(q.label), value: T('of', { done: q.done, of: q.of }), color: q.of && q.done >= q.of ? UI.green : UI.ink, sub: q.of && q.done >= q.of ? T('all_done') : '' }))];
   };
   const stats = { w: 400, cards: new Cards({ id: 'stats', cols: 3 }), cardH: 52, cardsH: 2 * 52 + 8, legend: str(T('more')), enter() { stats.cards.cards = statCards(); } };
   const settings = { w: 300, list: new List({ id: 'pause-settings', items: SETTING_TABS.map((t, i) => ({ label: t.label, act: () => S.open(settingsScreen(app, { tab: i })) })) }) };

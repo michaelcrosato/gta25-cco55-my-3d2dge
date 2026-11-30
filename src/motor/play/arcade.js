@@ -41,7 +41,7 @@ export class Arcade {
       A: game.audio, P: game.particles, L: game.lights, gpu: null, approach: E.approach, clamp: E.clamp, lerp: E.lerp,
       best: (key, score) => { me.last = score; me.best = Math.max(me.best, score); me.ended = true; return me.best; },
       prompt: (action, label) => ({ fire: '✕', bomb: '○', shot: '✕' }[action] || action.toUpperCase()) + ' ' + label.toUpperCase(),
-      cornerX: () => game.W, pad: n => String(Math.floor(n)).padStart(7, '0'), touch: () => false,
+      cornerX: () => game.W, pad: n => String(Math.floor(n)).padStart(7, '0'), touch: () => false,   // (a score as the cabinet's seven-digit counter shows it, 0012500, the kit's HUD's too: text)
     };
     const names = Object.keys(shared), make = new Function(...names, kit.source + '\nreturn scenes;');   // (the kit's own source, as the starter file holds it)
     const scenes = this._kit(() => make(...names.map(k => shared[k])));

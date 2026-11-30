@@ -127,7 +127,7 @@ export class Pen {
 /** s cut to w at its last whole word where the cut falls inside one and an earlier space leaves some, else cutTo's */
 function cutWords(m, s, w) { const c = cutTo(m, s, w), sp = c.lastIndexOf(' '); return c.length < s.length && s[c.length] !== ' ' && sp > 0 ? markCut(c.slice(0, sp)) : c; }
 /** "2/4" as a Line (ui.pages): a page and the pages, one run of numbers */
-export const pageCount = (page, pages) => T('pages', { page: String(page + 1), pages: String(pages) });
+export const pageCount = (page, pages) => T('pages', { page: String(page + 1), pages: String(pages) });   // (a position, as text: not an amount)
 
 /** a list of rows, six a page at most */
 export class List {

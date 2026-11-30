@@ -3,7 +3,7 @@
 // who finishes it sends their time too (ranked first, the quickest first). The card's words are the page's
 // (src/about.js HUB.session). Its standing and its stats go to the hub as text in the player's language, made where they
 // are sent (fit: the protocol's 24 letters for a label, 16 for a stat's name); the MAYHEM's label may be a Line.
-import { def, all, lines, fit } from '../../motor/index.js';
+import { def, all, lines, fit, amount } from '../../motor/index.js';
 import { RAMPAGES } from '../activities/mayhem.js';
 import LINES from './rampage.lines.json' with { type: 'json' };
 const T = lines(LINES, 'round');   // (its words: rampage.lines.json, U6)
@@ -18,7 +18,7 @@ const countOf = R => { const d = counted(R), S = R && RAMPAGES[R.id], live = S &
 def('rounds', 'rampage', {
   mode: 'parallel',
   pick: rng => { const ids = mayhems(); return { route: ['mission', ids[Math.min(ids.length - 1, Math.floor(rng() * ids.length))], 'rampage'], level: 1 }; },
-  progress: R => { const d = counted(R), n = countOf(R); return { score: n, label: d.label ? fit(T('rampage.progress', { label: d.label, n: String(n), need: String(d.need) }), 24) : String(n) }; },
+  progress: R => { const d = counted(R), n = countOf(R); return { score: n, label: d.label ? fit(T('rampage.progress', { label: d.label, n, need: d.need }), 24) : amount(n) }; },
   // (finished: its time beside its count, so the finishers rank first, the quickest first; AI Hub Session Protocol v1)
   result: (R, o = {}) => {
     const d = counted(R), n = countOf(R), done = !!d.need && n >= d.need && !o.timeUp && o.time > 0;

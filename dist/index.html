@@ -21545,6 +21545,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     all: () => all,
     aloft: () => aloft,
     amberLeft: () => amberLeft,
+    amount: () => amount,
     amountOf: () => amountOf,
     assist: () => assist,
     auditRecord: () => auditRecord,
@@ -21639,6 +21640,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     indoorSky: () => indoorSky,
     installHandle: () => installHandle,
     isLine: () => isLine,
+    isNum: () => isNum,
     isOp: () => isOp,
     kinds: () => kinds,
     kioskWanted: () => kioskWanted,
@@ -21678,6 +21680,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     momentRound: () => momentRound,
     nextStation: () => nextStation,
     noteFreq: () => noteFreq,
+    num: () => num,
     onRoad: () => onRoad,
     onewaySign: () => onewaySign,
     op: () => op,
@@ -21824,6 +21827,25 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     E.lang.load({ lines: linesBlock(), lang: lang || null });
     return true;
   }
+  var NF = /* @__PURE__ */ new Map();
+  var numLang = () => E.lang && !E.lang.test && E.lang.code || E.lang && E.lang.source || "en";
+  function format(n, o, lang = numLang()) {
+    const key = lang + "|" + JSON.stringify(o);
+    let f = NF.get(key);
+    if (!f) {
+      try {
+        f = new Intl.NumberFormat(lang, o);
+      } catch (e) {
+        f = new Intl.NumberFormat("en", o);
+      }
+      NF.set(key, f);
+    }
+    return f.format(n);
+  }
+  var num = (n, o = {}) => Object.freeze({ num: +n, ...Number.isInteger(o.places) && { places: o.places }, ...o.sign && { sign: true } });
+  var isNum = (x) => !!x && typeof x === "object" && typeof x.num === "number" && !("line" in x);
+  var intl = (x) => ({ ...x.places !== void 0 && { minimumFractionDigits: x.places, maximumFractionDigits: x.places }, ...x.sign && { signDisplay: "exceptZero" } });
+  var amount = (n, o = {}) => format(+n, intl(num(n, o)));
   var depth = 0;
   var resolving = () => depth > 0;
   var TAGS = (s) => (String(s).match(/\{[^{}]*\}/g) || []).filter((t) => t.includes(":")).sort().join("");
@@ -21834,15 +21856,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const n = typeof vars.count === "number" ? vars.count : 0;
       en2 = n === 0 && en2.zero || en2[new Intl.PluralRules("en").select(n)] || en2.other;
     }
-    const nf = new Intl.NumberFormat("en");
-    return String(en2).replace(/\{(\w+)\}/g, (tag, k) => Object.prototype.hasOwnProperty.call(vars, k) ? typeof vars[k] === "number" ? nf.format(vars[k]) : String(vars[k]) : tag);
+    const nf = new Intl.NumberFormat("en"), fill = (v) => typeof v === "number" ? nf.format(v) : isNum(v) ? format(v.num, intl(v), "en") : String(v);
+    return String(en2).replace(/\{(\w+)\}/g, (tag, k) => Object.prototype.hasOwnProperty.call(vars, k) ? fill(vars[k]) : tag);
   }
   function str(x) {
     if (x === null || x === void 0) return "";
     if (typeof x === "string") return x;
+    if (isNum(x)) return format(x.num, intl(x));
     if (!isLine(x)) return String(x);
     const vars = {};
-    if (x.vars) for (const [k, v] of Object.entries(x.vars)) vars[k] = isLine(v) ? str(v) : v;
+    if (x.vars) for (const [k, v] of Object.entries(x.vars)) vars[k] = isLine(v) || isNum(v) ? str(v) : v;
     const en2 = REG2.get(x.line);
     let out;
     depth++;
@@ -28020,9 +28043,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       return Math.abs(fx7) * 1.25 >= Math.abs(fy) ? fx7 >= 0 ? "front" : "rear" : fy >= 0 ? "right" : "left";
     }
     /** take damage at a point (vehicle frame; null: no dent). Returns what it took */
-    hit(amount, lx = null, ly = null, hl6 = 1, hw6 = 1) {
-      if (this.state === "wrecked" || amount <= 0 || this.immune) return 0;
-      const a = Math.min(this.health, amount * this.toughness);
+    hit(amount2, lx = null, ly = null, hl6 = 1, hw6 = 1) {
+      if (this.state === "wrecked" || amount2 <= 0 || this.immune) return 0;
+      const a = Math.min(this.health, amount2 * this.toughness);
       this.health -= a;
       this.taken += a;
       if (lx !== null) {
@@ -29995,9 +30018,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       for (const s of STAT_NAMES) this[s] = Number.isFinite(o[s]) ? Math.max(0, Math.min(100, o[s])) : 10;
     }
     /** add to a stat: the gain shrinks as it nears 100 (at 0 it is the full amount, at 90 a fifth) */
-    gain(stat, amount) {
+    gain(stat, amount2) {
       if (!STAT_NAMES.includes(stat)) return 0;
-      const v = this[stat], g = amount * TUNE.statRate * (1 - v / 112);
+      const v = this[stat], g = amount2 * TUNE.statRate * (1 - v / 112);
       this[stat] = Math.min(100, Math.max(0, v + g));
       return this[stat] - v;
     }
@@ -31080,9 +31103,9 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         m.y += hit.ny * hit.depth;
         if (driven > TUNE.knockSpeed && closing > TUNE.knockSpeed && !p.dead && !p.anchored && !p.floored) {
           const sp = Math.hypot(b.vx, b.vy) || 1, dir = [b.vx / sp * 0.7 + hit.nx * 0.3, b.vy / sp * 0.7 + hit.ny * 0.3], by3 = v.driver ? v.driver.id : null;
-          const amount = (closing - TUNE.knockSpeed * 0.7) * TUNE.runOver;
-          if (this.combat) this.combat.hurt(p, { amount, kind: "vehicle", by: by3, knock: closing * 0.8, knockdown: true, dir });
-          else p.hurt({ amount, kind: "vehicle", knock: closing * 0.8, knockdown: true, dir });
+          const amount2 = (closing - TUNE.knockSpeed * 0.7) * TUNE.runOver;
+          if (this.combat) this.combat.hurt(p, { amount: amount2, kind: "vehicle", by: by3, knock: closing * 0.8, knockdown: true, dir });
+          else p.hurt({ amount: amount2, kind: "vehicle", knock: closing * 0.8, knockdown: true, dir });
           b.setVelocity(b.vx * 0.94, b.vy * 0.94);
           if (by3) BUS.emit("crime", { type: "runOver", x: m.x, y: m.y, by: by3, victim: p.id, severity: 2, lawful: v.driver.faction === "police" });
         } else if (closing > 0) {
@@ -38482,7 +38505,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       if (sp.type === "toggle") out.push({ kind: "toggle", key, label: label2, help, get: get2, set });
       else if (sp.type === "slider") {
         const min = sp.min ?? 0, max = sp.max ?? 1;
-        out.push({ kind: "slider", key, label: label2, help, get: get2, set, min, max, step: sp.step || (max - min) / 20, format: max <= 1 ? (v) => T12("percent", { n: Math.round(v * 100) }) : (v) => String(+v.toFixed(2)) + str(sp.unit || "") });
+        out.push({ kind: "slider", key, label: label2, help, get: get2, set, min, max, step: sp.step || (max - min) / 20, format: max <= 1 ? (v) => T12("percent", { n: Math.round(v * 100) }) : (v) => amount(+v.toFixed(2)) + str(sp.unit || "") });
       } else if (sp.type === "select") out.push({ kind: "choice", key, label: label2, help, get: get2, set, options: (sp.options || []).map((o) => Array.isArray(o) ? [o[0], up(o[1])] : [o, up(String(o))]) });
     }
     return out;
@@ -40170,7 +40193,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const have = new Map(o.saves.list().map((q) => [q.slot, q]));
       return slots.map((sl) => {
         const q = have.get(sl), title = sl === "auto" ? T17("slot.auto") : T17("slot", { n: sl });
-        const value = !q ? T17("slot.empty") : q.damaged ? DAMAGED : Number.isFinite(q.completion) ? T17("slot.done", { pct: q.completion.toFixed(1) }) : T17("slot.saved");
+        const value = !q ? T17("slot.empty") : q.damaged ? DAMAGED : Number.isFinite(q.completion) ? T17("slot.done", { pct: num(q.completion, { places: 1 }) }) : T17("slot.saved");
         const sub2 = !q ? o.mode === "save" ? T17("slot.free") : "" : q.damaged ? "" : Number.isFinite(q.day) ? T17("slot.time", { time: clock(q.playtime), day: String(q.day + 1) }) : clock(q.playtime);
         return { slot: sl, title, value, sub: sub2, color: q ? UI.ink : UI.mute, disabled: o.mode === "load" && !q, act: () => pick(sl, q, title) };
       });
@@ -48434,8 +48457,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const d = Math.hypot(t.x - b.x, t.y - b.y, (t.z || 0) + 12 - b.z);
           if (d > b.splash) continue;
           if (map && !this._clear(map, b, t)) continue;
-          const k = 1 - d / b.splash, amount = b.damage * k;
-          if (w12.hurt) w12.hurt(t, amount, b, { knock: TUNE.blastKnock * k, dir: [(t.x - b.x) / (d || 1), (t.y - b.y) / (d || 1)] });
+          const k = 1 - d / b.splash, amount2 = b.damage * k;
+          if (w12.hurt) w12.hurt(t, amount2, b, { knock: TUNE.blastKnock * k, dir: [(t.x - b.x) / (d || 1), (t.y - b.y) / (d || 1)] });
         }
         for (const thing of w12.explosive || []) {
           if (thing.blown || thing.dead) continue;
@@ -48896,11 +48919,11 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     /** a melee move connecting (Ped's combo hit): damage by the move and strength, knockback by RED MIST */
     meleeHit(a, t, spec, move) {
-      const k = MOVE_POWER[move && move.name] || 1, ab = a.ability, amount = spec.damage * k * a.stats.melee() * (ab ? ab.damage : 1);
+      const k = MOVE_POWER[move && move.name] || 1, ab = a.ability, amount2 = spec.damage * k * a.stats.melee() * (ab ? ab.damage : 1);
       const dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy) || 1;
       const floors = move && move.name === "uppercut" || spec.id === "slugger" && move && move.name === "overhead";
       const at = t.vitals || !t.hl ? [t.x, t.y, t.z + CHEST2 * 0.9] : nearestOnBox(t, a.x, a.y, (t.z || 0) + CHEST2 * 0.6);
-      const r7 = this.hurt(t, { amount, kind: "melee", by: a.id, knock: TUNE.meleeKnock * k * (ab ? ab.knockback : 1), knockdown: floors || ab && ab.knockback > 1 && k >= 1.25, dir: [dx / d, dy / d], at });
+      const r7 = this.hurt(t, { amount: amount2, kind: "melee", by: a.id, knock: TUNE.meleeKnock * k * (ab ? ab.knockback : 1), knockdown: floors || ab && ab.knockback > 1 && k >= 1.25, dir: [dx / d, dy / d], at });
       if (r7) {
         a.stats.did("meleeHit");
         if (ab) ab.feed("meleeHit");
@@ -49040,7 +49063,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         bodies,
         boxes: this.boxes,
         explosive: this.explosive,
-        hurt: (t, amount, b, o) => this.hurt(t, { amount, kind: b.source === "molotov" ? "fire" : "explosion", by: b.by, knock: o.knock, dir: o.dir, knockdown: b.source !== "molotov" && amount > 8 }),
+        hurt: (t, amount2, b, o) => this.hurt(t, { amount: amount2, kind: b.source === "molotov" ? "fire" : "explosion", by: b.by, knock: o.knock, dir: o.dir, knockdown: b.source !== "molotov" && amount2 > 8 }),
         onBlast: (b) => {
           BUS.emit("explode", { x: b.x, y: b.y, z: b.z, r: b.splash, by: b.by, power: b.damage });
           if (b.source !== "molotov") BUS.emit("crime", { type: "explosion", x: b.x, y: b.y, by: b.by, victim: null, severity: 2, lawful: this.bodies.some((q) => q.id === b.by && q.faction === "police") });
@@ -50025,6 +50048,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         cornerX: () => game2.W,
         pad: (n) => String(Math.floor(n)).padStart(7, "0"),
         touch: () => false
+        // (a score as the cabinet's seven-digit counter shows it, 0012500, the kit's HUD's too: text)
       };
       const names = Object.keys(shared2), make = new Function(...names, kit.source + "\nreturn scenes;");
       const scenes2 = this._kit(() => make(...names.map((k) => shared2[k])));
@@ -52316,7 +52340,8 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           abbr: T24("short." + slot3),
           disabled: !id,
           color: "#ffe066",
-          sub: (rd ? spec.mag ? `${rd.mag} / ${Math.max(0, rd.total - rd.mag)}` : `${rd.total}` : "") + more,
+          sub: (rd ? spec.mag ? `${amount(rd.mag)} / ${amount(Math.max(0, rd.total - rd.mag))}` : amount(rd.total) : "") + more,
+          // (the rounds: amounts, in the player's language)
           icon: (g, x, y, r7, on) => {
             if (!spec) return;
             if (spec.model) drawWeaponIcon(g, spec.model, x, y, r7 / 7, on ? {} : { color: "#9a90b8" });
@@ -52464,7 +52489,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (named) put3(on ? T25("ability_on", { ability: up(ab) }) : up(ab), x + w12 + 8, y + 11 - L28.m, on ? "#ffffff" : o.color || "#ffe066");
       }
     });
-    const label2 = !rd ? "" : p.inv.reloading > 0 ? T25("reload") : spec.mag ? `${rd.mag} / ${Math.max(0, rd.total - rd.mag)}` : `${rd.total}`;
+    const label2 = !rd ? "" : p.inv.reloading > 0 ? T25("reload") : spec.mag ? `${amount(rd.mag)} / ${amount(Math.max(0, rd.total - rd.mag))}` : amount(rd.total);
     if (o.weapon !== false) corner(P25, "weapon", [spec && spec.id, lineKey(label2)].join("|"), 100, 56 + 2 * L28.m, L28.weapon[0] - 100, L28.weapon[1], (g, put3) => {
       const rx6 = 100, by3 = 10 + L28.m;
       if (spec) {
@@ -53492,14 +53517,14 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           m.failIf((mm) => !inDuster(mm) && !mm.one("ride"), T28("fail.down"));
         },
         *run(m) {
-          const n = COUNT[m.level], clock9 = m.timer(SECS[m.level], { label: T28("rings", { done: "0", n: String(n) }), reason: T28("fail.rain") });
+          const n = COUNT[m.level], clock9 = m.timer(SECS[m.level], { label: T28("rings", { done: 0, n }), reason: T28("fail.rain") });
           for (let k = 0; k < n; k++) {
             const q = ringAt(k), p = k ? ringAt(k - 1) : PAD, h = Math.atan2(q[1] - p[1], q[0] - p[0]);
             m.objective(T28("obj.ring", { k: String(k + 1), n: String(n) }), { hint: { kind: "goto", at: q, radius: 30, vehicle: "ride", speed: DUST } });
             const mk = m.marker(q, { color: "#7aff8a", r: 34, hoop: { h }, ring: false });
             yield m.waitUntil((mm) => through(mm, q));
             mk.remove();
-            clock9.label = T28("rings", { done: String(k + 1), n: String(n) });
+            clock9.label = T28("rings", { done: k + 1, n });
           }
           m.data.left = clock9.left;
           clock9.stop();
@@ -54140,7 +54165,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           mm.data.comfort -= d * KNOCK[mm.level];
           share = c.damage.share;
         }
-        tm.label = T31("clock.comfort", { comfort: String(Math.max(0, Math.round(mm.data.comfort))) });
+        tm.label = T31("clock.comfort", { comfort: Math.max(0, Math.round(mm.data.comfort)) });
         return false;
       });
       m.failIf((mm) => mm.data.comfort <= 0, T31("fail.bumps"));
@@ -54820,7 +54845,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         t0 = mm.elapsed;
         const on = onShot(mm, mm.one(tag));
         if (on) film += dt;
-        tm.label = on ? T34("clock.on_air", { done: String(Math.min(need, Math.floor(film))), need: String(need) }) : T34("clock");
+        tm.label = on ? T34("clock.on_air", { done: Math.min(need, Math.floor(film)), need }) : T34("clock");
         return film >= need;
       }), { nav: (mm) => mm.one(tag) });
       m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left);
@@ -55266,6 +55291,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const tm = m.timer(CLOCK[m.level], { label: T36("clock"), reason: T36("fail.got_away") });
       yield m.first([onDuty(m), m.sequence([
         m.say([T36("say.call", { car: name, k: String(k + 1), n: String(n) })], MPD),
+        // (k of n: which one, a position, as text)
         stopped(m, tag, T36("obj.stop", { car: name }))
       ])]);
       tm.stop();
@@ -55418,7 +55444,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       start: { at: S11.at, foot: true, radius: 20 },
       brief: S11.brief,
       rewards: S11.rewards,
-      bonus: [{ id: "fast", text: T37("bonus.fast", { spare: String(S11.spare) }), check: (m) => (m.data.left ?? 0) >= S11.spare }],
+      bonus: [{ id: "fast", text: T37("bonus.fast", { spare: S11.spare }), check: (m) => (m.data.left ?? 0) >= S11.spare }],
       stages: [{
         id: "rampage",
         setup(m) {
@@ -55435,12 +55461,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         },
         *run(m) {
           yield m.say(S11.lines, SKULL);
-          const tm = m.timer(S11.secs, { label: T37("count", { label: S11.label, n: "0", need: String(S11.need) }) });
+          const tm = m.timer(S11.secs, { label: T37("count", { label: S11.label, n: 0, need: S11.need }) });
           const count8 = Object.assign(m.waitUntil((mm) => {
             const n = Math.min(S11.need, S11.count(mm));
             mm.data.count = n;
             mm.data.left = tm.left;
-            tm.label = T37("count", { label: S11.label, n: String(n), need: String(S11.need) });
+            tm.label = T37("count", { label: S11.label, n, need: S11.need });
             return n >= S11.need;
           }), {
             nav: (mm) => {
@@ -55828,7 +55854,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const P0 = [m.mover.x, m.mover.y];
           m.data.go = false;
           m.failIf((mm) => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, T38("fail.false_start"));
-          yield m.say([T38("say.start"), T38("say.count", { n: "3" }), T38("say.count", { n: "2" }), T38("say.count", { n: "1" })], { ...MC, per: 1.2 });
+          yield m.say([T38("say.start"), T38("say.count", { n: 3 }), T38("say.count", { n: 2 }), T38("say.count", { n: 1 })], { ...MC, per: 1.2 });
           m.data.go = true;
           const line3 = course(m);
           RACERS.forEach((r7, i) => {
@@ -55955,14 +55981,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const P0 = [m.mover.x, m.mover.y];
         m.data.go = false;
         m.failIf((mm) => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 48, T39("fail.false_start"));
-        yield m.say([T39("say.start"), T39("say.count", { n: "3" }), T39("say.count", { n: "2" }), T39("say.count", { n: "1" })], { ...MC2, per: 1.2 });
+        yield m.say([T39("say.start"), T39("say.count", { n: 3 }), T39("say.count", { n: 2 }), T39("say.count", { n: 1 })], { ...MC2, per: 1.2 });
         m.data.go = true;
-        const t0 = m.elapsed, clock9 = m.timer(150, { label: T39("clock", { done: "0", n: String(BUOYS.length) }), reason: T39("fail.closed") });
+        const t0 = m.elapsed, clock9 = m.timer(150, { label: T39("clock", { done: 0, n: BUOYS.length }), reason: T39("fail.closed") });
         const course5 = m.sequence(BUOYS.map((q, k) => Object.assign(m.waitUntil((mm) => {
           if (!past(mm, q)) return false;
-          clock9.label = T39("clock", { done: String(k + 1), n: String(BUOYS.length) });
+          clock9.label = T39("clock", { done: k + 1, n: BUOYS.length });
           return true;
         }), {
+          // (the buoys passed: a count; the objective's buoy k of n, a position, as text)
           start: (mm) => {
             mm.objective(k === BUOYS.length - 1 ? T39("obj.line", { k: String(k + 1), n: String(BUOYS.length) }) : T39("obj.buoy", { k: String(k + 1), n: String(BUOYS.length) }), { hint: { kind: "goto", at: q, radius: 30, vehicle: "ride", style: "race" } });
             mm.marker(q, { color: "#ffa23a", r: 36 });
@@ -55976,7 +56003,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         m.data.place = 1 + BOARD.filter((b) => b.secs < secs).length;
         m.failIf((mm) => mm.data.place > 3, T39("fail.podium"));
         yield m.wait(0.2);
-        const time = { time: m.data.secs.toFixed(1) };
+        const time = { time: num(m.data.secs, { places: 1 }) };
         yield m.say([["", T39("say.first", time), T39("say.second", time), T39("say.third", time), T39("say.off_board", time)][Math.min(4, m.data.place)]], MC2);
       }
     }]
@@ -56099,16 +56126,17 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const P0 = [m.mover.x, m.mover.y];
         m.data.go = false;
         m.failIf((mm) => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, T40("fail.false_start"));
-        yield m.say([T40("say.start"), T40("say.count", { n: "3" }), T40("say.count", { n: "2" }), T40("say.count", { n: "1" })], { ...MC3, per: 1.2 });
+        yield m.say([T40("say.start"), T40("say.count", { n: 3 }), T40("say.count", { n: 2 }), T40("say.count", { n: 1 })], { ...MC3, per: 1.2 });
         m.data.go = true;
-        const t0 = m.elapsed, clock9 = m.timer(120, { label: T40("clock", { done: "0", n: String(GATES.length) }), reason: T40("fail.closed") });
+        const t0 = m.elapsed, clock9 = m.timer(120, { label: T40("clock", { done: 0, n: GATES.length }), reason: T40("fail.closed") });
         const course5 = m.sequence(GATES.map((q, k) => {
           const p = k ? GATES[k - 1] : [LINE2[0], LINE2[1]], h = Math.atan2(q[1] - p[1], q[0] - p[0]);
           return Object.assign(m.waitUntil((mm) => {
             if (!through2(mm, q)) return false;
-            clock9.label = T40("clock", { done: String(k + 1), n: String(GATES.length) });
+            clock9.label = T40("clock", { done: k + 1, n: GATES.length });
             return true;
           }), {
+            // (the gates passed: a count; the objective's gate k of n, a position, as text)
             start: (mm) => {
               mm.objective(T40("obj.gate", { k: String(k + 1), n: String(GATES.length) }), { hint: { kind: "goto", at: q, radius: 30, vehicle: "ride", speed: 230 } });
               mm.marker(q, { color: "#7af0ff", r: 44, hoop: { h }, ring: false });
@@ -56123,7 +56151,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         m.data.place = 1 + BOARD2.filter((b) => b.secs < secs).length;
         m.failIf((mm) => mm.data.place > 3, T40("fail.podium"));
         yield m.wait(0.2);
-        const time = { time: m.data.secs.toFixed(1) };
+        const time = { time: num(m.data.secs, { places: 1 }) };
         yield m.say([["", T40("say.first", time), T40("say.second", time), T40("say.third", time), T40("say.off_board", time)][Math.min(4, m.data.place)]], MC3);
       }
     }]
@@ -56279,7 +56307,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const P0 = [m.mover.x, m.mover.y];
           m.data.go = false;
           m.failIf((mm) => !mm.data.go && Math.hypot(mm.mover.x - P0[0], mm.mover.y - P0[1]) > 40, T41("fail.false_start"));
-          yield m.say([T41("say.start"), T41("say.count", { n: "3" }), T41("say.count", { n: "2" }), T41("say.count", { n: "1" })], { ...MC4, per: 1.2 });
+          yield m.say([T41("say.start"), T41("say.count", { n: 3 }), T41("say.count", { n: 2 }), T41("say.count", { n: 1 })], { ...MC4, per: 1.2 });
           m.data.go = true;
           const line3 = course2(m);
           RACERS2.forEach((r7, i) => {
@@ -61500,7 +61528,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       yield m.say([T75("say11")], VIV3);
       m.marker(van2(), { color: "#ff5a4a", ring: false });
       const goal = () => ({ kind: "kill", targets: "cagevan", vehicle: "brute" });
-      m.objective(T75("ram", { hits: "0" }), { hint: goal() });
+      m.objective(T75("ram", { hits: 0 }), { hint: goal() });
       m.failIf((mm) => !mm.vehicle || mm.vehicle !== mm.one("brute"), T75("fail3"));
       yield m.waitUntil((mm) => {
         const b2 = van2(), t = mm.one("brute");
@@ -61509,7 +61537,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (near4 && !mm.data.contact && t.speed + b2.speed > 25) {
           mm.data.contact = true;
           mm.data.hits++;
-          mm.objective(T75("ram", { hits: String(mm.data.hits) }), { hint: goal() });
+          mm.objective(T75("ram", { hits: mm.data.hits }), { hint: goal() });
         } else if (!near4 && Math.hypot(b2.x - t.x, b2.y - t.y) > b2.hl + t.hl + 24) mm.data.contact = false;
         return mm.data.hits >= 3;
       });
@@ -63023,7 +63051,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           yield m.reach(CURB3, { radius: 40, text: T83("text3") });
           yield m.say([T83("say4")], VIV6);
           const broke = m.fund < BRIBE;
-          m.data.way = yield m.choice([{ id: "stealth", text: T83("text4") }, { id: "bribe", text: T83("text5", { cash: String(BRIBE) }), sub: broke ? T83("sub1") : T83("sub2"), disabled: broke }], { title: T83("title2"), bot: BOT_WAY });
+          m.data.way = yield m.choice([{ id: "stealth", text: T83("text4") }, { id: "bribe", text: T83("text5", { cash: BRIBE }), sub: broke ? T83("sub1") : T83("sub2"), disabled: broke }], { title: T83("title2"), bot: BOT_WAY });
         }
       },
       {
@@ -63038,7 +63066,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         *run(m) {
           if (way(m) !== "bribe") return;
           const j = m.one("janitor");
-          yield m.reach(j || JANITOR_AT, { foot: true, radius: 20, text: T83("text6", { cash: String(BRIBE) }) });
+          yield m.reach(j || JANITOR_AT, { foot: true, radius: 20, text: T83("text6", { cash: BRIBE }) });
           m.pay(-BRIBE, "bribe");
           yield m.say([T83("say5"), T83("say6"), T83("say7")], JANITOR);
         }
@@ -63736,7 +63764,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       yield m.say([T85("say9")], VIV8);
       const box2 = () => m.one("strongbox");
       m.marker(box2(), { color: "#ff5a4a", ring: false });
-      m.objective(T85("ram", { hits: "0" }), { hint: { kind: "kill", targets: "strongbox", vehicle: "ram" } });
+      m.objective(T85("ram", { hits: 0 }), { hint: { kind: "kill", targets: "strongbox", vehicle: "ram" } });
       m.failIf((mm) => !mm.vehicle || mm.vehicle !== mm.one("ram"), T85("fail1"));
       yield m.waitUntil((mm) => {
         const b2 = box2(), t = mm.one("ram");
@@ -63745,7 +63773,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (near4 && !mm.data.contact && t.speed + b2.speed > 25) {
           mm.data.contact = true;
           mm.data.hits++;
-          mm.objective(T85("ram", { hits: String(mm.data.hits) }), { hint: { kind: "kill", targets: "strongbox", vehicle: "ram" } });
+          mm.objective(T85("ram", { hits: mm.data.hits }), { hint: { kind: "kill", targets: "strongbox", vehicle: "ram" } });
         } else if (!near4 && Math.hypot(b2.x - t.x, b2.y - t.y) > b2.hl + t.hl + 24) mm.data.contact = false;
         return mm.data.hits >= 3;
       });
@@ -65226,6 +65254,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             yield m.parallel([
               m.say([[T92("wave1"), T92("wave2"), T92("wave3")][i]], FERROUS2),
               m.kill("wave" + i, { text: T92("obj1", { wave: String(i + 1), waves: String(WAVES2.length) }) })
+              // (wave k of n: which one, a position, as text)
             ]);
           }
         }
@@ -67096,7 +67125,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var T102 = lines(mayhem_lines_default2, "moment.mayhem");
   function rampageMoment(id, of, { verb, seconds, need, goal, line: line3 }) {
     const S11 = RAMPAGES[of], count8 = (m) => Math.min(need, S11.count(m));
-    defMoment(id, { verb, seconds, goal, from: [of, "rampage"], objective: line3, cleared: (m) => count8(m) >= need, label: (m) => T102("count", { label: S11.label, n: String(count8(m)), need: String(need) }) });
+    defMoment(id, { verb, seconds, goal, from: [of, "rampage"], objective: line3, cleared: (m) => count8(m) >= need, label: (m) => T102("count", { label: S11.label, n: count8(m), need }) });
     get("activities", momentActivity(id)).title = line3;
   }
   rampageMoment("zap-rats", "mayhem_zap_rats", { verb: "defeat", seconds: 20, need: 6, goal: "Zap six Harbor Rats on the Fish Market quay", line: T102("zap_rats.goal") });
@@ -68197,7 +68226,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var PROTAGONISTS = ["dex", "viv", "gus"];
   var STATS = ["driving", "shooting", "stamina", "stealth", "strength"];
   var GANGS2 = ["saints", "rats", "gnomes", "monks", "volts", "velvet", "yacht"];
-  var num = (v, d, lo = -Infinity, hi = Infinity) => typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+  var num2 = (v, d, lo = -Infinity, hi = Infinity) => typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
   var str2 = (v, d) => typeof v === "string" ? v : d;
   var arr = (v, f = (x) => x) => Array.isArray(v) ? v.map(f).filter((x) => x !== void 0) : [];
   var obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -68235,15 +68264,15 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     return {
       pos,
       map: str2(q.map, b.map),
-      outfit: num(q.outfit, 0, 0, 15) | 0,
+      outfit: num2(q.outfit, 0, 0, 15) | 0,
       weapons,
       current: str2(q.current, "fists"),
       ammo: Object.fromEntries(Object.entries(obj(q.ammo)).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [k, Math.max(0, v | 0)])),
       // (outfit: a character's own count checks it on load: a recipe adds looks)
-      health: num(q.health, 100, 0, 100),
-      armor: num(q.armor, 0, 0, 100),
-      stats: Object.fromEntries(STATS.map((s) => [s, num(stats[s], b.stats[s], 0, 100)])),
-      ability: num(q.ability, 0, 0, 1)
+      health: num2(q.health, 100, 0, 100),
+      armor: num2(q.armor, 0, 0, 100),
+      stats: Object.fromEntries(STATS.map((s) => [s, num2(stats[s], b.stats[s], 0, 100)])),
+      ability: num2(q.ability, 0, 0, 1)
     };
   }
   function normalizeSave(d) {
@@ -68254,24 +68283,24 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       game: GAME_ID,
       slot: str2(d.slot, b.slot),
       district: str2(d.district, b.district),
-      playtime: num(d.playtime, 0, 0),
-      gameDay: num(d.gameDay, 0, 0) | 0,
-      clock: num(d.clock, b.clock, 0, 24),
+      playtime: num2(d.playtime, 0, 0),
+      gameDay: num2(d.gameDay, 0, 0) | 0,
+      clock: num2(d.clock, b.clock, 0, 24),
       weather: str2(d.weather, b.weather),
       active: PROTAGONISTS.includes(d.active) ? d.active : b.active,
       protagonists: Object.fromEntries(PROTAGONISTS.map((k) => [k, normProtagonist(p[k])])),
-      crewFund: num(d.crewFund, b.crewFund, 0) | 0,
-      respect: Object.fromEntries(GANGS2.map((g) => [g, num(r7[g], 0, -100, 100)])),
+      crewFund: num2(d.crewFund, b.crewFund, 0) | 0,
+      respect: Object.fromEntries(GANGS2.map((g) => [g, num2(r7[g], 0, -100, 100)])),
       missions: { done: arr(m.done, (x) => typeof x === "string" ? x : void 0), medals: obj(m.medals) },
       activities: obj(d.activities),
       collectibles: arr(d.collectibles),
       stunts: arr(d.stunts),
       properties: arr(d.properties),
       garage: arr(d.garage, (g) => g && typeof g === "object" ? g : void 0),
-      completion: num(d.completion, 0, 0, 100),
-      rngSeed: num(d.rngSeed, 1) >>> 0,
-      savedAt: num(d.savedAt, 0),
-      seq: num(d.seq, 0, 0) | 0
+      completion: num2(d.completion, 0, 0, 100),
+      rngSeed: num2(d.rngSeed, 1) >>> 0,
+      savedAt: num2(d.savedAt, 0),
+      seq: num2(d.seq, 0, 0) | 0
     };
     return out;
   }
@@ -68486,7 +68515,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
   var WHY = { cash: T109("no_cash"), full: T109("shop.full"), have: T109("shop.fitted"), vehicle: T109("shop.drive_in"), none: "—" };
   var PLUS = T109("cash_plus").line;
   var MINUS = T109("cash_minus").line;
-  var signed = (d) => (d > 0 ? "+" : "") + d;
+  var signed = (d) => num(d, { sign: true });
   var gangName = (g) => (get("gangs", g) || { name: g }).name;
   var SHOP_R = 20;
   var DRIVE_R = 44;
@@ -68642,7 +68671,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       this.R.update(dt);
       if (this.demo) {
         const v2 = p.seat && p.seat.vehicle, st2 = this.stunts.update(dt, v2 && v2.driver === p ? v2 : null);
-        if (st2 && st2.ok) this.pop(T109("stunt", { name: up(st2.name) }), T109("pts", { score: String(st2.score) }), "#5af0ff");
+        if (st2 && st2.ok) this.pop(T109("stunt", { name: up(st2.name) }), T109("pts", { score: st2.score }), "#5af0ff");
         return I;
       }
       if (this.R.state === "failed" && !ctx.down && !this.card && !this.round) this._blown();
@@ -68653,7 +68682,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const st = this.stunts.update(dt, v && v.driver === p ? v : null);
       if (st && st.ok) {
         if (st.reward) this.econ.fund.add(st.reward, "stunt");
-        this.pop(T109(st.first ? "stunt_unique" : "stunt", { name: up(st.name) }), st.reward ? T109("cash_plus", { cash: String(st.reward) }) : T109("pts", { score: String(st.score) }), "#5af0ff");
+        this.pop(T109(st.first ? "stunt_unique" : "stunt", { name: up(st.name) }), st.reward ? T109("cash_plus", { cash: st.reward }) : T109("pts", { score: st.score }), "#5af0ff");
       }
       this.prompt = null;
       if (!ctx.inside && !ctx.down && !ctx.busy && !this.card && !p.dead) {
@@ -68661,7 +68690,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           const w12 = W31.wanted();
           if (w12) w12.crime(e);
         } });
-        if (hu) this.pop(T109("holdup", { shop: up(hu.name) }), T109("holdup.cash", { cash: String(hu.cash) }), "#ff8a5a");
+        if (hu) this.pop(T109("holdup", { shop: up(hu.name) }), T109("holdup.cash", { cash: hu.cash }), "#ff8a5a");
         if (!this.R.active) this._free(p, v, I);
         else {
           this.visited = null;
@@ -68746,7 +68775,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const own = this.econ.owned(pr.id);
         if (own) {
           const n = this.econ.collect(pr.id);
-          if (n) this.pop(up(pr.name), T109("cash_plus", { cash: String(n) }), "#5aff8a");
+          if (n) this.pop(up(pr.name), T109("cash_plus", { cash: n }), "#5aff8a");
           return;
         }
         const price = Math.round(amountOf(pr.price));
@@ -68797,7 +68826,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (!f) return true;
         if (f.reward) this.econ.fund.add(f.reward, "token");
         if (f.all) this.econ.fund.add(f.all, "tokens");
-        this.pop(T109("token", { got: String(f.of - f.left), of: String(f.of) }), T109("cash_plus", { cash: String(f.reward + f.all) }), "#ff7ac8");
+        this.pop(T109("token", { got: f.of - f.left, of: f.of }), T109("cash_plus", { cash: f.reward + f.all }), "#ff7ac8");
         return true;
       }
       if (k.kind === "item") {
@@ -68823,7 +68852,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     _eventEnded(r7) {
       if (r7.passed) {
         const c = r7.rewards && r7.rewards.cash;
-        this.pop(r7.title ? up(r7.title) : T109("nice"), c ? T109("cash_plus", { cash: String(c) }) : "", "#7aff8a");
+        this.pop(r7.title ? up(r7.title) : T109("nice"), c ? T109("cash_plus", { cash: c }) : "", "#7aff8a");
       }
     }
     // ---- the cards: { id, title, color, body: [lines], items: [{ label, sub, right, disabled, act }], sel, legend, back,
@@ -68875,6 +68904,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         title: up(a.title),
         color: "#5af0ff",
         body: [...a.brief || [], "", a.levels > 1 ? T109("act.level_pay", { level: String(next), of: String(a.levels), cash: rw.cash || 0 }) : T109("cash", { cash: rw.cash || 0 })],
+        // (the level: which one, as text)
         items: [this._start(T109("act.start"), () => this.startMission(a.id, { activity: true, level: next })), { label: T109("not_now"), act: () => this.close() }],
         auto: () => {
           this.close();
@@ -68947,7 +68977,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     }
     _buy(s, it, ctx) {
       const r7 = this.econ.buy(s.id, it, { ...ctx, outfit: (i) => this.W.outfit && this.W.outfit(i) });
-      if (r7.ok) this.pop(up(it.name), T109("cash_minus", { cash: String(r7.price) }), s.color);
+      if (r7.ok) this.pop(up(it.name), T109("cash_minus", { cash: r7.price }), s.color);
       const sel = this.card ? this.card.sel : 0;
       this._shopCard(s, ctx);
       this.card.sel = sel;
@@ -68962,7 +68992,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (r7.ok) this.pop(T109("prop.yours", { property: up(pr.name) }), T109("cash_minus", { cash: price }), "#5aff8a");
         else this.pop(T109("no_cash"), T109("cash", { cash: price }), "#ff5a4a");
       };
-      if (price > CONFIRM_ABOVE) this._open({ id: "confirm", title: T109("buy_q", { item: up(pr.name) }), color: "#5aff8a", body: [T109("cash", { cash: price }), T109("prop.pays", { cash: String(Math.round(amountOf(pr.income))) })], items: [{ label: T109("no"), act: () => this.close() }, { label: T109("buy_it"), act: go3 }] });
+      if (price > CONFIRM_ABOVE) this._open({ id: "confirm", title: T109("buy_q", { item: up(pr.name) }), color: "#5aff8a", body: [T109("cash", { cash: price }), T109("prop.pays", { cash: Math.round(amountOf(pr.income)) })], items: [{ label: T109("no"), act: () => this.close() }, { label: T109("buy_it"), act: go3 }] });
       else go3();
     }
     // ---- the phone (PLAN.md 8.18): CONTACTS (the jobs' givers, Lowtown Cabs), TEXTS, JOBS, SNAP, SETTINGS; a job the
@@ -69004,7 +69034,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         back: () => this._contacts(),
         items: dests.map((q) => {
           const fee = this.cabFee(p, q);
-          return { label: up(q.label), right: T109("cash", { cash: String(fee) }), icon: "cab", disabled: !!why || fee > W31.crew.fund, act: () => this.cab(q) };
+          return { label: up(q.label), right: T109("cash", { cash: fee }), icon: "cab", disabled: !!why || fee > W31.crew.fund, act: () => this.cab(q) };
         })
       });
     }
@@ -69658,16 +69688,16 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         const R9 = C27.R;
         if (R9.active && R9.spec) return [{ text: up(R9.spec.title || ""), color: UI.accent }, ...(R9.spec.brief || []).slice(0, 4), { text: T111("brief.now", { objective: R9.objective ? R9.objective.text : "..." }), color: UI.cyan }];
         const n = C27.available().length;
-        return [{ text: T111("brief.free"), color: UI.accent }, T111("brief.jobs", { count: n }), T111("brief.completion", { pct: completion(w12.save).pct.toFixed(1) })];
+        return [{ text: T111("brief.free"), color: UI.accent }, T111("brief.jobs", { count: n }), T111("brief.completion", { pct: num(completion(w12.save).pct, { places: 1 }) })];
       }
     };
     const statCards = () => {
       const c = completion(w12.save);
       return [
-        { title: T111("completion"), value: T111("pct", { pct: c.pct.toFixed(1) }), color: UI.accent },
+        { title: T111("completion"), value: T111("pct", { pct: num(c.pct, { places: 1 }) }), color: UI.accent },
         { title: T111("cash"), value: T111("cash_value", { cash: w12.crew.fund }), color: UI.green },
         { title: T111("play_time"), value: clock8(w12.save.playtime) },
-        ...c.items.map((q) => ({ title: up(q.label), value: T111("of", { done: String(q.done), of: String(q.of) }), color: q.of && q.done >= q.of ? UI.green : UI.ink, sub: q.of && q.done >= q.of ? T111("all_done") : "" }))
+        ...c.items.map((q) => ({ title: up(q.label), value: T111("of", { done: q.done, of: q.of }), color: q.of && q.done >= q.of ? UI.green : UI.ink, sub: q.of && q.done >= q.of ? T111("all_done") : "" }))
       ];
     };
     const stats = { w: 400, cards: new Cards({ id: "stats", cols: 3 }), cardH: 52, cardsH: 2 * 52 + 8, legend: str(T111("more")), enter() {
@@ -69949,7 +69979,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (k.kind === "cash") {
           crew.fund += k.amount;
           BUS.emit("cash", { amount: k.amount, reason: "pickup" });
-          toast = { text: T113("toast.cash", { amount: String(k.amount) }), t: 1.5 };
+          toast = { text: T113("toast.cash", { amount: k.amount }), t: 1.5 };
           return true;
         }
         if (k.kind === "bribe") {
@@ -69992,7 +70022,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         BUS.emit("cash", { amount: -paid, reason: kind === "nabbed" ? "bail" : "hospital" });
         if (life && life.police) life.police.reset(kind);
         game2.cam.snap = true;
-        toast = { text: T113(kind === "nabbed" ? "toast.bail" : "toast.hospital", { amount: String(paid) }), t: 2.5 };
+        toast = { text: T113(kind === "nabbed" ? "toast.bail" : "toast.hospital", { amount: paid }), t: 2.5 };
         BUS.emit("respawn", { kind, x: Math.round(at.x), y: Math.round(at.y) });
       }
       let bay = null;
@@ -70018,12 +70048,12 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (inShop === "broke") return;
         inShop = true;
         if (crew.fund < TUNE.resprayFee) {
-          toast = { text: T113("toast.broke", { fee: String(TUNE.resprayFee) }), t: 2 };
+          toast = { text: T113("toast.broke", { fee: TUNE.resprayFee }), t: 2 };
           inShop = "broke";
           return;
         }
         if (crew.fund < TUNE.resprayFee) {
-          toast = { text: T113("toast.broke", { fee: String(TUNE.resprayFee) }), t: 2 };
+          toast = { text: T113("toast.broke", { fee: TUNE.resprayFee }), t: 2 };
           return;
         }
         crew.fund -= TUNE.resprayFee;
@@ -70034,7 +70064,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
         if (v.body) v.body.flat = 0;
         W31.clear("respray");
         BUS.emit("respray", { vehicle: v.id, color: v.color });
-        toast = { text: T113("toast.resprayed", { fee: String(TUNE.resprayFee) }), t: 2.5 };
+        toast = { text: T113("toast.resprayed", { fee: TUNE.resprayFee }), t: 2.5 };
       }
       const fixedRules = () => !!session || !!(career && career.bot);
       const assist2 = () => fixedRules() ? "standard" : setting(game2, "aimAssist", "standard");
@@ -71123,7 +71153,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
           if (!demo && !cab2) P25.text(where5, L28.sx0, L28.sy0, "#ffe066", { plate: true });
           if (!crew.switching && !down2) tips.draw(P25, L28.sx0, L28.sy0 + 12 + L28.m);
           if (!crew.switching && !cab2) {
-            drawPedHud(P25, p, { color: ch.color, name: str(T113("hud.cash", { name: ch.short, cash: String(crew.fund) })), weapon: !(demo && app2.kiosk) });
+            drawPedHud(P25, p, { color: ch.color, name: str(T113("hud.cash", { name: ch.short, cash: crew.fund })), weapon: !(demo && app2.kiosk) });
             radar ||= new Radar(city, { turf: turfOf() });
             radar.r = L28.R;
             if (!inside) radar.draw(P25, L28.radar[0], L28.radar[1], { focus: [fx0, fy0], heading: pv && !pv.def.tool ? pv.heading : null, player: p, police: life && life.police, blips: career.blips(), route: gpsRoute(pv), t });
@@ -71151,7 +71181,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
             const m3 = lineMore(3);
             P25.fill(0, P25.H / 2 - 24, P25.W, 50 + m3 + lineMore(1), "#05030c", 0.66);
             P25.text(D3.text, cx6, P25.H / 2 - 16, D3.color, { align: "center", scale: 3 });
-            P25.text(down2.kind === "nabbed" ? T113("down.bail", { fee: String(TUNE.bailFee) }) : T113("down.hospital", { fee: String(TUNE.hospitalFee) }), cx6, P25.H / 2 + 12 + m3, "#f0ecff", { align: "center" });
+            P25.text(down2.kind === "nabbed" ? T113("down.bail", { fee: TUNE.bailFee }) : T113("down.hospital", { fee: TUNE.hospitalFee }), cx6, P25.H / 2 + 12 + m3, "#f0ecff", { align: "center" });
           }
           if (transit2) {
             const k = transit2.t / DOOR_FADE, a = k < 1 ? k : 2 - k;
@@ -73514,7 +73544,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     },
     progress: (R9) => {
       const d = counted(R9), n = countOf2(R9);
-      return { score: n, label: d.label ? fit(T128("rampage.progress", { label: d.label, n: String(n), need: String(d.need) }), 24) : String(n) };
+      return { score: n, label: d.label ? fit(T128("rampage.progress", { label: d.label, n, need: d.need }), 24) : amount(n) };
     },
     // (finished: its time beside its count, so the finishers rank first, the quickest first; AI Hub Session Protocol v1)
     result: (R9, o = {}) => {
@@ -74011,7 +74041,7 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
       const i = page * per + k, y = r0 + k * step2, c = mine ? UI.accent : UI.ink;
       P25.text(String(i + 1), x0, y, i === 0 ? "#ffe066" : UI.dim, { box: box2 });
       P25.text(fit(up(name), 18), x0 + 22, y, c, { box: box2 });
-      P25.text(T131("pct", { pct: String(Math.round(pct)) }), x0 + w12 - 86, y, c, { align: "right", box: box2 });
+      P25.text(T131("pct", { pct: Math.round(pct) }), x0 + w12 - 86, y, c, { align: "right", box: box2 });
       P25.text(T131("cash", { cash: Math.round(cash) }), x0 + w12, y, c, { align: "right", box: box2 });
     });
   }

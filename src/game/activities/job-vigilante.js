@@ -147,7 +147,7 @@ const perpStage = k => ({
     const tag = 'perp' + (k + 1), v = m.one(tag), n = count(m), name = NAMES[v.def.id] || T('car.other');
     const tm = m.timer(CLOCK[m.level], { label: T('clock'), reason: T('fail.got_away') });
     yield m.first([onDuty(m), m.sequence([
-      m.say([T('say.call', { car: name, k: String(k + 1), n: String(n) })], MPD),
+      m.say([T('say.call', { car: name, k: String(k + 1), n: String(n) })], MPD),   // (k of n: which one, a position, as text)
       stopped(m, tag, T('obj.stop', { car: name })),
     ])]);
     tm.stop();

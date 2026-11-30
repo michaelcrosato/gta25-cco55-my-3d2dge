@@ -86,7 +86,7 @@ const dropStage = k => ({
     if (k >= count(m)) return;
     const d = DROPS.find(q => q.id === m.data.drops[k]), at = spot(m, d.id), n = count(m);
     const tm = m.timer(clock(m, at), { label: T('clock') });
-    yield drop(m, at, T('obj.parcel', { k: String(k + 1), n: String(n), place: d.name }));
+    yield drop(m, at, T('obj.parcel', { k: String(k + 1), n: String(n), place: d.name }));   // (k of n: which one, a position, as text)
     m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();
     if (k < n - 1) yield m.say([[T('say.next.1'), T('say.next.2'), T('say.next.3'), T('say.next.4')][k % 4]], BOSS);
     else yield m.say([T('say.done')], BOSS);

@@ -86,7 +86,7 @@ const storyStage = k => ({
     if (k >= count(m)) return;
     const S = m.data.stories[k], tag = 'story' + k, n = count(m), a = m.one(tag), need = FILM[m.level];
     const tm = m.timer(clock(m, [a.x, a.y]), { label: T('clock'), reason: T('fail.scooped') });
-    const story = { k: String(k + 1), n: String(n), place: nameOf(S.id) }, text = S.kind === 'smash' ? T('obj.smash', story) : T('obj.chase', story);
+    const story = { k: String(k + 1), n: String(n), place: nameOf(S.id) }, text = S.kind === 'smash' ? T('obj.smash', story) : T('obj.chase', story);   // (k of n: which one, a position, as text)
     const hint = S.kind === 'smash' ? { kind: 'goto', at: [Math.round(a.x), Math.round(a.y)], radius: R * .6, vehicle: 'ride', hover: true } : { kind: 'follow', target: tag, dist: R, vehicle: 'ride' };
     m.objective(text, { hint });
     m.marker(a, { color: '#ff7a1e' });
@@ -94,7 +94,7 @@ const storyStage = k => ({
     yield Object.assign(m.waitUntil(mm => {
       const dt = mm.elapsed - t0; t0 = mm.elapsed;
       const on = onShot(mm, mm.one(tag)); if (on) film += dt;
-      tm.label = on ? T('clock.on_air', { done: String(Math.min(need, Math.floor(film))), need: String(need) }) : T('clock');
+      tm.label = on ? T('clock.on_air', { done: Math.min(need, Math.floor(film)), need }) : T('clock');
       return film >= need;
     }), { nav: mm => mm.one(tag) });
     m.data.spare = Math.min(m.data.spare ?? 1e9, tm.left); tm.stop();

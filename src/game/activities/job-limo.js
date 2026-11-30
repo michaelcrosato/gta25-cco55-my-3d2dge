@@ -72,7 +72,7 @@ const fareStage = k => ({
     if (k >= FARES[m.level]) return;
     const L = m.data.legs[k], meet = spot(m, L.meet), to = spot(m, L.to);
     m.failIf(mm => !mm.one('ride'), T('fail.wreck'));
-    yield m.deliver({ what: 'ride', to: meet, radius: R, stopped: true, health: .05, style: 'smooth', text: T('obj.pickup', { k: String(k + 1), n: String(FARES[m.level]), place: L.meetName }) });
+    yield m.deliver({ what: 'ride', to: meet, radius: R, stopped: true, health: .05, style: 'smooth', text: T('obj.pickup', { k: String(k + 1), n: String(FARES[m.level]), place: L.meetName }) });   // (k of n: which one, a position, as text)
     const f = m.one('fare'), v = m.one('ride'); if (f && v) m.place(f, { in: v, seat: 2 });   // (in the back)
     const dest = { place: L.toName };   // (the door the fare names)
     yield m.say([[T('say.to.1', dest), T('say.to.2', dest), T('say.to.3', dest), T('say.to.4', dest)][k % 4]], { name: T('fare'), color: '#c8c8d0' });
@@ -82,7 +82,7 @@ const fareStage = k => ({
     const comfort = m.waitUntil(mm => {
       const c = mm.one('ride'); if (!c) return false;
       const d = share - c.damage.share; if (d > 0) { mm.data.comfort -= d * KNOCK[mm.level]; share = c.damage.share; }
-      tm.label = T('clock.comfort', { comfort: String(Math.max(0, Math.round(mm.data.comfort))) });
+      tm.label = T('clock.comfort', { comfort: Math.max(0, Math.round(mm.data.comfort)) });
       return false;
     });
     m.failIf(mm => mm.data.comfort <= 0, T('fail.bumps'));
