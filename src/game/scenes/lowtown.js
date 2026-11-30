@@ -11,12 +11,6 @@ export function cityFor(id, seed, open = []) {
 }
 /** Lowtown's for a seed */
 export const lowtown = seed => cityFor('lowtown', seed);
-/** what an L station shows (its label, a Line: the district's), from its name, the identity the transit, the trains and
- *  the bot compare (a Transit station's, a train's station); the name itself for a station that gives no label */
-export function stopLabel(city, name) {
-  for (const d of (city && city.decks) || []) for (const s of d.stations || []) if (s.name === name) return s.label || name;
-  return name;
-}
 /** the seed a page asks for */
 /** Lowtown's seed: the page's ?seed= (a test's), else the city as made; links null (a 52in1 round: its world never
  *  reads the page's address, PLAN-52IN1.md SES-4), the city as made */

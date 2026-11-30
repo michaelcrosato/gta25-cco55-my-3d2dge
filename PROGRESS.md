@@ -65,8 +65,58 @@ New work goes on a fresh branch cut from `main`, in a new draft PR. A new sessio
 | U3 Volumes and the DualSense | built (`123fe27`) | 52in1's Music and Sound effects on MOTOR's buses; the light bar and the triggers through `AIHubSettings.dualsense`, never WebHID inside the hub; `hub:dualsense` (D56) |
 | U4 Sessions and the parallel round | built; `test:full` to come | MOTOR's `HubSession` and the `rounds` kind; straight into Rampage (a MAYHEM dealt by the round's seed), held until the hub's clock, progress, one result, nothing after the end, no save (D57); 52in1's harness passes 1 and 2 players on a poor network and the host leaving, in `npm test` |
 | U5 Moments | built; `test:full` to come | the `moment` kind in MOTOR (a stretch's stage played as it is, opened straight in, on the moment's clock) and ten moments from three districts and eight verbs, each cleared by the bot on seeds 1-3 with a third of its clock to spare and failed by a player who does nothing (D58); `hub:moment` tags from the registry; 52in1's harness passes in moments at 1 and 2 players and with the host leaving, and every moment once |
+| U6 Every word a line | built; `test:full` to come | every word a player reads a line through `E.t` (D59): MOTOR's, the scenes' and the content's, 2,672 lines to translate in `*.lines.json` beside the modules that show them, the page's `game-lines` block built from them and `lines.mjs --check` clean; the Language menu on the title and in SETTINGS, DISPLAY; the UI laid out by the font and mirrored right to left (P7); the three walks, every stop at 1080p and 720p: en-XA 120 of 120 (95 of 119 before `a68088c`), zh-XC 127 of 127, ar-XB 129 of 129 with no Latin drawn; the English ledger (54 stops) and the hash ledgers held through every step, the simulation the same in the three test languages (`tests/sim/lang-hash.test.mjs`); the fallback tests (`tests/unit/lines.test.mjs`); CONTENT-GUIDE's rule for each kind's lines, the mission recipe's fixture written so; the size (LNG-7): the page 4.4 MiB, 2,672 lines to translate (71,671 characters of English, the `dev.` lines left out), about 143 KB a language: 5.7 MiB with the hub's first set (9 languages), 8.1 MiB with its second (26 in all), 15.5 MiB with all 79, inside the catalogue's 25 MiB |
 | 52in1 phase (U0-U8) | planned | `PLAN-52IN1.md` (D52): the engine upgraded to my-3D2dge's latest release (v0.108.11 when planned) and the game made ready to go live on 52in1 (AI Hub Catalogue v1, Session Protocol v1, Languages v1); the survey's evidence is the plan's section 1 (`npm test` 19/19 on Chromium 158 in 12.6 min; the hub's checker on today's build, 10 ✗ and 3 !; the world's bands at 21:9) |
 | D51 The free camera's CHASE orbit | done (npm test) | the owner's request after trying D50: in CHASE the free camera stays where the stick leaves it on foot (behind the car again 1.5 s after), tilts -8° to 60°, slides in down its sight line to keep the player in sight, and fades what comes between · shots read: CHASE at -8°, 14°, 35°, 50°, 60° backed against the safehouse, and at six headings by day, at dusk and at night in the rain |
+
+## The 52in1 phase: fixes and small improvements on the way
+
+Each its own commit, with a test that failed before it (a fix) or a test or screenshot that shows the game plays the
+same (an improvement); none changes how the game plays.
+
+- `592c30a` Electron 44.11.6 for a high-severity advisory, eslint 10.16.0, and a lint error in the upgrade's commit.
+- `518d05c` CI's test job on ubuntu-24.04 (ubuntu-latest moved to 26.04, which Playwright 1.56.1 can't set up).
+- `031c9d5` A round's end is the hub's: no end-of-job card in a round, nothing after the hub's end.
+- `b53c8b8` A Rampage's result: finishers send their time, the last kill counts, the seconds left are the clock's.
+- `5bfa470` A round plays one set of rules on every copy, and never travels.
+- `21ffe46` The card and the controls name the pad's aim as MODERN binds it.
+- `6950db9` A round's Lowtown is the city as made, never the page's `?seed=`.
+- `80f921d` The gate plays 52in1's harness with hub-check's own query.
+- `b14b342`, `b1b4db1` The marina's Splashes and the Gull moored where a player can board them (the campaign's
+  Heights Regatta found no boat to board, a fault older than the upgrade).
+- `34d0941` The arcade cabinet's lines in the page (it drew its ids).
+- `ba07f15` The player's x-ray in ISO without the ring v0.108 added unasked (the ISO perf gate's overrun).
+- `dbed1f4` The snapshot gives a Line objective as text; the tools read content text through the game's own `str`.
+- `ad80094` The HUD names the view in the player's language; the UI audit finds what isn't a line (`--latin`).
+- `16207a6` The bot campaign finds the BUY question's button by its line; the bots print a failure's reason as text.
+- `9d8a1fd` LOWTOWN'S MOST WANTED shows a damaged slot as (DAMAGED) again; each save's place is its district (an
+  Ironside save read LOWTOWN).
+- `08dce99` A sign's words worked out once, not every frame.
+- `3e37c40` The radar's north a line; the medals' notes; the scheme names said once; the cab list in the player's order.
+- `925d4fd` MOTOR's schemas take a Line where they take a string.
+- `4f433ec` The smoke test's walk waits on the walk, not on the clock (it failed under the machine's load).
+- `28d8b9d` The attract mode's cards and PRESS ANY BUTTON at 720p and HUD Huge; the kiosk's button inside the safe area.
+- `facaadf` The stats cards' titles fit their cards at HUD Huge.
+- `871f684` (in U6 P7) The phone's page count between its clock and the card's name (the Proving Ground's self-test found
+  them drawn over each other on the cab service in English).
+- `64c7287` No model's name or id in the repository's files (D3): the package tool's example is made up; a guard test.
+- `6861def` The rebind screen's rows a page steady at HUD size Huge (its page count read 4/6 and 5/8 frame by frame).
+- `5899f49` Sharp MODE 7's HUD and overlays follow a resize to a window at another scale.
+- `e4d5d62` The HUD and the menus follow a resize to a window of the same UI size at another scale (CAT-4).
+- `daef2b5` The hub's pages vendored as at 52in1 `40dc02b` (D60).
+- `56e361c` The game-lines block's brief and names (LNG-1). Its first gate failed in 52in1's harness (moments at 2 players
+  on the poor network, a known fault of the harness's: HANDOFF) and was committed on that failure by mistake; the gate
+  run again on the commit passed, 26 of 26. Landing has checked the gate's exit since.
+- `87ab067` What a round never shows and a round that can't start, under test (SES-3, SES-6, SES-7).
+- `aefff22` Holding PS, or Create and Options, no longer wakes the attract mode or moves an idle clock (CAT-8); its first
+  gate failed on the harness's fault, the second passed.
+- `a68088c` In en-XA every word drawn is a whole line; the audit's en-XA and zh-XC rules; the language walks in `test:full`.
+- `13a947d` Nothing opens the pause over a 52in1 round before the hub's start, nor once it is over.
+- `bdcaa13` A 52in1 round never reads the page's address (SES-4).
+- `ee0bbbb` MOTOR's HubSession.fail() once, and nothing sent after it or after the hub's end.
+- `1458ae7` The 52in1 harness's runner prints a failed run's whole log and how long the page's timers were held.
+- `45f8e19` The loop-lap moment's frames 14% cheaper (the floor's chunks, the deck's cells and blank railings), the
+  picture the same.
 
 ## Acceptance log
 

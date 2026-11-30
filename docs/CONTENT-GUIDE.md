@@ -14,6 +14,24 @@ Content is part of the simulation, so it keeps its rules (the lint enforces them
 the rest with MOTOR's deterministic Math (D33), the same in Node and in every browser. Write `Math.pow(x, y)` (or
 `sq(x)` for a square), never `x ** y`, which bypasses it.
 
+**Words a player reads are lines** (AI Hub Languages v1; D59). A content file's words live in a lines file beside it,
+`<file>.lines.json` (`{ "lines": { "<prefix>.<id>": "English" }, "notes": { id: "who says it, where it shows" },
+"names": ["Dex", "Neon Mile"], "max": { id: n } }`), which the file imports and registers:
+`import LINES from './h1-getaway.lines.json' with { type: 'json' };` then `const T = lines(LINES, 'mission.h1');`
+(`lines` from `src/motor/index.js`), and it gives `T('obj1')` wherever a string went (a title, a brief, an objective,
+a subtitle, a name). A sentence is one whole line with its `{blanks}` (`T('steal', { car: v.name })`, never
+`'Steal the ' + name`); a count takes plural forms (`{ "one": "{count} to go", "other": "{count} to go" }` with
+`{ count: n }`); a number the English shows ungrouped (a score, `$` and a price, `3/24`) goes in as text
+(`String(n)`). Another module's name may be a Line: never call a string method on it; show it with `up()` or `str()`,
+compare it by id or `lineKey()`. A short line gets a note; people, places and brands go in `names`. Ids, keys, codes,
+debug text and a moment's `goal` (the hub's tag, read by the build) stay plain. `node tools/lines-move.mjs <file>`
+moves an existing file's literals for you and lists the sentences it leaves to you; `node tools/build.mjs &&
+node vendor/my-3d2dge/tools/lines.mjs dist/index.html --check` checks the page's block, and `node tests/e2e/en-ledger.mjs`
+that the English drawn is as recorded. The mission recipe's fixture is written so (`tests/recipes/fixtures/mission.js`
+and its `mission.lines.json`, which its test bundles beside it), and every kind below keeps its words the same way, in
+the lines file beside the file its recipe names. (A string still works wherever a line does, and shows in English in
+every language: the other recipes' fixtures give text, to keep each short.)
+
 ## Recipes
 
 | Content | Recipe | Test |

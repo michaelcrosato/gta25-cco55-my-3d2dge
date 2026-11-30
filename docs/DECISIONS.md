@@ -2537,6 +2537,15 @@ and where it landed.
 - **Answered:** the plan's calls; the howto as above. **Landed in:** U4.
 - **Amended** after U4's review: the howto (and `hub:controls`) now say `mouse or L2+right stick to aim` (79): a session
   starts on the default scheme, MODERN, where the right stick turns the camera and aims only while L2 is held.
+- **Amended** at U6's close, from a check of section 6 (each with its test, failing before its fix):
+  - **The pause in a round:** it holds the player's own world while the hub's clock runs on (PLAN-52IN1.md 3.3), and
+    nothing opens it before the hub's start or once the round is over, the engine's auto-pause on a blur included
+    (`13a947d`). 52in1's own examples never pause in a round; HANDOFF leaves that to the owner.
+  - **The page's address:** a round reads none of it (SES-4, `bdcaa13`): no deep link's switch (`?dev=1&district=`,
+    `?load=`, `?time=`, `?weather=`, `?god=1`, `?view=`, ...) reaches its world or its player; `?lang=` and `?controls=`
+    are the player's own and stay. A test plays a round with the mission bot through `__GTM_ROUND__ = { bot }`, set
+    before the page's scripts, never by the address.
+  - **fail() once:** MOTOR's `HubSession.fail()` sends once and nothing after it, nor after the hub's end (`ee0bbbb`).
 
 ## D58 · 2026-11-29 · U5: moments, ten stretches of the game, each played as it is
 - **Asked:** `PLAN-52IN1.md` U5: SES-8 and SES-9 for moments (AI Hub Session Protocol v1, *Moments*): at least eight
@@ -2608,6 +2617,28 @@ and where it landed.
     menus, prompts, subtitles, the phone and the map legend, never the world or the HUD's places.
   - **English stays as it was:** the English ledger (`tests/e2e/en-ledger.mjs`: every word the UI audit's pad walk draws,
     with its width and scale) and the hash ledger (`tests/sim/hash-ledger.test.mjs`) are held through every step.
+- **Amended at U6's close (2026-11-29):**
+  - **The tags stay MOTOR's.** The page's control tag `{key:jump}` is its example; what it asks is that the game fill a
+    control tag with what does the action on the device in use, and that a translation copy every tag exactly (*Tags*,
+    *Controls*). MOTOR's `{onFoot:interact}` does both, and names the binding's context too, which the same action
+    needs (on foot and at the wheel). The move to `{key:<context>_<action>}` planned above is dropped: it would rewrite
+    every prompt line and MOTOR's prompt parser for nothing a player or a translator sees.
+  - **The radio's speakers:** a talk line is `{ who, say }`, each a Line (MOTOR's radio still reads a `NAME: ` prefix
+    from text), so a call-in's caller and a DJ's station show in the player's language.
+  - **The names lists as each move made them.** Each file's `names` came from the move that made it; making them agree
+    from file to file is left (the owner, 2026-11-29: a translation runs once and its quality is not reviewed), noted
+    in HANDOFF.
+  - **LOWTOWN'S MOST WANTED** names each save's district: it showed LOWTOWN for every slot, a fault the move found; a
+    save made in Ironside now reads IRONSIDE.
+  - **Laid out by the font (P7):** MOTOR's 10-foot UI measures with `E.font` (`src/motor/text/measure.js`), never
+    under the 5 x 7 font's own steps, so English stays where it was; it wraps between words in every script
+    (`src/motor/text/wrap.js`) and mirrors its boxes right to left. The UI audit fails two texts drawn over each other
+    and a text laid against its direction (`src/motor/ui/record.js`).
+  - **The three walks** (LNG-5, `a68088c`): the UI audit's rules for each test language: in en-XA every text drawn is a
+    whole line in its brackets (a cut or plain text is a line missing); in zh-XC no `?` the English lacks and no U+FFFD;
+    in ar-XB, run with `--latin`, no Latin letter drawn (each letter of a line is drawn in Arabic, so a Latin one is text
+    that never went through `E.t`). All three walk in `test:full`.
+  - **The size (LNG-7):** `tools/lines-size.mjs` measures it: the page 4.4 MiB, 2,672 lines to translate (71,671 characters of English, the `dev.` lines left out), about 143 KB a language: 5.7 MiB with the hub's first set (9 languages), 8.1 MiB with its second (26 in all), 15.5 MiB with all 79, inside the catalogue's 25 MiB. Every one of the hub's language sets fits.
 - **Answered:** the plan's calls, and the design's open questions as above. **Landed in:** U6.
 
 ## D60 · 2026-11-29 · The hub's pages re-read: 52in1 at `40dc02b`, where one page moved (Languages v1's *Checks*)
@@ -2675,3 +2706,13 @@ and where it landed.
   and the vendored checker on `dist/index.html`, the same before and after (4 problems, each owed or answered; 114
   checks, 1 failed: `hub:model`, U7's).
 - **Answered:** the goal's rule; the calls above are this entry's. **Landed in:** after U6's layout, before U7.
+
+## D61 · 2026-11-29 · U1-U6 close together, on one `test:full` on the head; a gate the harness's timers fail is run again
+- **Asked:** PLAN-52IN1.md 0 and 4 close each milestone with `npm run test:full` passing alone on its last commit.
+- **Decided:** U1 to U6 close together, on one `test:full` run alone on the head after U6's last commit, its evidence in
+  each milestone's PROGRESS row. Why: the machine is shared and one full run takes hours; each milestone's last commit
+  was followed by fixes in its own area (U2's resize, U4's round, U5's harness), so a run on the old commit would prove
+  a build since replaced; and every step of `test:full` covers all six. A `npm test` that fails only in 52in1's harness
+  with a moment's results past its grace on the poor network (HANDOFF: the harness's timers, not the game) is run
+  again on the same tree before anything is committed, and the failed run is recorded in the commit's PROGRESS line.
+- **Answered:** the plan's process, by this entry. **Landed in:** U6's close.

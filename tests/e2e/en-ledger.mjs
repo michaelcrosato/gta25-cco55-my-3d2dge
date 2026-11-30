@@ -14,6 +14,7 @@ try {
   const r = spawnSync(process.execPath, [join(ROOT, 'tools/ui-audit.mjs'), '--sizes', '1280x720', '--passes', 'pad', '--ledger', out], { encoding: 'utf8', env: process.env });
   if (!existsSync(out)) { console.error('en-ledger: the audit wrote no ledger\n' + r.stdout + r.stderr); process.exit(1); }
   const now = JSON.parse(readFileSync(out, 'utf8'));
+  if (!Object.keys(now).length) { console.error(`en-ledger: the audit walked no screen (exit ${r.status}): its own words\n` + (r.stdout + r.stderr).split('\n').slice(-12).join('\n')); process.exit(1); }   // (a walk that never ran is no English changed)
   if (process.argv.includes('--write')) { writeFileSync(FILE, JSON.stringify(now, null, 1) + '\n'); console.log(`en-ledger: wrote ${Object.keys(now).length} stops`); process.exit(0); }
   const was = JSON.parse(readFileSync(FILE, 'utf8')), diff = [];
   for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) {

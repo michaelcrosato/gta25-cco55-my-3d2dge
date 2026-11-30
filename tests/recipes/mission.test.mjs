@@ -23,3 +23,11 @@ test('a mission from one new file: the bot passes it (and through a pad, and fro
   const at = C.giverOf(g.M.get('missions', 'pizza_run')), q = g.gtm.city.poi('greasy-spoke');
   assert.ok(at && Math.hypot(at[0] - q.x, at[1] - q.y) < 40, 'its giver at the Greasy Spoke');
 });
+test('its words are lines from its lines file: English as written, and a test language\'s letters in zh-XC', async () => {
+  const en = await withRecipe('mission', 'missions/x1-pizza-run.js', { query: { seed: '1' } }), M = en.M, def = en.M.get('missions', 'pizza_run');
+  assert.ok(M.isLine(def.title) && def.brief.every(b => M.isLine(b)), 'the title and the brief are lines');
+  assert.equal(M.str(def.title), 'Pizza Run');
+  assert.deepEqual(Array.from(def.brief, b => M.str(b)), ['The Greasy Spoke\'s delivery kid quit.', 'Three pies to the Palm Car Wash, hot.']);
+  const zh = await withRecipe('mission', 'missions/x1-pizza-run.js', { query: { seed: '1', lang: 'zh-XC' } }), t = zh.M.str(zh.M.get('missions', 'pizza_run').title);
+  assert.ok(t && !/[A-Za-z]/.test(t), `the title in zh-XC: ${t}`);
+});

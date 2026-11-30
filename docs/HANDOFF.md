@@ -158,6 +158,29 @@ Bigger than the phase, put here for the owner (none blocks U0-U8):
   jobs' stages (the patient aboard, the suspect's start), better done with small exports from those files; a stunt
   jump (`loop-gap`) needs a stage of its own (the stunts are free-roam data; the one jump stage is a reel's). Each
   adds a verb and the moment ids are kept for good once published.
+- **The names list** (D59): the page's one list is every lines file's `names` put together, each file's as the move
+  that made it left it; a look over the whole (a name left off, a gang's ordinary words put on) is left, by the
+  owner's call that a translation runs once and is not reviewed.
+- **52in1's harness can drop a moment's results on a loaded machine** (for 52in1, the hub's own): the harness runs the
+  game copies in same-origin frames on its own thread, and its simulated network (`bridge.js` createLocalNetwork) and
+  a moment's grace (`round.js` timeUp, `momentGraceMs` 2000, counted from time-up's sending) are timers there. While the
+  frames draw, the browser holds those timers back (0.4 to 4 s seen), so time-up can arrive late and the game's result,
+  sent within 0.2 s of it, lands after the grace; the moment is played with no results, and the check "every copy reports
+  cleared or failed by the end of its grace" fails (seen in this gate's moments run at 2 players on the poor network,
+  most often in loop-lap; reproduced with the unmodified harness, and with a page of two busy frames and no game). The
+  harness's own wall-clock wait can also give up first. It matters at U8: 52in1's `hub-check` plays this harness, and a
+  game it fails is kept out of sessions, so run it on a quiet machine. A fix in the hub would count the grace from
+  delivery, or keep the frames off the coordinator's thread. The game's side: `tests/e2e/hub-harness.mjs` prints a
+  failed run's whole log and how long the page's timers were held; loop-lap's frames were made cheaper. Whether this
+  gate should run that case again once when it fails is the owner's call.
+- **Loop-lap in a narrow frame:** a copy's frame in the harness (617 x 777) is too narrow for ps1's 320 at a scale of
+  two, so it draws at S = 1, nearly five times the pixels of 480 x 270 (about 35 ms a frame there, 11 ms at 1280 x 720).
+  Drawing such frames at S = 2 would take it to about 17 ms but doubles the world's pixel size and shows a quarter of
+  the city in narrow windows and upright phones; queueing the ISO deck in runs would save most of its 9 ms but sorts
+  each run as one item. Neither was made (each changes the picture).
+- **The pause in a round** (D57, PLAN-52IN1.md 3.3): the pause holds the player's own world while the hub's clock runs
+  on, and nothing opens it before the hub's start or after the end. 52in1's own examples never pause in a round (the
+  world keeps stepping); changing ours to theirs is the owner's call.
 - **The campaign's boats** (`tools/bot-campaign.mjs`, carNear): it could pass over a boat left where no door is in
   reach of the ground (a mission's boat left at sea), rather than spend a try on it.
 - **52in1 as of `40dc02b`** (D60): three things in 52in1, the owner's, none of them in this repository:
@@ -177,12 +200,12 @@ Bigger than the phase, put here for the owner (none blocks U0-U8):
 3. `PROGRESS.md`: each milestone's status and evidence (the acceptance log has every milestone's runs).
 4. `docs/ARCHITECTURE.md`: the module map and the frozen contracts (the Stage and projectors, the registries, the
    Intent, the BUS).
-5. `docs/DECISIONS.md`: D1-D52, every call made without an answer. D21 is M8's, including what the bot does and why;
+5. `docs/DECISIONS.md`: D1-D61, every call made without an answer. D21 is M8's, including what the bot does and why;
    D29 has the owner's two directions (performance out of the Definition of Done, bots that may play god); D30 is
    M13's part 5 (the campaign's stalls, each fixed where it lives); D31 its close (determinism per runtime); D32 the
    container's Chromium 153 and L1-L8, the one list of what is left; D33-D47 the run that worked it, item by item;
    D48-D51 the owner's camera turns, control schemes, free camera and its CHASE orbit; D52 the 52in1
-   phase's scope (`PLAN-52IN1.md`).
+   phase's scope (`PLAN-52IN1.md`); D53-D59 its milestones U0-U6, D60 the hub's pages re-read, D61 how U1-U6 close.
 6. `docs/CONTENT-GUIDE.md`: how each kind of content is added, the mission DSL and its `m` API included.
 7. `vendor/my-3d2dge/PATCHES.md`: the engine patches (GTM-PATCH markers). Never read the 742 KB engine whole. Search
    its `API-INDEX.md` first.

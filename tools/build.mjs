@@ -8,7 +8,7 @@
 // Other tools import bundle() to get the game script without writing anything.
 import { build, buildSync } from 'esbuild';
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, existsSync } from 'node:fs';
-import { join, relative, dirname, resolve } from 'node:path';
+import { join, relative, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { blockHTML } from '../vendor/my-3d2dge/tools/lines.mjs';
@@ -42,7 +42,10 @@ const contentPlugin = (extra = []) => ({
     }));
     b.onResolve({ filter: /^virtual:extra:/ }, a => ({ path: a.path.slice('virtual:extra:'.length), namespace: 'extra' }));
     b.onLoad({ filter: /.*/, namespace: 'extra' }, a => { const f = extra.find(q => q.as === a.path); return { contents: readFileSync(resolve(ROOT, f.file), 'utf8'), resolveDir: dirname(join(ROOT, 'src/game', f.as)), loader: 'js' }; });
-    b.onResolve({ filter: /^\./, namespace: 'extra' }, a => ({ path: resolve(a.resolveDir, a.path) }));   // (by path: its folder may be one no file is in yet)
+    b.onResolve({ filter: /^\./, namespace: 'extra' }, a => {   // (by path: its folder may be one no file is in yet)
+      const f = extra.find(q => q.as === a.importer), own = f && './' + basename(f.as).replace(/\.js$/, '.lines.json');
+      return { path: own === a.path ? resolve(ROOT, f.file.replace(/\.js$/, '.lines.json')) : resolve(a.resolveDir, a.path) };   // (its lines file, beside the fixture)
+    });
   },
 });
 
