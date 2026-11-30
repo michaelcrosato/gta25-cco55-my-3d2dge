@@ -325,3 +325,32 @@ test('a welcome naming an unknown moment, one naming an unknown mode, and a conn
     game.dispose && game.dispose();
   }
 });
+
+// the game itself can't start here (SES-6, the protocol's Leaving: "AIHub.fail(message): the game cannot run in this
+// browser"): an error the engine reports before the round is ready (game.fail: its boot, its steps, its hooks) sends
+// fail() once, naming it, and nothing after it; once the round is ready an error is the engine's to report, as on the
+// game's own page, and the round goes on. Outside a session nothing is installed
+test('an error before the round is ready: fail() once, naming it, and nothing after it; once ready, an error is reported and the round goes on (SES-6)', async () => {
+  const H = fakeHub(), { game } = await loadGame({ globals: { AIHub: H } });
+  game.hook('enter', name => { if (name === 'play') throw new Error('no road under the start'); });   // (the round's scene breaking as it starts)
+  await tick(); game.advance(.5);
+  game.fail('draw', new Error('and then this'));   // (a second error before ready)
+  game.advance(2); H.clock = 0; game.advance(3); H.fire('time-up', { graceMs: 3000 }); game.advance(1); H.fire('end', { reason: 'void', standings: [] }); game.advance(1);
+  const fails = H.calls.filter(c => c[0] === 'fail');
+  assert.equal(fails.length, 1, 'fail() once: ' + JSON.stringify(H.calls));
+  assert.equal(fails[0][1], 'could not start: error in hook enter: no road under the start', 'naming what failed');
+  assert.equal(H.count('ready'), 0, 'never ready()'); assert.equal(H.count('result'), 0, 'no result'); assert.equal(H.progressed.length, 0, 'no progress');
+  assert.ok(game.errors.some(e => e.message === 'no road under the start'), 'the engine reported it, as ever');
+  game.dispose && game.dispose();
+  // once ready: reported, no fail, the round goes on to its result
+  const I = fakeHub(), { game: g2 } = await inRound(I); g2.advance(2); assert.equal(I.count('ready'), 1);
+  const off = g2.hook('step', () => { throw new Error('a glitch mid-round'); }); I.clock = 0; g2.advance(3); off(); g2.advance(2);
+  assert.ok(g2.errors.some(e => e.message === 'a glitch mid-round'), 'reported');
+  assert.equal(I.count('fail'), 0, 'no fail once ready'); assert.ok(I.progressed.length > 0, 'its standing as it goes');
+  I.fire('time-up', { graceMs: 3000 }); assert.equal(I.count('result'), 1, 'its result');
+  g2.dispose && g2.dispose();
+  for (const globals of [{}, { AIHub: fakeHub({ active: false }) }]) {
+    const { game: g3 } = await loadGame({ globals });
+    assert.equal(g3.onError, undefined, 'outside a session: nothing installed'); g3.dispose && g3.dispose();
+  }
+});
