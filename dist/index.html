@@ -21859,7 +21859,10 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     const nf = new Intl.NumberFormat("en"), fill = (v) => typeof v === "number" ? nf.format(v) : isNum(v) ? format(v.num, intl(v), "en") : String(v);
     return String(en2).replace(/\{(\w+)\}/g, (tag, k) => Object.prototype.hasOwnProperty.call(vars, k) ? fill(vars[k]) : tag);
   }
+  var shownEnglish = false;
+  var ISOLATES = /[\u2066-\u2069]/g;
   function str(x) {
+    shownEnglish = false;
     if (x === null || x === void 0) return "";
     if (typeof x === "string") return x;
     if (isNum(x)) return format(x.num, intl(x));
@@ -21876,14 +21879,36 @@ if (typeof globalThis !== 'undefined') globalThis.Mocap = Mocap;
     } finally {
       depth--;
     }
+    shownEnglish = false;
     if (en2 === void 0) return typeof out === "string" && out ? out : x.line;
     const english2 = fillEnglish(x.line, vars), open = (s) => (String(s).match(/\{\w+\}/g) || []).length;
-    if (typeof out !== "string" || !out.trim() || out === x.line || TAGS(out) !== TAGS(english2) || open(out) > open(english2)) return english2;
+    if (typeof out !== "string" || !out.trim() || out === x.line || TAGS(out) !== TAGS(english2) || open(out) > open(english2)) {
+      shownEnglish = true;
+      return english2;
+    }
+    shownEnglish = out === english2 || E.lang && E.lang.dir === "rtl" && out.replace(ISOLATES, "") === english2.replace(ISOLATES, "");
     return out;
   }
   function up(x) {
-    return str(x).split(/(\{[^{}]*\})/).map((p, i) => i % 2 ? p : E.lang && E.lang.upper ? E.lang.upper(p) : p.toUpperCase()).join("");
+    if (isLine(x) && x.vars) {
+      let vars = null;
+      for (const k in x.vars) if (isLine(x.vars[k])) {
+        vars ||= { ...x.vars };
+        vars[k] = up(x.vars[k]);
+      }
+      if (vars) x = { line: x.line, vars };
+    }
+    const s = str(x), english2 = shownEnglish;
+    return s.split(/(\{[^{}]*\})/).map((p, i) => i % 2 ? p : caps(p, english2)).join("");
   }
+  var caps = (p, english2) => {
+    if (!english2 && E.lang && E.lang.upper) return E.lang.upper(p);
+    try {
+      return p.toLocaleUpperCase("en");
+    } catch (e) {
+      return p.toUpperCase();
+    }
+  };
   var compareShown = (a, b) => E.lang && E.lang.compare ? E.lang.compare(str(a), str(b)) : str(a).localeCompare(str(b));
   function fit(x, n) {
     const s = str(x);

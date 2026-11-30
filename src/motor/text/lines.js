@@ -97,11 +97,16 @@ export function fillEnglish(id, vars = {}) {
   const nf = new Intl.NumberFormat('en'), fill = v => (typeof v === 'number' ? nf.format(v) : isNum(v) ? format(v.num, intl(v), 'en') : String(v));
   return String(en).replace(/\{(\w+)\}/g, (tag, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? fill(vars[k]) : tag));
 }
+// (str's last Line: true when it showed its English, the language having no line of its own for it or the Critical rule
+// putting the English back; what up() capitalises it by)
+let shownEnglish = false;
+const ISOLATES = /[\u2066-\u2069]/g;
 /** what x shows, in the player's language: a string as it is, a number as written, a num() as the language writes it, a
  *  Line through E.t with its English as the fallback (its nested Lines and num()s first). Critical (AI Hub Languages
  *  v1): an empty result, a tag the English keeps but the result lost, or a blank the English fills left open, shows the
  *  English */
 export function str(x) {
+  shownEnglish = false;
   if (x === null || x === undefined) return '';
   if (typeof x === 'string') return x;
   if (isNum(x)) return format(x.num, intl(x));
@@ -112,13 +117,31 @@ export function str(x) {
   let out;
   depth++;
   try { out = E.t(x.line, vars, en); } catch (e) { out = null; } finally { depth--; }
+  shownEnglish = false;
   if (en === undefined) return typeof out === 'string' && out ? out : x.line;
   const english = fillEnglish(x.line, vars), open = s => (String(s).match(/\{\w+\}/g) || []).length;
-  if (typeof out !== 'string' || !out.trim() || out === x.line || TAGS(out) !== TAGS(english) || open(out) > open(english)) return english;
+  if (typeof out !== 'string' || !out.trim() || out === x.line || TAGS(out) !== TAGS(english) || open(out) > open(english)) { shownEnglish = true; return english; }
+  // (E.t's own English, where the language has no line for it: in a right-to-left language set in isolates)
+  shownEnglish = out === english || (E.lang && E.lang.dir === 'rtl' && out.replace(ISOLATES, '') === english.replace(ISOLATES, ''));
   return out;
 }
-/** capitals in the player's language, outside {tags} (a tag names an action, never a word) */
-export function up(x) { return str(x).split(/(\{[^{}]*\})/).map((p, i) => (i % 2 ? p : (E.lang && E.lang.upper ? E.lang.upper(p) : p.toUpperCase()))).join(''); }
+/** capitals in the language the text is shown in (LNG-2: Turkish i is İ), outside {tags} (a tag names an action, never
+ *  a word): a Line shown in the player's language by theirs (E.lang.upper), one shown in its English (none in the
+ *  player's language, or the Critical rule's) by English's, each Line inside it by its own; a string by the player's.
+ *  (A translation word for word its English reads as English.) */
+export function up(x) {
+  if (isLine(x) && x.vars) {   // (a Line inside it in its own language's capitals first: capitals stay capitals in any)
+    let vars = null;
+    for (const k in x.vars) if (isLine(x.vars[k])) { vars ||= { ...x.vars }; vars[k] = up(x.vars[k]); }
+    if (vars) x = { line: x.line, vars };
+  }
+  const s = str(x), english = shownEnglish;
+  return s.split(/(\{[^{}]*\})/).map((p, i) => (i % 2 ? p : caps(p, english))).join('');
+}
+const caps = (p, english) => {
+  if (!english && E.lang && E.lang.upper) return E.lang.upper(p);
+  try { return p.toLocaleUpperCase('en'); } catch (e) { return p.toUpperCase(); }
+};
 /** two shown texts (strings or Lines) compared as the player reads them, in the player's language's order (E.lang.compare:
  *  a list sorted by its names, the cab service's) */
 export const compareShown = (a, b) => (E.lang && E.lang.compare ? E.lang.compare(str(a), str(b)) : str(a).localeCompare(str(b)));   // (the engine's: a test language sorts as English)
