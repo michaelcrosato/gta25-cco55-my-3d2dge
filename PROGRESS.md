@@ -1,9 +1,9 @@
 # Progress: GRAND THEFT MOTO
 
-Now (2026-11-29): the full game is done and merged (M0-M13, L1-L7 and the owner's D48-D51), and L8 is with the
-owner. The 52in1 phase (`PLAN-52IN1.md`, D52; U0-U8 in HANDOFF) is under way: U0 done; U1-U4 built (the engine at
-v0.108.11, the page on the wall at every shape, the hub's volumes and DualSense, the sessions and the parallel round),
-each closing with its `test:full`.
+Now (2026-11-30): the full game is done and merged (M0-M13, L1-L7 and the owner's D48-D51), and L8 is with the
+owner. The 52in1 phase (`PLAN-52IN1.md`, D52; U0-U8 in HANDOFF): U0-U7 built and proved on `6a10e82` (`test:full`
+47 of its 48 steps; the bot campaign at 97.4%, one Glass Heights mission stalling at sea, being fixed: the log below);
+the package made and judged; U8 begun on the owner's go-ahead (D63), English only for now.
 
 The slice: done (2026-10-23). M0-M13 are done, and every item of PLAN.md 15's Definition of Done holds as DECISIONS
 amends it (D29: performance is out of it): `npm run test:full` passed every step on `154eb02` (the bot campaign at
@@ -60,13 +60,14 @@ New work goes on a fresh branch cut from `main`, in a new draft PR. A new sessio
 | D49 Control schemes | done | the owner's request: SETTINGS, CONTROLS, Control scheme; MODERN, the default, turns the camera with the right stick (a flick a quarter, held a spin) and aims with it while L2 is held (at the wheel, while ○ is), ○ reloads, L2 + □ rolls, L3 the horn; ORIGINAL the layout as it was; rebinds kept per scheme; the pad pilot plays MODERN · `npm test` 20 of 20 on the commit, the unit and sim tests 471 of 471 · two combat missions through the pad on MODERN, gold (gnomes_lawn_order 131 s, saints_confession_booth 150 s) |
 | D50 Free camera (to try) | done | the owner's request: SETTINGS, DISPLAY, Free camera; the camera stick turns every view at its push and leaves it there; up and down tilt ISO (18° to 39°), MODE 7 and CHASE (6° to 40°, the lens riding round the focus); TOP-DOWN only turns · shots read: ISO at 20°, 39° at night in the rain, 40°, 45°, 50°, 55° (past 40° a tree shows over a roof: capped at 39°), the bank at 18°, MODE 7 at 2° (among the cars: floor 6°), 32° and 40° at night, CHASE at 30° |
 | U0 Start (52in1 phase) | done | `vendor/52in1-hub/`: the hub's client 1.4.0, harness, checker and three pages at 52in1 `37e2d82`, copied by `tools/hub-sync.mjs` and held to their hashes by `tools/vendor-check.mjs` (a changed byte fails it); the versions this phase builds to in D53 (the engine: v0.108.11 at `d033d37`); the vendored checker reproduces the plan's 10 ✗ and 3 !; `npm test` 19/19 |
-| U1 The engine at v0.108.11 | built (`4ad86de`, `592c30a`, `123fe27`); `test:full` on `592c30a`: 33 of 34 steps passed (the perf gates, the soaks, the UI audits, the shots, the mission bot on seeds 1-3 and through a pad, the bot gym), the bot campaign at 98.5%: the Heights Regatta found no boat a player could board, a fault older than the upgrade (the same at `main`), fixed in `b14b342` with the Gull's in `b1b4db1`; closing with `test:full` on the head | my-3D2dge v0.46.1 to v0.108.11 (`d033d37`, D54): GTM-PATCHes 1-4 and 7 carried, 5 and 8 retired for upstream's buses and weapon registry, 9 new (the session recorder's storage kept to the game's keys); `PATCHES.md` current; each patch and each retired one's replacement with its test; the perf gate passes on it; `npm test` green |
-| U2 The page, the window, the frame | built (`123fe27`) | the catalogue's head in order with its card and hub tags (D55); the picture to every edge at 11 shapes, 21:9 to upright phones (`tests/e2e/window.mjs`, a failing test first); the hub's Create chord; 52in1's checker in `npm test` (`tools/catalogue-gate.mjs`), every problem left owed by a later milestone |
-| U3 Volumes and the DualSense | built (`123fe27`) | 52in1's Music and Sound effects on MOTOR's buses; the light bar and the triggers through `AIHubSettings.dualsense`, never WebHID inside the hub; `hub:dualsense` (D56) |
-| U4 Sessions and the parallel round | built; `test:full` to come | MOTOR's `HubSession` and the `rounds` kind; straight into Rampage (a MAYHEM dealt by the round's seed), held until the hub's clock, progress, one result, nothing after the end, no save (D57); 52in1's harness passes 1 and 2 players on a poor network and the host leaving, in `npm test` |
-| U5 Moments | built; `test:full` to come | the `moment` kind in MOTOR (a stretch's stage played as it is, opened straight in, on the moment's clock) and ten moments from three districts and eight verbs, each cleared by the bot on seeds 1-3 with a third of its clock to spare and failed by a player who does nothing (D58); `hub:moment` tags from the registry; 52in1's harness passes in moments at 1 and 2 players and with the host leaving, and every moment once |
-| U6 Every word a line | built; `test:full` to come | every word a player reads a line through `E.t` (D59): MOTOR's, the scenes' and the content's, 2,672 lines to translate in `*.lines.json` beside the modules that show them, the page's `game-lines` block built from them and `lines.mjs --check` clean; the Language menu on the title and in SETTINGS, DISPLAY; the UI laid out by the font and mirrored right to left (P7); the three walks, every stop at 1080p and 720p: en-XA 120 of 120 (95 of 119 before `a68088c`), zh-XC 127 of 127, ar-XB 129 of 129 with no Latin drawn; the English ledger (54 stops) and the hash ledgers held through every step, the simulation the same in the three test languages (`tests/sim/lang-hash.test.mjs`); the fallback tests (`tests/unit/lines.test.mjs`); CONTENT-GUIDE's rule for each kind's lines, the mission recipe's fixture written so; the size (LNG-7): the page 4.4 MiB, 2,672 lines to translate (71,671 characters of English, the `dev.` lines left out), about 143 KB a language: 5.7 MiB with the hub's first set (9 languages), 8.1 MiB with its second (26 in all), 15.5 MiB with all 79, inside the catalogue's 25 MiB |
-| 52in1 phase (U0-U8) | planned | `PLAN-52IN1.md` (D52): the engine upgraded to my-3D2dge's latest release (v0.108.11 when planned) and the game made ready to go live on 52in1 (AI Hub Catalogue v1, Session Protocol v1, Languages v1); the survey's evidence is the plan's section 1 (`npm test` 19/19 on Chromium 158 in 12.6 min; the hub's checker on today's build, 10 ✗ and 3 !; the world's bands at 21:9) |
+| U1 The engine at v0.108.11 | built (`4ad86de`, `592c30a`, `123fe27`); proved on `6a10e82` (D61): `test:full` 47 of 48, the campaign at 97.4% (being fixed) | my-3D2dge v0.46.1 to v0.108.11 (`d033d37`, D54): GTM-PATCHes 1-4 and 7 carried, 5 and 8 retired for upstream's buses and weapon registry, 9 new (the session recorder's storage kept to the game's keys); `PATCHES.md` current; each patch and each retired one's replacement with its test; the perf gate passes on it; `npm test` green |
+| U2 The page, the window, the frame | built (`123fe27`); proved on `6a10e82` (D61): `test:full` 47 of 48, the campaign at 97.4% (being fixed) | the catalogue's head in order with its card and hub tags (D55); the picture to every edge at 11 shapes, 21:9 to upright phones (`tests/e2e/window.mjs`, a failing test first); the hub's Create chord; 52in1's checker in `npm test` (`tools/catalogue-gate.mjs`), every problem left owed by a later milestone |
+| U3 Volumes and the DualSense | built (`123fe27`); proved on `6a10e82` (D61): `test:full` 47 of 48, the campaign at 97.4% (being fixed) | 52in1's Music and Sound effects on MOTOR's buses; the light bar and the triggers through `AIHubSettings.dualsense`, never WebHID inside the hub; `hub:dualsense` (D56) |
+| U4 Sessions and the parallel round | built, SES-6 added (`0112428`); proved on `6a10e82` (D61): `test:full` 47 of 48, the campaign at 97.4% (being fixed) | MOTOR's `HubSession` and the `rounds` kind; straight into Rampage (a MAYHEM dealt by the round's seed), held until the hub's clock, progress, one result, nothing after the end, no save (D57); 52in1's harness passes 1 and 2 players on a poor network and the host leaving, in `npm test` |
+| U5 Moments | built; proved on `6a10e82` (D61): `test:full` 47 of 48, the campaign at 97.4% (being fixed) | the `moment` kind in MOTOR (a stretch's stage played as it is, opened straight in, on the moment's clock) and ten moments from three districts and eight verbs, each cleared by the bot on seeds 1-3 with a third of its clock to spare and failed by a player who does nothing (D58); `hub:moment` tags from the registry; 52in1's harness passes in moments at 1 and 2 players and with the host leaving, and every moment once |
+| U6 Every word a line | built, amounts and capitals added (`d533ac7`, `ed52372`); proved on `6a10e82` (D61): `test:full` 47 of 48, the campaign at 97.4% (being fixed) | every word a player reads a line through `E.t` (D59): MOTOR's, the scenes' and the content's, 2,672 lines to translate in `*.lines.json` beside the modules that show them, the page's `game-lines` block built from them and `lines.mjs --check` clean; the Language menu on the title and in SETTINGS, DISPLAY; the UI laid out by the font and mirrored right to left (P7); the three walks, every stop at 1080p and 720p: en-XA 120 of 120 (95 of 119 before `a68088c`), zh-XC 127 of 127, ar-XB 129 of 129 with no Latin drawn; the English ledger (54 stops) and the hash ledgers held through every step, the simulation the same in the three test languages (`tests/sim/lang-hash.test.mjs`); the fallback tests (`tests/unit/lines.test.mjs`); CONTENT-GUIDE's rule for each kind's lines, the mission recipe's fixture written so; the size (LNG-7): the page 4.4 MiB, 2,672 lines to translate (71,671 characters of English, the `dev.` lines left out), about 143 KB a language: 5.7 MiB with the hub's first set (9 languages), 8.1 MiB with its second (26 in all), 15.5 MiB with all 79, inside the catalogue's 25 MiB |
+| U7 The package and the release | package made and judged (`6a10e82`) | `tools/package.mjs`: `games/gta25-index-v2.html` (4.44 MiB, `hub:model` and `hub:effort` stamped there alone, D3) and its three covers, read and judged; 52in1's checker online, against the 3,242 games on the wall: every check passes (120), its one ! answered (U3), the slug `gta25-index`, build 2; 52in1's harness on the packaged page: every run passes, no console error; the desktop wrapper's smoke on the head; the release docs (README's *On 52in1*, the Source Information, the credits, ENGINE-ANALYSIS, FEEDBACK F8, the patches' issue texts) and the section-6 check, each rule with its proof (the log below) |
+| 52in1 phase (U0-U8) | U0-U7 proved; U8 begun (the owner's) | `PLAN-52IN1.md` (D52): the engine upgraded to my-3D2dge's latest release (v0.108.11 when planned) and the game made ready to go live on 52in1 (AI Hub Catalogue v1, Session Protocol v1, Languages v1); the survey's evidence is the plan's section 1 (`npm test` 19/19 on Chromium 158 in 12.6 min; the hub's checker on today's build, 10 ✗ and 3 !; the world's bands at 21:9) |
 | D51 The free camera's CHASE orbit | done (npm test) | the owner's request after trying D50: in CHASE the free camera stays where the stick leaves it on foot (behind the car again 1.5 s after), tilts -8° to 60°, slides in down its sight line to keep the player in sight, and fades what comes between · shots read: CHASE at -8°, 14°, 35°, 50°, 60° backed against the safehouse, and at six headings by day, at dusk and at night in the rain |
 
 ## The 52in1 phase: fixes and small improvements on the way
@@ -117,6 +118,22 @@ same (an improvement); none changes how the game plays.
 - `1458ae7` The 52in1 harness's runner prints a failed run's whole log and how long the page's timers were held.
 - `45f8e19` The loop-lap moment's frames 14% cheaper (the floor's chunks, the deck's cells and blank railings), the
   picture the same.
+- `2fb6c1c` The test gate's runner runs in parts (`--from`, `--to`, `--list`): test:full takes longer than a background
+  command may run here (D61).
+- After the check of section 6 (every rule with its proof, D61):
+  - `0112428` Inside a 52in1 session, a game that can't start tells the hub, `AIHub.fail` once, and nothing is sent
+    after it or after the hub's end (SES-6, D57). Its first gate failed only in 52in1's harness (moments at 2 players,
+    the host leaving: loop-lap's result reached the hub after the harness had moved on, its timers held 2.9 s); run
+    again on the same tree, 27 of 27.
+  - `d533ac7` Amounts go to their lines as numbers, so each language writes them its way (12,500; 12.500 in German):
+    the one English change, an amount of 1,000 or more grouped (D62).
+  - `ed52372` A line's capitals are those of the language it is shown in (Turkish i is İ; one shown in its English, the
+    English's) (LNG-2).
+  - `9940d00` A save read keeps ids and numbers alone, whatever words an older one carried; every id the game has is
+    held to the save's form (LNG-6).
+  - `6a10e82` The proofs found missing, as tests: the hub's `aihub` and `aihub-seed` reach nothing (CAT-9), the howto's
+    form (SES-2), a moment's copies alike and nothing drawn after it (SES-8); and the gate now hears a game frame's
+    console in a session (CAT-10) and the UI audit's own rules on the English ledger's walk (SET-4).
 
 ## Acceptance log
 
@@ -2077,3 +2094,84 @@ same (an improvement); none changes how the game plays.
     5.63 h of game: all passed. The UI audits failed on D49's new row (the walk one row short of BUTTON LAYOUT); fixed
     in `cf930ab` (D51's commit), where they pass 244/244 and 59/59.
 
+
+- **The 52in1 phase's proof on `6a10e82` (U1-U7 close together, D61 as amended):**
+  - **`npm run test:full`, alone on the machine, in three parts by the runner (`--to`, `--from`):** steps 1-34 passed
+    (1 h 25 min: npm test's 27, among them the unit and sim tests 692 of 692, the recipes 17 of 17, the review 80 of 80
+    and 52in1's harness at 1 and 2 players, the host leaving; the perf gate, every view in budget, Lowtown's ISO 10.12
+    ms against 10.4, its MODE 7 11.45 against 12.7, the update at most 0.94 ms a step; the city, audio, attract and
+    gang soaks; cross-runtime 10 min x 3, the same hash headless and in Chromium); steps 35-47 passed (1 h 39 min: the
+    UI audits, pad, keys and mouse at 1080p and 720p 274 of 274, HUD Huge 69 of 69, 21:9 and upright 114 of 114, the
+    walks in en-XA 122 of 122, zh-XC 132 of 132 and ar-XB with no Latin drawn 134 of 134; 52in1's harness at 3 and 4
+    players and every moment once; the shots matrix; the mission bot on seeds 1-3, 249 of 249, through a pad 83 of 83;
+    the gym 60 of 60 and 20 of 20). Step 48, the bot campaign, failed at 97.4% after 7.54 h of game: every job, race,
+    MAYHEM, token, stunt and property, and 30 of 32 missions; Yacht Club's Overboard ran out of the campaign's 2,400 s
+    three times with no fail (the bot stalled at sea), so Flare-Up, after it, was never offered. Alone, and in the
+    stretch of Glass Heights that comes before it, the campaign's probe passes it (gold in 77 s and in 101 s); the mission
+    bot passes it on seeds 1-3. Being found, with the campaign run again in full (the log comes next).
+  - **The shots read:** the matrix's 90 (every neighbourhood by day, dusk and night in ISO, TOP-DOWN and MODE 7) read as
+    X8's did, the HUD's words on their plates over the big signs; against `docs/media/shots` the same frames but for the
+    stars' plates X8 added. No look note.
+  - **The package** (`node tools/package.mjs --out <outside> --model <the session's> --effort xhigh`): `games/
+    gta25-index-v2.html`, 4.44 MiB, `hub:model` and `hub:effort` in its head and nowhere in the repository (D3); the
+    covers, 1920 x 1440 baseline JPEGs, each read: 0, the title (the logo, its line and the menu over the city); 1, ISO
+    at night on Neon Mile at the Zephyr GT's wheel, NEON DRIVE on, neon and lamps about; 2, MODE 7 by day by the Yacht
+    Club at a Retiree's wheel, SURF CITY on, traffic ahead and walkers by (its five empty stars read dark against the
+    day's sky, the HUD as it is). 52in1's checker, online, against the 3,242 games on the wall: every check passes
+    (120), the one ! answered (WebHID only on the game's own page, U3), the slug `gta25-index` and this its build 2.
+    52in1's harness on the packaged page: every run hub-check makes passes, with no console error in a game frame.
+  - **The desktop wrapper** on the head (`xvfb-run -a desktop/node_modules/.bin/electron --no-sandbox
+    desktop/smoke.cjs`): the title up from its file, WebHID and the pads there, the network shut, a popup refused, full
+    screen. CI on the head: green, the desktop job with it.
+  - **The hand-in notes** (PLAN-52IN1.md 3.2): the file `games/gta25-index-v2.html`, the slug `gta25-index` (its build
+    2, keeping its page, votes, plays and ratings); the checker and the harness as above; the page 4.4 MiB with 2,674
+    lines to translate (72,053 characters of English), about 144 KB a language: 5.7 MiB with the hub's first set, 8.1
+    with its second, 15.6 with all 79, inside 25 MiB; the head now says everything 52in1's override for `gta25-index`
+    says (its name, description, type, genre, tags, controls, source and series), so the override can go but for what
+    the hub's own rule keeps; the modes, `parallel 1-4, moments 1-4`: Rampage in parallel and ten moments (zap-rats,
+    saints-cars, boom-gangs, nail-scrappers, flare-limos, duster-rings, regatta-buoys, air-gates, purse-snatcher,
+    loop-lap).
+  - **Section 6, item by item:**
+    1. The engine is v0.108.11 (`d033d37`, D53-D54), patched by GTM-PATCHes 1-4, 7 and 9 as `PATCHES.md` lists them, each
+       with its test (`tests/unit/engine-patches.test.mjs`) and its issue text; `tools/vendor-check.mjs` holds the engine's
+       38 files and the hub's 9 to their hashes (npm test's `vendor`).
+    2. npm test exits 0 on every commit (each landed through it); test:full on the head as above, but for the
+       campaign; CI green, the desktop job included.
+    3. Every rule of section 2, with its proof:
+       - CAT-1 the head's order and CAT-2 its values: `tests/unit/hub-head.test.mjs`, `tests/unit/game-lines.test.mjs`,
+         npm test's `catalogue (52in1)` step; `hub:model` and `hub:effort` stamped by `tools/package.mjs`
+         (`tests/unit/package.test.mjs`). CAT-3 the package and CAT-11 the checker: the package above. CAT-4 every
+         shape and a resize: `tests/e2e/window.mjs`, `tests/e2e/sharp-resize.mjs`, the 21:9 and upright audit. CAT-5 no
+         navigation, window or dialog: the checker in the gate, the harness's stubs. CAT-6 storage: GTM-PATCH 9,
+         `tests/review/determinism/storage-session.test.mjs`. CAT-7 nothing from other sites: `tests/e2e/smoke.mjs`
+         (no request), the checker. CAT-8 the host's buttons: `tests/unit/input.test.mjs`, `engine-patches`,
+         `tests/sim/attract.test.mjs` (`aefff22`). CAT-9 `?lang=` followed and `aihub`, `aihub-seed` ignored:
+         `tests/e2e/view-names.mjs`, `tests/sim/lang-hash.test.mjs`, `tests/sim/hub-params.test.mjs`. CAT-10 a clean
+         console: the smoke, the window test, the engine's check, and the harness runs (`tests/e2e/hub-harness.mjs`).
+       - SES-1 the client pasted unmodified: `hub-head`, `vendor-check`. SES-2 the tags and the howto:
+         the catalogue step, `tests/unit/hub-howto.test.mjs`. SES-3 straight into the round, held till the clock:
+         `tests/sim/hub-round.test.mjs`. SES-4 one start on every copy, never the address: `hub-round` (two copies; the
+         address's 15 switches). SES-5 progress, one result, the end: `tests/unit/hub-session.test.mjs`, `hub-round`.
+         SES-6 leave, and fail where the game can't start: `hub-session` (the start's guard), `hub-round`. SES-7 the
+         page stays, nothing saved: `hub-round`. SES-8 the moments: `tests/sim/moments.test.mjs`,
+         `tests/unit/moments.test.mjs`, `tests/sim/moment-copies.test.mjs`, the bot on each. SES-9 the harness as
+         hub-check plays it: npm test's and test:full's harness steps, and the package's.
+       - LNG-1 every word a line: `lines.mjs --check` in the gate, `game-lines`, the en-XA and ar-XB walks, the English
+         ledger. LNG-2 the player's language's numbers, capitals, wrapping and direction: `tests/unit/numbers.test.mjs`,
+         `tests/unit/lines-capitals.test.mjs`, `tests/unit/wrap.test.mjs`, `tests/unit/ui-font.test.mjs`. LNG-3 the
+         language and its menu: `tests/sim/language-menu.test.mjs`, the view-names test's `<html lang>`. LNG-4 the
+         Critical rule: `tests/unit/lines.test.mjs`. LNG-5 the three walks in test:full. LNG-6 saves keep ids:
+         `tests/sim/save-words.test.mjs`; copies send nothing to each other. LNG-7 the size: `tests/unit/
+         lines-size.test.mjs` and the notes above.
+       - SET-1 the volumes: `tests/unit/engine-upstream.test.mjs`. SET-2 the rumble: `tests/unit/hub-dualsense.test.mjs`.
+         SET-3 the DualSense only through the hub: `hub-dualsense`. SET-4 any controller and the tag: the UI audits by
+         pad, the English ledger's walk (its audit's rules gated, D56), the mission bot through a pad, the checker.
+    4. The package passes the checker and the harness, and its covers are read and judged: above.
+    5. PLAN.md 15 as amended: every mission and activity through the bot on seeds 1-3 and through a pad, the gym both
+       ways, every view leaving the hash alone, the soaks, the audits, cross-runtime and the perf gate: above. The
+       campaign to 100%: not yet (97.4%, above); being fixed.
+    6. Outside 52in1 as before: from `file://` and a static server (`tests/e2e/smoke.mjs`), in the desktop wrapper
+       (above), and `tests/sim/hub-round.test.mjs`'s page with no hub, on the title as always.
+    7. README, the Credits & About and the HTML header carry the Source Information with the new engine, and the engine
+       analysis apart from it; ENGINE-ANALYSIS.md and FEEDBACK-FOR-ENGINE.md (F8.1-F8.12) say what the upgrade found.
+    8. HANDOFF: U0-U7 as above, U8 begun on the owner's go-ahead (D63).

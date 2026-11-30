@@ -198,11 +198,11 @@ module, `isFront`, a cache key with the light in it); none for the simulation: t
 test held, and the perf gate passed in every district's every view (Lowtown's ISO at 10.29 ms against 10.4). One look
 moved and was set back to the game's (the walls' light direction, `map.light`, which v0.57.0 made view-relative by
 default); one default cost frames and was set back too (the x-ray's ring, `r.xrayOutline`: D54's amendment). The
-phase's whole proof, `npm run test:full` on the PR's head: <<TEST_FULL_HEAD>>. The page grew from 3,131,886 bytes
-(`main`'s, the build on the wall) to about 4.6 MB at U6's close (<<PACKAGE_PAGE_SIZE>> as packaged): the engine by
+phase's whole proof, `npm run test:full` on the PR's head: on `6a10e82`, 47 of its 48 steps passed, the bot campaign at 97.4% (PROGRESS; being fixed). The page grew from 3,131,886 bytes
+(`main`'s, the build on the wall) to about 4.6 MB at U6's close (4.44 MiB as packaged): the engine by
 about 300 KB (742 KB to 1,042 KB, patched), its arcade module 19 KB, the hub's client 17 KB, the `game-lines` block
 about 520 KB, and the game's bundle about 630 KB (MOTOR's new layers, and the words it now imports from its lines
-files); with the hub's translations: about 15.5 MiB with all 79 of its languages (2,672 lines, 71,671 characters of English, about 143 KB a language: `tools/lines-size.mjs`), inside the catalogue's 25 MiB (LNG-7).
+files); with the hub's translations: about 15.6 MiB with all 79 of its languages (2,674 lines, 72,053 characters of English, about 144 KB a language: `tools/lines-size.mjs`), inside the catalogue's 25 MiB (LNG-7).
 
 **What the phase found in the engine** is feedback F8 (`docs/FEEDBACK-FOR-ENGINE.md`): the upgrade itself (F8.1), the
 session recorder's `clear()` in shared storage (F8.2, GTM-PATCH 9), modules a vendored game must load (F8.3), defaults

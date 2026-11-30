@@ -8,10 +8,10 @@ written at the slice's end (M13, F7.1-F7.16) and brought up to date with the wor
 header, F7.17-F7.22). F8 is the 52in1 phase's (`PLAN-52IN1.md` U0-U7): the upgrade to v0.108.11 and the game made to
 follow 52in1's three protocols on it. Nothing here has been sent: offering it upstream is the owner's call (HANDOFF L8).
 
-### F8 · 2026-11-28 to 2026-11-29 · Grand Theft Moto, upgraded from v0.46.1 to v0.108.11, and made ready for 52in1
+### F8 · 2026-11-28 to 2026-11-30 · Grand Theft Moto, upgraded from v0.46.1 to v0.108.11, and made ready for 52in1
 
 - **Builder:** Claude Code (the session's chat report names the model), in one Claude Code cloud session with Node
-  22.23.5 and headless Chromium 158, at xhigh effort; the 52in1 phase, U0-U7 (`PLAN-52IN1.md`, DECISIONS D52-D61).
+  22.23.5 and headless Chromium 158, at xhigh effort; the 52in1 phase, U0-U7 (`PLAN-52IN1.md`, DECISIONS D52-D62).
 - **Handed:** the game as it stood (F7), v0.108.11 to move it onto, 123 releases on, and 52in1's three protocols (AI
   Hub Catalogue v1, Session Protocol v1 with its client 1.4.0, Languages v1's *Building*) to make it follow.
 - **Built:** the engine upgraded, five patches carried, two retired for upstream's own, one new (F8.1, F8.2); the
@@ -70,6 +70,19 @@ follow 52in1's three protocols on it. Nothing here has been sent: offering it up
   (`HubDualSense`, about 60 lines: the light bar and the triggers each while the player allows it, only what changed;
   its DECISIONS D56). Suggest: the hub's channel as a small piece of its own (its flags, `light()`, `trigger()` with the
   hub's effect kinds), which the module and a game's own driver can both use.
+- **F8.10** · Which language a line came out in · *languages* · `E.t` writes a blank's number in the language of the
+  text it shows (the line's own, or its English where the language has none), but a game can't ask which that was: a
+  number drawn beside a line (a HUD's rounds) and a capital (Turkish i is İ) need it. MOTOR guesses, by comparing what
+  `E.t` gave with the English (a translation word for word its English reads as English). Suggest
+  `E.lang.translated(id)`, or `E.t` saying the language it used.
+- **F8.11** · The pixel fonts' spaces · *fonts, languages* · The 5 x 7 font has no U+00A0 or U+202F, the group
+  separators `Intl.NumberFormat` writes in French, Russian and others, so an amount of 1,000 or more there drops to the
+  device's font among the pixel font's letters. Suggest drawing both as the font's own space.
+- **F8.12** · Telling a host the game couldn't start · *sessions* · The boot's report shows a player why a game didn't
+  start, but in a 52in1 session the hub waits for a game that never says ready() unless the game itself calls
+  `AIHub.fail` (Session Protocol v1, *Leaving*). MOTOR does it from `game.onError` and the window's error events until
+  the round is ready (`guardStart`, DECISIONS D57). Every game on the hub needs it: suggest the boot's failure calls
+  `AIHub.fail` itself when the hub's client is active.
 
 ### F7 · 2026-10-28 · Grand Theft Moto (Grand Theft Auto 2 with Grand Theft Auto V's systems)
 

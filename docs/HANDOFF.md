@@ -151,7 +151,10 @@ then tick its box here.
 - [ ] **U6 · Every word a line:** `E.t`, the Language menu, the three test languages, the size stated.
 - [ ] **U7 · The package and the release:** `tools/package.mjs`, the covers, the checker and the harness on the
   package; the release docs.
-- [ ] **U8 · Go live (the owner's):** with the owner's go-ahead, the new build into 52in1 by its own rules.
+- U1-U7 are built and proved on `6a10e82` (PROGRESS), all but the bot campaign, at 97.4% (one Glass Heights mission
+  stalling at sea, being fixed); their boxes are ticked when it reaches 100% on the head.
+- [ ] **U8 · Go live (the owner's):** with the owner's go-ahead, the new build into 52in1 by its own rules. Begun on
+  the owner's go-ahead, 2026-11-30 (D63): the PR merged, and the package of `6a10e82` on 52in1, English only.
 
 Bigger than the phase, put here for the owner (none blocks U0-U8):
 - **More moments** (D58): `paramedic-run` (reach) and `vigilante` (stop) need a moment's set-up that reaches into their
@@ -191,6 +194,20 @@ Bigger than the phase, put here for the owner (none blocks U0-U8):
     `retrofit.mjs run` off it (short of `--again`);
   - `retrofit.mjs check --catalogue` reports "no Language menu" on this game, which has one (the engine's `E.lang.name`
     reaches `Intl.DisplayNames` as `Intl[k]`); its pattern would need that spelling if the game were ever checked so.
+- **Amounts in other languages** (D62): an amount goes to its line as a number and each language writes it its way.
+  Three things follow, none wrong by the page's rule: French's and Russian's group separator (U+202F, U+00A0) isn't in
+  the 5 x 7 font, so such an amount of 1,000 or more is drawn in the device's font (FEEDBACK F8.11); a line not yet
+  translated shows English words around the player's number format; and where a language's own digits aren't Latin,
+  amounts take them while positions (2 of 5, a page) keep Latin ones.
+- **A start the guard can't hear** (D57, SES-6): an error before `main.js` runs (in the engine's script, or a page that
+  can't be parsed) would need a listener in the page ahead of the bundle; and a job whose own set-up throws is failed as
+  a job by MOTOR's mission runtime, so a round reports its result rather than `AIHub.fail`.
+- **The English ledger gates the UI audit** (D56): npm test's ledger step now fails when the audit's own rules fail on
+  its walk at 720p by pad, the attract mode's cards with it, whose waits are timed; a timeout there is the audit's
+  failure, not the ledger's.
+- **test:full runs in parts here** (D61): a background command stops at two hours in this project's cloud sessions, and
+  test:full takes about four: `node tools/test-run.mjs --full --to NAME`, then `--from NAME` (`--list` names the
+  steps), each part alone on the machine.
 
 ## Read first
 
